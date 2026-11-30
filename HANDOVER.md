@@ -3417,3 +3417,22 @@ Order: Home Snap overlay → A2-R → A3 → rest of the batch → A2-S.
   - Not found → said; the photo check stays. In My Shop's Food Checker (▦) and the box's Food Checker (▦ Read barcode). Tests: `v2710`.
   - **Decisions (Coder):** (1) No ML Kit plugin yet. Android's WebView already has BarcodeDetector, and a native plugin needs a phone build to test. Add it with iPhone support later if JC wants barcodes on iPhone. (2) OFF gives total sugars; shown in the app's sugar slot. (3) Snap / Add New / Help Me barcode buttons are not added yet (Food Checker first); Help Me is next.
 - **Resume point:** build `246c11f` (v2.71.0). Next: Help Me with What to Eat (B4/C1/C2 + the Home Snap/share-in option), then D, then A2-S.
+
+### (Architect) 30 Nov 2026 22:50 — Play internal testing LIVE (J16 done) + native Google sign-in BUG (P1)
+**Done tonight (JC with the Architect):**
+- Play Console identity, phone and trader status verified.
+- App created: Lifecare Companion, `com.companionappsstudio.lifecare`, Free, en-GB. Automatic protection OFF; reconsider before public launch (go-live list).
+- First AAB uploaded by hand: `android-internal.yml` run #1 from main, upload unticked. Version 1001 (2.60.1), released to Internal testing. Tester list "Household" (JC and Becks).
+- Play App Signing (classical) SHA-1 and SHA-256 added to the Firebase Android app. There are now 4 fingerprints: upload + app signing.
+- JC installed it from Play.
+
+**BUG (P1, do before anything else in the batch):** on the installed Android app, tapping "Sign in with Google" shows:
+> Sign-in didn't work: You CANNOT use scopes without modifying the main activity. Please follow the docs!
+
+This is the @capgo/capacitor-social-login plugin. Our Google login call passes `scopes`, and on Android that requires MainActivity changes. Fix it properly:
+- (a) If we only need the basic profile/email (openid/email/profile), REMOVE the custom `scopes` from the native Google login call. The default already gives the ID token for Firebase. Health Connect permissions are separate and do NOT go through Google sign-in scopes.
+- (b) Only if real extra OAuth scopes are needed: make `MainActivity` implement `ModifiedMainActivityForSocialLoginPlugin` and forward `onActivityResult` to the plugin as the capgo docs describe.
+
+Prefer (a). Say which you chose and why. Add a test or guard so a `scopes` option can't come back on Android without the MainActivity change.
+
+**Release path for the fix:** build → JC OK → beta → main as usual. Then JC runs `android-internal.yml` again. Until J21 (Play service account) is done, that means upload unticked plus a manual upload of the AAB in Play Console, with versionCode auto-incremented. Next after this: J21 service account so uploads are automatic.
