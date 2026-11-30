@@ -84,6 +84,8 @@ You can install Lifecare Companion like a normal app, with its own icon on your 
 
 ### Share to Lifecare Companion (Android)
 Once the app is installed, you can send a photo straight from your Gallery, Camera or another app: tap **Share** → **Lifecare Companion**. The app opens and asks **"What is this?"**:
+- **🍽 Food Checker**: checked right there in the box (coloured values, Add. ?), then **+ Add to** a list, **🛒 Shopping list**, or **Cancel**.
+- **❤️ Health**: choose **💊 Medications** (a box, label or prescription) or **🩸 Bloods** (a test result). The values are read from the photo and shown for you to check and edit (untick anything you don't want). Nothing is saved until you tap **Confirm**, and the photo is never stored. The app never advises on starting, stopping or changing medicines.
 - **📏 Body measurements**: a screenshot from your scales or measurement app (goes to My Body → 📷 Upload).
 - **📸 Progress photo** (switched off for now with the Body balance check): goes to the **Body balance check** (My Body). Analysed, never stored.
 - **🍽 Food**: checked in the Food Checker (My Shop).

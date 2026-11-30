@@ -66,12 +66,13 @@ test("Home Snap → Cancel: the overlay closes, still on Home, nothing added", a
   expect(aiCalls.filter((c) => JSON.stringify(c).includes("Analyze this food portion")).length).toBe(0);
 });
 
-test("Home Snap → Food Checker: the photo goes to the Food Checker", async ({ page }) => {
+test("Home Snap → Food Checker: opens INSIDE the box (v2.70.0), Cancel closes it", async ({ page }) => {
   await openApp(page);
   await photo(page);
   await page.getByTestId("share-picker").getByRole("button", { name: /Food Checker/ }).click();
+  await expect(page.getByTestId("wit-food-form")).toBeVisible();
+  await page.getByTestId("wit-food-form").getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByTestId("share-picker")).toHaveCount(0);
-  await expect(page.getByText("📷 Food Checker").first()).toBeVisible();
 });
 
 test("Bronze: the tile shows the plan prompt, no overlay, nothing sent", async ({ page }) => {

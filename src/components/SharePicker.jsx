@@ -6,6 +6,7 @@ import { planAllows } from "../lib/myPlan.js";
 import { eatCategoryFor } from "../lib/eatShare.js";
 import SnapEatForm from "./SnapEatForm.jsx";
 import PhotoPick from "./PhotoPick.jsx";
+import { FoodCheckForm, HealthForm } from "./BoxForms.jsx";
 
 // v2.11.0 F8 "Share to Lifecare Companion" (Android). The service worker keeps images shared from another app in
 // Cache Storage ("lc-share"). This picker appears once the user is signed in (so nothing is lost while signing in),
@@ -43,7 +44,8 @@ async function handTo(kind, files) {
 var KINDS = [
   /* v2.62.0 (30 Nov B1): ONE list for share-in and Home Snap; Home Snap shows only the options with a Snap feature (snapCapable).
      "Add to today's eating" (snapCapable) is drawn separately below because its form opens inside this overlay. */
-  { k: "food", label: "🍽 Food Checker", hint: "checked in the Food Checker", snapCapable: true },
+  { k: "food", label: "🍽 Food Checker", hint: "checked here, then add it to a list", snapCapable: true, inBox: true },
+  { k: "health", label: "❤️ Health", hint: "medications or a blood test result — read here, you confirm", snapCapable: false, inBox: true },   // v2.70.0 (B3)
   { k: "body", label: "📏 Body measurements", hint: "a screenshot from your scales or measurement app", snapCapable: false },
   { k: "progress", label: "📸 Progress photo", hint: "body balance check (analysed, never stored)", bodyPhotos: true, snapCapable: false },   // v2.37.2: hidden with Body Balance
 ];
@@ -55,15 +57,16 @@ export default function SharePicker(props) {
   var _p = React.useState(null); var who = _p[0] || props.activeKey; var setWho = _p[1];
   var _e = React.useState(false); var eatOpen = _e[0]; var setEatOpen = _e[1];
   var _s = React.useState("share"); var source = _s[0]; var setSource = _s[1];   // "share" (another app) | "home" (Home's Snap tile)
+  var _x = React.useState(""); var formOpen = _x[0]; var setFormOpen = _x[1];   // v2.70.0: "food" | "health" open inside the box
   var _k = React.useState(false); var picking = _k[0]; var setPicking = _k[1];   // v2.65.0: Home Snap opens HERE first (Take / Choose)
   var _c = React.useState(function() { return eatCategoryFor(new Date()); }); var eatCat = _c[0]; var setEatCat = _c[1];
   React.useEffect(function() {
     var read = function() { readSharedFiles().then(function(f) { if (f.length) setFiles(f); }).catch(function() {}); };
     read(); window.addEventListener("lc-shared", read);   // v2.44.0: Android hands an image over (lib/nativeShare.js)
-    var wit = function(e) { var d = e.detail || {}; setSource(d.source || "home"); setEatOpen(!!d.eat); setWho(null); setMsg(""); setPicking(!!d.pick); setFiles(d.files || null); };   // v2.62.0: Home Snap opens this overlay
+    var wit = function(e) { var d = e.detail || {}; setSource(d.source || "home"); setEatOpen(!!d.eat); setWho(null); setMsg(""); setFormOpen(""); setPicking(!!d.pick); setFiles(d.files || null); };   // v2.62.0: Home Snap opens this overlay
     window.addEventListener("lc-whatisthis", wit);
     return function() { window.removeEventListener("lc-shared", read); window.removeEventListener("lc-whatisthis", wit); };
-  }, [setFiles, setEatOpen, setSource, setWho, setPicking]);
+  }, [setFiles, setEatOpen, setSource, setWho, setPicking, setFormOpen]);
   if (!files && !picking) return null;
   var tidyUrl = function() { if (/[?&]share=1/.test(window.location.search)) window.history.replaceState(null, "", window.location.pathname); };
   var choose = async function(kind) {
@@ -96,7 +99,13 @@ export default function SharePicker(props) {
         : <SnapEatForm file={files[0]} who={who} cat={eatCat} setCat={setEatCat} addSnapToToday={props.addSnapToToday}
             onCancel={function() { setEatOpen(false); setFiles(null); tidyUrl(); }}
             onDone={async function(done) { if (source === "share") await clearShared(); setEatOpen(false); setFiles(null); tidyUrl(); if (props.goEat) props.goEat(done.who, done.slot, done.id); }} />)}
-      {KINDS.filter(function(o) { return (!o.bodyPhotos || bodyPhotosOn()) && (source !== "home" || o.snapCapable); }).map(function(o) { return <button key={o.k} onClick={function() { choose(o.k); }} style={btn}>{o.label}<div style={{ fontSize: 10, fontWeight: 400, color: "#475569" }}>{o.hint}</div></button>; })}
+      {KINDS.filter(function(o) { return (!o.bodyPhotos || bodyPhotosOn()) && (source !== "home" || o.snapCapable); }).map(function(o) {
+        var close = function() { setFormOpen(""); setFiles(null); tidyUrl(); };
+        var done = async function(t) { if (source === "share") await clearShared(); close(); if (props.say) props.say("✓ " + t); };
+        if (o.inBox && formOpen === o.k) return o.k === "food"
+          ? <FoodCheckForm key={o.k} file={files[0]} who={who} person={props.data && props.data[who]} addToList={props.addToList} addToShopping={props.addToShopping} onCancel={close} onDone={done} />
+          : <HealthForm key={o.k} file={files[0]} who={who} data={props.data} saveData={props.saveData} customBloodTests={props.customBloodTests} onCancel={close} onDone={done} />;
+        return <button key={o.k} data-testid={"wit-opt-" + o.k} onClick={function() { if (o.inBox) setFormOpen(o.k); else choose(o.k); }} style={btn}>{o.label}<div style={{ fontSize: 10, fontWeight: 400, color: "#475569" }}>{o.hint}</div></button>; })}
       {msg && <div role="alert" style={{ fontSize: 11, color: "#991b1b", fontWeight: 600, margin: "4px 0 8px" }}>{msg}</div>}
       {source === "home" ? <button type="button" data-testid="wit-cancel" onClick={function() { setEatOpen(false); setFiles(null); }} style={{ width: "100%", minHeight: 40, padding: 10, background: "#fff", border: "1px solid #2563eb", borderRadius: 8, fontSize: 13, fontWeight: 700, color: "#1e3a8a", cursor: "pointer", marginTop: 4 }}>✕ Close</button> :
       <div style={{ display: "flex", gap: 6, marginTop: 4 }}>

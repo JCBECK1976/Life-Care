@@ -64,6 +64,7 @@ import PersonTabs, { peopleOf, personName, hiddenTabs } from "./components/Perso
 import { ALLOW_ADD_PERSON } from "./constants/features.js";
 import { PHASE_LABEL, dayPhase, readFeedback, weekPhase } from "./lib/eatPhase.js";
 import SharePicker from "./components/SharePicker.jsx";
+import { listItemFrom, withShopLine } from "./lib/foodCheck.js";
 import { isCardioEx, cardioHasForm } from "./lib/cardio.js";
 import { trainingStyleCtx, companionProfileCtx } from "./lib/profileCtx.js";
 import { startNativeShare } from "./lib/nativeShare.js";
@@ -1955,7 +1956,17 @@ function Dashboard() {
       <div style={{ padding: 16 }}>
         {/* HOME */}
         <SharePicker people={data ? peopleOf(data) : []} activeKey={activeTab} accentMid={accentMid} setPerson={function(k) { setActiveTab(k); loadUserSettings(k); }} go={function(kind) { if (kind === "body" || kind === "progress") setSection("body"); else if (kind === "food") setSection("shop"); else if (kind === "eat") setSection("meals"); }}
-          addSnapToToday={addSnapToToday} goEat={function(who, slot, id) {   /* v2.62.0 (30 Nov B2): after Confirm → My Eating, today, scrolled to the new row (highlighted ~2 s) */
+          addSnapToToday={addSnapToToday} data={data} saveData={saveData} customBloodTests={customBloodTests}
+          say={function(t) { setFormMsg(t); setTimeout(function() { setFormMsg(""); }, 3000); }}
+          addToList={async function(cp, cat) {   /* v2.70.0 (B2): the Food Checker's "Add to list", inside the box (as My Shop) */
+            var it = listItemFrom(cp, cat);
+            if (cat === "breakfast") { var u1 = [].concat(customBreakfasts, [it]); setCustomBreakfasts(u1); await sSet("custom_breakfasts", JSON.stringify(u1)); }
+            else if (cat === "lunch") { var u2 = [].concat(customLunches, [it]); setCustomLunches(u2); await sSet("custom_lunches", JSON.stringify(u2)); }
+            else if (cat === "dinner") { var u3 = [].concat(customMeals, [it]); setCustomMeals(u3); await sSet("custom_meals", JSON.stringify(u3)); }
+            else { var u4 = [].concat(customSnacks, [it]); setCustomSnacks(u4); await sSet("custom_snacks", JSON.stringify(u4)); }
+          }}
+          addToShopping={function(cp) { setGeneratedShop(function(prev) { return withShopLine(prev, cp.name + " (" + cp.kcal + " kcal)"); }); }}
+          goEat={function(who, slot, id) {   /* v2.62.0 (30 Nov B2): after Confirm → My Eating, today, scrolled to the new row (highlighted ~2 s) */
             if (who !== activeTab) { setActiveTab(who); loadUserSettings(who); }
             setWeekOff(Math.floor((new Date() - new Date(2026, 6, 19)) / (7*24*60*60*1000)));
             setEatDay(["sunday","monday","tuesday","wednesday","thursday","friday","saturday"][new Date().getDay()]);
