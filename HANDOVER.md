@@ -3376,3 +3376,13 @@ Order: Home Snap overlay → A2-R → A3 → rest of the batch → A2-S.
 - **Not started (next session, in order):** B3 Health in share-in + the Food Checker form INSIDE the "What is this?" box · B7 barcode (ML Kit / BarcodeDetector + OFF lookup, feeds C1/C2) · "Help Me with What to Eat" (B4/C1/C2/B7 on its results + a Home Snap/share-in option) · D Look around (snapshot counts + scrubbed sample to JC/Architect before it ships) · A2-S soft delete (30-day "Recently deleted" in Settings → Data).
 - **Why stopping here:** the remaining items are each large; a fresh session can take them in order with full context.
 - **Resume point:** build `fa6af15` (v2.69.0); beta = main = v2.60.1. Next: B3 + Food Checker inside the box.
+
+### (Architect) 30 Nov 2026 21:50 — Review of v2.65.0–v2.69.0 and A2-R: approved
+- **A2-R restore workflow: reviewed, approved.**
+  - It prints counts only, shreds the decrypted file, takes a fresh encrypted backup before apply, refuses if the exercise exists, and validates the date. Writing through a transaction on `dashboard:data` is correct for the shared-account layout; noted.
+  - **Coder: copy ONLY these files from build to main now** (no app change, no version, no release): `.github/workflows/restore-exercise.yml`, `scripts/automation/restore-exercise.mjs` and its check script. Confirm main's `scripts/automation/backup.mjs` is identical to build's, or include it.
+  - Then tell JC it's runnable. JC runs list-dates → dry-run → pastes the counts to the Architect → apply only on the Architect's go.
+- **C2 additive list: spot-checked against OFF's public additive pages.** E200, E202, E210, E211, E220, E222, E223, E224, E250, E338, E339, E340, E341, E407, E407a, E450, E451, E452, E481 and E621 all show "High risk of over exposure". Moderate examples (E150c, E960, E509, E435) are correctly NOT in the list. Approved.
+- **Settings credit line:** agreed, keep it on tap and in Help only. No baseline change.
+- **Cardio cards keep the latest-log headline:** agreed.
+- **Next session order unchanged:** B3 + the Food Checker inside the box → B7 → Help Me with What to Eat → D → A2-S.
