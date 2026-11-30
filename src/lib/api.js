@@ -9,6 +9,7 @@ import firebase, { DATA_ROOT } from "./firebase.js";
 import { PRICES, addToLedger, costOf, energyFromLedger, featureOf } from "./aiUsage.js";
 
 window.ensureApiKey = async function() {
+  if (window._lcLookAround) { try { window.dispatchEvent(new CustomEvent("lc-lookaround-blocked")); } catch (e) { /* */ } throw new Error("Sign up to use this"); }   // v2.74.0 (D): no AI in Look around
   if (window._anthropicKey) return window._anthropicKey;
   var ak = await sGet("anthropic_api_key");
   if (ak) { window._anthropicKey = ak; return ak; }

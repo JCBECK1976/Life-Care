@@ -3,6 +3,8 @@ import firebase, { auth, DATA_ROOT } from "../lib/firebase.js";
 import LoadingScreen from "./LoadingScreen.jsx";
 import AppLockGate from "./AppLockGate.jsx";
 import { isNative, nativeGoogleSignIn, nativeSignOut } from "../lib/native.js";
+import LookAroundBar from "./LookAroundBar.jsx";
+import { lookAroundAvailable, startLookAround, stopLookAround } from "../lib/lookAround.js";
 import { accountsOn, prepareAccount, sendEmailLink, completeEmailLink, appleSignIn } from "../lib/accounts.js";
 
 // v2.6.0: nothing reads or writes the database until a Google account is signed in and has access.
@@ -49,7 +51,8 @@ export default function AuthGate({ children }) {
     }
   };
 
-  if (s.phase === "ok") return <AppLockGate user={s.user}>{children}</AppLockGate>;   // v2.33.0: app lock (flag useAppLock)
+  if (s.phase === "ok") return <AppLockGate user={s.user}>{children}</AppLockGate>;
+  if (s.phase === "look") return (<>{children}<div style={{ height: 56 }} aria-hidden="true" /><LookAroundBar onSignIn={function() { stopLookAround(); setS({ phase: "signedOut" }); }} /></>);   // v2.74.0 (D)   // v2.33.0: app lock (flag useAppLock)
   if (s.phase === "checking") return <LoadingScreen />;
   const logo = <img src={import.meta.env.BASE_URL + "brand/app-logo-640.webp"} alt="Lifecare Companion" width="220" height="220" />;
   if (s.phase === "signedOut") return (
@@ -58,6 +61,7 @@ export default function AuthGate({ children }) {
       <p>Sign in to use Lifecare Companion™</p>
       <button style={btn} onClick={signIn}>{accountsOn() ? "Continue with Google" : "Sign in with Google"}</button>
       {accountsOn() && <MoreSignIn setMsg={setMsg} />}
+      {lookAroundAvailable() && <button type="button" data-testid="look-around" style={{ ...btn, background: "#fff", color: "#1e3a5f", border: "1px solid #1e3a5f", marginTop: 10 }} onClick={function() { startLookAround(); setS({ phase: "look" }); }}>👀 Look around first</button>}
       {msg && <p role="alert" style={{ color: "#b91c1c" }}>{msg}</p>}
     </div>
   );

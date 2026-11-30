@@ -82,6 +82,9 @@ You can install Lifecare Companion like a normal app, with its own icon on your 
 - Installed apps always load the latest version; nothing is stored offline.
 - If Chrome says **"This app is already installed"** but then **"Could not open app"**, see Troubleshooting (section 13).
 
+### 👀 Look around (before signing in; on /build/ for now)
+On the sign-in screen, **👀 Look around first** opens the whole app with a demo person ("Alex") so you can see what it does. Nothing can be changed: anything that would save or ask your Companion shows **🔒 Sign up to use this** in the bar at the bottom. **Sign in / Sign up** in that bar takes you back to sign in. The demo is built in: it reads nothing from anyone's data and uses no Energy.
+
 ### Share to Lifecare Companion (Android)
 Once the app is installed, you can send a photo straight from your Gallery, Camera or another app: tap **Share** → **Lifecare Companion**. The app opens and asks **"What is this?"**:
 - **🍽 Help me with what to eat** (Home Snap and shared photos): photograph a menu, buffet or shelf, choose what you're looking for and, if you like, where you are. Your Companion picks the best option, with its values coloured and **Add. ?**. Then tap **+ Add to today's …** to add it straight to today's eating, or **Close**. My Eating's **Help Me with What to Eat** also has **🖼 Choose from photos** and **▦** (barcode) next to the camera.

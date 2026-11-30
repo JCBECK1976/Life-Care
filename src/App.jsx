@@ -810,6 +810,7 @@ function Dashboard() {
   const pickMeal = (dk, id) => { const n = { ...meals, [dk]: id }; setMeals(n); saveMeals(n); setEditDay(null); };
   const clearMeal = dk => { const n = { ...meals }; delete n[dk]; setMeals(n); saveMeals(n); };
   const saveData = async (nd) => {
+    if (window._lcLookAround) { window.dispatchEvent(new CustomEvent("lc-lookaround-blocked")); return; }   // v2.74.0 (D): Look around is read-only
     /* v2.30.1: after an accepted Delete/Remove/Stop confirmation, offer Undo (restores the records as they were) */
     const armed = takePending(), prev = data; noteSave();
     setData(nd); await sSet("dashboard:data", JSON.stringify(nd));

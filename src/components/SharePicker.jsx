@@ -67,7 +67,7 @@ export default function SharePicker(props) {
     var wit = function(e) { var d = e.detail || {}; setSource(d.source || "home"); setEatOpen(!!d.eat); setWho(null); setMsg(""); setFormOpen(""); setPicking(!!d.pick); setFiles(d.files || null); };   // v2.62.0: Home Snap opens this overlay
     window.addEventListener("lc-whatisthis", wit);
     return function() { window.removeEventListener("lc-shared", read); window.removeEventListener("lc-whatisthis", wit); };
-  }, [setFiles, setEatOpen, setSource, setWho, setPicking, setFormOpen]);
+  }, [setFiles, setEatOpen, setSource, setWho, setPicking, setFormOpen, setMsg]);
   if (!files && !picking) return null;
   var tidyUrl = function() { if (/[?&]share=1/.test(window.location.search)) window.history.replaceState(null, "", window.location.pathname); };
   var choose = async function(kind) {
