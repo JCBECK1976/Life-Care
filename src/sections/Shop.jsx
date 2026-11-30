@@ -1,3 +1,4 @@
+import NutriNum from "../components/NutriNum.jsx";
 import { companionProfileCtx } from "../lib/profileCtx.js";
 import { NO_FOOD_MSG, NO_FOOD_RULE, noFood } from "../lib/snap.js";
 import LoadingDots from "../components/LoadingDots.jsx";
@@ -41,7 +42,7 @@ export default function ShopSection({ ctx }) {
                         var txt = ""; if (result.content) { for (var ri = 0; ri < result.content.length; ri++) { if (result.content[ri].text) txt += result.content[ri].text; } }
                         var jsonStr = txt.replace(/```json|```/g, "").trim(); var jsonMatch = jsonStr.match(/\{[\s\S]*\}/); if (!jsonMatch) throw new Error("No JSON found"); var info = JSON.parse(jsonMatch[0]);
                         if (noFood(info)) { setFoodCheckerPreview({ noFood: true, name: info.name || "" }); setFoodCheckerLoading(false); return; }   // v2.14.1
-                        setFoodCheckerPreview(withRuleRating({ assumed: info.assumed || "", name: info.name || foodCheckerText.trim() || "Unknown", kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, addedSugar: info.addedSugar || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], suitability: info.suitability || "" }));
+                        setFoodCheckerPreview(withRuleRating({ assumed: info.assumed || "", name: info.name || foodCheckerText.trim() || "Unknown", kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, totalGrams: parseFloat(info.totalGrams) || null, addedSugar: info.addedSugar || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], suitability: info.suitability || "" }));
                       } catch(ce) { setFormMsg(window.aiErrorMsg(ce)); setTimeout(function(){setFormMsg("");},10000); }
     setFoodCheckerLoading(false);
   };
@@ -97,7 +98,7 @@ export default function ShopSection({ ctx }) {
                       var apiErr = handleApiError(result); if (apiErr) throw new Error(apiErr);
                       var txt = ""; if (result.content) { for (var ri = 0; ri < result.content.length; ri++) { if (result.content[ri].text) txt += result.content[ri].text; } }
                       var jsonStr = txt.replace(/```json|```/g, "").trim(); var jsonMatch = jsonStr.match(/\{[\s\S]*\}/); if (!jsonMatch) throw new Error("No JSON found"); var info = JSON.parse(jsonMatch[0]);
-                      setFoodCheckerPreview(withRuleRating({ assumed: info.assumed || "", name: info.name || foodCheckerText, kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, addedSugar: info.addedSugar || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], suitability: info.suitability || "" }));
+                      setFoodCheckerPreview(withRuleRating({ assumed: info.assumed || "", name: info.name || foodCheckerText, kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, totalGrams: parseFloat(info.totalGrams) || null, addedSugar: info.addedSugar || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], suitability: info.suitability || "" }));
                     } catch(ce) { setFormMsg(window.aiErrorMsg(ce)); setTimeout(function(){setFormMsg("");},10000); }
                     setFoodCheckerLoading(false);
                   }} disabled={foodCheckerLoading || !foodCheckerText.trim()} style={{ width: "100%", padding: "8px 12px", background: foodCheckerLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>{foodCheckerLoading ? <span>Checking <LoadingDots /></span> : "Check"}</button>
@@ -116,12 +117,12 @@ export default function ShopSection({ ctx }) {
                   {foodCheckerPreview.assumed && <div data-testid="checker-assumed" style={{ fontSize: 11, fontWeight: 600, color: "#0f172a", marginBottom: 4 }}>Assumed: {foodCheckerPreview.assumed} — {foodCheckerPreview.kcal} kcal</div>}
                   <div style={{ display: "flex", gap: 10, marginBottom: 6, fontSize: 11 }}>
                     <span><b>{foodCheckerPreview.kcal}</b> kcal</span>
-                    <span><b>{foodCheckerPreview.protein}g</b> prot</span>
-                    <span><b>{foodCheckerPreview.fat}g</b> fat</span>
-                    {foodCheckerPreview.satFat > 0 && <span><b>{foodCheckerPreview.satFat}g</b> s/fat</span>}
+                    <span><NutriNum k="protein" info={foodCheckerPreview}>{foodCheckerPreview.protein}g</NutriNum> prot</span>
+                    <span><NutriNum k="fat" info={foodCheckerPreview}>{foodCheckerPreview.fat}g</NutriNum> fat</span>
+                    {foodCheckerPreview.satFat > 0 && <span><NutriNum k="satFat" info={foodCheckerPreview}>{foodCheckerPreview.satFat}g</NutriNum> s/fat</span>}
                     {foodCheckerPreview.carbs > 0 && <span><b>{foodCheckerPreview.carbs}g</b> carbs</span>}
-                    {foodCheckerPreview.fibre > 0 && <span><b>{foodCheckerPreview.fibre}g</b> fib</span>}
-                    {foodCheckerPreview.salt > 0 && <span><b>{foodCheckerPreview.salt}g</b> salt</span>}
+                    {foodCheckerPreview.fibre > 0 && <span><NutriNum k="fibre" info={foodCheckerPreview}>{foodCheckerPreview.fibre}g</NutriNum> fib</span>}
+                    {foodCheckerPreview.salt > 0 && <span><NutriNum k="salt" info={foodCheckerPreview}>{foodCheckerPreview.salt}g</NutriNum> salt</span>}
                   </div>
                   <div style={{ display: "inline-block", padding: "2px 8px", borderRadius: 4, fontSize: 10, fontWeight: 600, marginBottom: 6, background: ratingBg(foodCheckerPreview.rating), color: ratingColor(foodCheckerPreview.rating), border: "1px solid " + (ratingBorder(foodCheckerPreview.rating)) }}>{ratingLabel(foodCheckerPreview.rating)}</div>
                   {foodCheckerPreview.suitability && <div style={{ fontSize: 11, color: "#475569", fontStyle: "italic", lineHeight: 1.4 }}>{foodCheckerPreview.suitability}</div>}
