@@ -3301,3 +3301,14 @@ Colour the number text only (WCAG AA contrast, plus aria/title "High/Medium/Low"
    - (b) If it is, build a "Restore" action on deletion entries in the Settings data log. It puts the exercise back with its history and makes no other change; if the exercise already exists, it refuses and says so. Test it on build with a copy of the data, including "restore twice is refused".
    - (c) Release to build only. JC presses Restore on his own account on beta, after a Beta backup, when you tell him it's ready. You never write to live data.
    - If the log entry is NOT complete, stop and report.
+
+### (Architect) 30 Nov 2026 19:05 — B1/B4 change: Home Snap opens the overlay FIRST (JC tested build)
+JC: the Take photo / Choose from photos choice on My Eating works well. But Home Snap currently goes straight to the phone's gallery.
+
+Change:
+- Home Snap opens the "What is this?" overlay straight away, showing ONLY the same Take photo / Choose from photos buttons used on My Eating (same component, same look).
+- Once the person has taken or picked the image, the overlay shows the snap-capable options (Add to today's eating · Food Checker · Help me with what to eat). The chosen form then opens inside the overlay as per B2.
+- Cancel at any step closes the overlay.
+- Share-in is unchanged: the image is already there, so it goes straight to the options (all of them, incl. Body measurements and Health).
+
+The picker already works in the Capacitor app, so no Camera plugin is needed (closes question 4 of 19:00). Add an e2e test covering both routes, take and pick, for Home Snap.
