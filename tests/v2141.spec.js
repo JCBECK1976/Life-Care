@@ -124,7 +124,7 @@ test("v2.14.1: no food in Food Checker, add-food photo and Help Me Eat — messa
   // Help Me with What to Eat
   const help = page.locator("div").filter({ hasText: /^🍽 Help Me with What to Eat/ }).last().locator("xpath=..");
   await page.getByRole("button", { name: /^dinner$/i }).last().click();
-  await page.getByPlaceholder("e.g. M&S services, hotel buffet, Pizza Express...").locator("xpath=following-sibling::label//input").setInputFiles(PNG);
+  await page.getByPlaceholder("e.g. M&S services, hotel buffet, Pizza Express...").locator("xpath=following-sibling::label//input[@capture]").setInputFiles(PNG);
   box = page.getByTestId("help-eat-no-food");
   await expect(box.getByRole("alert")).toHaveText(NO_FOOD);
   await expect(box.getByRole("button")).toHaveText(["Confirm", "Re-check", "Cancel"]);

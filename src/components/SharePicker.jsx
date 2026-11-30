@@ -6,7 +6,7 @@ import { planAllows } from "../lib/myPlan.js";
 import { eatCategoryFor } from "../lib/eatShare.js";
 import SnapEatForm from "./SnapEatForm.jsx";
 import PhotoPick from "./PhotoPick.jsx";
-import { FoodCheckForm, HealthForm } from "./BoxForms.jsx";
+import { FoodCheckForm, HealthForm, HelpEatForm } from "./BoxForms.jsx";
 
 // v2.11.0 F8 "Share to Lifecare Companion" (Android). The service worker keeps images shared from another app in
 // Cache Storage ("lc-share"). This picker appears once the user is signed in (so nothing is lost while signing in),
@@ -45,6 +45,7 @@ var KINDS = [
   /* v2.62.0 (30 Nov B1): ONE list for share-in and Home Snap; Home Snap shows only the options with a Snap feature (snapCapable).
      "Add to today's eating" (snapCapable) is drawn separately below because its form opens inside this overlay. */
   { k: "food", label: "🍽 Food Checker", hint: "checked here, then add it to a list", snapCapable: true, inBox: true },
+  { k: "help", label: "🍽 Help me with what to eat", hint: "a menu, buffet or shelf — your Companion picks the best option", snapCapable: true, inBox: true },   // v2.72.0
   { k: "health", label: "❤️ Health", hint: "medications or a blood test result — read here, you confirm", snapCapable: false, inBox: true },   // v2.70.0 (B3)
   { k: "body", label: "📏 Body measurements", hint: "a screenshot from your scales or measurement app", snapCapable: false },
   { k: "progress", label: "📸 Progress photo", hint: "body balance check (analysed, never stored)", bodyPhotos: true, snapCapable: false },   // v2.37.2: hidden with Body Balance
@@ -102,6 +103,8 @@ export default function SharePicker(props) {
       {KINDS.filter(function(o) { return (!o.bodyPhotos || bodyPhotosOn()) && (source !== "home" || o.snapCapable); }).map(function(o) {
         var close = function() { setFormOpen(""); setFiles(null); tidyUrl(); };
         var done = async function(t) { if (source === "share") await clearShared(); close(); if (props.say) props.say("✓ " + t); };
+        if (o.inBox && formOpen === o.k && o.k === "help") return <HelpEatForm key={o.k} file={files[0]} who={who} person={props.data && props.data[who]} addSnapToToday={props.addSnapToToday} onCancel={close}
+          onEat={async function(d) { if (source === "share") await clearShared(); close(); if (props.goEat) props.goEat(d.who, d.slot, d.id); }} />;
         if (o.inBox && formOpen === o.k) return o.k === "food"
           ? <FoodCheckForm key={o.k} file={files[0]} who={who} person={props.data && props.data[who]} addToList={props.addToList} addToShopping={props.addToShopping} onCancel={close} onDone={done} />
           : <HealthForm key={o.k} file={files[0]} who={who} data={props.data} saveData={props.saveData} customBloodTests={props.customBloodTests} onCancel={close} onDone={done} />;

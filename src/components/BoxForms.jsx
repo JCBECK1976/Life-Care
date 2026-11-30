@@ -1,5 +1,6 @@
 import React from "react";
 import { runFoodCheck } from "../lib/foodCheck.js";
+import { runHelpEat } from "../lib/helpEat.js";
 import { barcodeSupported, readBarcode, lookupBarcode } from "../lib/barcode.js";
 import { extractMeds, extractBloods } from "../lib/healthExtract.js";
 import { BLOOD_TESTS } from "../constants/health.js";
@@ -124,5 +125,46 @@ export function HealthForm(props) {
       <button type="button" onClick={props.onCancel} style={muted}>Cancel</button>
     </div>)}
     {kind && !busy && !meds && !bl && <button type="button" onClick={props.onCancel} style={Object.assign({}, muted, { width: "100%" })}>Cancel</button>}
+  </div>);
+}
+
+/* v2.72.0 (30 Nov 19:05): "Help me with what to eat" inside the box — the SAME request as My Eating's Help Me
+   (lib/helpEat.js): what are you looking for + where → the best option with values (C1 colours, Add. ?) → Add it to
+   today's eating (a new row, then My Eating today with the row highlighted) or Close. */
+var HELP_CATS = [["breakfast", "b"], ["lunch", "l"], ["dinner", "d"], ["snack", "o"], ["dessert", "ds"], ["drink", "dr"]];
+export function HelpEatForm(props) {
+  var _r = React.useState(null), res = _r[0], setRes = _r[1];
+  var _b = React.useState(false), busy = _b[0], setBusy = _b[1];
+  var _e = React.useState(""), err = _e[0], setErr = _e[1];
+  var _w = React.useState(""), where = _w[0], setWhere = _w[1];
+  var _c = React.useState(props.defaultCat || "lunch"), cat = _c[0], setCat = _c[1];
+  var ask = async function() { setBusy(true); setErr(""); try { setRes(await runHelpEat(props.file, cat, where, props.who === "jc", props.person)); } catch (e) { setErr(errMsg(e)); } setBusy(false); };
+  var slot = (HELP_CATS.find(function(x) { return x[0] === cat; }) || ["", "o"])[1];
+  return (<div data-testid="wit-help-form" style={box}>
+    {busy && <Busy t="Your Companion is looking at the options…" />}<Err t={err} />
+    {!res ? (<div>
+      <label htmlFor="wit-help-cat" style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 4 }}>I'm looking for</label>
+      <select id="wit-help-cat" value={cat} onChange={function(e) { setCat(e.target.value); }} style={Object.assign({}, input, { marginBottom: 6, fontSize: 14 })}>
+        {HELP_CATS.map(function(c) { return <option key={c[0]} value={c[0]}>{c[0].charAt(0).toUpperCase() + c[0].slice(1)}</option>; })}
+      </select>
+      <input aria-label="Where are you" value={where} onChange={function(e) { setWhere(e.target.value); }} placeholder="Optional: where, e.g. M&S services, hotel buffet" style={Object.assign({}, input, { marginBottom: 8 })} />
+      <div style={{ display: "flex", gap: 6 }}><button type="button" data-testid="wit-help-ask" disabled={busy} onClick={ask} style={primary}>Help me choose</button><button type="button" onClick={props.onCancel} style={muted}>Cancel</button></div>
+    </div>) : res.noFood ? (<div>
+      <div role="alert" style={{ fontSize: 12, fontWeight: 600, color: "#92400e", marginBottom: 6 }}>No food or menu found in this photo — try another photo.</div>
+      <div style={{ display: "flex", gap: 6 }}><button type="button" onClick={function() { setRes(null); }} style={primary}>Try again</button><button type="button" onClick={props.onCancel} style={muted}>Cancel</button></div>
+    </div>) : (<div data-testid="wit-help-result">
+      <b style={{ display: "block", fontSize: 13, color: "#0f172a", marginBottom: 4 }}>🍽 {res.name}</b>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", fontSize: 12, marginBottom: 6 }}>
+        <span><b>{res.kcal}</b> kcal</span><span><NutriNum k="protein" info={res}>{res.protein}g</NutriNum> prot</span>
+        <span><NutriNum k="satFat" info={res} drink={cat === "drink"}>{res.satFat}g</NutriNum> s/fat</span><span><NutriNum k="addedSugar" info={res} drink={cat === "drink"}>{res.addedSugar}g</NutriNum> sugar</span>
+        <Additives tags={res.additives_tags} fontSize={12} />
+      </div>
+      {res.recommendation && <div style={{ fontSize: 12, color: "#334155", lineHeight: 1.4, marginBottom: 4 }}>{res.recommendation}</div>}
+      {res.alternatives && <div style={{ fontSize: 11, color: "#475569", fontStyle: "italic", marginBottom: 6 }}>Also consider: {res.alternatives}</div>}
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        <button type="button" data-testid="wit-help-add" onClick={async function() { setBusy(true); try { var done = await props.addSnapToToday(props.who, slot, res, ""); props.onEat(done, slot); } catch (e) { setErr("Couldn't add it: " + String(e.message || e).slice(0, 80)); setBusy(false); } }} style={primary}>+ Add to today's {cat}</button>
+        <button type="button" onClick={props.onCancel} style={muted}>Close</button>
+      </div>
+    </div>)}
   </div>);
 }

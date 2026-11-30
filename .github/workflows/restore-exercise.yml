@@ -11,10 +11,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "list-dates, dry-run or apply"
+        description: "Pick one: list-dates, dry-run or apply"
         type: choice
-        options: [list-dates, dry-run, apply]
-        default: list-dates
+        required: true
+        options: ["(pick one)", list-dates, dry-run, apply]
+        default: "(pick one)"
       backup_date:
         description: "Backup date, e.g. 2026-11-27 (the last one BEFORE the deletion)"
         required: false
@@ -49,6 +50,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+
+      - name: A mode must be picked
+        if: inputs.mode == '(pick one)'
+        run: |
+          echo "Pick a mode (list-dates, dry-run or apply) and run again. Nothing was read or written."; exit 1
 
       - name: Check the secrets are set
         run: |

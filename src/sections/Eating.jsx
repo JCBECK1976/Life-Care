@@ -1,4 +1,6 @@
 import Additives from "../components/Additives.jsx";
+import { helpEatPrompt } from "../lib/helpEat.js";
+import { barcodeSupported, readBarcode, lookupBarcode } from "../lib/barcode.js";
 import NutriNum from "../components/NutriNum.jsx";
 import PhotoPick from "../components/PhotoPick.jsx";
 import { WeekSummary, DaySummary } from "../components/EatSummary.jsx";
@@ -486,10 +488,8 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                           var _img = await readImageForAI(file);   /* v2.14.0: shrunk before sending */
                           var base64 = _img.data; var mediaType = _img.mediaType;
                           var isJC2 = activeTab === "jc";
-                          var personCtx = isJC2 ? "JC, male 49, " + kcalTargetText(data && data[activeTab]) + ", 110-130g protein, under 20g sat fat, under 25g added sugar, 30-35g fibre. Thyroid issues (TSH 14.2), statin 20mg, HbA1c 43." : "Becks, female 48, " + kcalTargetText(data && data[activeTab]) + ", 90-110g protein, under 20g sat fat (critical — LDL 7.2, Total Cholesterol 9.6, suspected FH), under 25g added sugar, 25-30g fibre. Perimenopausal, citalopram, atorvastatin.";
-                          var locationHint = helpEatText.trim() ? " The user is at or considering: " + helpEatText.trim() + "." : "";
                           var catLabel = helpEatCat;
-                          var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "snap", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 800, messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: mediaType, data: base64 } }, { type: "text", text: "This person needs help choosing a " + catLabel + " option." + locationHint + " Person profile: " + personCtx + " Analyse the image (menu, buffet, shelf, food options). FIRST decide whether the photo shows any food, drink, menu or food options at all. If it does NOT (for example a person, a room, a blank, dark or blurred photo), set \"isFood\": false, every value 0, and say briefly what you see in \"name\"; otherwise set \"isFood\": true. Recommend the BEST suitable option and explain why. Include portion advice if relevant (e.g. 'have half portion', 'skip the side'). Return ONLY JSON: {\"isFood\":true/false,\"name\":\"recommended food/meal name\",\"kcal\":estimated_calories,\"protein\":grams,\"fat\":total_fat_grams,\"satFat\":saturated_fat_grams,\"addedSugar\":added_sugar_grams_only_not_natural_sugars,\"carbs\":carbs_grams,\"fibre\":fibre_grams,\"salt\":salt_grams,\"rating\":\"GREAT or AMBER or RED\",\"recommendation\":\"2-3 sentences explaining why this is the best choice and any portion/modification advice\",\"alternatives\":\"1 sentence naming one alternative if available\"}" }] }] }) });
+                          var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "snap", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 800, messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: mediaType, data: base64 } }, { type: "text", text: helpEatPrompt(catLabel, helpEatText, isJC2, data && data[activeTab]) }] }] }) });
                           var result = await resp.json();
                           var apiErr = handleApiError(result); if (apiErr) throw new Error(apiErr);
                           var txt = ""; if (result.content) { for (var ri = 0; ri < result.content.length; ri++) { if (result.content[ri].text) txt += result.content[ri].text; } }
@@ -2295,6 +2295,18 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                         e.target.value = "";
                       }} style={{ display: "none" }} />
                     </label>
+                    {/* v2.72.0 (30 Nov B4/B7 on Help Me): a photo taken earlier, or a product's barcode */}
+                    <label data-testid="help-choose" aria-label="Choose from photos" title="Choose from photos" style={{ padding: "6px 8px", background: "#fff", border: "1px solid #bae6fd", borderRadius: 6, fontSize: 14, cursor: helpEatLoading ? "wait" : "pointer", display: "flex", alignItems: "center" }}>
+                      🖼<input type="file" accept="image/*" onChange={async function(e) { var f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) await window._lcHelpEatPhoto(f); }} style={{ display: "none" }} />
+                    </label>
+                    {barcodeSupported() && <label data-testid="help-barcode" aria-label="Scan a barcode" title="Scan a barcode" style={{ padding: "6px 8px", background: "#fff", border: "1px solid #bae6fd", borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center" }}>
+                      ▦<input type="file" accept="image/*" capture="environment" onChange={async function(e) { var f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+                        setHelpEatLoading(true);
+                        try { var code = await readBarcode(f); var hit = code ? await lookupBarcode(code) : null;
+                          if (hit) setHelpEatResult(Object.assign({}, hit, { category: helpEatCat, recommendation: "" })); else { setFormMsg(code ? "Barcode " + code + " isn't in Open Food Facts — checking the photo instead" : "No barcode found — checking the photo instead"); setTimeout(function() { setFormMsg(""); }, 6000); setHelpEatLoading(false); await window._lcHelpEatPhoto(f); return; }
+                        } catch (be) { setFormMsg("Product lookup isn't available right now"); setTimeout(function() { setFormMsg(""); }, 6000); }
+                        setHelpEatLoading(false); }} style={{ display: "none" }} />
+                    </label>}
                   </div>
                   <button onClick={async function() {
                       if (!helpEatText.trim()) return;
@@ -2326,12 +2338,13 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                   <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>🍽 {helpEatResult.name}</div>
                   <div style={{ display: "flex", gap: 10, marginBottom: 6, fontSize: 11, flexWrap: "wrap" }}>
                     <span><b>{helpEatResult.kcal}</b> kcal</span>
-                    <span><b>{helpEatResult.protein}g</b> prot</span>
-                    <span><b>{helpEatResult.fat}g</b> fat</span>
-                    {helpEatResult.satFat > 0 && <span><b>{helpEatResult.satFat}g</b> s/fat</span>}
+                    <span><NutriNum k="protein" info={helpEatResult}>{helpEatResult.protein}g</NutriNum> prot</span>
+                    <span><NutriNum k="fat" info={helpEatResult} drink={helpEatCat === "drink"}>{helpEatResult.fat}g</NutriNum> fat</span>
+                    {helpEatResult.satFat > 0 && <span><NutriNum k="satFat" info={helpEatResult} drink={helpEatCat === "drink"}>{helpEatResult.satFat}g</NutriNum> s/fat</span>}
                     {helpEatResult.carbs > 0 && <span><b>{helpEatResult.carbs}g</b> carbs</span>}
-                    {helpEatResult.fibre > 0 && <span><b>{helpEatResult.fibre}g</b> fib</span>}
-                    {helpEatResult.salt > 0 && <span><b>{helpEatResult.salt}g</b> salt</span>}
+                    {helpEatResult.fibre > 0 && <span><NutriNum k="fibre" info={helpEatResult}>{helpEatResult.fibre}g</NutriNum> fib</span>}
+                    {helpEatResult.salt > 0 && <span><NutriNum k="salt" info={helpEatResult} drink={helpEatCat === "drink"}>{helpEatResult.salt}g</NutriNum> salt</span>}
+                    <span data-testid="help-additives"><Additives tags={helpEatResult.additives_tags} fontSize={11} /></span>{/* v2.72.0 (C1/C2) */}
                   </div>
                   <div style={{ display: "inline-block", padding: "2px 8px", borderRadius: 4, fontSize: 10, fontWeight: 600, marginBottom: 6, background: ratingBg(helpEatResult.rating), color: ratingColor(helpEatResult.rating), border: "1px solid " + (ratingBorder(helpEatResult.rating)) }}>{ratingLabel(helpEatResult.rating)}</div>
                   {helpEatResult.recommendation && <div style={{ fontSize: 11, color: "#475569", lineHeight: 1.4, marginBottom: 4 }}>{helpEatResult.recommendation}</div>}
