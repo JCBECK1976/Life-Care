@@ -28,7 +28,7 @@ import { GatePrompt } from "../components/PlanGate.jsx";
 import { askItem, askItemsBatch, recheckBatch, recheckFlag, CLARIFY_SYSTEM, clarifyMealChange, mealChangeRequest } from "../lib/clarify.js";
 import { applyDefaultsTo, generatorSummary, mergeGenerated, selectionName } from "../lib/meals.js";
 import { fuzzyFind } from "../lib/foodSearch.js";
-import { NO_FOOD_MSG, NO_FOOD_RULE, compareLine, gramsLine, noFood, requestBody } from "../lib/snap.js";
+import { NO_FOOD_MSG, NO_FOOD_RULE, compareLine, gramsLine, noFood, requestBody, scaleSnap } from "../lib/snap.js";
 import { PHASE_LABEL } from "../lib/eatPhase.js";
 import { dateOf, foodKey, loadWeekDoc, makeChild, occurrences, ragNote, reconcile, saveWeekDoc, viewFromDoc } from "../lib/children.js";
 
@@ -89,6 +89,7 @@ export default function EatingSection({ ctx }) {
   const [bulkHelp, setBulkHelp] = React.useState([]);   // [{ line, question }] bulk lines that need the person
   const [slotOpen, setSlotOpen] = React.useState(null);  // v2.8.0 F5: meal selection open { day, slot, editing, draft, msg }
   const [snapPre, setSnapPre] = React.useState("");
+  const [snapQty, setSnapQty] = React.useState("1");   // v2.61.0 (B5): Portions on the Snap result (default 1; never set from the photo count)
   const [portionFirst, setPortionFirst] = React.useState(null); // D15: the first check, for the deep-dive comparison     // v2.6.5 Snap: slot whose description bar is open (before the photo)     // v2.6.5: "rerate" | "recheck" while running
  try {
           var allBfast = [].concat(BREAKFASTS, customBreakfasts, DEFAULT_BREAKFASTS);
@@ -322,7 +323,7 @@ export default function EatingSection({ ctx }) {
               var jm = jsonStr.match(/{[\s\S]*}/);
               if (!jm) throw new Error("No JSON");
               var info = JSON.parse(jm[0]);
-              if (deep) info._deep = true; else setPortionFirst(info);
+              if (deep) info._deep = true; else { setPortionFirst(info); setSnapQty("1"); }
               setPortionResult(info);
             } catch(ce) { setFormMsg(window.aiErrorMsg(ce)); setTimeout(function(){setFormMsg("");},10000); setPortionSlot(""); }
             setPortionLoading(false);
@@ -333,7 +334,7 @@ export default function EatingSection({ ctx }) {
              "Save … to your … list?", and only when the food is not already in the list. */
           var confirmPortion = async function() {
             if (!portionResult || !portionSlot || noFood(portionResult)) return;   // v2.14.1: nothing is saved when there's no food
-            var pr = portionResult; var slot = portionSlot; var day = eatDay; var cat = slotCategory(slot);
+            var pr = scaleSnap(portionResult, snapQty); var slot = portionSlot; var day = eatDay; var cat = slotCategory(slot);   /* v2.61.0 (B5): per-portion × Portions */
             var vals = { kcal: pr.kcal || 0, protein: pr.protein || 0, fat: pr.fat || 0, satFat: pr.satFat || 0, addedSugar: pr.addedSugar || 0, carbs: pr.carbs || 0, fibre: pr.fibre || 0, salt: pr.salt || 0 };
             var portion = { source: "photo", values: vals, assumed: gramsLine(pr) || pr.assumed || "", grams: parseFloat(pr.totalGrams) || null, check: pr._deep ? "deep dive" : "first check" };
             var cur = childAt(day, slot);
@@ -855,6 +856,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                     <div style={{ color: "#475569" }}>Protein</div><div style={{ textAlign: "center" }}>{portionPlanned.protein}g</div><div style={{ textAlign: "center", fontWeight: 600 }}>{portionResult.protein}g</div>
                     <div style={{ color: "#475569" }}>Sat fat</div><div style={{ textAlign: "center" }}>{portionPlanned.satFat}g</div><div style={{ textAlign: "center", color: portionResult.satFat > portionPlanned.satFat * 1.1 ? "#b91c1c" : "#0c4a6e", fontWeight: 600 }}>{portionResult.satFat}g</div>
                   </div>) : (<div data-testid="snap-values" style={{ display: "flex", gap: 8, flexWrap: "wrap", fontSize: 10, marginBottom: 6 }}><span><b>{portionResult.kcal}</b> kcal</span><span><b>{portionResult.protein || 0}g</b> prot</span><span><b>{portionResult.satFat || 0}g</b> s/fat</span><span><b>{portionResult.addedSugar || 0}g</b> added sugar</span></div>)}
+                  {!noFood(portionResult) && (<div data-testid="snap-portions" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, fontSize: 12, marginBottom: 6 }}><label htmlFor="snap-qty" style={{ fontWeight: 700, color: "#334155" }}>Portions</label><input id="snap-qty" data-testid="snap-qty" type="number" inputMode="decimal" min="0.25" step="0.25" value={snapQty} onChange={function(e) { setSnapQty(e.target.value); }} style={{ width: 70, padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 16 }} />{portionResult.countSeen > 1 && <span data-testid="snap-count-seen" style={{ color: "#475569" }}>{portionResult.countSeen} seen in photo</span>}<span data-testid="snap-qty-total" style={{ marginLeft: "auto", fontWeight: 700, color: "#0f172a" }}>= {Math.round((parseFloat(portionResult.kcal) || 0) * (parseFloat(snapQty) || 1))} kcal</span></div>)}
                   {!noFood(portionResult) && portionResult.portionNote && <div style={{ fontSize: 10, color: "#6b21a8", fontStyle: "italic", marginBottom: 6 }}>{portionResult.portionNote}</div>}
                   {!noFood(portionResult) && (function() { var rr = rateByPortion(portionResult, personalLimits(data && data[activeTab]));   /* v2.18.2: a selection → this person's limits */ return <div data-testid="snap-rating" style={{ fontSize: 10, fontWeight: 700, marginBottom: 4, color: ratingColor(rr.rating) }}>{ratingLabel(rr.rating + " · " + rr.freqLabel)}</div>; })()}
                   {!noFood(portionResult) && portionResult._deep && portionFirst && <div data-testid="deep-compare" style={{ fontSize: 10, color: "#475569", marginBottom: 4 }}>{compareLine(portionFirst, portionResult)}</div>}

@@ -1,6 +1,6 @@
 import React from "react";
 import { analyzeSnap } from "../lib/snapCheck.js";
-import { NO_FOOD_MSG, gramsLine, noFood } from "../lib/snap.js";
+import { NO_FOOD_MSG, gramsLine, noFood, scaleSnap } from "../lib/snap.js";
 import { planAllows } from "../lib/myPlan.js";
 import { GatePrompt } from "./PlanGate.jsx";
 import PersonTabs from "./PersonTabs.jsx";
@@ -34,6 +34,7 @@ export default function HomeSnap(props) {
   var _w = React.useState(null), whoSel = _w[0], setWho = _w[1];
   var _t = React.useState(null), toast = _t[0], setToast = _t[1];
   var _g = React.useState(false), gate = _g[0], setGate = _g[1];
+  var _q = React.useState("1"), qty = _q[0], setQty = _q[1];   // v2.61.0 (B5): Portions
   var fileRef = React.useRef(null), panelRef = React.useRef(null), tileRef = React.useRef(null);
   var people = props.people || [], who = whoSel || props.activeKey;
   React.useEffect(function() { if (open && panelRef.current) panelRef.current.focus(); }, [open]);
@@ -47,7 +48,7 @@ export default function HomeSnap(props) {
   };
   var check = async function(file, deep) {
     setBusy(true); setErr("");
-    try { setRes(await analyzeSnap(file, desc, deep)); }
+    try { setRes(await analyzeSnap(file, desc, deep)); if (!deep) setQty("1"); }
     catch (e) { setErr(window.aiErrorMsg ? window.aiErrorMsg(e) : "Your Companion couldn't check the photo just now."); }
     setBusy(false);
   };
@@ -56,7 +57,7 @@ export default function HomeSnap(props) {
     if (!res || noFood(res)) return;
     setBusy(true);
     try {
-      var done = await props.addSnapToToday(who, cat, res, desc);
+      var done = await props.addSnapToToday(who, cat, scaleSnap(res, qty), desc);
       setOpen(false); reset();
       setToast({ text: "Added to today's " + TODAYS[cat] + (people.length > 1 ? " for " + (people.find(function(p) { return p.key === who; }) || { name: who }).name : ""), undo: done.undo });
       if (tileRef.current) tileRef.current.focus();
@@ -93,6 +94,7 @@ export default function HomeSnap(props) {
       {res && !busy && (<div data-testid="home-snap-result">
         {noFood(res) ? <div role="alert" data-testid="home-snap-no-food" style={{ fontSize: 12, fontWeight: 600, color: "#92400e", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 6, padding: 8, marginBottom: 6 }}>{NO_FOOD_MSG}</div>
           : <div data-testid="home-snap-values" style={{ display: "flex", gap: 8, flexWrap: "wrap", fontSize: 12, marginBottom: 6 }}><span><b>{res.kcal}</b> kcal</span><span><b>{res.protein || 0}g</b> prot</span><span><b>{res.satFat || 0}g</b> s/fat</span><span><b>{res.addedSugar || 0}g</b> added sugar</span></div>}
+        {!noFood(res) && (<div data-testid="snap-portions" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, fontSize: 12, marginBottom: 6 }}><label htmlFor="home-snap-qty" style={{ fontWeight: 700, color: "#334155" }}>Portions</label><input id="home-snap-qty" data-testid="snap-qty" type="number" inputMode="decimal" min="0.25" step="0.25" value={qty} onChange={function(e) { setQty(e.target.value); }} style={{ width: 70, padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 16 }} />{res.countSeen > 1 && <span data-testid="snap-count-seen" style={{ color: "#475569" }}>{res.countSeen} seen in photo</span>}<span data-testid="snap-qty-total" style={{ marginLeft: "auto", fontWeight: 700, color: "#0f172a" }}>= {Math.round((parseFloat(res.kcal) || 0) * (parseFloat(qty) || 1))} kcal</span></div>)}
         {!noFood(res) && gramsLine(res) && <div style={{ fontSize: 11, color: "#0f172a", fontWeight: 600, marginBottom: 6 }}>Assumed: {gramsLine(res)} — {res.kcal} kcal</div>}
         <div data-testid="home-snap-recheck-hint" style={yellow}><div style={tipText}>{RETIP}</div>
           <input aria-label="Photo description" value={desc} onChange={function(e) { setDesc(e.target.value); }} placeholder="Optional: add detail, e.g. '28g bar', 'small bowl', 'half eaten'" style={detailInput} /></div>
