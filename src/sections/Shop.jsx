@@ -1,3 +1,4 @@
+import Additives from "../components/Additives.jsx";
 import NutriNum from "../components/NutriNum.jsx";
 import { companionProfileCtx } from "../lib/profileCtx.js";
 import { NO_FOOD_MSG, NO_FOOD_RULE, noFood } from "../lib/snap.js";
@@ -123,6 +124,7 @@ export default function ShopSection({ ctx }) {
                     {foodCheckerPreview.carbs > 0 && <span><b>{foodCheckerPreview.carbs}g</b> carbs</span>}
                     {foodCheckerPreview.fibre > 0 && <span><NutriNum k="fibre" info={foodCheckerPreview}>{foodCheckerPreview.fibre}g</NutriNum> fib</span>}
                     {foodCheckerPreview.salt > 0 && <span><NutriNum k="salt" info={foodCheckerPreview}>{foodCheckerPreview.salt}g</NutriNum> salt</span>}
+                    <Additives tags={foodCheckerPreview.additives_tags} fontSize={11} />
                   </div>
                   <div style={{ display: "inline-block", padding: "2px 8px", borderRadius: 4, fontSize: 10, fontWeight: 600, marginBottom: 6, background: ratingBg(foodCheckerPreview.rating), color: ratingColor(foodCheckerPreview.rating), border: "1px solid " + (ratingBorder(foodCheckerPreview.rating)) }}>{ratingLabel(foodCheckerPreview.rating)}</div>
                   {foodCheckerPreview.suitability && <div style={{ fontSize: 11, color: "#475569", fontStyle: "italic", lineHeight: 1.4 }}>{foodCheckerPreview.suitability}</div>}
