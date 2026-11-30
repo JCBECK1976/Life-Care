@@ -3219,3 +3219,38 @@ Visual freeze applies except where an item asks for a change. Release to build f
   - Sign up → the onboarding already built.
   - **"Look around"** → the whole app read-only: all feedback unhidden, progress charts populated, every write action disabled with "Sign up to use this".
 - Data: a **demo snapshot** shaped like JC's real use. ⏸ Architect to confirm it is a fictional demo persona built from the structure, NOT JC's real health data (privacy and promoter guardrail). It must be bundled static data with no database reads and no AI calls (no Energy cost).
+
+### (Architect) 30 Nov 2026 15:30 — DECISIONS for the 30 Nov combined batch (C and D unblocked; JC approved 30 Nov)
+**C1 Nutrient number colours (food items only).** UK FSA/DH front-of-pack thresholds, per 100g (food):
+- fat ≤3 G / >3–17.5 A / >17.5 R
+- sat fat ≤1.5 / >1.5–5 / >5
+- sugars ≤5 / >5–22.5 / >22.5
+- salt ≤0.3 / >0.3–1.5 / >1.5
+
+Drinks (per 100ml) use half the food fat/sat/sugar values, and salt ≤0.3 / >0.3–0.75 / >0.75.
+
+Portion rule: RED if a portion has >30% of the reference intake (fat >21g, sat fat >6g, sugars >27g, salt >1.8g), whatever the per-100g colour.
+
+Per-100g figures come from the label or OFF, or from the Snap estimated grams. kcal is not coloured.
+
+Colour the number text only (WCAG AA contrast, plus aria/title "High/Medium/Low"). The overall item dot/pill logic is unchanged. Put the thresholds in one table in code, with unit tests at the boundaries.
+
+**C1b Protein and fibre:** GREEN only when they meet the UK "high in" claim (protein ≥20% of energy; fibre ≥6g/100g or ≥3g/100kcal). Otherwise plain. Never amber or red.
+
+**C1c Day and week totals rows:** keep the current colouring against the person's own targets. FSA is not applied to totals.
+
+**C2 Additives:**
+- count plus names ("Add. 5", tap for E-numbers), neutral grey;
+- AMBER only for additives that Open Food Facts flags as high risk of overexposure (from EFSA evaluations). Coder: confirm the OFF field name and report it before building. Tap shows "Source: Open Food Facts / EFSA overexposure assessment";
+- no red; additives never change the item's overall dot;
+- "Add. ?" when unknown.
+
+**D Look around (signed out):**
+- **Data:** a STATIC snapshot of JC's own data (JC's choice: keep it real), taken once and bundled; not live, no database reads, no AI/Energy.
+  - Anonymise: display name "Alex" (no surname); remove date of birth, email and photo/avatar; rewrite free-text notes and Companion chat lines that name people, employers or places.
+  - **Exclude Becks and all household-shared data entirely.** Show a single person, no JC/Becks switch.
+  - Architect reviews the snapshot (counts and a scrubbed sample) before it ships.
+- **Header:** when signed out, a "Sign in / Sign up" button sits under the settings cog (where the environment pill is).
+  - Signed in on prod: show the signed-in first name in that spot instead of the pill.
+  - On beta/build: keep the BETA/BUILD pill visible (needed to tell the environments apart) and show the name next to it, or under it if space is short.
+- Every write action in Look around shows "Sign up to use this". All feedback is unhidden and the charts are populated.
