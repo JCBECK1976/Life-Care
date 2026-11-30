@@ -1,3 +1,4 @@
+import { deleteExercise } from "../lib/recentlyDeleted.js";
 import FloatingSave from "../components/FloatingSave.jsx";
 import { DEFAULT_EXERCISES, EXERCISE_DATABASE, EXERCISE_TYPES } from "../constants/exercise.js";
 import LoadingDots from "../components/LoadingDots.jsx";
@@ -102,7 +103,7 @@ export default function ExerciseSection({ ctx }) {
             var exName = data[activeTab].exercises[day][idx] ? data[activeTab].exercises[day][idx].name : "this exercise";
             if (!confirm("Remove " + exName + " from " + day + "?")) return;
             const nd = JSON.parse(JSON.stringify(data));
-            nd[activeTab].exercises[day].splice(idx, 1);
+            deleteExercise(nd[activeTab], day, idx);   /* v2.73.0 (A2-S): kept 30 days in Settings → Recently deleted */
             await saveData(nd); setFormMsg("✓ Removed"); setTimeout(() => setFormMsg(""), 3000);
             regenerateSessionGuides(activeTab, day, nd);
           };
@@ -557,7 +558,7 @@ export default function ExerciseSection({ ctx }) {
                           setAddExConfirm({name:ex.name,type:curType,sets:ex.sets||3,m1:curM1,m2:curM2,progression:ex.progressionNotes||"Double progression: build reps to target then increase weight.",notes:ex.notes||"",exerciseGuide:ex.exerciseGuide||"",prePostGuide:ex.prePostGuide||"",isCustom:false,_editMode:true,_editDay:day,_editIdx:i});
                           setAddExOpen(false);
                         }} style={{...btnEdit,flex:1}}>✎ Edit</button>
-                        <button onClick={async function(){if(confirm("Delete "+ex.name+"?\n\nThis removes this exercise and all its progress history (you can Undo straight after).")){var nd=JSON.parse(JSON.stringify(data));var exs=nd[activeTab].exercises[day];if(exs){exs.splice(i,1);await saveData(nd);setSelectedEx(null);setLogEx(null);}}}} style={{...btnDelete,flex:1}}>🗑 Delete</button>
+                        <button onClick={async function(){if(confirm("Delete "+ex.name+"?\n\nThis removes this exercise and its progress history. You can Undo straight after, or restore it from Settings → Recently deleted for 30 days.")){var nd=JSON.parse(JSON.stringify(data));var exs=nd[activeTab].exercises[day];if(exs){deleteExercise(nd[activeTab],day,i);await saveData(nd);setSelectedEx(null);setLogEx(null);}}}} style={{...btnDelete,flex:1}}>🗑 Delete</button>
                       </div>
                       <button onClick={async function(){
                         var stopping = !ex.stopped;

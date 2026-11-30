@@ -299,7 +299,8 @@ Tape measurements in cm (e.g. chest, waist, hips, arms, thighs).
 - **My Notes (carried to next session)** appear on the card next time. Every box for your own notes is called **My Notes** across the app, so you can tell it apart from the Companion's feedback.
 - **Logging for more than one person:** the person tabs inside the form let you log someone else's sets for the same exercise in the same sitting. When you press Save, the person shown must have Form and Range chosen. Anyone else you filled in is saved **only if** their Form and Range are chosen too. One line confirms it, e.g. "Saved for JC · Becks not saved (Form and Range not chosen)".
 - A line at the top says who set this session's numbers: **"[Your name] set this session's data since the last session"** (or **"Your Companion set…"**) when there is a target, or **"[Your name] to set this session's exercise data"** when there isn't (the form then holds last session's numbers). If you've already logged this week, the form opens that log with **✏️ Editing this week's log (week N)** in amber.
-- **Save** (or **Update** when editing a previous entry). **Edit Previous Entry** lets you correct a past week; **Cancel Edit — Log New Instead** returns to a new log.
+- **Save** (or **Update** when editing a previous entry).
+- **Deleted an exercise by mistake?** Tap **Undo** straight after. Or, for 30 days, go to **Settings → 🗑 Recently deleted** and tap **↩ Restore**: it comes back on the same day with all its history. After 30 days it's removed for good. If an exercise with the same name is already back on that day, Restore says so and changes nothing. **Edit Previous Entry** lets you correct a past week; **Cancel Edit — Log New Instead** returns to a new log.
 - **Why honesty matters:** the Companion bases its progression advice on what you log. Inflating reps leads to bad recommendations.
 
 ### Progress panel (👁 Progress)

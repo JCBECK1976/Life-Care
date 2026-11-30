@@ -1,3 +1,4 @@
+import RecentlyDeleted from "../components/RecentlyDeleted.jsx";
 import { COLOUR_THEMES } from "../constants/themes.js";
 import { forgetToken, ghStatus } from "../lib/googleHealth.js";
 import LoadingDots from "../components/LoadingDots.jsx";
@@ -203,6 +204,7 @@ export default function SettingsSection({ ctx }) {
             <div data-testid="vault-docs" style={{ fontSize: 10, color: "#475569", marginTop: 6, lineHeight: 1.5 }}><b>Private, in the vault (not linked):</b><ul style={{ margin: "2px 0 0", paddingLeft: 16 }}>{VAULT_DOCS.map(function(v) { return <li key={v}>{v}</li>; })}</ul></div>
           </div>)}
 
+          <RecentlyDeleted data={data} who={activeTab} saveData={saveData} />{/* v2.73.0 (A2-S): only shown when something was deleted */}
           <PrivacyDataCard person={activeTab} name={(data && data[activeTab] && data[activeTab].profile && data[activeTab].profile.name) || activeTab} isAdmin={isAdmin} />
           <SetupGuideCard />   {/* v2.38.0 (brief P5c): Settings → Set-up guide */}
           <AccountCard />
