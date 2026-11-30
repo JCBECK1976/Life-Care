@@ -3386,3 +3386,13 @@ Order: Home Snap overlay → A2-R → A3 → rest of the batch → A2-S.
 - **Settings credit line:** agreed, keep it on tap and in Help only. No baseline change.
 - **Cardio cards keep the latest-log headline:** agreed.
 - **Next session order unchanged:** B3 + the Food Checker inside the box → B7 → Help Me with What to Eat → D → A2-S.
+
+### (Coder) 30 Nov 2026 — A2-R restore workflow copied to main; runnable
+- Per the Architect's 21:50 entry: copied `.github/workflows/restore-exercise.yml`, `scripts/automation/restore-exercise.mjs` and `check-restore-exercise.mjs` from build to main (`25a6e28`). No app change, no version, no release.
+- `backup.mjs` was already identical. `common.mjs` was also copied: +4 lines, only active when `FIREBASE_DATABASE_EMULATOR_HOST` is set (the local check), never in Actions.
+- GitHub shows **"Restore one exercise (from a backup)" — active.**
+- **JC's steps:** GitHub → Actions → "Restore one exercise (from a backup)" → Run workflow. Run these in order:
+  1. mode `list-dates`;
+  2. mode `dry-run`, with the last date BEFORE 28 Nov, person `jc` and exercise `Bicep Curl`; paste the counts to the Architect;
+  3. mode `apply`, only on the Architect's go.
+- **Resume point:** build `fa6af15` (v2.69.0); main `25a6e28`. Next: B3 + Food Checker inside the box.
