@@ -69,6 +69,8 @@ export default function EatingSection({ ctx }) {
   useFavs();   // re-render when a favourite changes (the ♥ boxes and the picker)   // v2.20.0: { name, undo } — "Added: …" with Undo for ~5 s
   const [pickFlash, setPickFlash] = React.useState(null);   // the picked item's id, highlighted briefly
   React.useEffect(function() { if (!pickToast) return; var t = setTimeout(function() { setPickToast(null); }, 5000); return function() { clearTimeout(t); }; }, [pickToast]);
+  /* v2.62.0 (30 Nov B2): arriving from the "What is this?" overlay → highlight (and scroll to) the row just added, once this person's day is loaded */
+  React.useEffect(function() { var f = window._lcFlashRow; if (!f || f.who !== activeTab || mealLoading) return; window._lcFlashRow = null; setPickFlash(f.id); }, [activeTab, mealLoading]);
   React.useEffect(function() { if (!pickFlash) return; var s1 = setTimeout(function() { var el = document.querySelector('[data-testid="picker-trigger"][data-flash="true"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: "center" }); }, 250); var t = setTimeout(function() { setPickFlash(null); }, 4000); return function() { clearTimeout(s1); clearTimeout(t); }; }, [pickFlash]);
   const [portionDesc, setPortionDesc] = React.useState("");
   /* v2.6.3 bulk upload: own category (D4), batch progress/retry (D3), real cancel (D5), OK message (F4) */

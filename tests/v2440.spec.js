@@ -25,27 +25,26 @@ test("category by time of day; the six categories", () => {
   expect(EAT_CATEGORIES.map((c) => c[1])).toEqual(["Breakfast", "Lunch", "Dinner", "Snack", "Dessert", "Drink"]);
 });
 
-test("share → Add to today's eating → My Eating today, a new row in that category, the normal Snap result with the re-check hint", async ({ page }) => {
+test("share → Add to today's eating: the form opens INSIDE the overlay; Confirm → My Eating today, the new dessert row highlighted", async ({ page }) => {
   const { errors, aiCalls } = await openApp(page);
   await shareImage(page);
   await page.goto("./?share=1");
   const picker = page.getByTestId("share-picker");
   await expect(picker).toBeVisible({ timeout: 20000 });
+  for (const o of ["Add to today's eating", "Food Checker", "Body measurements"]) await expect(picker.getByRole("button", { name: new RegExp(o) })).toBeVisible();   // share-in: every option
   await picker.getByTestId("share-eat").click();
-  await expect(picker.locator("#share-eat-cat")).toHaveValue(eatCategoryFor(new Date()));
-  await picker.locator("#share-eat-cat").selectOption("ds");
+  const form = picker.getByTestId("wit-eat-form");
+  await expect(form.locator("#wit-eat-cat")).toHaveValue(eatCategoryFor(new Date()));
+  await form.locator("#wit-eat-cat").selectOption("ds");
   await page.setViewportSize({ width: 360, height: 800 });
   await picker.screenshot({ path: "test-results/v2440-shots/share-choice-360.png" });
-  await picker.getByRole("button", { name: "Add and check with Snap" }).click();
-  await expect(picker).toHaveCount(0);
-  await expect(page.getByTestId("snap-values")).toContainText("kcal");                       // the normal Snap result
+  await form.getByTestId("wit-eat-check").click();
+  await expect(form.getByTestId("wit-eat-values")).toContainText("kcal");
   expect(JSON.stringify(aiCalls)).toContain('"media_type":"image/png"');                     // the shared photo was sent
-  const hint = page.getByTestId("snap-recheck-hint");
-  await expect(hint).toContainText("Re-check – for improved accuracy, you may provide any known weight, calories or portion sizes to help your companion analysis");   // v2.56.2: the result shows only the Re-check tip
-  await expect(hint).toHaveCSS("border-top-color", "rgb(245, 158, 11)");
-  await hint.screenshot({ path: "test-results/v2440-shots/snap-recheck-hint-360.png" });
-  // the new row is today's first dessert row, and the shared copy is gone
-  const today = DAYS[new Date().getDay()];
+  await form.getByTestId("wit-eat-confirm").click();
+  await expect(picker).toHaveCount(0);
+  const row = page.locator('[data-testid="picker-trigger"][data-flash="true"]');
+  await expect(row).toBeVisible();                                                           // My Eating today, the new row highlighted
   expect(await page.evaluate(async () => (await (await caches.open("lc-share")).keys()).length)).toBe(0);
   expect(errors).toEqual([]);
 });

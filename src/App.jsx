@@ -798,7 +798,7 @@ function Dashboard() {
     doc.children[child.id] = child; doc.empty = (doc.empty || []).filter(function(k) { return k !== weekday + ":" + slot; });
     if (live) { setWeekChildren(doc); setMeals(viewFromDoc(doc)); }
     await saveWeekDoc(who, ws, doc);
-    return { who: who, slot: slot, name: child.snapshot.name, undo: async function() {
+    return { who: who, slot: slot, id: child.id, name: child.snapshot.name, undo: async function() {
       var d2 = who === activeTab && ymd(ws) === ymd(weekStart) ? JSON.parse(JSON.stringify(weekChildrenRef.current)) : await loadWeekDoc(who, ws, { write: false, lookup: await loadParentLookup() });
       delete (d2.children || {})[child.id];
       if (who === activeTab && ymd(ws) === ymd(weekStart)) { setWeekChildren(d2); setMeals(viewFromDoc(d2)); }
@@ -1954,7 +1954,12 @@ function Dashboard() {
 
       <div style={{ padding: 16 }}>
         {/* HOME */}
-        <SharePicker people={data ? peopleOf(data) : []} activeKey={activeTab} accentMid={accentMid} setPerson={function(k) { setActiveTab(k); loadUserSettings(k); }} go={function(kind) { if (kind === "body" || kind === "progress") setSection("body"); else if (kind === "food") setSection("shop"); else if (kind === "eat") setSection("meals"); }} />
+        <SharePicker people={data ? peopleOf(data) : []} activeKey={activeTab} accentMid={accentMid} setPerson={function(k) { setActiveTab(k); loadUserSettings(k); }} go={function(kind) { if (kind === "body" || kind === "progress") setSection("body"); else if (kind === "food") setSection("shop"); else if (kind === "eat") setSection("meals"); }}
+          addSnapToToday={addSnapToToday} goEat={function(who, slot, id) {   /* v2.62.0 (30 Nov B2): after Confirm → My Eating, today, scrolled to the new row (highlighted ~2 s) */
+            if (who !== activeTab) { setActiveTab(who); loadUserSettings(who); }
+            setWeekOff(Math.floor((new Date() - new Date(2026, 6, 19)) / (7*24*60*60*1000)));
+            setEatDay(["sunday","monday","tuesday","wednesday","thursday","friday","saturday"][new Date().getDay()]);
+            window._lcFlashRow = { who: who, slot: slot, id: id }; setSection("meals"); }} />
         {data && data[activeTab] && <SetupGuide who={activeTab} p={data[activeTab]} data={data} saveData={saveData} section={section} go={setSection} openGoal={openGoalSetup} goalOpen={goalSetupOpen} colour={userColour} setColour={setUserColour} onHold={function(h) { setGoalHold(function(q) { if (!!q[activeTab] === h) return q; var o = Object.assign({}, q); o[activeTab] = h; return o; }); }} />}   {/* v2.38.0 (brief P5c): set-up guide, checklist, tips */}
         {section === "overview" && (<ErrorBoundary name="Home"><HomeSection ctx={{ addSnapToToday, homePeople: data ? peopleOf(data) : [], weekChildren, openGoalSetup, accent, accentBorder, accentBtnBorder, accentBtnLight, accentLight, accentMid, activeTab, assessment, assessmentExpanded, btnMT, calcAge, checkCompanionEnergy, companionEnergy, customBreakfasts, customDesserts, customDrinks, customLunches, customMeals, customSnacks, dailyMood, data, energyLoading, feedbackHistory, feedbackLoading, feedbackResults, genPlanLoading, generateFeedback, generatedTargets, getCrossSectionCtx, homeFbExpanded, isJC, journalEntries, journalText, meals, onboardInputs, p, profileInputs, renderThread, saveData, setAssessment, setAssessmentExpanded, setDailyMood, setEatDay, setExerciseDay, setFormMsg, setGenPlanLoading, setGeneratedTargets, setHomeFbExpanded, setJournalEntries, setJournalText, setOnboardInputs, setProfileInputs, setSection, setSetupDirty, setSetupTab, setShowFbHistory, setShowFullJournal, setShowMyDay, setShowOnboarding, setShowProfile, setShowRecentJournal, setUserMood, setupDirty, setupTab, showFbHistory, showFullJournal, showMyDay, showOnboarding, showProfile, showRecentJournal, updateHomeFb, userMood }} /></ErrorBoundary>)}
 

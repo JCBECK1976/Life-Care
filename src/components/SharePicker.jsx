@@ -3,7 +3,8 @@ import PersonTabs from "./PersonTabs.jsx";
 import { bodyPhotosOn } from "../lib/platform.js";
 import { planAllows } from "../lib/myPlan.js";
 
-import { EAT_CATEGORIES, eatCategoryFor } from "../lib/eatShare.js";
+import { eatCategoryFor } from "../lib/eatShare.js";
+import SnapEatForm from "./SnapEatForm.jsx";
 
 // v2.11.0 F8 "Share to Lifecare Companion" (Android). The service worker keeps images shared from another app in
 // Cache Storage ("lc-share"). This picker appears once the user is signed in (so nothing is lost while signing in),
@@ -39,9 +40,11 @@ async function handTo(kind, files) {
 }
 
 var KINDS = [
-  { k: "body", label: "📏 Body measurements", hint: "a screenshot from your scales or measurement app" },
-  { k: "progress", label: "📸 Progress photo", hint: "body balance check (analysed, never stored)", bodyPhotos: true },   // v2.37.2: hidden with Body Balance
-  { k: "food", label: "🍽 Food", hint: "checked in the Food Checker" },
+  /* v2.62.0 (30 Nov B1): ONE list for share-in and Home Snap; Home Snap shows only the options with a Snap feature (snapCapable).
+     "Add to today's eating" (snapCapable) is drawn separately below because its form opens inside this overlay. */
+  { k: "food", label: "🍽 Food Checker", hint: "checked in the Food Checker", snapCapable: true },
+  { k: "body", label: "📏 Body measurements", hint: "a screenshot from your scales or measurement app", snapCapable: false },
+  { k: "progress", label: "📸 Progress photo", hint: "body balance check (analysed, never stored)", bodyPhotos: true, snapCapable: false },   // v2.37.2: hidden with Body Balance
 ];
 
 export default function SharePicker(props) {
@@ -50,12 +53,15 @@ export default function SharePicker(props) {
   // v2.16.4: whose upload is it? Defaults to the current person (same toggle style as the Log form).
   var _p = React.useState(null); var who = _p[0] || props.activeKey; var setWho = _p[1];
   var _e = React.useState(false); var eatOpen = _e[0]; var setEatOpen = _e[1];
+  var _s = React.useState("share"); var source = _s[0]; var setSource = _s[1];   // "share" (another app) | "home" (Home's Snap tile)
   var _c = React.useState(function() { return eatCategoryFor(new Date()); }); var eatCat = _c[0]; var setEatCat = _c[1];
   React.useEffect(function() {
     var read = function() { readSharedFiles().then(function(f) { if (f.length) setFiles(f); }).catch(function() {}); };
     read(); window.addEventListener("lc-shared", read);   // v2.44.0: Android hands an image over (lib/nativeShare.js)
-    return function() { window.removeEventListener("lc-shared", read); };
-  }, [setFiles]);
+    var wit = function(e) { var d = e.detail || {}; setSource(d.source || "home"); setEatOpen(!!d.eat); setWho(null); setFiles(d.files || null); };   // v2.62.0: Home Snap opens this overlay
+    window.addEventListener("lc-whatisthis", wit);
+    return function() { window.removeEventListener("lc-shared", read); window.removeEventListener("lc-whatisthis", wit); };
+  }, [setFiles, setEatOpen, setSource, setWho]);
   if (!files) return null;
   var tidyUrl = function() { if (/[?&]share=1/.test(window.location.search)) window.history.replaceState(null, "", window.location.pathname); };
   var choose = async function(kind) {
@@ -65,18 +71,11 @@ export default function SharePicker(props) {
     if (ok) { await clearShared(); setFiles(null); tidyUrl(); }
     else setMsg("Couldn't open that upload. The image is still kept on this phone; try again.");
   };
-  var addToEating = async function() {
-    var switched = !!(props.setPerson && who && who !== props.activeKey);
-    window._lcEatShare = { who: who, cat: eatCat, file: files[0], switched: switched };
-    if (switched) props.setPerson(who);
-    props.go("eat");
-    await clearShared(); setFiles(null); tidyUrl();
-  };
   var btn = { display: "block", width: "100%", textAlign: "left", padding: "10px 12px", marginBottom: 6, background: "#fff", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, fontWeight: 600, color: "#0f172a", cursor: "pointer" };
   return (<div role="dialog" aria-modal="true" aria-label="What is this?" data-testid="share-picker" style={{ position: "fixed", inset: 0, zIndex: 120, background: "rgba(15,23,42,0.5)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
     <div style={{ background: "#fff", width: "100%", maxWidth: 480, borderRadius: "16px 16px 0 0", padding: 16, boxSizing: "border-box" }}>
       <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>What is this?</div>
-      <div style={{ fontSize: 11, color: "#475569", marginBottom: 12 }}>{files.length === 1 ? "1 image" : files.length + " images"} shared with Lifecare Companion. It stays on this phone until you choose.</div>
+      <div style={{ fontSize: 11, color: "#475569", marginBottom: 12 }}>{source === "home" ? "Your photo — choose what it is. It's only looked at, never stored." : (files.length === 1 ? "1 image" : files.length + " images") + " shared with Lifecare Companion. It stays on this phone until you choose."}</div>
       {props.people && props.people.length > 1 && (<div style={{ marginBottom: 10 }}>
         <div style={{ fontSize: 11, fontWeight: 600, color: "#475569", marginBottom: 4 }}>For</div>
         <div style={{ display: "flex", background: props.accentMid || "#1e3a5f", borderRadius: 6, padding: 2 }}>
@@ -86,20 +85,17 @@ export default function SharePicker(props) {
             onSelect={function(k) { setWho(k); }} />
         </div>
       </div>)}
-      {KINDS.filter(function(o) { return !o.bodyPhotos || bodyPhotosOn(); }).map(function(o) { return <button key={o.k} onClick={function() { choose(o.k); }} style={btn}>{o.label}<div style={{ fontSize: 10, fontWeight: 400, color: "#475569" }}>{o.hint}</div></button>; })}
-      {planAllows("snap") && (!eatOpen ? <button data-testid="share-eat" onClick={function() { setEatOpen(true); }} style={btn}>🍴 Add to today's eating<div style={{ fontSize: 10, fontWeight: 400, color: "#475569" }}>a new row today, checked with Snap</div></button>
-        : <div data-testid="share-eat-form" style={Object.assign({}, btn, { cursor: "default" })}>
-          <label htmlFor="share-eat-cat" style={{ display: "block", fontSize: 11, fontWeight: 600, color: "#475569", marginBottom: 4 }}>Add to today's</label>
-          <select id="share-eat-cat" value={eatCat} onChange={function(e) { setEatCat(e.target.value); }} style={{ width: "100%", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, marginBottom: 8, background: "#fff" }}>
-            {EAT_CATEGORIES.map(function(o) { return <option key={o[0]} value={o[0]}>{o[1]}</option>; })}
-          </select>
-          <button onClick={addToEating} style={{ width: "100%", padding: 10, background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>Add and check with Snap</button>
-        </div>)}
+      {planAllows("snap") && (!eatOpen ? <button data-testid="share-eat" onClick={function() { setEatOpen(true); }} style={btn}>🍴 Add to today's eating<div style={{ fontSize: 10, fontWeight: 400, color: "#475569" }}>a new row today, checked by your Companion</div></button>
+        : <SnapEatForm file={files[0]} who={who} cat={eatCat} setCat={setEatCat} addSnapToToday={props.addSnapToToday}
+            onCancel={function() { setEatOpen(false); setFiles(null); tidyUrl(); }}
+            onDone={async function(done) { if (source === "share") await clearShared(); setEatOpen(false); setFiles(null); tidyUrl(); if (props.goEat) props.goEat(done.who, done.slot, done.id); }} />)}
+      {KINDS.filter(function(o) { return (!o.bodyPhotos || bodyPhotosOn()) && (source !== "home" || o.snapCapable); }).map(function(o) { return <button key={o.k} onClick={function() { choose(o.k); }} style={btn}>{o.label}<div style={{ fontSize: 10, fontWeight: 400, color: "#475569" }}>{o.hint}</div></button>; })}
       {msg && <div role="alert" style={{ fontSize: 11, color: "#991b1b", fontWeight: 600, margin: "4px 0 8px" }}>{msg}</div>}
+      {source === "home" ? <button type="button" data-testid="wit-cancel" onClick={function() { setEatOpen(false); setFiles(null); }} style={{ width: "100%", minHeight: 40, padding: 10, background: "#fff", border: "1px solid #2563eb", borderRadius: 8, fontSize: 13, fontWeight: 700, color: "#1e3a8a", cursor: "pointer", marginTop: 4 }}>✕ Close</button> :
       <div style={{ display: "flex", gap: 6, marginTop: 4 }}>
         <button onClick={function() { setFiles(null); tidyUrl(); }} style={{ flex: 1, padding: 10, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 8, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Later (keep it)</button>
         <button onClick={async function() { await clearShared(); setFiles(null); tidyUrl(); }} style={{ flex: 1, padding: 10, background: "#fff", border: "1px solid #fecaca", borderRadius: 8, fontSize: 12, fontWeight: 600, color: "#b91c1c", cursor: "pointer" }}>Discard</button>
-      </div>
+      </div>}
     </div>
   </div>);
 }
