@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.64.1** (`b1d01df`, 30 Nov batch in progress).
+- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.66.0** (`88a93db`, 30 Nov batch in progress).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -3341,3 +3341,18 @@ The in-app route is ruled out (Coder report noted). Note: "stop if incomplete" a
 **A2-S Soft delete (stops this recurring):** deleting an exercise (or any list item with history) moves it to a 30-day "Recently deleted" area in Settings → Data, with Restore. It's purged after 30 days. The 8-second Undo stays. Include e2e tests.
 
 Order: Home Snap overlay → A2-R → A3 → rest of the batch → A2-S.
+
+### (Coder) 30 Nov 2026 — 19:40 order: Home Snap overlay, A2-R, A3 (build only)
+- **v2.65.0 `38832fa` — Home Snap opens the "What is this?" box FIRST** with only 📷 Take photo / 🖼 Choose from photos (new shared `PhotoPick`, the same component and look as My Eating's Snap) and ✕ Close. Once a photo is taken or picked: the Snap options. Share-in unchanged. e2e `tests/v2650.spec.js` (take route, pick route, Close at step 1, same styles as My Eating).
+- **A2-R `fa90b17` — restore-one-exercise workflow** (`.github/workflows/restore-exercise.yml` + `scripts/automation/restore-exercise.mjs`). No app change, no version.
+  - `workflow_dispatch` only; modes `list-dates` (backup names only) · `dry-run` (counts only: fields, session logs, comments, first/last week, exists in live now?) · `apply` (fresh encrypted backup to `vault/life-care/backups/pre-restore/` first, then that one exercise; refused if it exists unless `allow_merge`, which adds only the missing session logs and keeps newer ones; missing week comments only). Nothing printed but counts; the decrypted file is shredded.
+  - **Data location (correction to the 19:40 entry):** JC/Becks are on the shared account, so the exercise lives in `data/dashboard:data` (one JSON string), not `users/{uid}/data`. The script changes that key in a transaction that adds only the one exercise.
+  - Tested on the local emulator with SYNTHETIC data (`check-restore-exercise.mjs`): delete → dry-run → apply = identical to the backup, every other record unchanged; restore twice REFUSED; merge. All 10 checks pass. Not run against build/live (Coder rule).
+  - **Needs JC/Architect:** it's on `build` only. GitHub runs a `workflow_dispatch` workflow only from the default branch, so it needs the normal build → beta → main release (or an Architect-approved copy of the 3 files to main) before JC can run it. Then: list-dates → dry-run with the last date before 28 Nov → paste counts to the Architect → apply only on the Architect's go.
+- **v2.66.0 `88a93db` — A3 Card vs Log.**
+  - No target → the card says **"Next session: to be set"** (no numbers). Log pre-fills last session, with **"JC to set this session's exercise data"**.
+  - Target → the card shows it. Log pre-fills it, with **"JC set this session's data since the last session"** (or "Your Companion set…").
+  - This week already logged → an amber **"✏️ Editing this week's log (week N)"**.
+  - e2e matrix `tests/v2660.spec.js`: set by you/Companion × weight/reps/both, no target, already logged × (none/both), mixed legacy (typed `_userOverride` target, app-worked "next increment", v2.20 `progressionValue`) with old string + new per-set entries. `exercise-log.spec.js` updated (the card no longer shows last week's range).
+- **Decisions (Coder):** (1) Cardio cards keep their latest-log headline (cardio rule from v2.49.0); only strength/reps cards follow "to be set". Architect to say if cardio should too. (2) Restore writes only through a transaction on `dashboard:data` (the shared account's single record), because the 19:40 "only that exercise's paths" isn't possible with that layout.
+- **Resume point:** build `88a93db` (v2.66.0); beta = main = v2.60.1. Next: B6 "Also update in your list?" (v2.67.0), then C1/C2, B3 + Food Checker in the box, B7, Help Me with What to Eat, D, A2-S.
