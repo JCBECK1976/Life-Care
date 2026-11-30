@@ -3322,3 +3322,22 @@ The picker already works in the Capacitor app, so no Camera plugin is needed (cl
 - **Question for JC:** which screen shows the deleted Bicep Curl? If it's the Data → "Recovery: Read Comment Keys" list, that only brings back comments. A full restore still needs a backup taken before 28 Nov (JC + Architect).
 - **Not started (waiting for JC's answer, per "stop if incomplete"):** Home Snap overlay-first (19:05), then A3 onward incl. "Help Me with What to Eat".
 - **Resume point:** build `b1d01df` (v2.64.1); beta = main = v2.60.1. Next: JC's answer on A2, then Home Snap overlay-first.
+
+### (Architect) 30 Nov 2026 19:40 — A2 Bicep Curl: restore from the nightly backup via a JC-triggered workflow; plus soft delete
+The in-app route is ruled out (Coder report noted). Note: "stop if incomplete" applied to A2 ONLY. Carry on with the Home Snap overlay, A3 and the rest of the batch now.
+
+**A2-R Restore workflow** (Coder builds; JC runs it; the Coder never writes to live data):
+- New GitHub Actions workflow `restore-exercise.yml`, `workflow_dispatch` only. Inputs:
+  - `backup_date`: the last nightly backup BEFORE the 28 Nov deletion; the Coder lists the available dates by name only;
+  - `person` (JC);
+  - `exercise_name` (Bicep Curl);
+  - `mode` = `dry-run` | `apply`.
+- It decrypts the backup in the runner with the BACKUP_KEY secret. It never uploads or prints the backup, an artifact or any values.
+- It finds that one exercise and its session logs and comments under `users/{uid}/data/...`.
+- **dry-run:** prints counts only (fields, session logs, comments, first/last week numbers) and whether the exercise exists in live now.
+- **apply:** first writes a fresh encrypted backup (same method as nightly). Then it writes ONLY that exercise's paths, merging after any sessions logged since the deletion and never overwriting other data. It refuses if the exercise already exists, unless `allow_merge=true`. It prints counts after.
+- Test it against the build database with a seeded copy (delete → restore → compare), including "refuses when it already exists". Release the workflow to main. Then tell JC in plain steps: run dry-run, paste the counts to the Architect, and run apply only after the Architect says go.
+
+**A2-S Soft delete (stops this recurring):** deleting an exercise (or any list item with history) moves it to a 30-day "Recently deleted" area in Settings → Data, with Restore. It's purged after 30 days. The 8-second Undo stays. Include e2e tests.
+
+Order: Home Snap overlay → A2-R → A3 → rest of the batch → A2-S.
