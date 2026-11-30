@@ -31,7 +31,7 @@ test("item 1: every photo feature sends a shrunk photo (request < 1 MB, long edg
   // 📷 Snap (My Eating)
   await tab(page, "My Eating");
   await closePicker(page); await page.getByTestId("picker-trigger").first().click(); await page.getByTestId("act-snap").click();   // v2.50.0: Snap is in the picker
-  await page.getByTestId("snap-pre").locator('input[type="file"]').setInputFiles(photo); await expectSent(1);
+  await page.getByTestId("snap-pre").locator('input[type="file"][capture]').setInputFiles(photo); await expectSent(1);
   await closePicker(page);   // v2.52.0: the Snap result is in the picker
   // Food Checker (My Shop)
   await tab(page, "My Shop"); await page.locator('input[data-share="food"]').setInputFiles(photo); await expectSent(2);

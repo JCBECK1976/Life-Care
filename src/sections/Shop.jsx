@@ -82,6 +82,10 @@ export default function ShopSection({ ctx }) {
                       e.target.value = "";
                     }} style={{ display: "none" }} />
                   </label>
+                  <label data-testid="food-choose" aria-label="Choose from photos" title="Choose from photos" style={{ padding: "6px 8px", background: "#fff", border: "1px solid #bae6fd", borderRadius: 6, fontSize: 14, cursor: "pointer", display: "flex", alignItems: "center" }}>
+                    🖼{/* v2.63.0 (30 Nov B4): a photo taken earlier */}
+                    <input type="file" accept="image/*" onChange={async function(e) { if (!e.target.files || !e.target.files[0]) return; await runFoodPhoto(e.target.files[0]); e.target.value = ""; }} style={{ display: "none" }} />
+                  </label>
                 </div>
                 <button onClick={async function() {
                     if (!foodCheckerText.trim()) return;
