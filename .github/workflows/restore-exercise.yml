@@ -15,7 +15,6 @@ on:
         type: choice
         required: true
         options: ["(pick one)", list-dates, dry-run, apply]
-        default: "(pick one)"
       backup_date:
         description: "Backup date, e.g. 2026-11-27 (the last one BEFORE the deletion)"
         required: false
