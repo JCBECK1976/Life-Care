@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.71.0** (`246c11f`, 30 Nov batch in progress).
+- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.74.0** (`a26d793`, 30 Nov batch + overnight).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -3436,3 +3436,48 @@ This is the @capgo/capacitor-social-login plugin. Our Google login call passes `
 Prefer (a). Say which you chose and why. Add a test or guard so a `scopes` option can't come back on Android without the MainActivity change.
 
 **Release path for the fix:** build → JC OK → beta → main as usual. Then JC runs `android-internal.yml` again. Until J21 (Play service account) is done, that means upload unticked plus a manual upload of the AAB in Play Console, with versionCode auto-incremented. Next after this: J21 service account so uploads are automatic.
+
+### (Coder) 1 Dec 2026 — Overnight run (JC 30 Nov): done, blocked, what to test (build only)
+**Done (all through the gate; build only; no beta/main source, no live data):**
+- **v2.72.0 `7c94859` — Help Me with What to Eat:**
+  - "🍽 Help me with what to eat" is an option in the "What is this?" box (Home Snap + share-in). It opens INSIDE the box with the same request as My Eating (new `src/lib/helpEat.js`). The result shows C1 colours + Add. ?, and "+ Add to today's …" adds it with the row highlighted.
+  - My Eating's Help Me gets 🖼 Choose from photos, ▦ barcode and C1/C2. Tests: `v2720`.
+- **v2.72.1 `e1331df` — P1 native Android Google sign-in.** Chose **option (a)**: the Google login passes NO custom `scopes`.
+  - The plugin (capgo 8.7.5, `GoogleProvider.java`) always adds email, profile and openid, which is everything Firebase needs (the ID token). Any `scopes` value on Android triggers exactly JC's error unless MainActivity is changed. Health Connect permissions are separate.
+  - Guard `tests/v2721.spec.js`: fails if `scopes` comes back on the Google call while MainActivity isn't `ModifiedMainActivityForSocialLoginPlugin`.
+  - Apple's `scopes` (iPhone only) unchanged.
+- **v2.73.0 `b338362` — A2-S "Recently deleted":**
+  - Deleting an exercise (🗑 Delete, or Remove in edit) keeps it 30 days in **Settings → 🗑 Recently deleted** with ↩ Restore (same day and place, with all its history).
+  - Restore is refused if that name is back on the day. Older than 30 days → purged.
+  - The deleted copy is stored in the person's own record (`p.recentlyDeleted`): one save, and it's in every backup/export. The card only shows when something is in it (visual baseline unchanged). Undo stays. Tests: `v2730`.
+  - Scope: exercises only. Food list items have no history to lose (day entries keep their own copies).
+- **v2.74.0 `a26d793` — D Look around (flag `useLookAround`: on for /build/ only):**
+  - Signed out → "👀 Look around first" → the whole app READ-ONLY on the bundled **SYNTHETIC** snapshot `src/data/lookAround.json` (one person "Alex", no Becks/household, no keys or account records).
+  - Every storage read comes from the snapshot. Every write (`sSet`, `saveData`) and every AI call stops with "🔒 Sign up to use this" in the bottom bar. The bar has Sign in / Sign up. The test proves no database writes and no AI calls.
+  - Made by `scripts/make-lookaround.mjs`. Its real mode writes ONLY outside the repo and refuses a path inside it. Tests: `v2740`.
+- **Restore workflow:** `mode` is required with no default (build + main `2e069f8`). "(pick one)" stays as the first entry because GitHub otherwise pre-selects the first real mode; running with it stops before anything is read.
+
+**D — for the Architect's review before any real snapshot ships** (made from the only real backup here, **3 Nov**, which is stale; file `/home/user/firebase-backup/lookaround-real.json`, outside the repo, never committed):
+- **Counts:** 55 keys · 1 person · 15 exercises · 213 session logs · 13 comments · 0 eat weeks (the 3 Nov backup predates the per-week eating records) · 154 KB.
+- **Scrubbing:** name → "Alex"; date of birth / email / photo removed; Becks and every household/account/consent/audit/API-key/memory key removed; known names in 167 free-text fields replaced. **156 distinct capitalised words remain in the free text.** Automatic scrubbing can't tell places or employers from food names, so the free text needs a human pass (or dropping) before release. That's why no real free text is quoted here (this repo is public).
+- **Scrubbed sample (structure only, values withheld):**
+  - Key groups: body, comment, companion, custom, daily, dashboard, eat, feedback, generated, health, help, journal, life, meal, mealplan, meas, session, shop, supermarket.
+  - Person fields: attachments, bloods, body, equipmentDesc, exercises, generatedTargets, healthLog, healthNotes, healthProfile, measurements, meds, medsHistory, onboarding, profile (age, bodyType, fibreType, height, idealWeight, name="Alex", notes, sex), profileAssessment, sessionGuides.
+  - An exercise: `{name, current, reps, status, settings{type, equipment, increments, description}, notes, _from, _userOverride, target, prog[]}`. A session log: `{wk, w, r, note}`.
+- **Decisions needed (Architect/JC):**
+  1. The source: a fresh backup (JC runs the backup, the Architect decrypts locally), not the 3 Nov one.
+  2. Should the demo include meds, bloods and health notes at all? Suggest dropping them; the demo can show exercise, eating and body.
+  3. The free-text policy: drop it, or a manual review.
+
+**Not done / blocked:**
+- D's header rule (the signed-in first name in place of the pill on prod; next to the pill on beta/build) is not built. It changes the frozen header on every screen, so it needs a visual-baseline approval first.
+- ML Kit barcode plugin (iPhone) not added (see the v2.71.0 entry).
+- Barcode buttons on Snap/Add New not added (Food Checker and Help Me have them).
+
+**JC — to test on /build/** (close the tab, reopen it, check the footer says v2.74.0):
+1. Home → Snap → choose a photo of a menu → "Help me with what to eat" → Help me choose → + Add to today's ….
+2. My Exercise → open an exercise → 🗑 Delete → Settings → 🗑 Recently deleted → ↩ Restore.
+3. Sign out → "👀 Look around first" → browse, try to save something (you'll see "Sign up to use this") → Sign in / Sign up.
+4. Android sign-in: needs the v2.72.1 fix released (build → beta → main), then `android-internal.yml` and a manual AAB upload. Until then the Play build still has the error.
+
+- **Resume point:** build `a26d793` (v2.74.0); beta = main = v2.60.1 (main has the restore workflow). Next: the Architect's review of D's snapshot and the header rule, then JC's build tests → build → beta.
