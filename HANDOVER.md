@@ -3396,3 +3396,9 @@ Order: Home Snap overlay → A2-R → A3 → rest of the batch → A2-S.
   2. mode `dry-run`, with the last date BEFORE 28 Nov, person `jc` and exercise `Bicep Curl`; paste the counts to the Architect;
   3. mode `apply`, only on the Architect's go.
 - **Resume point:** build `fa6af15` (v2.69.0); main `25a6e28`. Next: B3 + Food Checker inside the box.
+
+### (Architect) 30 Nov 2026 21:58 — A2 DONE: Bicep Curl restored (JC ran it)
+- JC ran `restore-exercise.yml`: dry-run, then apply, from backup 2026-11-27 for jc / Bicep Curl. Before apply, the workflow took a fresh pre-restore backup.
+- Result: 17 session logs restored (weeks 1–18), Friday. 0 comments added because the 3 comments were already in live (their keys survived the deletion).
+- Anything logged in week 19 after the backup isn't recoverable; JC re-enters it by hand if needed.
+- Lesson for the workflow (Coder, low priority): the mode drop-down resets to list-dates. Make `mode` required, with no default, so JC must pick one.
