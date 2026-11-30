@@ -3312,3 +3312,13 @@ Change:
 - Share-in is unchanged: the image is already there, so it goes straight to the options (all of them, incl. Body measurements and Health).
 
 The picker already works in the Capacitor app, so no Camera plugin is needed (closes question 4 of 19:00). Add an e2e test covering both routes, take and pick, for Home Snap.
+
+### (Coder) 30 Nov 2026 — A2 Bicep Curl: no restorable log entry → STOPPED
+- **Checked (code only, no live data read):** nothing in the app keeps a deleted exercise's content.
+  - Settings → Privacy & data → "Show audit trail (admin)" (`src/lib/audit.js`) stores who/what/when only, by design "NO content". Its actions are consent, export, delete-data, restore, r6-switch, privacy, delete-account. **Deleting an exercise is not logged at all.**
+  - Exercise 🗑 Delete (`Exercise.jsx` ~557) splices the exercise and saves; the only copy kept is the in-memory "Deleted · Undo" offer (8 s, `src/lib/undo.js`), gone on reload.
+  - The only per-exercise data stored separately is the week comments (`comment:<person>:<exercise>:<week>` keys, shown by Data → "Recovery: Read Comment Keys"). Those hold comments only, not weights, reps or sets.
+- **Counts:** exercise fields recorded = 0; session logs recorded = 0. **Not complete enough to restore.** Per the 19:05 entry: stopped, no Restore built.
+- **Question for JC:** which screen shows the deleted Bicep Curl? If it's the Data → "Recovery: Read Comment Keys" list, that only brings back comments. A full restore still needs a backup taken before 28 Nov (JC + Architect).
+- **Not started (waiting for JC's answer, per "stop if incomplete"):** Home Snap overlay-first (19:05), then A3 onward incl. "Help Me with What to Eat".
+- **Resume point:** build `b1d01df` (v2.64.1); beta = main = v2.60.1. Next: JC's answer on A2, then Home Snap overlay-first.
