@@ -268,7 +268,7 @@ Tape measurements in cm (e.g. chest, waist, hips, arms, thighs).
 6. **My Companion Session Feedback**.
 
 ### An exercise card
-- **Name** and your **next target** (e.g. 45kg · 12×3 — the same numbers the Log form fills in), or the latest **weight · reps** if no target is set, plus the exercise type if not weights. A target comes from you ("set by you") or from your Companion's feedback you accepted; the app never invents a weight. If an older target was worked out by the app, the card says **→ Set my next session** instead.
+- **Name** and your **next target** (e.g. 45kg · 12×3 — the same numbers the Log form fills in), or **Next session: to be set** (no numbers) if no target is set, plus the exercise type if not weights. A target comes from you ("set by you") or from your Companion's feedback you accepted; the app never invents a weight. If an older target was worked out by the app, the card says **→ Set my next session** instead.
 - Weeks saved with nothing in them (0 kg, 0 reps) count as **Skipped**: shown greyed, left out of charts and progression.
 - **Status pill** on every exercise — one of three, worked out each time you **Log**, for the following week:
   | Pill | Meaning |
@@ -294,6 +294,7 @@ Tape measurements in cm (e.g. chest, waist, hips, arms, thighs).
 - **Week** starts at the **current training week** (the week in the header). If you've already logged this week, the form opens that entry so you **Update** it instead of logging over it. **Previous** shows your latest logged week before this one.
 - **My Notes (carried to next session)** appear on the card next time. Every box for your own notes is called **My Notes** across the app, so you can tell it apart from the Companion's feedback.
 - **Logging for more than one person:** the person tabs inside the form let you log someone else's sets for the same exercise in the same sitting. When you press Save, the person shown must have Form and Range chosen. Anyone else you filled in is saved **only if** their Form and Range are chosen too. One line confirms it, e.g. "Saved for JC · Becks not saved (Form and Range not chosen)".
+- A line at the top says who set this session's numbers: **"[Your name] set this session's data since the last session"** (or **"Your Companion set…"**) when there is a target, or **"[Your name] to set this session's exercise data"** when there isn't (the form then holds last session's numbers). If you've already logged this week, the form opens that log with **✏️ Editing this week's log (week N)** in amber.
 - **Save** (or **Update** when editing a previous entry). **Edit Previous Entry** lets you correct a past week; **Cancel Edit — Log New Instead** returns to a new log.
 - **Why honesty matters:** the Companion bases its progression advice on what you log. Inflating reps leads to bad recommendations.
 

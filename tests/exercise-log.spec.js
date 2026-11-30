@@ -175,7 +175,7 @@ test("a new week's log pre-fills each set from the previous entry; Progress and 
   await expect(page.getByText("Week ", { exact: false }).first()).toBeVisible({ timeout: 20000 });
   await page.getByRole("button", { name: "My Exercise", exact: true }).first().click();
   await page.getByRole("button", { name: "Sun", exact: true }).click();
-  await expect(page.getByText(/56–63kg · /).first()).toBeVisible();                    // header shows range
+  await expect(page.getByTestId("ex-headline").nth(i)).toHaveText("Next session: to be set");   // v2.66.0 (A3): no target → no numbers on the card
   await page.getByRole("button", { name: PROGRESS }).nth(i).click();
   await expect(page.getByTestId("prog-weight").filter({ hasText: "56–63kg" })).toHaveCount(1);
   await expect(page.getByTestId("prog-sets")).toHaveCount(1);                          // only the mixed entry
