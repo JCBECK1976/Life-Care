@@ -3176,3 +3176,46 @@ Source: JC plus Meghan's pilot feedback (screenshots of a Yuka-style app). Visua
 7. **Discussion first (Architect + JC):** item 4 thresholds and item 5 risk colouring; with queued 28 Nov item 4 (RAG review).
 
 **Play Console status (JC, 29 Nov):** the "Trader status declaration confirmed" email is NOT the verification approval. Still waiting for Google's identity/account verification email ("Your developer account is verified" or similar) before creating the app.
+
+### (Architect) 30 Nov 2026 15:30 — 30 Nov COMBINED BATCH (supersedes the 28 Nov 17:30 QUEUED list and 29 Nov batch 2). HOLD: do NOT start until JC sends "Do the 30 Nov combined batch in HANDOVER". Items marked ⏸ wait for an Architect decision entry.
+Visual freeze applies except where an item asks for a change. Release to build first; JC tests; beta+prod only on JC's word. Backup from Beta before any data restore/release.
+
+**A. Carried over from 28 Nov (unchanged text above, items 2–6):** A2 Bicep Curl restore + "Remove"→"Undo"; A3 Card vs Log rules + e2e matrix incl. mixed legacy/new data; A4 ⏸ RAG review (discussion, now merged with C below); A5 My Shop week number; A6 shopping generator with ≥1 item planned. (28 Nov item 1 "Home Snap doesn't add" is replaced by B1.)
+
+**B. Snap, share and food entry**
+- **B1 One overlay for Home Snap and share-in.** Both open the same "What is this?" overlay (For: JC/Becks).
+  - From **share-in**, show all options: Add to today's eating · Food Checker · Help me choose · Body measurements · Health.
+  - From **Home Snap**, show ONLY the options that have a Snap feature in the app (food ones: Add to today's eating · Food Checker · Help me choose). Hide Health, Exercise and Body/weight. Drive this from one list of options, each flagged `snapCapable`, so new ones are easy to add.
+- **B2 The form opens inside the overlay,** directly below the option that was chosen, exactly as Snap works on the My Eating selection page. Nothing renders inline on Home.
+  - On Confirm: close the overlay, go to My Eating → that day, **scroll to the row just added**, and briefly highlight it (about 2s, respecting reduced motion).
+  - On Cancel: close the overlay and stay where the user was.
+  - The same applies from share-in. e2e test: every option from both entry points, including a target category that's off screen.
+- **B3 Health in share-in:** "Health" leads to a second step listing each existing My Health tab, which opens that tab's existing add/upload form inside the overlay. Extract the values; the user confirms before saving. Photos are never stored. Medication rule stands.
+- **B4 Take or upload, on every Snap button** (eating rows, Home Snap, Food Checker, Help me choose): the user chooses "Take photo" or "Choose from photos" (Capacitor Camera prompt, with a file input on web). This lets people snap on the go and analyse later.
+- **B5 Portions box (bug fix and feature).**
+  - Every food Snap result gets a separate **Portions** number box, default **1**, with the hint "N seen in photo" when the model counted several.
+  - The model must always return nutrition for **ONE item/portion** when it sees a cluster of the same item (biscuits, sweets, nuggets, multipack bars), plus `countSeen`.
+  - Saved values = per-portion × Portions.
+  - The existing notes/Re-check line STAYS for ingredient detail (e.g. "15g half-fat cheese on the spag bol"), and text like "1 biscuit" there must never be overridden by the photo count.
+  - Test: 7-biscuit photo, Portions 1 → about 80 kcal (not 560); Portions 3 → about 240.
+- **B6 Match to the list, then "update my list item too?"**
+  - Snap must try to match the detected food to an existing item in the person's selection list (name/brand match, show "Matched: [item]"; no match → new item as now).
+  - If the user edits values on a matched item and presses Confirm, ask: **"Also update [item] in your list for next time?" [Yes] [No]**.
+    - No → today's entry only.
+    - Yes → also update the list item, in the same save.
+  - Coder: VERIFY and state in your report that day entries store their own copy (child entry) so past days never change when a list item is edited, and add a test proving it. If that's not true today, STOP and report before building B6.
+- **B7 Barcode scanning** in Food Checker, Help me choose, Add New and Snap:
+  - on-device ML Kit (Capacitor) on Android/iOS; the browser BarcodeDetector where supported, otherwise hide the button;
+  - lookup in Open Food Facts; not found → fall back to Snap/manual;
+  - feeds C1 and C2.
+  - Architect updates the Privacy Notice; JC and the Architect do the Play data-safety form.
+
+**C. ⏸ Nutrition colours and additives (Architect decision entry to follow; build only after it)**
+- C1 Colour the nutrient NUMBERS only (no new icons); the overall item dot logic stays as now. Uses the UK FSA front-of-pack thresholds; details to follow.
+- C2 Additives: count plus names, abbreviated ("Add. 5"), in Food Checker, Help me choose, Snap confirm, Add forms and the day/week nutrition views; "Add. ?" when unknown (photo, no match). Never guessed. Risk colouring: to follow.
+
+**D. ⏸ Signed-out "Look around" mode and first-run (design entry to follow before build)**
+- On a fresh install with no one signed in: a Sign in / Sign up sheet over a READ-ONLY app.
+  - Sign up → the onboarding already built.
+  - **"Look around"** → the whole app read-only: all feedback unhidden, progress charts populated, every write action disabled with "Sign up to use this".
+- Data: a **demo snapshot** shaped like JC's real use. ⏸ Architect to confirm it is a fictional demo persona built from the structure, NOT JC's real health data (privacy and promoter guardrail). It must be bundled static data with no database reads and no AI calls (no Energy cost).
