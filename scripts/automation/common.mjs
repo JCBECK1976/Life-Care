@@ -9,6 +9,10 @@ export function requireSecret(name) {
 }
 export async function adminDb() {
   const admin = (await import("firebase-admin")).default;
+  if (process.env.FIREBASE_DATABASE_EMULATOR_HOST) {   // A2-R check: the LOCAL emulator only (no credentials, never live)
+    admin.initializeApp({ projectId: "life-care-app-64d04", databaseURL: "http://" + process.env.FIREBASE_DATABASE_EMULATOR_HOST + "?ns=life-care-app-64d04-default-rtdb" });
+    return admin.database();
+  }
   const cred = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
   admin.initializeApp({ credential: admin.credential.cert(cred), databaseURL: DB_URL });
   return admin.database();
