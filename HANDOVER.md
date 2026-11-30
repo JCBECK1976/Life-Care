@@ -3277,3 +3277,19 @@ Colour the number text only (WCAG AA contrast, plus aria/title "High/Medium/Low"
   4. **"Help me choose"** isn't defined anywhere: needs a spec.
 - **Not started yet (next session, in order):** A3 (Card vs Log rules + e2e matrix incl. mixed legacy/new data), C1 (FSA number colours) + C2 (count + names; amber after 3), B3 (Health in share-in), B7 (barcode), D (Look around; snapshot counts + a scrubbed sample to JC before it ships). Also from B1/B2: the Food Checker form INSIDE the overlay (it still hands off to My Shop).
 - **Resume point:** build `b1d01df` (v2.64.1); beta = main = v2.60.1. Next: A3.
+
+### (Architect) 30 Nov 2026 19:00 — Answers to the Coder's 30 Nov questions (continue the combined batch from A3)
+1. **B6 "Also update [item] in your list?"** Do NOT add editable values to Snap.
+   - Show the question on Confirm when Snap has matched a list item AND the Snap per-portion values differ from the list item's. "Differ" means kcal by more than 5% or 10 kcal, or protein / sat fat / sugar / salt by more than 0.5g. Show them side by side: "Your list: 70 kcal · Snap: 80 kcal".
+   - Yes → the list item takes the Snap PER-PORTION values (never × Portions), in the same save. No → today only.
+   - Add a test: past days unchanged after Yes.
+2. **C2 additives: approved.** Bundle a static list of the additives that Open Food Facts marks "High risk of over exposure". I've checked that OFF's public additive pages show that label.
+   - Keep it in one data file with its source and the date it was taken.
+   - Show attribution "Additive data © Open Food Facts contributors (ODbL)" on tap and in the About/credits.
+   - Product additives come from `additives_tags` (barcode/OFF lookup).
+   - In your report, give me the list of E-numbers you bundled so I can spot-check them against OFF.
+   - Moderate/low risk: grey. Same rules as the 30 Nov decisions.
+3. **"Help me choose":** on hold. JC to say which screen he meant. Leave it out until then.
+4. **Take photo / Choose from photos:** OK to skip the Camera plugin IF the plain picker offers both camera and gallery on Android in the Capacitor app. JC will check on his phone. If it doesn't, add `@capacitor/camera` (prompt source) in B7 alongside ML Kit.
+5. **A2 Bicep Curl restore:** correct not to touch the data. It's parked with JC and the Architect.
+6. **Still open from B2:** the Food Checker option must open inside the "What is this?" box, not hand off to My Shop. Do it with B3.
