@@ -3402,3 +3402,8 @@ Order: Home Snap overlay → A2-R → A3 → rest of the batch → A2-S.
 - Result: 17 session logs restored (weeks 1–18), Friday. 0 comments added because the 3 comments were already in live (their keys survived the deletion).
 - Anything logged in week 19 after the backup isn't recoverable; JC re-enters it by hand if needed.
 - Lesson for the workflow (Coder, low priority): the mode drop-down resets to list-dates. Make `mode` required, with no default, so JC must pick one.
+
+### (Architect) 30 Nov 2026 22:05 — GO-LIVE LIST addition: business phone number (JC)
+- Play Console phone was verified with JC's WORK mobile (JC has no personal phone). It's private during closed testing.
+- BEFORE public listing (trader details are shown publicly in the UK/EEA): get a dedicated business number that auto-forwards calls to JC's phone (or a pay-as-you-go eSIM on the same handset). Swap the Play Console developer phone to it and re-verify.
+- Check that Google accepts the number type for SMS verification (some virtual/VoIP numbers are refused). Also decide the public business address at the same time.
