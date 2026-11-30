@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.66.0** (`88a93db`, 30 Nov batch in progress).
+- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.69.0** (`fa6af15`, 30 Nov batch in progress).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -3356,3 +3356,23 @@ Order: Home Snap overlay → A2-R → A3 → rest of the batch → A2-S.
   - e2e matrix `tests/v2660.spec.js`: set by you/Companion × weight/reps/both, no target, already logged × (none/both), mixed legacy (typed `_userOverride` target, app-worked "next increment", v2.20 `progressionValue`) with old string + new per-set entries. `exercise-log.spec.js` updated (the card no longer shows last week's range).
 - **Decisions (Coder):** (1) Cardio cards keep their latest-log headline (cardio rule from v2.49.0); only strength/reps cards follow "to be set". Architect to say if cardio should too. (2) Restore writes only through a transaction on `dashboard:data` (the shared account's single record), because the 19:40 "only that exercise's paths" isn't possible with that layout.
 - **Resume point:** build `88a93db` (v2.66.0); beta = main = v2.60.1. Next: B6 "Also update in your list?" (v2.67.0), then C1/C2, B3 + Food Checker in the box, B7, Help Me with What to Eat, D, A2-S.
+
+### (Coder) 30 Nov 2026 — B6, C1, C2 done; STOP for JC (build only)
+- **v2.67.0 `044f2d6` — B6 "Also update [item] in your list?"** Asked on Confirm when Snap matched a list item AND the per-portion values differ, with both values side by side ("Your list: 300 kcal · Snap: 380 kcal").
+  - Thresholds: kcal by more than 5% and more than 10 kcal, or protein / sat fat / sugar / salt by more than 0.5 g.
+  - Yes → the list item takes the per-portion values (never × Portions) in the same save. No → today only.
+  - e2e `tests/v2670.spec.js`: Yes with Portions 2 stores 380, not 760; the past day still shows 300; No; within tolerance → no question.
+- **v2.68.0 `5b56a73` — C1 FSA number colours.**
+  - One thresholds table (`src/lib/fsa.js`) plus `NutriNum`, used in Snap results (My Eating and the "What is this?" box) and the Food Checker.
+  - Per 100 g comes from the Snap's grams (per 100 ml for drinks). The 30% reference-intake portion rule applies. No grams → only the portion rule.
+  - Protein and fibre go green only when the "high in" claim is met. kcal, totals and the dot are unchanged.
+  - Colours: #15803d / #92400e / #b91c1c, all AA on white, with the level in words for screen readers.
+  - Boundary tests in `tests/v2680.spec.js`, UI check in `v2681`.
+- **v2.69.0 `fa6af15` — C2 additives.** `Additives` component shows "Add. N" in grey; tap for the E-numbers. It is amber only for Open Food Facts "high risk of over exposure", with source + "Additive data © Open Food Facts contributors (ODbL)" on tap and in Help. "Add. ?" for photos (Snap, the box, Food Checker), never guessed.
+  - **OFF field confirmed from OFF's own taxonomy file** (`world.openfoodfacts.org/data/taxonomies/additives.json`, 30 Nov 2026): `efsa_evaluation_overexposure_risk` = `{"en":"en:high"}`. Counts: 38 high, 14 moderate, 13 no.
+  - **Bundled list (`src/data/offHighRiskAdditives.js`, dated) for the Architect's spot-check:** E155, E200, E202, E210, E211, E212, E213, E220, E221, E222, E223, E224, E226, E227, E228, E250, E251, E252, E338, E339, E340, E341, E343, E407, E407a, E450, E451, E452, E459, E473, E481, E482, E491, E492, E493, E494, E495, E621.
+  - Products get their `additives_tags` only from an OFF/barcode lookup (B7), so until B7 everything shows "Add. ?".
+  - The Settings → Privacy & data credit line was REMOVED before shipping: it changed the frozen Settings screenshot. The credit is on tap and in Help instead. Architect: approve a baseline change if you want it in Settings.
+- **Not started (next session, in order):** B3 Health in share-in + the Food Checker form INSIDE the "What is this?" box · B7 barcode (ML Kit / BarcodeDetector + OFF lookup, feeds C1/C2) · "Help Me with What to Eat" (B4/C1/C2/B7 on its results + a Home Snap/share-in option) · D Look around (snapshot counts + scrubbed sample to JC/Architect before it ships) · A2-S soft delete (30-day "Recently deleted" in Settings → Data).
+- **Why stopping here:** the remaining items are each large; a fresh session can take them in order with full context.
+- **Resume point:** build `fa6af15` (v2.69.0); beta = main = v2.60.1. Next: B3 + Food Checker inside the box.
