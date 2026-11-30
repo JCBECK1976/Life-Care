@@ -5,6 +5,7 @@ import { planAllows } from "../lib/myPlan.js";
 
 import { eatCategoryFor } from "../lib/eatShare.js";
 import SnapEatForm from "./SnapEatForm.jsx";
+import PhotoPick from "./PhotoPick.jsx";
 
 // v2.11.0 F8 "Share to Lifecare Companion" (Android). The service worker keeps images shared from another app in
 // Cache Storage ("lc-share"). This picker appears once the user is signed in (so nothing is lost while signing in),
@@ -54,15 +55,16 @@ export default function SharePicker(props) {
   var _p = React.useState(null); var who = _p[0] || props.activeKey; var setWho = _p[1];
   var _e = React.useState(false); var eatOpen = _e[0]; var setEatOpen = _e[1];
   var _s = React.useState("share"); var source = _s[0]; var setSource = _s[1];   // "share" (another app) | "home" (Home's Snap tile)
+  var _k = React.useState(false); var picking = _k[0]; var setPicking = _k[1];   // v2.65.0: Home Snap opens HERE first (Take / Choose)
   var _c = React.useState(function() { return eatCategoryFor(new Date()); }); var eatCat = _c[0]; var setEatCat = _c[1];
   React.useEffect(function() {
     var read = function() { readSharedFiles().then(function(f) { if (f.length) setFiles(f); }).catch(function() {}); };
     read(); window.addEventListener("lc-shared", read);   // v2.44.0: Android hands an image over (lib/nativeShare.js)
-    var wit = function(e) { var d = e.detail || {}; setSource(d.source || "home"); setEatOpen(!!d.eat); setWho(null); setFiles(d.files || null); };   // v2.62.0: Home Snap opens this overlay
+    var wit = function(e) { var d = e.detail || {}; setSource(d.source || "home"); setEatOpen(!!d.eat); setWho(null); setMsg(""); setPicking(!!d.pick); setFiles(d.files || null); };   // v2.62.0: Home Snap opens this overlay
     window.addEventListener("lc-whatisthis", wit);
     return function() { window.removeEventListener("lc-shared", read); window.removeEventListener("lc-whatisthis", wit); };
-  }, [setFiles, setEatOpen, setSource, setWho]);
-  if (!files) return null;
+  }, [setFiles, setEatOpen, setSource, setWho, setPicking]);
+  if (!files && !picking) return null;
   var tidyUrl = function() { if (/[?&]share=1/.test(window.location.search)) window.history.replaceState(null, "", window.location.pathname); };
   var choose = async function(kind) {
     if (props.setPerson && who && who !== props.activeKey) props.setPerson(who);
@@ -75,6 +77,11 @@ export default function SharePicker(props) {
   return (<div role="dialog" aria-modal="true" aria-label="What is this?" data-testid="share-picker" style={{ position: "fixed", inset: 0, zIndex: 120, background: "rgba(15,23,42,0.5)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
     <div style={{ background: "#fff", width: "100%", maxWidth: 480, borderRadius: "16px 16px 0 0", padding: 16, boxSizing: "border-box" }}>
       <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>What is this?</div>
+      {!files ? (<div data-testid="wit-pick">
+        <div style={{ fontSize: 11, color: "#475569", marginBottom: 12 }}>Take a photo, or choose one from your photos. It's only looked at, never stored.</div>
+        <div style={{ display: "flex", gap: 6, marginBottom: 8 }}><PhotoPick testPrefix="wit" onFile={function(f) { setPicking(false); setFiles([f]); }} /></div>
+        <button type="button" data-testid="wit-cancel" onClick={function() { setPicking(false); setFiles(null); }} style={{ width: "100%", minHeight: 40, padding: 10, background: "#fff", border: "1px solid #2563eb", borderRadius: 8, fontSize: 13, fontWeight: 700, color: "#1e3a8a", cursor: "pointer", marginTop: 4 }}>✕ Close</button>
+      </div>) : (<>
       <div style={{ fontSize: 11, color: "#475569", marginBottom: 12 }}>{source === "home" ? "Your photo — choose what it is. It's only looked at, never stored." : (files.length === 1 ? "1 image" : files.length + " images") + " shared with Lifecare Companion. It stays on this phone until you choose."}</div>
       {props.people && props.people.length > 1 && (<div style={{ marginBottom: 10 }}>
         <div style={{ fontSize: 11, fontWeight: 600, color: "#475569", marginBottom: 4 }}>For</div>
@@ -96,6 +103,7 @@ export default function SharePicker(props) {
         <button onClick={function() { setFiles(null); tidyUrl(); }} style={{ flex: 1, padding: 10, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 8, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Later (keep it)</button>
         <button onClick={async function() { await clearShared(); setFiles(null); tidyUrl(); }} style={{ flex: 1, padding: 10, background: "#fff", border: "1px solid #fecaca", borderRadius: 8, fontSize: 12, fontWeight: 600, color: "#b91c1c", cursor: "pointer" }}>Discard</button>
       </div>}
+      </>)}
     </div>
   </div>);
 }

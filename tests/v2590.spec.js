@@ -7,7 +7,7 @@ import { openApp, tab } from "./helpers.js";
 // and highlighted; Cancel → the overlay closes, Home as it was. Silver+ (Bronze sees the plan prompt).
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
 const box = (loc) => loc.evaluate((e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right }; });
-const photo = (page) => page.getByTestId("home-snap-file").setInputFiles({ name: "p.png", mimeType: "image/png", buffer: PNG });
+const photo = async (page) => { await page.getByTestId("home-snap-tile").click(); await page.getByTestId("wit-choose").locator("input").setInputFiles({ name: "p.png", mimeType: "image/png", buffer: PNG }); };   // v2.65.0: the overlay opens first
 
 for (const width of [360, 768]) test(`layout at ${width} px: Energy + Snap tile on one row, same height, the My Day gap, edges aligned`, async ({ page }) => {
   await page.setViewportSize({ width, height: 900 });

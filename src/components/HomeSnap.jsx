@@ -14,14 +14,10 @@ export default function HomeSnap(props) {
   /* v2.62.0 (Architect 30 Nov, B1/B2): the tile takes or picks a photo, then opens the SAME "What is this?" overlay as share-in
      (only the options with a Snap feature). Nothing renders inline on Home; the overlay closes when done or cancelled. */
   var _g = React.useState(false), gate = _g[0], setGate = _g[1];
-  var fileRef = React.useRef(null);
   var tap = function() {
     if (!planAllows("snap")) { setGate(!gate); return; }
-    setGate(false); if (fileRef.current) fileRef.current.click();
-  };
-  var onFile = function(e) {
-    var f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
-    window.dispatchEvent(new CustomEvent("lc-whatisthis", { detail: { files: [f], source: "home" } }));
+    /* v2.65.0 (Architect 30 Nov 19:05): the overlay opens FIRST with Take photo / Choose from photos, then the options */
+    setGate(false); window.dispatchEvent(new CustomEvent("lc-whatisthis", { detail: { pick: true, source: "home" } }));
   };
   return (<>
     <div data-testid="home-top-row" style={{ display: "flex", gap: SNAP_GAP, alignItems: "stretch", marginBottom: 10 }}>
@@ -31,7 +27,6 @@ export default function HomeSnap(props) {
         <span aria-hidden="true" style={{ fontSize: 26, lineHeight: 1 }}>📷</span>
         <span style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>Snap</span>
       </button>
-      <input ref={fileRef} data-testid="home-snap-file" type="file" accept="image/*" onChange={onFile} style={{ display: "none" }} aria-hidden="true" tabIndex={-1} />
     </div>
     {gate && <GatePrompt feature="snap" style={{ marginBottom: 10 }} />}
   </>);

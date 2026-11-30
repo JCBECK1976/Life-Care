@@ -21,7 +21,10 @@ test("eating Snap: Take photo uses the camera; Choose from photos takes a saved 
 
 test("Food Checker: a Choose-from-photos button next to the camera; Home's tile lets the phone offer camera or photos", async ({ page }) => {
   await openApp(page);
-  expect(await page.getByTestId("home-snap-file").getAttribute("capture")).toBeNull();
+  await page.getByTestId("home-snap-tile").click();   // v2.65.0: Home Snap's overlay offers both
+  expect(await page.getByTestId("wit-take").locator("input").getAttribute("capture")).toBe("environment");
+  expect(await page.getByTestId("wit-choose").locator("input").getAttribute("capture")).toBeNull();
+  await page.getByTestId("wit-cancel").click();
   await tab(page, "My Shop");
   const c = page.getByTestId("food-choose");
   await expect(c).toHaveAttribute("aria-label", "Choose from photos");

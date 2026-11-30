@@ -132,7 +132,7 @@ Every photo you give the app (📷 Snap, 📷 Upload, Body Type Photos, measurem
 "Good morning / afternoon / evening, [name]" with a rotating encouraging message. If no profile exists yet you'll see "New User".
 
 ### 📷 Snap (Home)
-The white **📷 Snap** tile next to Companion Energy: take or choose a photo, then the **What is this?** box opens (the same one you see when you share a photo into the app), showing what a photo can be used for from Home: **Add to today's eating** and **Food Checker**.
+The white **📷 Snap** tile next to Companion Energy opens the **What is this?** box (the same one you see when you share a photo into the app). First choose **📷 Take photo** or **🖼 Choose from photos** (the same buttons as on My Eating), or **✕ Close**. Once you have a photo, the box shows what it can be used for from Home: **Add to today's eating** and **Food Checker**.
 - **Add to today's eating** opens right there: choose the meal (it starts on the one for the time of day), add any details in the yellow box, tap **Check with my Companion**, set **Portions**, then **Confirm**. You're taken to **My Eating → today**, scrolled to the new row, which is highlighted for a moment. **Cancel** (or ✕ Close) closes the box and leaves you where you were.
 - On a shared account, choose **For:** the person first.
 The photo is only looked at, never stored. Snap is part of Silver and up; on Bronze the tile shows the plan details.

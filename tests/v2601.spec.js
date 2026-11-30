@@ -36,7 +36,7 @@ test("Week → Set Defaults: the selected item is at the top of the reopened lis
 test("Home Snap: Close looks like the standard Close (the picker's ✕ Close)", async ({ page }) => {
   await openApp(page);
   const css = (loc) => loc.evaluate((e) => { const s = getComputedStyle(e); return [s.borderTopColor, s.color, s.backgroundColor, s.fontSize, s.fontWeight, s.borderRadius, s.minHeight].join("|"); });
-  await page.getByTestId("home-snap-file").setInputFiles({ name: "p.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64") });   // v2.62.0: the overlay's Close
+  await page.getByTestId("home-snap-tile").click();   // v2.65.0: the overlay's Close (first step)
   const snap = await css(page.getByTestId("wit-cancel"));
   await expect(page.getByTestId("wit-cancel")).toHaveText("✕ Close");
   await page.getByTestId("wit-cancel").click();

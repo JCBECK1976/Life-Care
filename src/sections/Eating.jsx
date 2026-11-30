@@ -1,3 +1,4 @@
+import PhotoPick from "../components/PhotoPick.jsx";
 import { WeekSummary, DaySummary } from "../components/EatSummary.jsx";
 import { useFavs, isFav, setFav, setFavPerson } from "../lib/favourites.js";
 import { companionProfileCtx } from "../lib/profileCtx.js";
@@ -846,9 +847,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                   <div data-testid="snap-pre-hint" style={{ marginBottom: 6, padding: 6, border: "2px solid #f59e0b", background: "#fffbeb", borderRadius: 8 }}><div style={{ fontSize: 10, color: "#78350f", fontWeight: 600, marginBottom: 4 }}>💡 Additional Information – for improved accuracy, you may provide any known weight, calories or portion sizes to help your companion analysis</div>
                   <input aria-label="Photo description" value={portionDesc} onChange={function(e){ setPortionDesc(e.target.value); }} placeholder="Optional: size and detail, e.g. 'large plate', '2 sausages', '28g bar', 'half eaten'" style={{ width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #f59e0b", borderRadius: 8, fontSize: 11 }} /></div>
                   <div style={{ display: "flex", gap: 6 }}>
-                    <label style={{ flex: 1, padding: 8, background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer", textAlign: "center" }}>📷 Take photo<input type="file" accept="image/*" capture="environment" onChange={function(e) { if (e.target.files && e.target.files[0]) portionAnalyze(portionSlot, e.target.files[0], listForSlot(portionSlot), portionDesc); e.target.value=""; }} style={{ display: "none" }} /></label>
-                    {/* v2.63.0 (30 Nov B4): snap now, or choose a photo taken earlier (analyse later) */}
-                    <label data-testid="snap-choose" style={{ flex: 1, padding: 8, background: "#fff", color: "#1e3a8a", border: "1px solid #2563eb", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer", textAlign: "center" }}>🖼 Choose from photos<input type="file" accept="image/*" onChange={function(e) { if (e.target.files && e.target.files[0]) portionAnalyze(portionSlot, e.target.files[0], listForSlot(portionSlot), portionDesc); e.target.value=""; }} style={{ display: "none" }} /></label>
+                    <PhotoPick onFile={function(f) { portionAnalyze(portionSlot, f, listForSlot(portionSlot), portionDesc); }} />{/* v2.63.0 B4 / v2.65.0: shared with the "What is this?" overlay */}
                     <button onClick={function() { cancelPortion(); if (picker && picker.snap) setPicker(Object.assign({}, picker, { snap: false })); }} style={{ padding: "8px 16px", background: accentBtnLight, color: "#475569", border: "1px solid " + accentBtnBorder, borderRadius: 6, fontSize: 11, cursor: "pointer" }}>Cancel</button>
                   </div>
                 </div>)}
