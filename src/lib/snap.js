@@ -56,3 +56,22 @@ export function sizeAndRag(info) {
   return (info.portionSize || "—") + " · " + r.rating;
 }
 export function compareLine(first, deep) { return "First check: " + sizeAndRag(first) + " → Deep dive: " + sizeAndRag(deep); }
+
+/* v2.67.0 (Architect 30 Nov 19:00, B6): does a matched list item differ from the Snap's PER-PORTION values?
+   kcal: by more than 5% AND more than 10 kcal (the larger tolerance); protein / sat fat / sugar / salt: by more than 0.5 g.
+   → [{ k, label, list, snap }] (empty = the same). */
+var DIFF_G = [["protein", "protein", ["protein", "jcProt"]], ["satFat", "sat fat", ["satFat"]], ["addedSugar", "sugar", ["addedSugar", "sugar"]], ["salt", "salt", ["salt"]]];
+var firstNum = function(o, ks) { for (var i = 0; i < ks.length; i++) { var v = parseFloat(o && o[ks[i]]); if (isFinite(v)) return v; } return null; };
+export function listDiff(item, per, isJC) {
+  var out = [], lk = firstNum(item, isJC === false ? ["beckKcal", "kcal", "jcKcal"] : ["jcKcal", "kcal", "beckKcal"]), sk = parseFloat(per && per.kcal);
+  if (lk != null && isFinite(sk) && Math.abs(sk - lk) > Math.max(10, lk * 0.05)) out.push({ k: "kcal", label: "kcal", list: Math.round(lk), snap: Math.round(sk) });
+  DIFF_G.forEach(function(d) { var l = firstNum(item, d[2]), v = parseFloat(per && per[d[0]]); if (l != null && isFinite(v) && Math.abs(v - l) > 0.5) out.push({ k: d[0], label: d[1], list: l, snap: v }); });
+  return out;
+}
+export function diffLines(diff) { return diff.map(function(d) { return "Your list: " + d.list + (d.k === "kcal" ? " kcal" : "g " + d.label) + " · Snap: " + d.snap + (d.k === "kcal" ? " kcal" : "g " + d.label); }).join("\n"); }
+/** The list item with the Snap's PER-PORTION values (never × Portions). */
+export function withSnapValues(item, per) {
+  var n = function(v) { var x = parseFloat(v); return isFinite(x) ? x : 0; }, k = Math.round(n(per.kcal));
+  return Object.assign({}, item, { kcal: k, jcKcal: k, beckKcal: k, protein: n(per.protein), jcProt: n(per.protein), beckProt: n(per.protein), fat: n(per.fat), jcFat: n(per.fat), beckFat: n(per.fat),
+    satFat: n(per.satFat), addedSugar: n(per.addedSugar), carbs: n(per.carbs), fibre: n(per.fibre), salt: n(per.salt) });
+}

@@ -29,7 +29,7 @@ import { GatePrompt } from "../components/PlanGate.jsx";
 import { askItem, askItemsBatch, recheckBatch, recheckFlag, CLARIFY_SYSTEM, clarifyMealChange, mealChangeRequest } from "../lib/clarify.js";
 import { applyDefaultsTo, generatorSummary, mergeGenerated, selectionName } from "../lib/meals.js";
 import { fuzzyFind } from "../lib/foodSearch.js";
-import { NO_FOOD_MSG, NO_FOOD_RULE, compareLine, gramsLine, noFood, requestBody, scaleSnap } from "../lib/snap.js";
+import { listDiff, diffLines, withSnapValues, NO_FOOD_MSG, NO_FOOD_RULE, compareLine, gramsLine, noFood, requestBody, scaleSnap } from "../lib/snap.js";
 import { PHASE_LABEL } from "../lib/eatPhase.js";
 import { dateOf, foodKey, loadWeekDoc, makeChild, occurrences, ragNote, reconcile, saveWeekDoc, viewFromDoc } from "../lib/children.js";
 
@@ -350,6 +350,12 @@ export default function EatingSection({ ctx }) {
               var nm = function(x) { return stripKcalName(x || "").toLowerCase().trim(); };
               var match = bulkListFor(cat).find(function(x) { return nm(x.name) === nm(pr.name); });
               var parent = match || null;
+              /* v2.67.0 (B6): a matched item whose values differ → "Also update it in your list?" (per-portion values, same save) */
+              var _diff = match ? listDiff(match, portionResult, isJC) : [];
+              if (_diff.length && confirm("Also update \u201c" + match.name + "\u201d in your list for next time?\n\n" + diffLines(_diff))) {
+                var _cat = CATS.find(function(c0) { return c0.k === cat; });
+                if (_cat) { var _upd = withRuleRating(withSnapValues(match, portionResult)); var _ul = _cat.customs.map(function(x) { return x.id === match.id ? _upd : x; }); _cat.setCustoms(_ul); await sSet(_cat.storageKey, JSON.stringify(_ul)); parent = _upd; }
+              }
               if (!match && confirm("Save \u201c" + (pr.name || "this food") + "\u201d to your " + catLabel(cat) + " list for future selection?")) {
                 var cpS = { name: pr.name || "Photo item", kcal: vals.kcal, protein: vals.protein, fat: vals.fat, satFat: vals.satFat, addedSugar: vals.addedSugar, carbs: vals.carbs, fibre: vals.fibre, salt: vals.salt, rating: pr.rating || "AMBER", itemType: "packaged", ingredients: [], source: "photo", servingSize: pr.assumed || "" };
                 var resS = await addReviewedItem(cpS, [cat], null, null, cat, "");
