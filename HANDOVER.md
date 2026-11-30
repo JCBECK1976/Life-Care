@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.69.0** (`fa6af15`, 30 Nov batch in progress).
+- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.71.0** (`246c11f`, 30 Nov batch in progress).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -3407,3 +3407,13 @@ Order: Home Snap overlay → A2-R → A3 → rest of the batch → A2-S.
 - Play Console phone was verified with JC's WORK mobile (JC has no personal phone). It's private during closed testing.
 - BEFORE public listing (trader details are shown publicly in the UK/EEA): get a dedicated business number that auto-forwards calls to JC's phone (or a pay-as-you-go eSIM on the same handset). Swap the Play Console developer phone to it and re-verify.
 - Check that Google accepts the number type for SMS verification (some virtual/VoIP numbers are refused). Also decide the public business address at the same time.
+
+### (Coder) 30 Nov 2026 — v2.70.0 B2/B3, v2.71.0 B7 (build only)
+- **v2.70.0 `5b1e92f` — inside the "What is this?" box:**
+  - **Food Checker:** the same check as My Shop. Its request text, result and list item now live in `src/lib/foodCheck.js`, which My Shop also uses. Then + Add to a list / 🛒 Shopping list / Cancel.
+  - **❤️ Health (share-in only):** 💊 Medications or 🩸 Bloods → values read with the SAME requests as My Health's 📄 Upload → the person unticks or edits → saved only on Confirm. Photo never stored; no medication advice.
+  - Only those two tabs read a photo today, so the step lists just those two (no new tabs). Tests: `v2700`. `share.spec.js` and `v2590` were updated for the in-box flow.
+- **v2.71.0 `246c11f` — B7 barcodes (web path):** the phone's own `BarcodeDetector` reads the barcode from a photo. The button is hidden where unsupported (e.g. iPhone WebView). Then the Open Food Facts product: values per serving, `totalGrams` (so C1 colours per 100 g) and `additives_tags` (so C2 shows Add. N with amber).
+  - Not found → said; the photo check stays. In My Shop's Food Checker (▦) and the box's Food Checker (▦ Read barcode). Tests: `v2710`.
+  - **Decisions (Coder):** (1) No ML Kit plugin yet. Android's WebView already has BarcodeDetector, and a native plugin needs a phone build to test. Add it with iPhone support later if JC wants barcodes on iPhone. (2) OFF gives total sugars; shown in the app's sugar slot. (3) Snap / Add New / Help Me barcode buttons are not added yet (Food Checker first); Help Me is next.
+- **Resume point:** build `246c11f` (v2.71.0). Next: Help Me with What to Eat (B4/C1/C2 + the Home Snap/share-in option), then D, then A2-S.
