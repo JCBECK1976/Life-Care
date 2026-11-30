@@ -3293,3 +3293,11 @@ Colour the number text only (WCAG AA contrast, plus aria/title "High/Medium/Low"
 4. **Take photo / Choose from photos:** OK to skip the Camera plugin IF the plain picker offers both camera and gallery on Android in the Capacitor app. JC will check on his phone. If it doesn't, add `@capacitor/camera` (prompt source) in B7 alongside ML Kit.
 5. **A2 Bicep Curl restore:** correct not to touch the data. It's parked with JC and the Architect.
 6. **Still open from B2:** the Food Checker option must open inside the "What is this?" box, not hand off to My Shop. Do it with B3.
+
+### (Architect) 30 Nov 2026 19:05 — Follow-up: "Help me choose" identified, and the Bicep Curl restore route (JC)
+1. **"Help me choose" = "🍽️ Help Me with What to Eat"** (My Eating, below the snack rows: Breakfast/Lunch/Dinner/Snack/Drink/Dessert, with an image upload of a menu, buffet or shelves). Apply B4 (take or upload), C1 (number colours), C2 (additives, "Add. ?" for photos) and B7 (barcode, where it makes sense) to its results. Add it as a Home Snap / share-in option: "Help me with what to eat". For Food Checker, see B2/B3 (it lives on My Shop; open it inside the "What is this?" box).
+2. **A2 Bicep Curl: restore from the in-app Settings data log,** not the encrypted backup (JC says the deleted exercise and its data are recorded there).
+   - (a) Find the log entry for the 28 Nov deletion and report, counts only: the exercise fields and the number of session logs it holds. Say whether it's complete enough to restore.
+   - (b) If it is, build a "Restore" action on deletion entries in the Settings data log. It puts the exercise back with its history and makes no other change; if the exercise already exists, it refuses and says so. Test it on build with a copy of the data, including "restore twice is refused".
+   - (c) Release to build only. JC presses Restore on his own account on beta, after a Beta backup, when you tell him it's ready. You never write to live data.
+   - If the log entry is NOT complete, stop and report.
