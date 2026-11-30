@@ -1,5 +1,6 @@
 import React from "react";
 import { runFoodCheck } from "../lib/foodCheck.js";
+import { barcodeSupported, readBarcode, lookupBarcode } from "../lib/barcode.js";
 import { extractMeds, extractBloods } from "../lib/healthExtract.js";
 import { BLOOD_TESTS } from "../constants/health.js";
 import NutriNum from "./NutriNum.jsx";
@@ -25,17 +26,23 @@ export function FoodCheckForm(props) {
   var _d = React.useState(""), desc = _d[0], setDesc = _d[1];
   var _c = React.useState("breakfast"), cat = _c[0], setCat = _c[1];
   var check = async function() { setBusy(true); setErr(""); try { setRes(await runFoodCheck(props.file, desc, props.who === "jc", props.person)); } catch (e) { setErr(errMsg(e)); } setBusy(false); };
+  /* v2.71.0 (B7): read the barcode in this photo → Open Food Facts (values per serving + its additives); not found → say so */
+  var scan = async function() { setBusy(true); setErr("");
+    try { var code = await readBarcode(props.file); var hit = code ? await lookupBarcode(code) : null;
+      if (hit) setRes(hit); else setErr(code ? "Barcode " + code + " isn't in Open Food Facts — use Check this food." : "No barcode found in this photo — use Check this food."); }
+    catch (e) { setErr("Product lookup isn't available right now — use Check this food."); }
+    setBusy(false); };
   return (<div data-testid="wit-food-form" style={box}>
     {busy && <Busy t="Your Companion is checking this food…" />}<Err t={err} />
     {!res ? (<div>
       <input aria-label="Food description" value={desc} onChange={function(e) { setDesc(e.target.value); }} placeholder="Optional: what it is, e.g. '28g bar'" style={Object.assign({}, input, { marginBottom: 8 })} />
-      <div style={{ display: "flex", gap: 6 }}><button type="button" data-testid="wit-food-check" disabled={busy} onClick={check} style={primary}>Check this food</button><button type="button" onClick={props.onCancel} style={muted}>Cancel</button></div>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><button type="button" data-testid="wit-food-check" disabled={busy} onClick={check} style={primary}>Check this food</button>{barcodeSupported() && <button type="button" data-testid="wit-food-barcode" disabled={busy} onClick={scan} style={muted}>▦ Read barcode</button>}<button type="button" onClick={props.onCancel} style={muted}>Cancel</button></div>
     </div>) : res.noFood ? (<div>
       <div role="alert" style={{ fontSize: 12, fontWeight: 600, color: "#92400e", marginBottom: 6 }}>No food found in this photo — try another photo, or add a description and check again.</div>
       <div style={{ display: "flex", gap: 6 }}><button type="button" onClick={function() { setRes(null); }} style={primary}>Try again</button><button type="button" onClick={props.onCancel} style={muted}>Cancel</button></div>
     </div>) : (<div data-testid="wit-food-result">
       <b style={{ display: "block", fontSize: 13, color: "#0f172a", marginBottom: 4 }}>📷 {res.name}</b>
-      {res.assumed && <div style={{ fontSize: 11, fontWeight: 600, marginBottom: 4 }}>Assumed: {res.assumed}</div>}
+      {res.assumed && <div style={{ fontSize: 11, fontWeight: 600, marginBottom: 4 }}>{res.source === "barcode" ? "Per " + res.assumed + " · from Open Food Facts" : "Assumed: " + res.assumed}</div>}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", fontSize: 12, marginBottom: 6 }}>
         <span><b>{res.kcal}</b> kcal</span><span><NutriNum k="protein" info={res}>{res.protein}g</NutriNum> prot</span><span><NutriNum k="fat" info={res}>{res.fat}g</NutriNum> fat</span>
         <span><NutriNum k="satFat" info={res}>{res.satFat}g</NutriNum> s/fat</span><Additives tags={res.additives_tags} fontSize={12} />

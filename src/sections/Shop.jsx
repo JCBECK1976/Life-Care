@@ -1,6 +1,7 @@
 import Additives from "../components/Additives.jsx";
 import NutriNum from "../components/NutriNum.jsx";
 import { foodCheckText, previewFrom, listItemFrom } from "../lib/foodCheck.js";
+import { barcodeSupported, readBarcode, lookupBarcode } from "../lib/barcode.js";
 import { companionProfileCtx } from "../lib/profileCtx.js";
 import { NO_FOOD_MSG, NO_FOOD_RULE, noFood } from "../lib/snap.js";
 import LoadingDots from "../components/LoadingDots.jsx";
@@ -89,6 +90,15 @@ export default function ShopSection({ ctx }) {
                     🖼{/* v2.63.0 (30 Nov B4): a photo taken earlier */}
                     <input type="file" accept="image/*" onChange={async function(e) { if (!e.target.files || !e.target.files[0]) return; await runFoodPhoto(e.target.files[0]); e.target.value = ""; }} style={{ display: "none" }} />
                   </label>
+                  {barcodeSupported() && <label data-testid="food-barcode" aria-label="Scan a barcode" title="Scan a barcode" style={{ padding: "6px 8px", background: "#fff", border: "1px solid #bae6fd", borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center" }}>
+                    ▦{/* v2.71.0 (30 Nov B7): photograph the barcode → Open Food Facts; not found → the photo check */}
+                    <input type="file" accept="image/*" capture="environment" onChange={async function(e) { var f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+                      setFoodCheckerLoading(true);
+                      try { var code = await readBarcode(f); var hit = code ? await lookupBarcode(code) : null;
+                        if (hit) setFoodCheckerPreview(hit); else { setFormMsg(code ? "Barcode " + code + " isn't in Open Food Facts — checking the photo instead" : "No barcode found — checking the photo instead"); setTimeout(function() { setFormMsg(""); }, 6000); await runFoodPhoto(f); }
+                      } catch (be) { setFormMsg("Product lookup isn't available right now — checking the photo instead"); setTimeout(function() { setFormMsg(""); }, 6000); await runFoodPhoto(f); }
+                      setFoodCheckerLoading(false); }} style={{ display: "none" }} />
+                  </label>}
                 </div>
                 <button onClick={async function() {
                     if (!foodCheckerText.trim()) return;
