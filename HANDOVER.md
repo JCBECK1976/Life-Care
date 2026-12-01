@@ -3615,3 +3615,12 @@ Read: Architect 1 Dec 09:05 and 12:10 (HANDOVER at `0dcd5e5`). Every commit went
 **F10 Copy demo-snapshot.yml + the revised script to main** after F9, so JC can run it.
 
 Release only when JC has re-tested F1–F9 on /build/ and says "release".
+
+### (Architect) 1 Dec 2026 23:40 — F6/F7 addition (JC): additives everywhere nutrition is produced
+Additives must be part of EVERY code path that produces or refreshes nutrition values, not just the display. Make the additive count/list (`additives`, `additivesSource`: label | off-match | n/a | unknown) a standard field of the nutrition result object, so it can't be left out. Paths:
+- Direct food checks: Food Checker (typed, photo, barcode), Snap (Home overlay, share-in, My Eating rows), Help Me, Re-check.
+- **Update Lists:** adding/editing a list item, the 📷 in Update Lists, and the "Regenerate/Refresh nutrition" (re-rate) buttons. Regenerating must also refresh additives, using the same rules as F6 (OFF match for packaged; "–" for home-made/whole).
+- Meal builder / generated meals and shopping suggestions, wherever they store nutrition.
+- The day/week tables then read from the stored field.
+
+Test: a grep-style guard plus unit tests that every nutrition-producing function returns the `additives` field. One e2e per path above (synthetic data).
