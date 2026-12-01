@@ -10,8 +10,8 @@ for (const route of ["take", "choose"]) test(`Home Snap → overlay first → ${
   await page.getByTestId("home-snap-tile").click();
   const o = page.getByTestId("share-picker");
   await expect(o.getByTestId("wit-pick")).toBeVisible();
-  await expect(o.getByTestId("wit-take")).toHaveText("📷 Take photo");
-  await expect(o.getByTestId("wit-choose")).toHaveText("🖼 Choose from photos");
+  await expect(o.getByTestId("wit-take")).toContainText("Snap");   // v2.80.0 (E5): the app-wide buttons
+  await expect(o.getByTestId("wit-choose")).toContainText("Upload");
   await expect(o.getByTestId("share-eat")).toHaveCount(0);                        // no options before an image
   await o.getByTestId("wit-" + route).locator("input").setInputFiles(PNG);
   await expect(o.getByTestId("wit-pick")).toHaveCount(0);

@@ -140,7 +140,7 @@ async function portionSetup(page, reply, desc, plan) {
 async function snap(page, desc, nth = 0) {
   await closePicker(page); await page.getByTestId("picker-trigger").nth(nth).click(); await page.getByTestId("act-snap").click();   // v2.50.0: Snap is in the picker
   if (desc) await page.getByLabel("Photo description").fill(desc);
-  await page.locator("label", { hasText: "📷 Take photo" }).locator("input[type=file]").setInputFiles({ name: "p.png", mimeType: "image/png", buffer: PNG });
+  await page.getByTestId("snap-take").locator("input[type=file]").setInputFiles({ name: "p.png", mimeType: "image/png", buffer: PNG });
 }
 
 

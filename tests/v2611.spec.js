@@ -13,7 +13,7 @@ async function snap(page, rowText, desc, qty) {
   await page.getByTestId("act-snap").click();
   const box = page.getByTestId("picker-snap");
   if (desc) await box.getByLabel("Photo description").first().fill(desc);
-  await box.locator("label", { hasText: "📷 Take photo" }).locator("input[type=file]").setInputFiles({ name: "p.png", mimeType: "image/png", buffer: PNG });
+  await box.getByTestId("snap-take").locator("input[type=file]").setInputFiles({ name: "p.png", mimeType: "image/png", buffer: PNG });
   await expect(box.getByTestId("snap-count-seen")).toHaveText("7 seen in photo");
   await expect(box.getByTestId("snap-qty")).toHaveValue("1");                                          // never set from the photo
   if (qty) await box.getByTestId("snap-qty").fill(String(qty));

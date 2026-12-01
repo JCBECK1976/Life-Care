@@ -1,3 +1,4 @@
+import PicButtons from "../components/PicButtons.jsx";
 import Additives, { AddCell, AddTotal } from "../components/Additives.jsx";
 import NutriKey from "../components/NutriKey.jsx";
 import { helpEatPrompt } from "../lib/helpEat.js";
@@ -2303,26 +2304,12 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                   </div>
                   <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
                     <input value={helpEatText} onChange={function(e) { setHelpEatText(e.target.value); }} placeholder="e.g. M&S services, hotel buffet, Pizza Express..." style={{ flex: 1, padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11 }} />
-                    <label style={{ padding: "6px 8px", background: "#f0f9ff", border: "1px solid #bae6fd", borderRadius: 6, fontSize: 14, cursor: helpEatLoading ? "wait" : "pointer", display: "flex", alignItems: "center" }}>
-                      📷
-                      <input type="file" accept="image/*" capture="environment" onChange={async function(e) {
-                        if (!e.target.files || !e.target.files[0]) return;
-                        await window._lcHelpEatPhoto(e.target.files[0]);
-                        e.target.value = "";
-                      }} style={{ display: "none" }} />
-                    </label>
-                    {/* v2.72.0 (30 Nov B4/B7 on Help Me): a photo taken earlier, or a product's barcode */}
-                    <label data-testid="help-choose" aria-label="Choose from photos" title="Choose from photos" style={{ padding: "6px 8px", background: "#fff", border: "1px solid #bae6fd", borderRadius: 6, fontSize: 14, cursor: helpEatLoading ? "wait" : "pointer", display: "flex", alignItems: "center" }}>
-                      🖼<input type="file" accept="image/*" onChange={async function(e) { var f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) await window._lcHelpEatPhoto(f); }} style={{ display: "none" }} />
-                    </label>
-                    {barcodeSupported() && <label data-testid="help-barcode" aria-label="Scan a barcode" title="Scan a barcode" style={{ padding: "6px 8px", background: "#fff", border: "1px solid #bae6fd", borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center" }}>
-                      ▦<input type="file" accept="image/*" capture="environment" onChange={async function(e) { var f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+                    <PicButtons testPrefix="help" onFile={async function(f) { await window._lcHelpEatPhoto(f); }} onBarcode={async function(f) {
                         setHelpEatLoading(true);
                         try { var code = await readBarcode(f); var hit = code ? await lookupBarcode(code) : null;
                           if (hit) setHelpEatResult(Object.assign({}, hit, { category: helpEatCat, recommendation: "" })); else { setFormMsg(code ? "Barcode " + code + " isn't in Open Food Facts — checking the photo instead" : "No barcode found — checking the photo instead"); setTimeout(function() { setFormMsg(""); }, 6000); setHelpEatLoading(false); await window._lcHelpEatPhoto(f); return; }
                         } catch (be) { setFormMsg("Product lookup isn't available right now"); setTimeout(function() { setFormMsg(""); }, 6000); }
-                        setHelpEatLoading(false); }} style={{ display: "none" }} />
-                    </label>}
+                        setHelpEatLoading(false); }} style={{ flexWrap: "nowrap" }} />{/* v2.80.0 (E5): the app-wide Snap · Upload · Bar Code */}
                   </div>
                   <button onClick={async function() {
                       if (!helpEatText.trim()) return;

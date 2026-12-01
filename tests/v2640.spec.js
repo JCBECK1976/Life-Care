@@ -39,7 +39,7 @@ test("Snap: '✓ Matched: [item]' when the food is in your list for that meal; n
     name = n;
     await page.getByTestId("picker-trigger").first().click(); await page.getByTestId("act-snap").click();
     const box = page.getByTestId("picker-snap");
-    await box.locator("label", { hasText: "📷 Take photo" }).locator("input").setInputFiles({ name: "p.png", mimeType: "image/png", buffer: PNG });
+    await box.getByTestId("snap-take").locator("input").setInputFiles({ name: "p.png", mimeType: "image/png", buffer: PNG });
     await expect(box.getByTestId("snap-values")).toBeVisible();
     if (matched) await expect(box.getByTestId("snap-matched")).toHaveText("✓ Matched: Test Copy Granola");
     else await expect(box.getByTestId("snap-matched")).toHaveCount(0);

@@ -10,9 +10,9 @@ test("eating Snap: Take photo uses the camera; Choose from photos takes a saved 
   await tab(page, "My Eating"); await page.getByRole("button", { name: /^Sun( \d+)?$/ }).first().click();
   await page.getByTestId("picker-trigger").first().click(); await page.getByTestId("act-snap").click();
   const box = page.getByTestId("picker-snap");
-  await expect(box.locator("label", { hasText: "📷 Take photo" }).locator("input")).toHaveAttribute("capture", "environment");
+  await expect(box.getByTestId("snap-take").locator("input")).toHaveAttribute("capture", "environment");
   const choose = box.getByTestId("snap-choose");
-  await expect(choose).toContainText("Choose from photos");
+  await expect(choose).toContainText("Upload");   // v2.80.0 (E5): Snap · Upload · Bar Code
   expect(await choose.locator("input").getAttribute("capture")).toBeNull();                        // the gallery, not the camera
   await choose.locator("input").setInputFiles(PNG);
   await expect(box.getByTestId("snap-values")).toBeVisible();
@@ -27,6 +27,6 @@ test("Food Checker: a Choose-from-photos button next to the camera; Home's tile 
   await page.getByTestId("wit-cancel").click();
   await tab(page, "My Shop");
   const c = page.getByTestId("food-choose");
-  await expect(c).toHaveAttribute("aria-label", "Choose from photos");
+  await expect(c).toHaveAttribute("aria-label", "Upload from your photos");
   expect(await c.locator("input").getAttribute("capture")).toBeNull();
 });

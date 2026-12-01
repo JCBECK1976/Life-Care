@@ -99,7 +99,7 @@ test("v2.14.1: no food in Food Checker, add-food photo and Help Me Eat — messa
   const lists = async () => JSON.stringify(await Promise.all(["custom_breakfasts", "custom_lunches", "custom_meals", "custom_snacks", "custom_drinks", "custom_desserts"].map(getRaw)));
   const before = await lists();
   // Shop Food Checker
-  await tab(page, "My Shop"); await page.locator('input[data-share="food"]').setInputFiles(PNG);
+  await tab(page, "My Shop"); await page.getByTestId("food-take").locator("input").setInputFiles(PNG);
   let box = page.getByTestId("checker-no-food");
   await expect(box.getByRole("alert")).toHaveText(NO_FOOD);
   await expect(box.getByRole("button")).toHaveText(["Confirm", "Re-check", "Cancel"]);
@@ -124,7 +124,7 @@ test("v2.14.1: no food in Food Checker, add-food photo and Help Me Eat — messa
   // Help Me with What to Eat
   const help = page.locator("div").filter({ hasText: /^🍽 Help Me with What to Eat/ }).last().locator("xpath=..");
   await page.getByRole("button", { name: /^dinner$/i }).last().click();
-  await page.getByPlaceholder("e.g. M&S services, hotel buffet, Pizza Express...").locator("xpath=following-sibling::label//input[@capture]").setInputFiles(PNG);
+  await page.getByTestId("help-take").locator("input").setInputFiles(PNG);
   box = page.getByTestId("help-eat-no-food");
   await expect(box.getByRole("alert")).toHaveText(NO_FOOD);
   await expect(box.getByRole("button")).toHaveText(["Confirm", "Re-check", "Cancel"]);

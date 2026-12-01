@@ -1,3 +1,4 @@
+import PicButtons from "../components/PicButtons.jsx";
 import Additives from "../components/Additives.jsx";
 import NutriKey from "../components/NutriKey.jsx";
 import NutriNum from "../components/NutriNum.jsx";
@@ -79,27 +80,12 @@ export default function ShopSection({ ctx }) {
               {!foodCheckerPreview ? (<div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 6 }}>
                   <input value={foodCheckerText} onChange={function(e) { setFoodCheckerText(e.target.value); }} aria-label="Food description" placeholder="Optional: add detail, e.g. '28g bar', 'small bowl', 'half eaten', 'brand'" style={{ flex: "1 1 10em", minWidth: 0, padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11 }} />
-                  <label style={{ padding: "6px 8px", background: "#f0f9ff", border: "1px solid #bae6fd", borderRadius: 6, fontSize: 14, cursor: "pointer", display: "flex", alignItems: "center" }}>
-                    📷
-                    <input type="file" data-share="food" accept="image/*" capture="environment" onChange={async function(e) {
-                      if (!e.target.files || !e.target.files[0]) return;
-                      await runFoodPhoto(e.target.files[0]);
-                      e.target.value = "";
-                    }} style={{ display: "none" }} />
-                  </label>
-                  <label data-testid="food-choose" aria-label="Choose from photos" title="Choose from photos" style={{ padding: "6px 8px", background: "#fff", border: "1px solid #bae6fd", borderRadius: 6, fontSize: 14, cursor: "pointer", display: "flex", alignItems: "center" }}>
-                    🖼{/* v2.63.0 (30 Nov B4): a photo taken earlier */}
-                    <input type="file" accept="image/*" onChange={async function(e) { if (!e.target.files || !e.target.files[0]) return; await runFoodPhoto(e.target.files[0]); e.target.value = ""; }} style={{ display: "none" }} />
-                  </label>
-                  {barcodeSupported() && <label data-testid="food-barcode" aria-label="Scan a barcode" title="Scan a barcode" style={{ padding: "6px 8px", background: "#fff", border: "1px solid #bae6fd", borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center" }}>
-                    ▦{/* v2.71.0 (30 Nov B7): photograph the barcode → Open Food Facts; not found → the photo check */}
-                    <input type="file" accept="image/*" capture="environment" onChange={async function(e) { var f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+                  <PicButtons testPrefix="food" onFile={async function(f) { await runFoodPhoto(f); }} onBarcode={async function(f) {
                       setFoodCheckerLoading(true);
                       try { var code = await readBarcode(f); var hit = code ? await lookupBarcode(code) : null;
                         if (hit) setFoodCheckerPreview(hit); else { setFormMsg(code ? "Barcode " + code + " isn't in Open Food Facts — checking the photo instead" : "No barcode found — checking the photo instead"); setTimeout(function() { setFormMsg(""); }, 6000); await runFoodPhoto(f); }
                       } catch (be) { setFormMsg("Product lookup isn't available right now — checking the photo instead"); setTimeout(function() { setFormMsg(""); }, 6000); await runFoodPhoto(f); }
-                      setFoodCheckerLoading(false); }} style={{ display: "none" }} />
-                  </label>}
+                      setFoodCheckerLoading(false); }} style={{ flexWrap: "nowrap" }} />{/* v2.80.0 (E5): the app-wide Snap · Upload · Bar Code */}
                 </div>
                 <button onClick={async function() {
                     if (!foodCheckerText.trim()) return;

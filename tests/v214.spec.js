@@ -34,7 +34,7 @@ test("item 1: every photo feature sends a shrunk photo (request < 1 MB, long edg
   await page.getByTestId("snap-pre").locator('input[type="file"][capture]').setInputFiles(photo); await expectSent(1);
   await closePicker(page);   // v2.52.0: the Snap result is in the picker
   // Food Checker (My Shop)
-  await tab(page, "My Shop"); await page.locator('input[data-share="food"]').setInputFiles(photo); await expectSent(2);
+  await tab(page, "My Shop"); await page.getByTestId("food-take").locator("input").setInputFiles(photo); await expectSent(2);
   // Body balance (My Body)
   const d = await getDash(); d.jc.bodyBalance = { optIn: true }; d.jc.measurements = { chest: [{ wk: 1, v: 100 }] }; await putDash(d); await page.reload();
   await tab(page, "My Body"); await page.getByTestId("body-balance").locator('input[type="file"]').setInputFiles([photo, photo]); await expectSent(3);
