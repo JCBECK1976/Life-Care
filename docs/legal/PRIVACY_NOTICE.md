@@ -2,7 +2,7 @@
 
 > **DRAFT — for legal review before any users other than JC and Becks.** Not yet in force for anyone else. Placeholders are in [square brackets].
 
-Last updated: 14 November 2026 (draft 1, steps and calorie model added for v2.17.1; goals for v2.18.0)
+Last updated: 1 December 2026 (draft 1, steps and calorie model added for v2.17.1; goals for v2.18.0; health/body photo checks and barcode lookups for v2.78–v2.80)
 
 This notice explains what personal data Lifecare Companion collects, why, and what rights you have. It is written for the UK GDPR and the Data Protection Act 2018.
 
@@ -46,7 +46,11 @@ We do not sell your data, use it for advertising, or share it with anyone except
 - **Before the pilot:** while the only users were the founding household (JC and Becks), AI requests were sent to Anthropic directly, in the United States, under Anthropic's Data Processing Addendum. [Solicitor to review this section.]
 - **Model training:** according to the provider's terms for its API, data sent through the API is not used to train its models.
 - **Photos are analysed and then discarded:**
-  - When you take or choose a photo (food, a measurement, a body-composition screen, body photos), it is shrunk and sent for analysis, then discarded.
+  - When you take or choose a photo (food, a product barcode, a menu, a scale or measurement screen, body photos, or a health item such as a medicine label, a blood-pressure reading or a test result), it is shrunk and sent for analysis, then discarded.
+  - **You check before anything is saved:** the values read from a photo are shown to you first; nothing is saved until you confirm, and you can untick anything.
+  - **Health photos are read, not advised on:** medicine details are recorded as printed. Your Companion never suggests starting, stopping or changing a medicine or dose.
+  - **HRT records are never sent for AI analysis**, from a photo or otherwise.
+  - **Barcodes:** a scanned barcode is read on your phone and looked up in **Open Food Facts**, a public food database; only the barcode number is sent, never a photo or anything about you.
   - **Photos are never stored:** not in our database, not in backups. Only the result you keep (for example values or scores) is saved.
 
 ## 6. Where your data is stored
