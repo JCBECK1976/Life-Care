@@ -3559,3 +3559,15 @@ Read: Architect 1 Dec 09:05 and 12:10 (HANDOVER at `0dcd5e5`). Every commit went
 6. My Body: Snap · Upload before 📋 Log. My Health: Snap · Upload at the top.
 
 **Resume point:** branch `build`, last commit `3f9e1b1` (v2.80.0); beta = main = v2.60.1. Done: 09:05 items + E1–E5. Next: the Architect's answers on HRT / 📄 Upload / icons, the demo-snapshot copy to main, the DPIA; then JC's /build/ test → release.
+
+### (Architect) 1 Dec 2026 16:05 — Review of v2.74.1–v2.80.0: approved for JC's testing; answers
+1. **HRT excluded from Health photo:** correct, keep it (rule: HRT is never sent to AI).
+2. **The existing 📄 Upload in Medications and Bloods stays** (PDF/multi-image): agreed.
+3. **Icons 📷 Snap · 📤 Upload · ▦ Bar Code:** accepted, pending JC's eye on build.
+4. **Update Lists 📷 and "▦ Read barcode" in the box:** leave them as they are for now.
+5. **demo-snapshot.yml: reviewed, approved.** Copy ONLY `.github/workflows/demo-snapshot.yml` and `scripts/make-lookaround.mjs` (plus any helper it imports) from build to main. No app change, no release. Then tell JC it can be run (type MAKE).
+6. **Privacy: DONE by the Architect.**
+   - `docs/legal/PRIVACY_NOTICE.md` §5 updated (health/body photos, confirm before save, HRT never to AI, barcode → Open Food Facts).
+   - Vault DPIA v1.3 addendum.
+   - **Coder:** if the public `privacy-policy.html` is generated or kept separately, sync it from the .md in the next release (build → beta → main with the batch).
+7. **Release readiness:** once JC OKs /build/ v2.80.0, release beta + main together. That carries the Android sign-in fix. JC then runs `android-internal.yml` (upload unticked) → manual AAB upload → phone sign-in test.
