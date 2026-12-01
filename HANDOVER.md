@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.74.0** (`a26d793`, 30 Nov batch + overnight).
+- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.80.0** (`3f9e1b1`, 1 Dec: D snapshot workflow, header, E1–E5; before that v2.74.0 `a26d793`, 30 Nov batch + overnight).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -3526,3 +3526,36 @@ Visual freeze applies except where an item asks for a change; update baselines f
 **E5 Consistent picture buttons app-wide.** Replace the 📷/🖼/▦ variants the Coder added in Food Checker, Snap and Help Me with the app's EXISTING upload-icon style, each with a word underneath: **Snap**, **Upload**, **Bar Code**. Use one shared component everywhere (Home Snap overlay, eating rows, Food Checker, Help Me, Body, Health). Update the baselines; list the screens.
 
 **Architect (not Coder):** update DPIA/Privacy Notice for health and body images analysed by AI (Vertex EU, not stored) before this reaches beta.
+
+### (Coder) 1 Dec 2026 — 09:05 items + 1 Dec batch E1–E5 (build only)
+Read: Architect 1 Dec 09:05 and 12:10 (HANDOVER at `0dcd5e5`). Every commit went through `scripts/ship.sh` (all checks green). Build only: nothing on beta/main except this note; no live data.
+
+**Shipped to build:**
+- **v2.74.1 `fd3c9e6` — D snapshot via CI (09:05 D1–D3).** `.github/workflows/demo-snapshot.yml` (workflow_dispatch, type `MAKE`): decrypts the LATEST daily backup in the runner, runs `scripts/make-lookaround.mjs`, pushes ONLY to the private vault `life-care/demo/alex-snapshot-<date>.json`; log = counts + dropped field NAMES; no artifact; decrypted file shredded. The scrub is now a **whitelist**: kept = exercise (sets/weights/reps/status/targets), eating selections + numbers, body/weight/measurements, steps, goal, the Companion's numeric targets and pills; dropped = all My Health (meds, bloods, vitals, HRT, symptoms, notes, attachments, onboarding answers), Becks/household/account/keys, ALL free text (10 hand-written demo lines instead), user-typed food names → "Breakfast 1"…, exercise names not in the app's list → "Exercise N". It refuses to write if >1 person or any health field. Bundled demo stays SYNTHETIC. Tests `people`/`person-race` now fall back to synthetic data.
+- **Local 3 Nov backup DELETED (09:05 D1):** `/home/user/firebase-backup/lifecare_firebase_backup_2026-11-03.json`, `lookaround-real.json` and my scratch copy were shredded; a search of the container found no other copy. (A last structural check of the new whitelist ran on it first, output outside the repo, then shredded: 1 person, 0 health fields, longest non-demo string 22 chars = ids.)
+- **v2.75.0 `6a295af` — header (09:05, approved).** Under the cog: signed in = the account's first name (prod: in the pill spot; beta/build: next to BETA/BUILD, wraps below when tight; never from the email); Look around = "Sign in / Sign up". **Baselines changed:** home, my-body, my-eating-day, my-eating-update-lists, my-exercise-session, my-health, my-shop, settings (the prod header is ~20 px taller, so everything below shifts). Test user named "JC Tester".
+- **v2.76.0 `c6ac3e9` — E1.** Additives on their own full-width row in every food result (Food Checker in My Shop and the box, Snap confirm in My Eating and the box, Help Me in both); a small key (`NutriKey`) naming only the abbreviations shown. No frozen screen changed.
+- **v2.77.0 `dc9e9a0` — E2.** Day + week Nutrition Overview: "Add." column after salt (item = count, grey/amber, "?"; totals = DISTINCT additives, "+?"; Recommended and +/− rows "—"; not in the percentages). Day item rows coloured as C1 (`NutriNum plain`: prot, s/fat, fib, salt); totals keep personal-target colours. Key under both tables. Known additives now kept on list items added from a barcode (otherwise every item would stay "?"). Day table: 1 px side padding + rebalanced widths so 8 columns fit at 360 px.
+- **v2.78.0 `7e72520` — E3.** Home Snap options: Add to today's eating · Food Checker · Help me · ⚖️ Body stats (weight) · ❤️ Health. Body stats: reads only what's shown (11 fields, range-checked, never guessed), confirm form in the box, unreadable → says so + manual entry; Confirm → My Body (waist → Measurements) with the week highlighted. Health: ✨ Let my Companion decide, then General / Vitals / Medications / Bloods; values grouped by tab with untick; Confirm → My Health on the first affected tab, new entries highlighted. Medicines: record-only prompt + advice filter (drops "should/consider/consult…" sentences). No AI on the plan → the manual form. Share-in "Body measurements" is now the same Body stats form (person switch after Confirm).
+- **v2.79.0 `02cf70d` — E4.** My Body → Body stats: Snap · Upload BEFORE Log (opens the E3 flow straight away; replaces the old inline scales Upload). My Health: Snap · Upload once at the top, reading into the open tab (General/pilot tabs → let my Companion decide). **Baselines changed:** my-body, my-health.
+- **v2.80.0 `3f9e1b1` — E5.** One shared `PicButtons` (Home Snap tile style, icon over word): Snap · Upload · Bar Code in the Home Snap overlay, My Eating's Snap, the Food Checker, Help Me, My Body, My Health. **Baseline changed:** my-shop.
+
+**Decisions (Coder) — please confirm or overrule:**
+- **HRT is NOT offered in Health from a photo.** The HRT log is a record that is never sent to the AI (v2.30.0 rule); reading an HRT label with the AI would break that. Architect/JC to decide.
+- **My Health keeps its existing 📄 Upload** in Medications and Bloods (it takes PDFs and several images); the new Snap · Upload sits once at the top. Alternative rejected: removing 📄 Upload (loses PDF upload).
+- **E5 icons:** 📷 Snap, 📤 Upload, ▦ Bar Code inside the Home Snap tile look (white, bordered, word underneath). "The app's existing upload-icon style" read as the Home Snap tile; say if a different icon was meant.
+- **Not changed by E5:** Update Lists' per-category 📷 (a frozen screen not listed in E5) and the box's "▦ Read barcode" (reads the photo already chosen, not a picker).
+
+**Blocked / for the Architect:**
+- `demo-snapshot.yml` can only be run once it (and `scripts/make-lookaround.mjs` + `src/constants/exercise.js` from build) is on **main** (workflow_dispatch runs from the default branch). Say "copy the demo-snapshot files to main" and I'll do it like the restore workflow. Then JC runs it; you review the vault file and write "D snapshot approved".
+- DPIA / Privacy Notice for body and health images analysed by AI (your 12:10 note) before any of this reaches beta.
+
+**JC — to test on /build/** (close the tab, reopen it, check the footer says v2.80.0):
+1. Header: your first name next to the orange BUILD pill. Sign out → 👀 Look around first → "Sign in / Sign up" under the cog.
+2. My Shop → Food Checker: Snap · Upload (· Bar Code on Android). Check a food: additives on their own line, the key at the bottom.
+3. My Eating → a day → Day full breakdown: the Add. column and the key; food numbers coloured.
+4. Home → Snap → a photo of your scales app → Body stats → check the values → Confirm → My Body with the new week highlighted.
+5. Home → Snap → a photo of a medicine box or a BP reading → Health → Let my Companion decide → untick anything → Confirm → My Health, highlighted.
+6. My Body: Snap · Upload before 📋 Log. My Health: Snap · Upload at the top.
+
+**Resume point:** branch `build`, last commit `3f9e1b1` (v2.80.0); beta = main = v2.60.1. Done: 09:05 items + E1–E5. Next: the Architect's answers on HRT / 📄 Upload / icons, the demo-snapshot copy to main, the DPIA; then JC's /build/ test → release.
