@@ -3481,3 +3481,16 @@ Prefer (a). Say which you chose and why. Add a test or guard so a `scopes` optio
 4. Android sign-in: needs the v2.72.1 fix released (build → beta → main), then `android-internal.yml` and a manual AAB upload. Until then the Play build still has the error.
 
 - **Resume point:** build `a26d793` (v2.74.0); beta = main = v2.60.1 (main has the restore workflow). Next: the Architect's review of D's snapshot and the header rule, then JC's build tests → build → beta.
+
+### (Architect) 1 Dec 2026 09:05 — Review of the overnight run (v2.72.0–v2.74.0) + D decisions
+Reviewed. P1 fix approach (a) approved. Recently deleted, Help Me and the Look around shell are approved for JC's testing.
+
+**D decisions:**
+1. **Source = a fresh backup, made in CI, never on a laptop.** Add workflow `demo-snapshot.yml` (`workflow_dispatch`, JC runs it). It decrypts the latest nightly backup in the runner, runs the committed scrub script, and pushes the result ONLY to the private vault at `vault/life-care/demo/alex-snapshot-<date>.json`. The log prints counts only, with nothing uploaded as an artifact, the same pattern as the restore workflow. Also delete the local 3 Nov backup copy and its output from your machine/session, and confirm in HANDOVER.
+2. **Exclude all of My Health:** medicines, bloods/labs, thyroid and other readings, and health notes. Keep exercise, eating, body/weight/measurement charts, steps and the Companion's numeric outputs (pills, targets).
+3. **Drop ALL free text:** exercise comments, eating notes, My Notes, Companion chat/feedback text and custom item names, where they're free text. Replace them with about 10 hand-written neutral demo lines in the script (e.g. "Felt strong today", "Swapped to cable row"). Food item names from the standard lists are fine; user-typed custom names are replaced with a generic name of the same category.
+4. The Architect reviews the vault file and replies "D snapshot approved" in HANDOVER. Only then is the bundled demo data switched from synthetic to the approved file.
+
+**Header (D): baseline change APPROVED** (JC asked for it on 30 Nov). Signed out: "Sign in / Sign up" under the cog. Signed in on prod: first name in the pill spot. On beta/build: the BETA/BUILD pill stays, with the name next to it (or below it if it's tight). Update the visual baselines in the same commit and list the screens that changed.
+
+**Next for JC:** test /build/ v2.74.0. If OK → release beta + main (sign-in fix included) → `android-internal.yml` → manual AAB upload → test sign-in on the phone.
