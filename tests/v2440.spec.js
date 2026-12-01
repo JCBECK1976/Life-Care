@@ -31,7 +31,7 @@ test("share → Add to today's eating: the form opens INSIDE the overlay; Confir
   await page.goto("./?share=1");
   const picker = page.getByTestId("share-picker");
   await expect(picker).toBeVisible({ timeout: 20000 });
-  for (const o of ["Add to today's eating", "Food Checker", "Body measurements"]) await expect(picker.getByRole("button", { name: new RegExp(o) })).toBeVisible();   // share-in: every option
+  for (const o of ["Add to today's eating", "Food Checker", "Body stats"]) await expect(picker.getByRole("button", { name: new RegExp(o) })).toBeVisible();   // share-in: every option
   await picker.getByTestId("share-eat").click();
   const form = picker.getByTestId("wit-eat-form");
   await expect(form.locator("#wit-eat-cat")).toHaveValue(eatCategoryFor(new Date()));

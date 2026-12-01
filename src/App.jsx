@@ -1957,6 +1957,8 @@ function Dashboard() {
       <div style={{ padding: 16 }}>
         {/* HOME */}
         <SharePicker people={data ? peopleOf(data) : []} activeKey={activeTab} accentMid={accentMid} setPerson={function(k) { setActiveTab(k); loadUserSettings(k); }} go={function(kind) { if (kind === "body" || kind === "progress") setSection("body"); else if (kind === "food") setSection("shop"); else if (kind === "eat") setSection("meals"); }}
+          goBody={function(metric) { setSection("body"); setShowBodyForm(false); setBodyMetricShowAll(false); if (metric === "waist") { setBodyView("measurements"); setBodyMetricOpen(null); setMeasMetricOpen("waist"); } else { setBodyView("data"); setMeasMetricOpen(null); setBodyMetricOpen(metric || "weight"); } }}
+          goHealth={function(tab) { setSection("bloods"); setHealthView(tab || "general"); }}
           addSnapToToday={addSnapToToday} data={data} saveData={saveData} customBloodTests={customBloodTests}
           say={function(t) { setFormMsg(t); setTimeout(function() { setFormMsg(""); }, 3000); }}
           addToList={async function(cp, cat) {   /* v2.70.0 (B2): the Food Checker's "Add to list", inside the box (as My Shop) */

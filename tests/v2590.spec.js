@@ -33,7 +33,8 @@ test("Home Snap → the overlay with ONLY Snap options → Add to today's eating
   await expect(o).toBeVisible();
   await expect(o.getByRole("button", { name: /Add to today's eating/ })).toBeVisible();
   await expect(o.getByRole("button", { name: /Food Checker/ })).toBeVisible();
-  for (const n of [/Body measurements/, /Health/, /Progress photo/]) await expect(o.getByRole("button", { name: n })).toHaveCount(0);   // not Snap features
+  for (const n of [/Body measurements/, /Progress photo/]) await expect(o.getByRole("button", { name: n })).toHaveCount(0);   // not Snap features
+  for (const n of [/Body stats/, /Health/]) await expect(o.getByRole("button", { name: n })).toBeVisible();   // v2.78.0 (E3): Snap features now
   await expect(page.getByTestId("home-snap-panel")).toHaveCount(0);                                  // nothing inline on Home
   await o.getByTestId("share-eat").click();
   const form = o.getByTestId("wit-eat-form");
