@@ -1,4 +1,4 @@
-import Additives from "../components/Additives.jsx";
+import Additives, { AddCell, AddTotal } from "../components/Additives.jsx";
 import NutriKey from "../components/NutriKey.jsx";
 import { helpEatPrompt } from "../lib/helpEat.js";
 import { barcodeSupported, readBarcode, lookupBarcode } from "../lib/barcode.js";
@@ -1388,7 +1388,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                 var catSections = cats.map(function(cat) {
                   var catWeekKcal = 0; var catWeekProt = 0; var catWeekSfat = 0; var catWeekCarbs = 0; var catWeekFib = 0; var catWeekSalt = 0;
                   var dayRows = DAYS.map(function(day) {
-                    var dayKcal = 0; var dayProt = 0; var daySfat = 0; var dayCarbs = 0; var dayFib = 0; var daySalt = 0;
+                    var dayKcal = 0; var dayProt = 0; var daySfat = 0; var dayCarbs = 0; var dayFib = 0; var daySalt = 0; var dayTags = [];
                     for (var si = 1; si <= 10; si++) {
                       var sk = cat.multi ? (si === 1 ? cat.prefix : cat.prefix + si) : cat.prefix + si;
                       var val = getMeal(day, sk);
@@ -1401,18 +1401,18 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                       var carbs = found.carbs || 0;
                       var fibre = found.fibre || 0;
                       var salt = found.salt || 0;
-                      dayKcal += kcal; dayProt += prot; daySfat += sfat; dayCarbs += carbs; dayFib += fibre; daySalt += salt;
+                      dayKcal += kcal; dayProt += prot; daySfat += sfat; dayCarbs += carbs; dayFib += fibre; daySalt += salt; dayTags.push(found.additives_tags);
                     }
                     catWeekKcal += dayKcal; catWeekProt += dayProt; catWeekSfat += daySfat; catWeekCarbs += dayCarbs; catWeekFib += dayFib; catWeekSalt += daySalt;
-                    return { day: day, kcal: dayKcal, prot: dayProt, sfat: daySfat, carbs: dayCarbs, fib: dayFib, salt: daySalt };
+                    return { day: day, kcal: dayKcal, prot: dayProt, sfat: daySfat, carbs: dayCarbs, fib: dayFib, salt: daySalt, tags: dayTags };
                   });
                   return { label: cat.label, dayRows: dayRows, weekKcal: catWeekKcal, weekProt: catWeekProt, weekSfat: catWeekSfat, weekCarbs: catWeekCarbs, weekFib: catWeekFib, weekSalt: catWeekSalt };
                 });
                 var dayGrandTotals = DAYS.map(function(day, di) {
-                  var tKcal = 0; var tProt = 0; var tSfat = 0; var tCarbs = 0; var tFib = 0; var tSalt = 0;
+                  var tKcal = 0; var tProt = 0; var tSfat = 0; var tCarbs = 0; var tFib = 0; var tSalt = 0; var tTags = [];
                   catSections.forEach(function(cs) {
                     var dr = cs.dayRows[di];
-                    tKcal += dr.kcal; tProt += dr.prot; tSfat += dr.sfat; tCarbs += dr.carbs; tFib += dr.fib; tSalt += dr.salt;
+                    tKcal += dr.kcal; tProt += dr.prot; tSfat += dr.sfat; tCarbs += dr.carbs; tFib += dr.fib; tSalt += dr.salt; tTags = tTags.concat(dr.tags);
                   });
                   weekTotalConsumed += tKcal; weekProtConsumed += tProt; weekSfatConsumed += tSfat; weekCarbsConsumed += tCarbs; weekFibConsumed += tFib; weekSaltConsumed += tSalt;
                   var inRange = 0;
@@ -1423,11 +1423,11 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                   if (tFib >= (isJC ? 30 : 25)) inRange++;
                   if (tSalt <= 6) inRange++;
                   var ragColor = inRange >= 5 ? "#15803d" : inRange >= 3 ? "#b45309" : "#b91c1c";
-                  return { day: day, kcal: tKcal, prot: tProt, sfat: tSfat, carbs: tCarbs, fib: tFib, salt: tSalt, conKcal: tKcal, conProt: tProt, conSfat: tSfat, conCarbs: tCarbs, conFib: tFib, conSalt: tSalt, ragColor: ragColor, inRange: inRange };
+                  return { day: day, kcal: tKcal, prot: tProt, sfat: tSfat, carbs: tCarbs, fib: tFib, salt: tSalt, conKcal: tKcal, conProt: tProt, conSfat: tSfat, conCarbs: tCarbs, conFib: tFib, conSalt: tSalt, ragColor: ragColor, inRange: inRange, tags: tTags };
                 });
                 return (<div>
                   <div style={{ overflowX: "auto", width: "100%", boxSizing: "border-box" }}><table data-testid="nutrition-table" style={{ width: "100%", fontSize: 10, borderCollapse: "collapse", tableLayout: "auto", whiteSpace: "nowrap" }}>
-                    <colgroup><col style={{ width: "30%" }} /><col style={{ width: "10%" }} /><col style={{ width: "10%" }} /><col style={{ width: "10%" }} /><col style={{ width: "10%" }} /><col style={{ width: "8%" }} /><col style={{ width: "8%" }} /><col style={{ width: "14%" }} /></colgroup>
+                    <colgroup><col style={{ width: "24%" }} /><col style={{ width: "10%" }} /><col style={{ width: "10%" }} /><col style={{ width: "10%" }} /><col style={{ width: "10%" }} /><col style={{ width: "8%" }} /><col style={{ width: "8%" }} /><col style={{ width: "8%" }} /><col style={{ width: "12%" }} /></colgroup>
                     <thead>
                       <tr style={{ borderBottom: "2px solid #e2e8f0", textAlign: "left" }}>
                         <th style={{ padding: "4px 2px", color: "#475569", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Day</th>
@@ -1437,6 +1437,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                         <th style={{ padding: "4px 2px", color: "#475569", textAlign: "right" }}>carbs</th>
                         <th style={{ padding: "4px 2px", color: "#475569", textAlign: "right" }}>fib</th>
                         <th style={{ padding: "4px 2px", color: "#475569", textAlign: "right" }}>salt</th>
+                        <th style={{ padding: "4px 2px", color: "#475569", textAlign: "right" }}>Add.</th>
                         <th style={{ padding: "4px 2px", color: "#475569", textAlign: "center" }}>Rating</th>
                       </tr>
                     </thead>
@@ -1445,7 +1446,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                         var hasData = cs.dayRows.some(function(dr) { return dr.kcal > 0; });
                         if (!hasData) return null;
                         return (<React.Fragment key={cs.label}>
-                          <tr><td colSpan={8} style={{ padding: "6px 2px 2px", fontWeight: 700, color: "#0f172a", fontSize: 11 }}>{cs.label}</td></tr>
+                          <tr><td colSpan={9} style={{ padding: "6px 2px 2px", fontWeight: 700, color: "#0f172a", fontSize: 11 }}>{cs.label}</td></tr>
                           {cs.dayRows.map(function(dr) {
                             if (dr.kcal === 0 && dr.prot === 0) return null;
                             return (<tr key={dr.day} style={{ borderBottom: "1px solid #f1f5f9" }}>
@@ -1456,13 +1457,14 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                               <td style={{ padding: "3px 2px", textAlign: "right" }}>{f1(dr.carbs) || "-"}</td>
                               <td style={{ padding: "3px 2px", textAlign: "right" }}>{f1(dr.fib) || "-"}</td>
                               <td style={{ padding: "3px 2px", textAlign: "right" }}>{f1(dr.salt) || "-"}</td>
+                              <td style={{ padding: "3px 2px", textAlign: "right" }}><AddTotal lists={dr.tags} /></td>
                               <td></td>
                             </tr>);
                           })}
-                          <tr style={{ borderBottom: "1px solid #cbd5e1" }}><td style={{ padding: "3px 2px", fontWeight: 600, fontSize: 9, color: "#475569" }}>{cs.label} total</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{fk(cs.weekKcal)}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(cs.weekProt) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(cs.weekSfat) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(cs.weekCarbs) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(cs.weekFib) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(cs.weekSalt) || "-"}</td><td></td></tr>
+                          <tr style={{ borderBottom: "1px solid #cbd5e1" }}><td style={{ padding: "3px 2px", fontWeight: 600, fontSize: 9, color: "#475569" }}>{cs.label} total</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{fk(cs.weekKcal)}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(cs.weekProt) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(cs.weekSfat) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(cs.weekCarbs) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(cs.weekFib) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(cs.weekSalt) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}><AddTotal lists={[].concat.apply([], cs.dayRows.map(function(d) { return d.tags; }))} /></td><td></td></tr>
                         </React.Fragment>);
                       })}
-                      <tr><td colSpan={8} style={{ padding: "8px 2px 2px", fontWeight: 700, color: "#0f172a", fontSize: 11 }}>Daily Totals</td></tr>
+                      <tr><td colSpan={9} style={{ padding: "8px 2px 2px", fontWeight: 700, color: "#0f172a", fontSize: 11 }}>Daily Totals</td></tr>
                       {dayGrandTotals.map(function(dg) {
                         if (dg.kcal === 0 && dg.conKcal === 0) return null;
                         return (<tr key={dg.day} style={{ borderBottom: "1px solid #f1f5f9" }}>
@@ -1473,6 +1475,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                           <td style={{ padding: "3px 2px", textAlign: "right" }}>{f1(dg.carbs) || "-"}</td>
                           <td style={{ padding: "3px 2px", textAlign: "right" }}>{f1(dg.fib) || "-"}</td>
                           <td style={{ padding: "3px 2px", textAlign: "right" }}>{f1(dg.salt) || "-"}</td>
+                          <td style={{ padding: "3px 2px", textAlign: "right" }}><AddTotal lists={dg.tags} /></td>
                           <td style={{ padding: "3px 2px", textAlign: "center", fontSize: 9 }}>{dg.inRange}/6</td>
                         </tr>);
                       })}
@@ -1486,6 +1489,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                         <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 11, color: weekCarbsConsumed > limCarbs * 7 ? "#b91c1c" : "#0c4a6e" }}>{f1(weekCarbsConsumed) || "-"}</td>
                         <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 11, color: weekFibConsumed < (isJC ? 30 : 25) * 7 ? "#b91c1c" : "#0c4a6e" }}>{f1(weekFibConsumed) || "-"}</td>
                         <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 11, color: weekSaltConsumed > 6 * 7 ? "#b91c1c" : "#0c4a6e" }}>{f1(weekSaltConsumed) || "-"}</td>
+                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 11 }}><AddTotal lists={[].concat.apply([], dayGrandTotals.map(function(d) { return d.tags; }))} /></td>
                         <td></td>
                       </tr>
                       <tr style={{ background: "#f1f5f9" }}>
@@ -1496,6 +1500,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                         <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>{f1(limCarbs * 7)}</td>
                         <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>{f1(limFib * 7)}</td>
                         <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>{f1(limSalt * 7)}</td>
+                        <td style={{ padding: "4px 2px", textAlign: "right", fontSize: 10, color: "#475569" }}>—</td>
                         <td></td>
                       </tr>
                       {(function() {
@@ -1514,11 +1519,13 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                           <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 10, color: dCarbs > 0 ? "#b91c1c" : "#0c4a6e" }}>{sgn(dCarbs, 1)}</td>
                           <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 10, color: dFib < 0 ? "#b91c1c" : "#0c4a6e" }}>{sgn(dFib, 1)}</td>
                           <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 10, color: dSalt > 0 ? "#b91c1c" : "#0c4a6e" }}>{sgn(dSalt, 1)}</td>
+                          <td style={{ padding: "4px 2px", textAlign: "right", fontSize: 10, color: "#475569" }}>—</td>
                           <td></td>
                         </tr>);
                       })()}
                     </tfoot>
                   </table></div>
+                  <NutriKey shown={["kcal", "prot", "s/fat", "carbs", "fib", "Add."]} />
 
                   {/* Weekly diverging bar chart */}
                   <div style={{ marginTop: 24, background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "10px 8px" }}>
@@ -1889,22 +1896,23 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                     var fibre = found.fibre || 0;
                     var salt = found.salt || 0;
                     dayTotalConsumed += kcal; dayProtConsumed += prot; daySfatConsumed += sfat; dayCarbsConsumed += carbs; dayFibConsumed += fibre; daySaltConsumed += salt;
-                    catItems.push({ name: found.name, kcal: kcal, prot: prot, fat: fat, sfat: sfat, carbs: carbs, fibre: fibre, salt: salt, rating: found.rating || '' });
+                    catItems.push({ name: found.name, kcal: kcal, prot: prot, fat: fat, sfat: sfat, carbs: carbs, fibre: fibre, salt: salt, rating: found.rating || '', tags: found.additives_tags, drink: cat.label === "Drinks", info: { kcal: kcal, protein: prot, satFat: sfat, fibre: fibre, salt: salt, grams: found.totalGrams != null ? found.totalGrams : found.grams } });   /* v2.77.0 (E2): additives + C1 colours */
                   }
                   return { label: cat.label, items: catItems };
                 });
                 return (<div>
                   <div style={{ overflowX: "auto", width: "100%", boxSizing: "border-box" }}><table data-testid="nutrition-table" data-day="1" style={{ width: "100%", fontSize: 10, borderCollapse: "collapse", tableLayout: "fixed" }}>
-                    <colgroup><col style={{ width: "28%" }} /><col style={{ width: "13%" }} /><col style={{ width: "12%" }} /><col style={{ width: "12%" }} /><col style={{ width: "13%" }} /><col style={{ width: "11%" }} /><col style={{ width: "11%" }} /></colgroup>
+                    <colgroup><col style={{ width: "28%" }} /><col style={{ width: "11%" }} /><col style={{ width: "12%" }} /><col style={{ width: "10%" }} /><col style={{ width: "12%" }} /><col style={{ width: "10%" }} /><col style={{ width: "9%" }} /><col style={{ width: "8%" }} /></colgroup>{/* v2.77.0 (E2): + Add.; 1px side padding so 8 columns fit at 360 px */}
                     <thead>
                       <tr style={{ borderBottom: "2px solid #e2e8f0", textAlign: "left" }}>
-                        <th style={{ padding: "4px 2px", color: "#475569", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Item</th>
-                        <th style={{ padding: "4px 2px", color: "#475569", textAlign: "right" }}>kcal</th>
-                        <th style={{ padding: "4px 2px", color: "#475569", textAlign: "right" }}>prot</th>
-                        <th style={{ padding: "4px 2px", color: "#475569", textAlign: "right" }}>s/fat</th>
-                        <th style={{ padding: "4px 2px", color: "#475569", textAlign: "right" }}>carbs</th>
-                        <th style={{ padding: "4px 2px", color: "#475569", textAlign: "right" }}>fib</th>
-                        <th style={{ padding: "4px 2px", color: "#475569", textAlign: "right" }}>salt</th>
+                        <th style={{ padding: "4px 1px", color: "#475569", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Item</th>
+                        <th style={{ padding: "4px 1px", color: "#475569", textAlign: "right" }}>kcal</th>
+                        <th style={{ padding: "4px 1px", color: "#475569", textAlign: "right" }}>prot</th>
+                        <th style={{ padding: "4px 1px", color: "#475569", textAlign: "right" }}>s/fat</th>
+                        <th style={{ padding: "4px 1px", color: "#475569", textAlign: "right" }}>carbs</th>
+                        <th style={{ padding: "4px 1px", color: "#475569", textAlign: "right" }}>fib</th>
+                        <th style={{ padding: "4px 1px", color: "#475569", textAlign: "right" }}>salt</th>
+                        <th style={{ padding: "4px 1px", color: "#475569", textAlign: "right", fontSize: 9 }}>Add.</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1915,37 +1923,40 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                         return (<React.Fragment key={cat.label}>
                           {cat.items.map(function(it, ii) {
                             return (<tr key={ii} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                              <td style={{ padding: "3px 2px", maxWidth: 140, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><span style={{ display: "inline-block", width: 7, height: 7, borderRadius: "50%", marginRight: 4, background: ratingDot(it.rating), verticalAlign: "middle" }}></span>{it.name}</td>
-                              <td style={{ padding: "3px 2px", textAlign: "right" }}>{fk(it.kcal)}</td>
-                              <td style={{ padding: "3px 2px", textAlign: "right" }}>{f1(it.prot) || "-"}</td>
-                              <td style={{ padding: "3px 2px", textAlign: "right" }}>{f1(it.sfat) || "-"}</td>
-                              <td style={{ padding: "3px 2px", textAlign: "right" }}>{f1(it.carbs) || "-"}</td>
-                              <td style={{ padding: "3px 2px", textAlign: "right" }}>{f1(it.fibre) || "-"}</td>
-                              <td style={{ padding: "3px 2px", textAlign: "right" }}>{f1(it.salt) || "-"}</td>
+                              <td style={{ padding: "3px 1px", maxWidth: 140, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><span style={{ display: "inline-block", width: 7, height: 7, borderRadius: "50%", marginRight: 4, background: ratingDot(it.rating), verticalAlign: "middle" }}></span>{it.name}</td>
+                              <td style={{ padding: "3px 1px", textAlign: "right" }}>{fk(it.kcal)}</td>
+                              <td style={{ padding: "3px 1px", textAlign: "right" }}>{f1(it.prot) ? <NutriNum plain k="protein" info={it.info}>{f1(it.prot)}</NutriNum> : "-"}</td>
+                              <td style={{ padding: "3px 1px", textAlign: "right" }}>{f1(it.sfat) ? <NutriNum plain k="satFat" info={it.info} drink={it.drink}>{f1(it.sfat)}</NutriNum> : "-"}</td>
+                              <td style={{ padding: "3px 1px", textAlign: "right" }}>{f1(it.carbs) || "-"}</td>
+                              <td style={{ padding: "3px 1px", textAlign: "right" }}>{f1(it.fibre) ? <NutriNum plain k="fibre" info={it.info}>{f1(it.fibre)}</NutriNum> : "-"}</td>
+                              <td style={{ padding: "3px 1px", textAlign: "right" }}>{f1(it.salt) ? <NutriNum plain k="salt" info={it.info} drink={it.drink}>{f1(it.salt)}</NutriNum> : "-"}</td>
+                              <td style={{ padding: "3px 1px", textAlign: "right" }}><AddCell tags={it.tags} /></td>
                             </tr>);
                           })}
-                          <tr style={{ borderBottom: "1px solid #cbd5e1" }}><td style={{ padding: "3px 2px", fontWeight: 600, fontSize: 9, color: "#475569" }}>{cat.label} total</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{fk(catKcal)}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(catProt) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(catSfat) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(catCarbs) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(catFib) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(catSalt) || "-"}</td></tr>
+                          <tr style={{ borderBottom: "1px solid #cbd5e1" }}><td style={{ padding: "3px 1px", fontWeight: 600, fontSize: 9, color: "#475569" }}>{cat.label} total</td><td style={{ padding: "3px 1px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{fk(catKcal)}</td><td style={{ padding: "3px 1px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(catProt) || "-"}</td><td style={{ padding: "3px 1px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(catSfat) || "-"}</td><td style={{ padding: "3px 1px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(catCarbs) || "-"}</td><td style={{ padding: "3px 1px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(catFib) || "-"}</td><td style={{ padding: "3px 1px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(catSalt) || "-"}</td><td style={{ padding: "3px 1px", textAlign: "right", fontWeight: 600, fontSize: 9 }}><AddTotal wrap lists={cat.items.map(function(x) { return x.tags; })} /></td></tr>
                         </React.Fragment>);
                       })}
                     </tbody>
                     <tfoot>
                       <tr style={{ background: "#e0f2fe", borderTop: "2px solid #0f172a" }}>
-                        <td style={{ padding: "4px 2px", fontWeight: 700, fontSize: 11, color: "#0c4a6e", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Total</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 11, color: dayTotalConsumed > dayGoalK ? "#b91c1c" : "#0c4a6e" }}>{fk(dayTotalConsumed)}</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 11, color: dayProtConsumed < (isJC ? 110 : 90) ? "#b91c1c" : "#0c4a6e" }}>{f1(dayProtConsumed) || "-"}</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 11, color: daySfatConsumed > 20 ? "#b91c1c" : "#0c4a6e" }}>{f1(daySfatConsumed) || "-"}</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 11, color: dayCarbsConsumed > (isJC ? 300 : 260) ? "#b91c1c" : "#0c4a6e" }}>{f1(dayCarbsConsumed) || "-"}</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 11, color: dayFibConsumed < (isJC ? 30 : 25) ? "#b91c1c" : "#0c4a6e" }}>{f1(dayFibConsumed) || "-"}</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 11, color: daySaltConsumed > 6 ? "#b91c1c" : "#0c4a6e" }}>{f1(daySaltConsumed) || "-"}</td>
+                        <td style={{ padding: "4px 1px", fontWeight: 700, fontSize: 11, color: "#0c4a6e", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Total</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 11, color: dayTotalConsumed > dayGoalK ? "#b91c1c" : "#0c4a6e" }}>{fk(dayTotalConsumed)}</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 11, color: dayProtConsumed < (isJC ? 110 : 90) ? "#b91c1c" : "#0c4a6e" }}>{f1(dayProtConsumed) || "-"}</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 11, color: daySfatConsumed > 20 ? "#b91c1c" : "#0c4a6e" }}>{f1(daySfatConsumed) || "-"}</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 11, color: dayCarbsConsumed > (isJC ? 300 : 260) ? "#b91c1c" : "#0c4a6e" }}>{f1(dayCarbsConsumed) || "-"}</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 11, color: dayFibConsumed < (isJC ? 30 : 25) ? "#b91c1c" : "#0c4a6e" }}>{f1(dayFibConsumed) || "-"}</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 11, color: daySaltConsumed > 6 ? "#b91c1c" : "#0c4a6e" }}>{f1(daySaltConsumed) || "-"}</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 11 }}><AddTotal wrap lists={[].concat.apply([], rows.map(function(r) { return r.items.map(function(x) { return x.tags; }); }))} /></td>
                       </tr>
                     <tr style={{ background: "#f1f5f9" }}>
-                        <td style={{ padding: "4px 2px", fontWeight: 700, fontSize: 10, color: "#475569", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Recommended</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>{dayGoalK === Infinity ? "—" : fk(dayGoalK)}</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>{isJC ? "130" : "110"}</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>20</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>{isJC ? "300" : "260"}</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>{isJC ? "35" : "30"}</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>6</td>
+                        <td style={{ padding: "4px 1px", fontWeight: 700, fontSize: 10, color: "#475569", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Recommended</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>{dayGoalK === Infinity ? "—" : fk(dayGoalK)}</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>{isJC ? "130" : "110"}</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>20</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>{isJC ? "300" : "260"}</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>{isJC ? "35" : "30"}</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>6</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontSize: 10, color: "#475569" }}>—</td>{/* E2: no official daily guideline for total additives */}
                       </tr>
                       {(function() {
                         var limKcal = dayGoalK === Infinity ? dayTotalConsumed : dayGoalK;
@@ -1967,17 +1978,19 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                         var fibColor = dFib < 0 ? "#dc2626" : "#0c4a6e";
                         var saltColor = dSalt > 0 ? "#dc2626" : "#0c4a6e";
                         return (<tr style={{ background: "#fafafa" }}>
-                          <td style={{ padding: "4px 2px", fontWeight: 700, fontSize: 10, color: "#475569" }}>+/−</td>
-                          <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 10, color: kcalColor }}>{sgn(dKcal, 0)}</td>
-                          <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 10, color: protColor }}>{sgn(dProt, 1)}</td>
-                          <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 10, color: sfatColor }}>{sgn(dSfat, 1)}</td>
-                          <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 10, color: carbsColor }}>{sgn(dCarbs, 1)}</td>
-                          <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 10, color: fibColor }}>{sgn(dFib, 1)}</td>
-                          <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 10, color: saltColor }}>{sgn(dSalt, 1)}</td>
+                          <td style={{ padding: "4px 1px", fontWeight: 700, fontSize: 10, color: "#475569" }}>+/−</td>
+                          <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 10, color: kcalColor }}>{sgn(dKcal, 0)}</td>
+                          <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 10, color: protColor }}>{sgn(dProt, 1)}</td>
+                          <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 10, color: sfatColor }}>{sgn(dSfat, 1)}</td>
+                          <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 10, color: carbsColor }}>{sgn(dCarbs, 1)}</td>
+                          <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 10, color: fibColor }}>{sgn(dFib, 1)}</td>
+                          <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 10, color: saltColor }}>{sgn(dSalt, 1)}</td>
+                          <td style={{ padding: "4px 1px", textAlign: "right", fontSize: 10, color: "#475569" }}>—</td>
                         </tr>);
                       })()}
                     </tfoot>
                   </table></div>
+                  <NutriKey shown={["kcal", "prot", "s/fat", "carbs", "fib", "Add."]} />
 
                   {/* Nutrition diverging bar chart */}
                   <div style={{ marginTop: 24, background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "10px 8px" }}>

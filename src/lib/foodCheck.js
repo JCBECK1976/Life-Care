@@ -19,6 +19,7 @@ export function previewFrom(info, fallbackName) {
 /** The new list item from a Food Checker result (dinners also get protein/fat per person, time and a shopping line). */
 export function listItemFrom(cp, cat) {
   var it = withRuleRating({ id: "custom_" + Date.now(), name: cp.name, jcKcal: cp.kcal, beckKcal: cp.kcal, protein: cp.protein || 0, fat: cp.fat || 0, satFat: cp.satFat || 0, addedSugar: cp.addedSugar || 0, carbs: cp.carbs || 0, fibre: cp.fibre || 0, salt: cp.salt || 0, rating: cp.rating, itemType: cp.itemType || "packaged", ingredients: cp.ingredients || [], freq: "Daily", isCustom: true }); /* D11: rule rating */
+  if (Array.isArray(cp.additives_tags)) it.additives_tags = cp.additives_tags;   // v2.77.0 (E2): known additives travel with the item
   if (cat === "dinner") { it.jcProt = cp.protein; it.beckProt = cp.protein; it.jcFat = cp.fat; it.beckFat = cp.fat; it.time = 30; it.shop = (cp.itemType === "ingredient" && cp.ingredients && cp.ingredients.length > 0) ? cp.ingredients : [cp.name]; }
   return it;
 }

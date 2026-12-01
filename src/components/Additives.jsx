@@ -28,3 +28,24 @@ export default function Additives(props) {
     </div>)}
   </span>);
 }
+
+// v2.77.0 (Architect 1 Dec 12:10, E2): the "Add." column of the Nutrition Overview tables.
+/** Distinct additives over several items' tag lists: { n, high, unknown, known } (unknown = an item's additives aren't known). */
+export function distinctAdditives(lists) {
+  var set = {}, unknown = false, known = false;
+  (lists || []).forEach(function(t) { if (!Array.isArray(t)) { unknown = true; return; } known = true; t.forEach(function(x) { set[eNumber(x)] = 1; }); });
+  var all = Object.keys(set);
+  return { n: all.length, high: all.filter(function(e) { return HIGH_RISK[e]; }).length, unknown: unknown, known: known };
+}
+/** An item row: its additive count (grey; amber with a high-risk one), "?" when not known. */
+export function AddCell(props) {
+  var a = additiveInfo(props.tags);
+  if (!a) return <span data-testid="add-cell" data-known="0" title="Additives not known" style={{ color: GREY }}>?</span>;
+  return <span data-testid="add-cell" data-known="1" title={a.high ? a.high + " high risk of over exposure" : undefined} style={{ color: a.high ? AMBER : GREY, fontWeight: a.high ? 700 : undefined }}>{a.count}</span>;
+}
+/** A total row: the number of DISTINCT additives, "+?" when an item's are not known; "?" when none are known. */
+export function addTotalText(lists) { if (!lists || !lists.length) return "-"; var d = distinctAdditives(lists); return !d.known ? "?" : d.n + (d.unknown ? " +?" : ""); }
+export function AddTotal(props) {
+  var d = distinctAdditives(props.lists);
+  return <span data-testid="add-total" style={{ color: d.high ? AMBER : GREY, fontWeight: d.high ? 700 : undefined, whiteSpace: props.wrap ? "normal" : undefined }}>{addTotalText(props.lists)}</span>;
+}
