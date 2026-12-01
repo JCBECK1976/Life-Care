@@ -15,6 +15,9 @@ var LIST_KEYS = ["custom_breakfasts", "custom_lunches", "custom_meals", "custom_
 
 export function ymd(d) { var x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); }
 export function weekKey(person, weekStart) { return "eat_children:" + person + ":" + ymd(weekStart); }
+/* v2.80.1 (F1): the Sunday that starts the week holding `now`, counted in CALENDAR days from base (19 Jul, summer time).
+   Adding 7 × 86 400 000 ms instead landed on Saturday 23:00 after the clocks went back (UK, 25 Oct) → the wrong week. */
+export function currentWeekStart(base, now) { now = now || new Date(); var ws = new Date(base); ws.setDate(ws.getDate() + Math.floor((now - base) / (7 * 864e5)) * 7); return ws; }
 export function dateOf(weekStart, weekday) { var d = new Date(weekStart); d.setDate(d.getDate() + WEEKDAYS.indexOf(weekday)); return ymd(d); }
 export function childId(date, slot) { return "c_" + date + "_" + slot; }
 export function emptyDoc() { return { v: 1, children: {}, empty: [], notes: {} }; }

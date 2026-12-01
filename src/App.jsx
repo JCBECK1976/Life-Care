@@ -69,7 +69,7 @@ import { isCardioEx, cardioHasForm } from "./lib/cardio.js";
 import { trainingStyleCtx, companionProfileCtx } from "./lib/profileCtx.js";
 import { startNativeShare } from "./lib/nativeShare.js";
 import { stripMeasurementPhotos, stripPhotoFragments } from "./lib/bodyBalance.js";
-import { childItems, dateOf, emptyDoc, loadParentLookup, loadWeekDoc, makeChild, reconcile, recalcChild, saveWeekDoc, viewFromDoc, weekKey, ymd } from "./lib/children.js";
+import { childItems, currentWeekStart, dateOf, emptyDoc, loadParentLookup, loadWeekDoc, makeChild, reconcile, recalcChild, saveWeekDoc, viewFromDoc, weekKey, ymd } from "./lib/children.js";
 import { gramsLine as snapGrams } from "./lib/snap.js";
 import { stepsCtx } from "./lib/stepsView.js";
 import { stepsShown } from "./components/StepsLine.jsx";
@@ -728,7 +728,7 @@ function Dashboard() {
   const weekChildrenRef = React.useRef(emptyDoc());
   const setWeekChildren = function(doc) { weekChildrenRef.current = doc; setWeekChildrenState(doc); };
   const skRef = React.useRef(sk); skRef.current = sk;
-  const isCurrentWeek = ymd(weekStart) === ymd(new Date(baseStart.getTime() + Math.floor((new Date() - baseStart) / (7 * 864e5)) * 7 * 864e5));
+  const isCurrentWeek = ymd(weekStart) === ymd(currentWeekStart(baseStart));
   useEffect(() => {
     setMealLoading(true);
     const mySk = sk; const who = activeTab; const ws = new Date(weekStart);
@@ -782,7 +782,7 @@ function Dashboard() {
      chosen category for the chosen person, as "this meal only" (adhoc, the photo values). Returns an Undo. The photo is
      never stored. The person's current week is used live when it is the one on screen; otherwise it is loaded and saved. */
   const addSnapToToday = async (who, cat, info, desc) => {
-    var now = new Date(), ws = new Date(baseStart.getTime() + Math.floor((now - baseStart) / (7 * 864e5)) * 7 * 864e5);
+    var now = new Date(), ws = currentWeekStart(baseStart, now);   // v2.80.1 (F1): calendar days, not ms (summer/winter time)
     var weekday = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"][now.getDay()];
     var live = who === activeTab && ymd(ws) === ymd(weekStart);
     var doc = live ? JSON.parse(JSON.stringify(weekChildrenRef.current)) : await loadWeekDoc(who, ws, { write: false, lookup: await loadParentLookup() });
