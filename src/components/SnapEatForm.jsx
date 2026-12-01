@@ -4,6 +4,7 @@ import { NO_FOOD_MSG, gramsLine, noFood, scaleSnap } from "../lib/snap.js";
 import { EAT_CATEGORIES } from "../lib/eatShare.js";
 import NutriNum from "./NutriNum.jsx";
 import Additives from "./Additives.jsx";
+import NutriKey from "./NutriKey.jsx";
 
 // v2.62.0 (Architect 30 Nov, B1/B2): "Add to today's eating" INSIDE the "What is this?" overlay (from Home Snap and from
 // share-in): today's category, the details box, the Companion's check of the photo already taken, the result with
@@ -52,7 +53,8 @@ export default function SnapEatForm(props) {
     {res && (<div data-testid="wit-eat-result">
       <b style={{ display: "block", fontSize: 13, color: "#0f172a", marginBottom: 4 }}>{noFood(res) ? "📷 No food found" : (res._deep ? "🔎 " : "📷 ") + (res.name || "Food")}</b>
       {noFood(res) ? <div role="alert" style={{ fontSize: 12, fontWeight: 600, color: "#92400e", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 6, padding: 8, marginBottom: 6 }}>{NO_FOOD_MSG}</div>
-        : <div data-testid="wit-eat-values" style={{ display: "flex", gap: 8, flexWrap: "wrap", fontSize: 12, marginBottom: 6 }}><span><b>{res.kcal}</b> kcal</span><span><NutriNum k="protein" info={res}>{res.protein || 0}g</NutriNum> prot</span><span><NutriNum k="satFat" info={res} drink={cat === "drink"}>{res.satFat || 0}g</NutriNum> s/fat</span><span><NutriNum k="addedSugar" info={res} drink={cat === "drink"}>{res.addedSugar || 0}g</NutriNum> added sugar</span><Additives tags={res.additives_tags} fontSize={12} /></div>}
+        : <div data-testid="wit-eat-values" style={{ display: "flex", gap: 8, flexWrap: "wrap", fontSize: 12, marginBottom: 6 }}><span><b>{res.kcal}</b> kcal</span><span><NutriNum k="protein" info={res}>{res.protein || 0}g</NutriNum> prot</span><span><NutriNum k="satFat" info={res} drink={cat === "drink"}>{res.satFat || 0}g</NutriNum> s/fat</span><span><NutriNum k="addedSugar" info={res} drink={cat === "drink"}>{res.addedSugar || 0}g</NutriNum> added sugar</span></div>}
+      {!noFood(res) && <div data-testid="additives-row" style={{ fontSize: 12, marginBottom: 6 }}><Additives tags={res.additives_tags} fontSize={12} /></div>}
       {!noFood(res) && (<div data-testid="snap-portions" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, fontSize: 12, marginBottom: 6 }}>
         <label htmlFor="wit-qty" style={{ fontWeight: 700, color: "#334155" }}>Portions</label>
         <input id="wit-qty" data-testid="snap-qty" type="number" inputMode="decimal" min="0.25" step="0.25" value={qty} onChange={function(e) { setQty(e.target.value); }} style={{ width: 70, padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 16 }} />
@@ -60,6 +62,7 @@ export default function SnapEatForm(props) {
         <span data-testid="snap-qty-total" style={{ marginLeft: "auto", fontWeight: 700 }}>= {Math.round((parseFloat(res.kcal) || 0) * (parseFloat(qty) || 1))} kcal</span>
       </div>)}
       {!noFood(res) && gramsLine(res) && <div style={{ fontSize: 11, fontWeight: 600, color: "#0f172a", marginBottom: 6 }}>Assumed: {gramsLine(res)}</div>}
+      {!noFood(res) && <div style={{ marginBottom: 8 }}><NutriKey shown={["kcal", "prot", "s/fat", "Add."]} marginTop={0} /></div>}
       <div style={yellow}><div style={tipText}>{RETIP}</div><input aria-label="Photo description" value={desc} onChange={function(e) { setDesc(e.target.value); }} placeholder="Optional: add detail, e.g. '28g bar', 'half eaten'" style={detail} /></div>
       <div style={{ display: "flex", gap: 6 }}>
         <button type="button" data-testid="wit-eat-confirm" disabled={busy || noFood(res)} onClick={confirm} style={Object.assign({}, primary, noFood(res) ? { opacity: 0.45, cursor: "not-allowed" } : {})}>Confirm</button>

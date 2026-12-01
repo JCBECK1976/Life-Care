@@ -23,7 +23,7 @@ test("Snap result shows 'Add. ?' (a photo: additives not known)", async ({ page 
   await page.getByTestId("picker-trigger").first().click(); await page.getByTestId("act-snap").click();
   const box = page.getByTestId("picker-snap");
   await box.getByTestId("snap-choose").locator("input").setInputFiles({ name: "p.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64") });
-  await expect(box.getByTestId("snap-values").getByTestId("additives")).toHaveText("Add. ?");
+  await expect(box.getByTestId("additives-row").getByTestId("additives")).toHaveText("Add. ?");   // v2.76.0 (E1): its own full-width row
   await page.getByTestId("picker-sheet").getByRole("button", { name: "Close the list" }).click().catch(() => {});
   expect(errors).toEqual([]);
 });

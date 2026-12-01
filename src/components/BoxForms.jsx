@@ -6,6 +6,7 @@ import { extractMeds, extractBloods } from "../lib/healthExtract.js";
 import { BLOOD_TESTS } from "../constants/health.js";
 import NutriNum from "./NutriNum.jsx";
 import Additives from "./Additives.jsx";
+import NutriKey from "./NutriKey.jsx";
 
 // v2.70.0 (30 Nov B2/B3): forms that open INSIDE the "What is this?" box, below the option chosen.
 //  · FoodCheckForm — the Food Checker's own check (lib/foodCheck.js) → Add to a list / Shopping list / Cancel.
@@ -46,9 +47,11 @@ export function FoodCheckForm(props) {
       {res.assumed && <div style={{ fontSize: 11, fontWeight: 600, marginBottom: 4 }}>{res.source === "barcode" ? "Per " + res.assumed + " · from Open Food Facts" : "Assumed: " + res.assumed}</div>}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", fontSize: 12, marginBottom: 6 }}>
         <span><b>{res.kcal}</b> kcal</span><span><NutriNum k="protein" info={res}>{res.protein}g</NutriNum> prot</span><span><NutriNum k="fat" info={res}>{res.fat}g</NutriNum> fat</span>
-        <span><NutriNum k="satFat" info={res}>{res.satFat}g</NutriNum> s/fat</span><Additives tags={res.additives_tags} fontSize={12} />
+        <span><NutriNum k="satFat" info={res}>{res.satFat}g</NutriNum> s/fat</span>
       </div>
+      <div data-testid="additives-row" style={{ fontSize: 12, marginBottom: 6 }}><Additives tags={res.additives_tags} fontSize={12} /></div>{/* v2.76.0 (E1): full width */}
       {res.suitability && <div style={{ fontSize: 11, color: "#475569", fontStyle: "italic", marginBottom: 6 }}>{res.suitability}</div>}
+      <div style={{ marginBottom: 8 }}><NutriKey shown={["kcal", "prot", "s/fat", "Add."]} marginTop={0} /></div>
       <label htmlFor="wit-food-cat" style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 4 }}>Add to which list?</label>
       <select id="wit-food-cat" value={cat} onChange={function(e) { setCat(e.target.value); }} style={Object.assign({}, input, { marginBottom: 8, fontSize: 14 })}>
         {["breakfast", "lunch", "dinner", "snack", "drink", "dessert"].map(function(c) { return <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>; })}
@@ -157,10 +160,11 @@ export function HelpEatForm(props) {
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", fontSize: 12, marginBottom: 6 }}>
         <span><b>{res.kcal}</b> kcal</span><span><NutriNum k="protein" info={res}>{res.protein}g</NutriNum> prot</span>
         <span><NutriNum k="satFat" info={res} drink={cat === "drink"}>{res.satFat}g</NutriNum> s/fat</span><span><NutriNum k="addedSugar" info={res} drink={cat === "drink"}>{res.addedSugar}g</NutriNum> sugar</span>
-        <Additives tags={res.additives_tags} fontSize={12} />
       </div>
+      <div data-testid="additives-row" style={{ fontSize: 12, marginBottom: 6 }}><Additives tags={res.additives_tags} fontSize={12} /></div>
       {res.recommendation && <div style={{ fontSize: 12, color: "#334155", lineHeight: 1.4, marginBottom: 4 }}>{res.recommendation}</div>}
       {res.alternatives && <div style={{ fontSize: 11, color: "#475569", fontStyle: "italic", marginBottom: 6 }}>Also consider: {res.alternatives}</div>}
+      <div style={{ marginBottom: 8 }}><NutriKey shown={["kcal", "prot", "s/fat", "Add."]} marginTop={0} /></div>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         <button type="button" data-testid="wit-help-add" onClick={async function() { setBusy(true); try { var done = await props.addSnapToToday(props.who, slot, res, ""); props.onEat(done, slot); } catch (e) { setErr("Couldn't add it: " + String(e.message || e).slice(0, 80)); setBusy(false); } }} style={primary}>+ Add to today's {cat}</button>
         <button type="button" onClick={props.onCancel} style={muted}>Close</button>
