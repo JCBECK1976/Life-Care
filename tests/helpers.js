@@ -14,7 +14,7 @@ export function collectErrors(page) {
 // v2.6.0: fake Google accounts in the Auth emulator. test-uid-jc is the UID the emulator's rules allow.
 const AUTH = "http://127.0.0.1:9099";
 export const USERS = {
-  jc: { uid: "test-uid-jc", email: "jc-test@example.com", password: "test-password" },
+  jc: { uid: "test-uid-jc", email: "jc-test@example.com", password: "test-password", displayName: "JC Tester" },   // v2.75.0: header shows "JC"
   other: { uid: "test-uid-other", email: "other-test@example.com", password: "test-password" },
   // v2.21.1: an ordinary (non-admin) account the emulator rules allow — used to test Delete my account
   member: { uid: "test-uid-member", email: "member-test@example.com", password: "test-password" },
@@ -25,6 +25,10 @@ export async function ensureUser(who) {
     method: "POST", headers: { Authorization: "Bearer owner", "Content-Type": "application/json" },
     body: JSON.stringify({ localId: u.uid, email: u.email, password: u.password }),
   }); // already existing is fine
+  if (u.displayName) await fetch(AUTH + "/identitytoolkit.googleapis.com/v1/projects/life-care-app-64d04/accounts:update", {
+    method: "POST", headers: { Authorization: "Bearer owner", "Content-Type": "application/json" },
+    body: JSON.stringify({ localId: u.uid, displayName: u.displayName }),
+  });
 }
 export async function idToken(who) {
   await ensureUser(who);

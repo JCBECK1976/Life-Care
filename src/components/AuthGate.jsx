@@ -17,6 +17,12 @@ export default function AuthGate({ children }) {
   const [s, setS] = useState({ phase: "checking" }); // checking | signedOut | ok | denied | error
   const [msg, setMsg] = useState("");
 
+  useEffect(() => {   // v2.75.0: the header's "Sign in / Sign up" (Look around) does what the bar's button does
+    const on = () => { stopLookAround(); setS({ phase: "signedOut" }); };
+    window.addEventListener("lc-lookaround-signin", on);
+    return () => window.removeEventListener("lc-lookaround-signin", on);
+  }, []);
+
   useEffect(() => {
     auth.getRedirectResult().catch((e) => setMsg("Sign-in didn't work: " + (e.message || e)));
     /* v2.25.0: coming back from an email sign-in link */

@@ -83,7 +83,7 @@ You can install Lifecare Companion like a normal app, with its own icon on your 
 - If Chrome says **"This app is already installed"** but then **"Could not open app"**, see Troubleshooting (section 13).
 
 ### 👀 Look around (before signing in; on /build/ for now)
-On the sign-in screen, **👀 Look around first** opens the whole app with a demo person ("Alex") so you can see what it does. Nothing can be changed: anything that would save or ask your Companion shows **🔒 Sign up to use this** in the bar at the bottom. **Sign in / Sign up** in that bar takes you back to sign in. The demo is built in: it reads nothing from anyone's data and uses no Energy.
+On the sign-in screen, **👀 Look around first** opens the whole app with a demo person ("Alex") so you can see what it does. Nothing can be changed: anything that would save or ask your Companion shows **🔒 Sign up to use this** in the bar at the bottom. **Sign in / Sign up** in that bar, or under the Settings button at the top, takes you back to sign in. The demo is built in: it reads nothing from anyone's data and uses no Energy.
 
 ### Share to Lifecare Companion (Android)
 Once the app is installed, you can send a photo straight from your Gallery, Camera or another app: tap **Share** → **Lifecare Companion**. The app opens and asks **"What is this?"**:
@@ -662,7 +662,7 @@ Every plan includes the three pillars: **Health, Eating and Exercise**.
 - **JC and Becks's shared account** has every feature on (Platinum) until each of you has your own login. On Build, My Plan can **preview** the app as another plan, to see what each plan looks like (nothing is bought or stored).
 
 ### Send Feedback, Privacy Policy
-At the bottom of the app: **💬 Send Feedback** (choose 🐛 Bug or ✨ Feature and describe it; it is always saved to the app owner's Tracker. If the owner has set a feedback email address, your phone's email app then opens with the message filled in: **press Send there** to email it too, because the app can't send email itself) and **Privacy Policy**. The version number (e.g. v2.1.0) is shown at the very bottom. Test versions of the app show a coloured **BUILD** or **BETA** badge under the Help and Settings buttons at the top (and in the browser tab name), and their version ends in -build… or -beta…; the normal app has no badge.
+At the bottom of the app: **💬 Send Feedback** (choose 🐛 Bug or ✨ Feature and describe it; it is always saved to the app owner's Tracker. If the owner has set a feedback email address, your phone's email app then opens with the message filled in: **press Send there** to email it too, because the app can't send email itself) and **Privacy Policy**. The version number (e.g. v2.1.0) is shown at the very bottom. Test versions of the app show a coloured **BUILD** or **BETA** badge under the Help and Settings buttons at the top (and in the browser tab name), and their version ends in -build… or -beta…; the normal app has no badge. Under the Help and Settings buttons you also see the **first name** of the account you're signed in with (next to the badge on test versions).
 
 ---
 
