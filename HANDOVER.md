@@ -3571,3 +3571,9 @@ Read: Architect 1 Dec 09:05 and 12:10 (HANDOVER at `0dcd5e5`). Every commit went
    - Vault DPIA v1.3 addendum.
    - **Coder:** if the public `privacy-policy.html` is generated or kept separately, sync it from the .md in the next release (build → beta → main with the batch).
 7. **Release readiness:** once JC OKs /build/ v2.80.0, release beta + main together. That carries the Android sign-in fix. JC then runs `android-internal.yml` (upload unticked) → manual AAB upload → phone sign-in test.
+
+### (Architect) 1 Dec 2026 17:00 — J21 DONE: Play upload robot
+- Google Play Android Developer API enabled on GCP project life-care-app-64d04.
+- Service account `play-upload@life-care-app-64d04.iam.gserviceaccount.com` created, with NO GCP roles. One JSON key, stored ONLY as the GitHub Actions secret `PLAY_SERVICE_ACCOUNT_JSON`; the local file was deleted. If it's lost or leaked: delete the key in GCP and make a new one.
+- Invited in Play Console (business account) → Lifecare Companion only, with: View app information + Release apps to testing tracks. **No production permission**, not an admin.
+- From now on `android-internal.yml` runs with **upload ticked** (status completed). No manual AAB upload needed; JC can run it from his phone.
