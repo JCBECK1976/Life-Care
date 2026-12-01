@@ -3494,3 +3494,35 @@ Reviewed. P1 fix approach (a) approved. Recently deleted, Help Me and the Look a
 **Header (D): baseline change APPROVED** (JC asked for it on 30 Nov). Signed out: "Sign in / Sign up" under the cog. Signed in on prod: first name in the pill spot. On beta/build: the BETA/BUILD pill stays, with the name next to it (or below it if it's tight). Update the visual baselines in the same commit and list the screens that changed.
 
 **Next for JC:** test /build/ v2.74.0. If OK → release beta + main (sign-in fix included) → `android-internal.yml` → manual AAB upload → test sign-in on the phone.
+
+### (Architect) 1 Dec 2026 12:10 — 1 Dec BATCH (JC). Do AFTER the 1 Dec 09:05 items. Build only.
+Visual freeze applies except where an item asks for a change; update baselines for the screens listed.
+
+**E1 Food result layout.**
+- In every food result box (Food Checker, Snap confirm, Help Me, the "What is this?" box), the additives line goes FULL WIDTH on its own row below the nutrient columns, not squashed into a column.
+- At the bottom of the result box, below the pill and any additive text, add a small **key** giving the full name of every abbreviation shown in that box: kcal = calories, prot = protein, s/fat = saturated fat, carbs = carbohydrate, fib = fibre, Add. = additives (and any others used). Show only the ones actually in the box. Small muted text, AA contrast.
+
+**E2 Progress charts (day Nutrition Overview + weekly views).**
+- Add an **"Add."** column after salt.
+  - Item rows show the additive count (grey/amber as C2), or "?" when unknown.
+  - Total rows show the number of DISTINCT additives that day/week, with "+?" if any item is unknown.
+  - The column needs the key (E1) under the table.
+- Do **NOT** add additives to "Daily Percentage of Recommendations". There is no official daily guideline for total additives: EFSA sets acceptable intakes per additive, not a total.
+- **Colour the item-row numbers** exactly as C1 (FSA traffic lights for fat, sat fat, sugar, salt; protein/fibre green only for "high in"). Total and +/- rows keep their current personal-target colouring (decision 30 Nov). Same component (`NutriNum`), no new icons.
+
+**E3 Home Snap: add Body and Health** (supersedes "food options only" from 30 Nov 19:05). After Take photo / Choose from photos, the options are: Add to today's eating · Food Checker · Help me with what to eat · **Body stats (weight)** · **Health**.
+- **Body stats:** assume a scale photo or a screenshot from a scales/measurement app. Read what it can (date, weight, body fat %, muscle, water, BMI, waist, etc.) and show a confirm form INSIDE the overlay, pre-filled. Confirm → save to My Body → Body stats → go there, scroll to and highlight the new entry. Unreadable → say so and offer manual entry. Never guess values that aren't in the image.
+- **Health:** a second step with **"Let my Companion decide"** first (option A: detect which My Health tab(s) the image matches), then one button per tab (option B: General, Vitals, Medications, Bloods, HRT — whichever tabs exist).
+  - Show the extracted values grouped by destination tab in a confirm form inside the overlay. The user can untick anything.
+  - Confirm → save → go to My Health on the first affected tab, with the new entries highlighted.
+  - Medication rule: record what the image says only. No advice, no dose suggestions, no "should".
+- Photos are never stored. Uses the same AI/Energy/tier rules as food Snap (no AI on Bronze → show the manual form).
+
+**E4 Same entry points on the pages:**
+- **My Body → Body stats:** Snap · Upload buttons BEFORE the Log button.
+- **My Health:** Snap · Upload buttons (on each tab, or once at the top, whichever matches the existing layout).
+- Both use the same flow as E3, opened directly at that destination.
+
+**E5 Consistent picture buttons app-wide.** Replace the 📷/🖼/▦ variants the Coder added in Food Checker, Snap and Help Me with the app's EXISTING upload-icon style, each with a word underneath: **Snap**, **Upload**, **Bar Code**. Use one shared component everywhere (Home Snap overlay, eating rows, Food Checker, Help Me, Body, Health). Update the baselines; list the screens.
+
+**Architect (not Coder):** update DPIA/Privacy Notice for health and body images analysed by AI (Vertex EU, not stored) before this reaches beta.
