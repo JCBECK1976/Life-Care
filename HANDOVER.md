@@ -3577,3 +3577,41 @@ Read: Architect 1 Dec 09:05 and 12:10 (HANDOVER at `0dcd5e5`). Every commit went
 - Service account `play-upload@life-care-app-64d04.iam.gserviceaccount.com` created, with NO GCP roles. One JSON key, stored ONLY as the GitHub Actions secret `PLAY_SERVICE_ACCOUNT_JSON`; the local file was deleted. If it's lost or leaked: delete the key in GCP and make a new one.
 - Invited in Play Console (business account) → Lifecare Companion only, with: View app information + Release apps to testing tracks. **No production permission**, not an admin.
 - From now on `android-internal.yml` runs with **upload ticked** (status completed). No manual AAB upload needed; JC can run it from his phone.
+
+### (Architect) 1 Dec 2026 23:45 — JC's test of /build/ v2.80.0 FAILED. FIX BATCH F1–F10. No release until all pass.
+**How to work this batch (mandatory):**
+- For EVERY item: first REPRODUCE it the way JC uses it (mobile viewport, real UI clicks, a real image file through the picker, build data shape). Write a test that FAILS on v2.80.0, fix, and show the test passing.
+- Earlier "e2e passes" claims for Home Snap did not match JC's phone. Assume the earlier tests didn't exercise the real path, and find out why.
+- In the closing HANDOVER entry, for each F item give: root cause (one line) · what changed · the test name · a screenshot made with SYNTHETIC data (never JC's data; the repo is public).
+- Stop after F1–F10. No other work.
+
+**F1 (P1) Snap doesn't add the food to today or scroll to it** (Home Snap: Take photo AND Upload; JC says it's still broken). Trace the whole path: overlay confirm → write to the day's category list → navigate to My Eating → today → scroll + highlight. Verify the row exists in the DATABASE after confirm, not just in state. Then do the same from share-in and from My Eating's own Snap.
+**F2 (P1) Sign-in after sign-out on build is blocked:** "Your own account is ready, but personal accounts aren't switched on yet." JC (household account) must always land in the household data while useAccounts is off. Find what changed (Look around / onboarding / sign-out-everywhere?) and whether it created a personal-account record for JC's uid. Do NOT delete data. Report what exists (counts/keys only) and fix the routing. Test: sign out → Look around → back → sign in → household data.
+**F3 Re-check shows no progress:** Re-check must show the same "Checking…" state as the first check (button disabled + spinner/text) in every place Re-check exists (Home overlay, My Eating, Food Checker, Help Me).
+**F4 My Body: the Upload button is a different size from Snap.** All three (Snap · Upload · Log) must be the same height, and Snap and Upload the same width. Do this through the shared component so it's fixed everywhere.
+**F5 Portions are wrong and Re-check isn't consistent** (garlic bread: 620 kcal, then 820 kcal on Re-check). Rules for the AI prompt + code:
+  1. **Nutrition label visible** → use the label's PER-PORTION values and its portion definition exactly (e.g. "per 1/4 pizza bread: 206 kcal"). Use kcal, never kJ. Show "Label: per 1/4".
+  2. **Several identical separate items** (biscuits, sweets) → values for ONE item, plus countSeen (as B5).
+  3. **One large shareable item** (garlic bread, pizza, cake, a family pack) → estimate the whole item and its usual number of portions N, and return ONE portion = whole ÷ N for EVERY nutrient. Show "1 of ~N portions" and Portions = 1 (editable).
+  4. **Re-check consistency:** Re-check starts from the previous result. It only changes values when the user adds information or the model finds a clear error, and it states the change. Use temperature 0. The same image twice must give results within ±10%.
+  
+  Tests: label image → label values; 7 biscuits → ~80 kcal; whole garlic bread → whole/N. Use fixtures.
+**F6 Additives from photos/names (Food Checker, Snap, Help Me):** when the model identifies a branded/packaged product, look it up in Open Food Facts by name + brand (search API). On a confident match, show "Add. N" with "matched: <product>" on tap. With no confident match, show "Add. ?".
+  - For home-made/whole foods (porridge, home-made meals, fruit, veg, meat) show "–" (not applicable), not "?".
+  - The day table total shows the count of distinct additives, and "?" only if a PACKAGED item is unknown.
+**F7 Existing list items all show "?":** a one-off **"Refresh additives"** action (Update Lists): for each list item, either classify it as home-made/whole ("–") or try an OFF name+brand match. Show the proposed matches for the user to accept. Never auto-save a weak match. It doesn't re-rate the RAG colours; additives only.
+**F8 (P1, repeated failure) Exercise card + Log: show BOTH lines, always.** On the card AND at the top of the Log form, for strength/reps exercises:
+  - Line 1: **"Set for this session: <weight × reps × sets> (set by <name> / Your Companion)"**, or **"Nothing set for this session"**.
+  - Line 2: **"Last session (week N): <what was logged>"**, or **"No previous session"**.
+  
+  The Log inputs pre-fill from the target if set, otherwise from last session (as A3). Both lines must always be visible; never one without the other. Cardio: the same two lines in cardio units.
+  
+  Test matrix: (target set / not set) × (last session yes / no) × (legacy / new data). Add SYNTHETIC screenshots of all 4 states to HANDOVER.
+**F9 Look around: JC rejects the synthetic placeholder.** It must use JC's REAL data. Decision (JC, 1 Dec): keep everything real except personal identifiers.
+  - Revise `make-lookaround.mjs` to INCLUDE My Health (readings, bloods, medicines, HRT shown as recorded) and all numeric/history data.
+  - For FREE TEXT (notes, comments, Companion feedback), KEEP it with targeted replacement instead of dropping it: JC→Alex, Becks/Rebecca→"partner", the children's names→"my son", surname, employer, town/places → generic. Use a replacement list in the script plus a flag list of any remaining capitalised words for the Architect's manual review.
+  - Still exclude: Becks's own data, account/email/uid, DOB, photos.
+  - The pipeline stays: JC runs the workflow → vault only → the Architect reviews → approves → bundle.
+**F10 Copy demo-snapshot.yml + the revised script to main** after F9, so JC can run it.
+
+Release only when JC has re-tested F1–F9 on /build/ and says "release".
