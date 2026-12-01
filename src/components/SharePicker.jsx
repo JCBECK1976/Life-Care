@@ -61,14 +61,15 @@ export default function SharePicker(props) {
   var _s = React.useState("share"); var source = _s[0]; var setSource = _s[1];   // "share" (another app) | "home" (Home's Snap tile)
   var _x = React.useState(""); var formOpen = _x[0]; var setFormOpen = _x[1];   // v2.70.0: "food" | "health" open inside the box
   var _k = React.useState(false); var picking = _k[0]; var setPicking = _k[1];   // v2.65.0: Home Snap opens HERE first (Take / Choose)
+  var _t = React.useState(""); var dest = _t[0]; var setDest = _t[1];   // v2.79.0 (E4): "body" | "health:<tab>" — opened from that page, straight to its form
   var _c = React.useState(function() { return eatCategoryFor(new Date()); }); var eatCat = _c[0]; var setEatCat = _c[1];
   React.useEffect(function() {
     var read = function() { readSharedFiles().then(function(f) { if (f.length) setFiles(f); }).catch(function() {}); };
     read(); window.addEventListener("lc-shared", read);   // v2.44.0: Android hands an image over (lib/nativeShare.js)
-    var wit = function(e) { var d = e.detail || {}; setSource(d.source || "home"); setEatOpen(!!d.eat); setWho(null); setMsg(""); setFormOpen(""); setPicking(!!d.pick); setFiles(d.files || null); };   // v2.62.0: Home Snap opens this overlay
+    var wit = function(e) { var d = e.detail || {}; setSource(d.source || "home"); setEatOpen(!!d.eat); setWho(null); setMsg(""); setDest(d.dest || ""); setFormOpen(d.dest ? String(d.dest).split(":")[0] : ""); setPicking(!!d.pick); setFiles(d.files || null); };   // v2.62.0: Home Snap opens this overlay
     window.addEventListener("lc-whatisthis", wit);
     return function() { window.removeEventListener("lc-shared", read); window.removeEventListener("lc-whatisthis", wit); };
-  }, [setFiles, setEatOpen, setSource, setWho, setPicking, setFormOpen, setMsg]);
+  }, [setFiles, setEatOpen, setSource, setWho, setPicking, setFormOpen, setMsg, setDest]);
   if (!files && !picking) return null;
   var tidyUrl = function() { if (/[?&]share=1/.test(window.location.search)) window.history.replaceState(null, "", window.location.pathname); };
   var choose = async function(kind) {
@@ -87,7 +88,7 @@ export default function SharePicker(props) {
         <div style={{ display: "flex", gap: 6, marginBottom: 8 }}><PhotoPick testPrefix="wit" onFile={function(f) { setPicking(false); setFiles([f]); }} /></div>
         <button type="button" data-testid="wit-cancel" onClick={function() { setPicking(false); setFiles(null); }} style={{ width: "100%", minHeight: 40, padding: 10, background: "#fff", border: "1px solid #2563eb", borderRadius: 8, fontSize: 13, fontWeight: 700, color: "#1e3a8a", cursor: "pointer", marginTop: 4 }}>✕ Close</button>
       </div>) : (<>
-      <div style={{ fontSize: 11, color: "#475569", marginBottom: 12 }}>{source === "home" ? "Your photo — choose what it is. It's only looked at, never stored." : (files.length === 1 ? "1 image" : files.length + " images") + " shared with Lifecare Companion. It stays on this phone until you choose."}</div>
+      <div style={{ fontSize: 11, color: "#475569", marginBottom: 12 }}>{source !== "share" ? (dest ? "Your photo — it's only looked at, never stored." : "Your photo — choose what it is. It's only looked at, never stored.") : (files.length === 1 ? "1 image" : files.length + " images") + " shared with Lifecare Companion. It stays on this phone until you choose."}</div>
       {props.people && props.people.length > 1 && (<div style={{ marginBottom: 10 }}>
         <div style={{ fontSize: 11, fontWeight: 600, color: "#475569", marginBottom: 4 }}>For</div>
         <div style={{ display: "flex", background: props.accentMid || "#1e3a5f", borderRadius: 6, padding: 2 }}>
@@ -97,11 +98,11 @@ export default function SharePicker(props) {
             onSelect={function(k) { setWho(k); }} />
         </div>
       </div>)}
-      {planAllows("snap") && (!eatOpen ? <button data-testid="share-eat" onClick={function() { setEatOpen(true); }} style={btn}>🍴 Add to today's eating<div style={{ fontSize: 10, fontWeight: 400, color: "#475569" }}>a new row today, checked by your Companion</div></button>
+      {!dest && planAllows("snap") && (!eatOpen ? <button data-testid="share-eat" onClick={function() { setEatOpen(true); }} style={btn}>🍴 Add to today's eating<div style={{ fontSize: 10, fontWeight: 400, color: "#475569" }}>a new row today, checked by your Companion</div></button>
         : <SnapEatForm file={files[0]} who={who} cat={eatCat} setCat={setEatCat} addSnapToToday={props.addSnapToToday}
             onCancel={function() { setEatOpen(false); setFiles(null); tidyUrl(); }}
             onDone={async function(done) { if (source === "share") await clearShared(); setEatOpen(false); setFiles(null); tidyUrl(); if (props.goEat) props.goEat(done.who, done.slot, done.id); }} />)}
-      {KINDS.filter(function(o) { return (!o.bodyPhotos || bodyPhotosOn()) && (source !== "home" || o.snapCapable); }).map(function(o) {
+      {KINDS.filter(function(o) { return (!o.bodyPhotos || bodyPhotosOn()) && (source === "share" || o.snapCapable) && (!dest || o.k === formOpen); }).map(function(o) {
         var close = function() { setFormOpen(""); setFiles(null); tidyUrl(); };
         var done = async function(t) { if (source === "share") await clearShared(); close(); if (props.say) props.say("✓ " + t); };
         if (o.inBox && formOpen === o.k && o.k === "help") return <HelpEatForm key={o.k} file={files[0]} who={who} person={props.data && props.data[who]} addSnapToToday={props.addSnapToToday} onCancel={close}
@@ -109,12 +110,12 @@ export default function SharePicker(props) {
         var goWho = function() { if (props.setPerson && who && who !== props.activeKey) props.setPerson(who); };
         if (o.inBox && formOpen === o.k && o.k === "body") return <BodyStatsForm key={o.k} file={files[0]} who={who} ai={planAllows("snap")} data={props.data} saveData={props.saveData} onCancel={close}
           onDone={async function(t, metric) { await done(t); goWho(); if (props.goBody) props.goBody(metric); }} />;   // v2.78.0 (E3)
-        if (o.inBox && formOpen === o.k && o.k === "health") return <HealthForm key={o.k} file={files[0]} who={who} ai={planAllows("snap")} data={props.data} saveData={props.saveData} customBloodTests={props.customBloodTests} onCancel={close}
+        if (o.inBox && formOpen === o.k && o.k === "health") return <HealthForm key={o.k} file={files[0]} who={who} ai={planAllows("snap")} startKind={dest.indexOf("health:") === 0 ? dest.slice(7) : undefined} data={props.data} saveData={props.saveData} customBloodTests={props.customBloodTests} onCancel={close}
           onDone={async function(t, tab) { await done(t); goWho(); if (props.goHealth) props.goHealth(tab); }} />;   // v2.78.0 (E3)
         if (o.inBox && formOpen === o.k) return <FoodCheckForm key={o.k} file={files[0]} who={who} person={props.data && props.data[who]} addToList={props.addToList} addToShopping={props.addToShopping} onCancel={close} onDone={done} />;
         return <button key={o.k} data-testid={"wit-opt-" + o.k} onClick={function() { if (o.inBox) setFormOpen(o.k); else choose(o.k); }} style={btn}>{o.label}<div style={{ fontSize: 10, fontWeight: 400, color: "#475569" }}>{o.hint}</div></button>; })}
       {msg && <div role="alert" style={{ fontSize: 11, color: "#991b1b", fontWeight: 600, margin: "4px 0 8px" }}>{msg}</div>}
-      {source === "home" ? <button type="button" data-testid="wit-cancel" onClick={function() { setEatOpen(false); setFiles(null); }} style={{ width: "100%", minHeight: 40, padding: 10, background: "#fff", border: "1px solid #2563eb", borderRadius: 8, fontSize: 13, fontWeight: 700, color: "#1e3a8a", cursor: "pointer", marginTop: 4 }}>✕ Close</button> :
+      {source !== "share" ? <button type="button" data-testid="wit-cancel" onClick={function() { setEatOpen(false); setFiles(null); setDest(""); }} style={{ width: "100%", minHeight: 40, padding: 10, background: "#fff", border: "1px solid #2563eb", borderRadius: 8, fontSize: 13, fontWeight: 700, color: "#1e3a8a", cursor: "pointer", marginTop: 4 }}>✕ Close</button> :
       <div style={{ display: "flex", gap: 6, marginTop: 4 }}>
         <button onClick={function() { setFiles(null); tidyUrl(); }} style={{ flex: 1, padding: 10, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 8, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Later (keep it)</button>
         <button onClick={async function() { await clearShared(); setFiles(null); tidyUrl(); }} style={{ flex: 1, padding: 10, background: "#fff", border: "1px solid #fecaca", borderRadius: 8, fontSize: 12, fontWeight: 600, color: "#b91c1c", cursor: "pointer" }}>Discard</button>

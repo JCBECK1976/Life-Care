@@ -91,6 +91,8 @@ export function HealthForm(props) {
     try { setRes(withKeep(await extractHealth(props.file, tests, k))); } catch (e) { setErr(errMsg(e)); }
     setBusy(false);
   };
+  var started = React.useRef(false);
+  React.useEffect(function() { if (props.startKind !== undefined && !started.current) { started.current = true; go(props.startKind); } });   // v2.79.0 (E4): opened from My Health
   var upd = function(group, i, f, v) { var n = Object.assign({}, res); n[group] = res[group].map(function(x, j) { return j === i ? Object.assign({}, x, { [f]: v }) : x; }); setRes(n); };
   var updBl = function(patch) { setRes(Object.assign({}, res, { bloods: Object.assign({}, res.bloods, patch) })); };
   var save = async function() {

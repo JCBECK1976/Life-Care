@@ -103,13 +103,13 @@ test("history edit uses the same boxes: change the pounds → saved as kg + lega
   await expect.poll(async () => (await dash()).jc.body.weight[0]).toMatchObject({ v: "14.124", kg: fromStLb(14, 12.4) });
 });
 
-test("the photo (Upload) fills the st/lb boxes from what the scales showed — 14st 11.2lb", async ({ page }) => {
+test("the photo (Upload) reads the scale into Body stats and saves it in kg (v2.79.0: the shared Body stats flow)", async ({ page }) => {
   await openApp(page);
-  await page.route("https://api.anthropic.com/**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ content: [{ type: "text", text: JSON.stringify({ weight: "14.112", bodyFat: "25.8" }) }], usage: { input_tokens: 1, output_tokens: 1 } }) }));
+  await page.route("https://api.anthropic.com/**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ content: [{ type: "text", text: JSON.stringify({ readable: true, date: "", weightKg: 94.07, bodyFat: 25.8 }) }] }) }));
   await tab(page, "My Body");
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
-  await page.locator('input[type="file"][data-share="body"]').setInputFiles({ name: "scales.png", mimeType: "image/png", buffer: png });
-  const form = page.getByText("Body Composition").locator("xpath=..");
-  await expect(form.getByTestId("bw-st")).toHaveValue("14");
-  await expect(form.getByTestId("bw-lb")).toHaveValue("11.2");
+  await page.getByTestId("body-pic-choose").locator("input").setInputFiles({ name: "scales.png", mimeType: "image/png", buffer: png });
+  await expect(page.locator("#wit-body-weightKg")).toHaveValue("94.1");
+  await page.getByTestId("wit-body-confirm").click();
+  await expect.poll(async () => (await dash()).jc.body.weight.some((e) => e.kg === 94.1)).toBe(true);
 });

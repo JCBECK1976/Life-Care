@@ -1,0 +1,29 @@
+import React from "react";
+
+// v2.79.0 (Architect 1 Dec 12:10, E4/E5): ONE set of picture buttons for the whole app, in the style of the Home Snap tile
+// (white, bordered, the icon with a word underneath): Snap (camera) · Upload (photos) · Bar Code (camera, read a barcode).
+//   onFile(file, "snap" | "upload")   onBarcode(file) — Bar Code is shown only when onBarcode is given and the phone can read barcodes
+//   testPrefix → <prefix>-take (Snap), <prefix>-choose (Upload), <prefix>-barcode (Bar Code)
+var tile = { display: "inline-flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, minWidth: 56, minHeight: 44, padding: "4px 8px",
+  background: "#fff", border: "1px solid #cbd5e1", borderRadius: 10, cursor: "pointer", boxSizing: "border-box", color: "#0f172a" };
+var icon = { fontSize: 18, lineHeight: 1 };
+var word = { fontSize: 10, fontWeight: 700, lineHeight: 1.1, whiteSpace: "nowrap" };
+var hidden = { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0,0,0,0)", border: 0 };
+
+export function PicButton(props) {
+  var pick = function(e) { var f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) props.onFile(f); };
+  return (<label data-testid={props.testid} aria-label={props.aria || props.word} style={Object.assign({ position: "relative" }, tile, props.grow ? { flex: 1 } : null, props.disabled ? { opacity: 0.45, cursor: "not-allowed" } : null)}>
+    <span aria-hidden="true" style={icon}>{props.icon}</span><span style={word}>{props.word}</span>
+    <input type="file" accept="image/*" capture={props.capture ? "environment" : undefined} disabled={props.disabled} onChange={pick} style={hidden} />
+  </label>);
+}
+
+export default function PicButtons(props) {
+  var p = props.testPrefix || "pic";
+  var canBar = !!props.onBarcode && (props.barcodeSupported === undefined ? (typeof window !== "undefined" && typeof window.BarcodeDetector === "function") : props.barcodeSupported);
+  return (<div data-testid={p + "-buttons"} style={Object.assign({ display: "flex", gap: 6, flexWrap: "wrap" }, props.style)}>
+    <PicButton testid={p + "-take"} icon="📷" word="Snap" aria={props.snapLabel || "Snap a photo"} capture grow={props.grow} disabled={props.disabled} onFile={function(f) { props.onFile(f, "snap"); }} />
+    <PicButton testid={p + "-choose"} icon="📤" word="Upload" aria={props.uploadLabel || "Upload from your photos"} grow={props.grow} disabled={props.disabled} onFile={function(f) { props.onFile(f, "upload"); }} />
+    {canBar && <PicButton testid={p + "-barcode"} icon="▦" word="Bar Code" aria="Read a barcode" capture grow={props.grow} disabled={props.disabled} onFile={props.onBarcode} />}
+  </div>);
+}

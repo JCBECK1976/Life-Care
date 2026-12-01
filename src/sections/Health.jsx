@@ -1,3 +1,4 @@
+import PicButtons from "../components/PicButtons.jsx";
 import { isHealthHl, hlStyle } from "../lib/highlight.js";
 import { BLOOD_TESTS, DEFAULT_MEDS, DEFAULT_SUPPS } from "../constants/health.js";
 import LoadingDots from "../components/LoadingDots.jsx";
@@ -41,6 +42,10 @@ export default function HealthSection({ ctx }) {
             <button onClick={function() { setWeekOff(function(o) { return o - 1; }); }} style={{ background: "#e2e8f0", border: "none", borderRadius: 6, padding: "6px 10px", fontSize: 16, fontWeight: 600, cursor: "pointer" }}>&lsaquo;</button>
             <div style={{ textAlign: "center" }}><div style={{ fontSize: 16, fontWeight: 800 }}>Week {calcWeek(data.config.trainingStart)}</div><div style={{ fontSize: 10, color: "#475569" }}>{weekLabel}</div></div>
             <button onClick={function() { setWeekOff(function(o) { return o + 1; }); }} style={{ background: "#e2e8f0", border: "none", borderRadius: 6, padding: "6px 10px", fontSize: 16, fontWeight: 600, cursor: "pointer" }}>&rsaquo;</button>
+          </div>
+          <div data-testid="health-pic-row" style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 8, marginBottom: 8 }}>{/* v2.79.0 (E4): the same flow as Home Snap → Health, opened at this tab */}
+            <span style={{ fontSize: 11, color: "#475569" }}>Read a photo into {(tabs.find(function(t) { return t.id === healthView; }) || { l: "My Health" }).l}</span>
+            <PicButtons testPrefix="health-pic" snapLabel="Snap a photo for My Health" uploadLabel="Upload a photo for My Health" onFile={function(f) { var tab = ["general", "vitals", "meds", "bloods"].indexOf(healthView) >= 0 ? healthView : ""; window.dispatchEvent(new CustomEvent("lc-whatisthis", { detail: { files: [f], source: "page", dest: "health:" + tab } })); }} style={{ flexWrap: "nowrap" }} />
           </div>
           <div style={{ display: "flex", flexWrap: pilot ? "wrap" : "nowrap", gap: 0, background: accentMid, borderRadius: "8px 8px 0 0", padding: 2, marginBottom: 0 }}>
             {tabs.map(function(t) { return (<button key={t.id} data-testid={"health-tab-" + t.id} aria-pressed={healthView === t.id} onClick={function() { setHealthView(t.id); }} style={{ flex: pilot ? "1 1 24%" : 1, minHeight: pilot ? 32 : undefined, padding: "6px 0", border: "none", borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", background: healthView === t.id ? "#fff" : "transparent", color: healthView === t.id ? "#0f172a" : "rgba(255,255,255,0.9)" }}>{t.l}</button>); })}

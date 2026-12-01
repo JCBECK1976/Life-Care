@@ -229,7 +229,7 @@ Tracks body composition, usually from a smart scale:
 **Weight, Body Fat %, Muscle Mass, Muscle Rate %, Visceral Fat, Subcutaneous Fat %, Body Water %, Bone Mass, BMR (kcal), Body Age.** Each shows a status (e.g. Acceptable / Too High, Standard / High, Excellent) where relevant.
 
 - **📋 Log** — type in today's values. **My Notes** (e.g. "birthday week", "after a long flight") is saved with that weigh-in; every Companion allows for it when reading your numbers. Measurements have My Notes too.
-- **📷 Upload** — upload a screenshot from your scales app; the Companion reads the values ("✓ Values extracted — review and save"). Check them, then save.
+- **📷 Snap · 📤 Upload** (before 📋 Log) — photograph your scale or upload a screenshot from your scales app. It opens the same **Body stats** check as Home Snap: only the values shown are read, into a form for you to check; **Confirm** saves them and highlights the new entry. (My Health has the same **Snap · Upload** at the top: it reads the photo into the tab you're on, or lets your Companion decide from General.)
 - **👁 Progress** (under each stat) — the history, newest first, one row per week (week + value) with **Open**, and a chart once there are 2+ entries. **Open** shows the entry read-only (week, value, note); **Edit** to change it and **Save**, or **Remove** to take it out (asks first).
 - Your calorie goal is shown on **Home** and on each day in **My Eating** (see "Your goal and your calorie goal" under My Eating). Weigh-ins with body fat % make it more accurate.
 

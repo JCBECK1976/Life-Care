@@ -45,7 +45,7 @@ test("Snap gate: on Bronze a photo button shows the prompt BEFORE any camera/fil
   const { aiCalls } = await go(page, "member");
   let chooser = 0; page.on("filechooser", () => { chooser++; });
   await tab(page, "My Body");
-  await page.getByText("📷 Upload").first().click();
+  await page.getByTestId("body-pic-choose").click();   // v2.79.0 (E4): Snap · Upload before Log
   const d = page.getByTestId("plan-gate-dialog");
   await expect(d).toContainText("Snap (photo checks) is part of Silver.");
   await expect(d).toHaveCSS("background-color", "rgb(239, 246, 255)");
@@ -58,7 +58,7 @@ test("Snap gate: on Bronze a photo button shows the prompt BEFORE any camera/fil
   await put("apps/lifecare/entitlements/" + ME, { tier: "silver", source: "admin" });
   await page.evaluate(async () => { const m = await import("/Life-Care/src/lib/myPlan.js"); await m.loadPlan(); });
   const fc = page.waitForEvent("filechooser", { timeout: 5000 });
-  await page.getByText("📷 Upload").first().click();
+  await page.getByTestId("body-pic-choose").click();   // v2.79.0 (E4): Snap · Upload before Log
   await fc;
 });
 
