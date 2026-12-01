@@ -28,6 +28,7 @@ test("Look around: the app with the demo data, read-only; a write says 'Sign up 
   await expect(page.getByTestId("look-around-bar")).toContainText("Looking around a demo (read-only)");
   await expect(page.getByText("Week ", { exact: false }).first()).toBeVisible({ timeout: 20000 });
   await page.getByRole("button", { name: "My Exercise", exact: true }).first().click();
+  await page.getByRole("button", { name: "Mon", exact: true }).first().click();                          // v2.74.1: the demo trains Sun/Mon/Fri; not weekday-dependent
   await expect(page.getByTestId("ex-headline").first()).toBeVisible();                                   // the demo's exercises
   await page.getByRole("button", { name: "📋 Log", exact: true }).first().click();
   await page.getByLabel(/Skipped this session/).check();                                                  // a write that needs no choices
