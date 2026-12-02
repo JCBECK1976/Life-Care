@@ -5,6 +5,7 @@ import { EAT_CATEGORIES } from "../lib/eatShare.js";
 import NutriNum from "./NutriNum.jsx";
 import Additives from "./Additives.jsx";
 import NutriKey from "./NutriKey.jsx";
+import FoodConfirmCard from "./FoodConfirmCard.jsx";
 import { CHECKING } from "../lib/checking.js";
 
 // v2.62.0 (Architect 30 Nov, B1/B2): "Add to today's eating" INSIDE the "What is this?" overlay (from Home Snap and from
@@ -51,27 +52,8 @@ export default function SnapEatForm(props) {
         <button type="button" onClick={props.onCancel} style={muted}>Cancel</button>
       </div>
     </div>)}
-    {res && (<div data-testid="wit-eat-result">
-      <b style={{ display: "block", fontSize: 13, color: "#0f172a", marginBottom: 4 }}>{noFood(res) ? "📷 No food found" : (res._deep ? "🔎 " : "📷 ") + (res.name || "Food")}</b>
-      {noFood(res) ? <div role="alert" style={{ fontSize: 12, fontWeight: 600, color: "#92400e", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 6, padding: 8, marginBottom: 6 }}>{NO_FOOD_MSG}</div>
-        : <div data-testid="wit-eat-values" style={{ display: "flex", gap: 8, flexWrap: "wrap", fontSize: 12, marginBottom: 6 }}><span><b>{res.kcal}</b> kcal</span><span><NutriNum k="protein" info={res}>{res.protein || 0}g</NutriNum> prot</span><span><NutriNum k="satFat" info={res} drink={cat === "drink"}>{res.satFat || 0}g</NutriNum> s/fat</span><span><NutriNum k="addedSugar" info={res} drink={cat === "drink"}>{res.addedSugar || 0}g</NutriNum> added sugar</span></div>}
-      {basisLine(res) && <div data-testid="snap-basis" style={{ fontSize: 12, fontWeight: 700, color: "#1e3a5f", marginBottom: 6 }}>{basisLine(res)}</div>}{/* v2.80.6 (F5) */}
-      {recheckLine(res) && <div data-testid="snap-change" style={{ fontSize: 11, fontWeight: 600, color: "#334155", marginBottom: 6 }}>{recheckLine(res)}</div>}
-      {!noFood(res) && <div data-testid="additives-row" style={{ fontSize: 12, marginBottom: 6 }}><Additives info={res} fontSize={12} /></div>}
-      {!noFood(res) && (<div data-testid="snap-portions" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, fontSize: 12, marginBottom: 6 }}>
-        <label htmlFor="wit-qty" style={{ fontWeight: 700, color: "#334155" }}>Portions</label>
-        <input id="wit-qty" data-testid="snap-qty" type="number" inputMode="decimal" min="0.25" step="0.25" value={qty} onChange={function(e) { setQty(e.target.value); }} style={{ width: 70, padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 16 }} />
-        {res.countSeen > 1 && <span data-testid="snap-count-seen" style={{ color: "#475569" }}>{res.countSeen} seen in photo</span>}
-        <span data-testid="snap-qty-total" style={{ marginLeft: "auto", fontWeight: 700 }}>= {Math.round((parseFloat(res.kcal) || 0) * (parseFloat(qty) || 1))} kcal</span>
-      </div>)}
-      {!noFood(res) && gramsLine(res) && <div style={{ fontSize: 11, fontWeight: 600, color: "#0f172a", marginBottom: 6 }}>Assumed: {gramsLine(res)}</div>}
-      {!noFood(res) && <div style={{ marginBottom: 8 }}><NutriKey shown={["kcal", "prot", "s/fat", "Add."]} marginTop={0} /></div>}
-      <div style={yellow}><div style={tipText}>{RETIP}</div><input aria-label="Photo description" value={desc} onChange={function(e) { setDesc(e.target.value); }} placeholder="Optional: add detail, e.g. '28g bar', 'half eaten'" style={detail} /></div>
-      <div style={{ display: "flex", gap: 6 }}>
-        <button type="button" data-testid="wit-eat-confirm" disabled={busy || noFood(res)} onClick={confirm} style={Object.assign({}, primary, noFood(res) ? { opacity: 0.45, cursor: "not-allowed" } : {})}>Confirm</button>
-        <button type="button" data-testid="wit-eat-recheck" disabled={busy} onClick={function() { check(true); }} style={muted}>{busy ? CHECKING : "↻ Re-check"}</button>{/* v2.80.4 (F3) */}
-        <button type="button" onClick={props.onCancel} style={muted}>Cancel</button>
-      </div>
-    </div>)}
+    {res && <FoodConfirmCard info={res} qty={qty} setQty={setQty} drink={cat === "drink"} limits={props.limits} desc={desc} setDesc={setDesc} busy={busy}
+      onConfirm={confirm} onRecheck={function() { check(true); }} onCancel={props.onCancel}
+      ids={{ card: "wit-eat-card", result: "wit-eat-result", values: "wit-eat-values", confirm: "wit-eat-confirm", recheck: "wit-eat-recheck", qty: "wit-qty" }} />}{/* v2.89.0 (H1): the shared confirm card */}
   </div>);
 }

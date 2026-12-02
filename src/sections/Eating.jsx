@@ -1,5 +1,7 @@
 import PicButtons from "../components/PicButtons.jsx";
 import { CHECKING } from "../lib/checking.js";   // v2.80.4 (F3)
+import FoodConfirmCard from "../components/FoodConfirmCard.jsx";   // v2.89.0 (H1)
+import { recheckItem } from "../lib/snapCheck.js";
 import { healthBrief } from "../lib/personHealth.js";   // v2.88.0 (F11)
 import RefreshAdditives, { autoRefreshAdditives } from "../components/RefreshAdditives.jsx";
 import { needsRefresh } from "../lib/refreshAdditives.js";   // v2.82.0 (F7)
@@ -877,33 +879,16 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                     <button onClick={function() { cancelPortion(); if (picker && picker.snap) setPicker(Object.assign({}, picker, { snap: false })); }} style={{ padding: "8px 16px", background: accentBtnLight, color: "#475569", border: "1px solid " + accentBtnBorder, borderRadius: 6, fontSize: 11, cursor: "pointer" }}>Cancel</button>
                   </div>
                 </div>)}
-                {portionResult && (<div>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>{noFood(portionResult) ? "📷 No food found" : portionResult._deep ? "🔎 Re-check deep dive — re-assessed outcome" : !portionPlanned ? "📷 " + (portionResult.name || "Food") : portionResult.matchesPlanned === false ? "⚠️ Looks like " + (portionResult.name || "a different food") + ", not " + portionPlanned.name : "📷 Portion Analysis"}</div>
-                  {basisLine(portionResult) && <div data-testid="snap-basis" style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f", marginBottom: 4 }}>{basisLine(portionResult)}</div>}{/* v2.80.6 (F5) */}
-                  {recheckLine(portionResult) && <div data-testid="snap-change" style={{ fontSize: 10, fontWeight: 600, color: "#334155", marginBottom: 4 }}>{recheckLine(portionResult)}</div>}
-                  {noFood(portionResult) ? <div data-testid="snap-no-food" role="alert" style={{ fontSize: 11, fontWeight: 600, color: "#92400e", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 6, padding: 8, marginBottom: 6 }}>{NO_FOOD_MSG}</div> : portionPlanned ? (<div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 4, fontSize: 10, marginBottom: 6 }}>
-                    <div style={{ fontWeight: 600, color: "#475569" }}></div><div style={{ fontWeight: 600, color: "#475569", textAlign: "center" }}>Planned</div><div style={{ fontWeight: 600, color: "#475569", textAlign: "center" }}>Actual</div>
-                    <div style={{ color: "#475569" }}>kcal</div><div style={{ textAlign: "center" }}>{portionPlanned.kcal}</div><div style={{ textAlign: "center", color: portionResult.kcal > portionPlanned.kcal * 1.1 ? "#b91c1c" : portionResult.kcal < portionPlanned.kcal * 0.9 ? "#1d4ed8" : "#0c4a6e", fontWeight: 600 }}>{portionResult.kcal}</div>
-                    <div style={{ color: "#475569" }}>Protein</div><div style={{ textAlign: "center" }}>{portionPlanned.protein}g</div><div style={{ textAlign: "center", fontWeight: 600 }}>{portionResult.protein}g</div>
-                    <div style={{ color: "#475569" }}>Sat fat</div><div style={{ textAlign: "center" }}>{portionPlanned.satFat}g</div><div style={{ textAlign: "center", color: portionResult.satFat > portionPlanned.satFat * 1.1 ? "#b91c1c" : "#0c4a6e", fontWeight: 600 }}>{portionResult.satFat}g</div>
-                  </div>) : (<div data-testid="snap-values" style={{ display: "flex", gap: 8, flexWrap: "wrap", fontSize: 10, marginBottom: 6 }}><span><b>{portionResult.kcal}</b> kcal</span><span><NutriNum k="protein" info={portionResult}>{portionResult.protein || 0}g</NutriNum> prot</span><span><NutriNum k="satFat" info={portionResult} drink={slotCategory(portionSlot) === "drink"}>{portionResult.satFat || 0}g</NutriNum> s/fat</span><span><NutriNum k="addedSugar" info={portionResult} drink={slotCategory(portionSlot) === "drink"}>{portionResult.addedSugar || 0}g</NutriNum> added sugar</span></div>)}
-                  {!noFood(portionResult) && !portionPlanned && <div data-testid="additives-row" style={{ fontSize: 10, marginBottom: 6 }}><Additives info={portionResult} fontSize={10} /></div>}{/* v2.68.0 (C1): FSA number colours */}
-                  {!noFood(portionResult) && (<div data-testid="snap-portions" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, fontSize: 12, marginBottom: 6 }}><label htmlFor="snap-qty" style={{ fontWeight: 700, color: "#334155" }}>Portions</label><input id="snap-qty" data-testid="snap-qty" type="number" inputMode="decimal" min="0.25" step="0.25" value={snapQty} onChange={function(e) { setSnapQty(e.target.value); }} style={{ width: 70, padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 16 }} />{portionResult.countSeen > 1 && <span data-testid="snap-count-seen" style={{ color: "#475569" }}>{portionResult.countSeen} seen in photo</span>}<span data-testid="snap-qty-total" style={{ marginLeft: "auto", fontWeight: 700, color: "#0f172a" }}>= {Math.round((parseFloat(portionResult.kcal) || 0) * (parseFloat(snapQty) || 1))} kcal</span></div>)}
-                  {!noFood(portionResult) && (function() { var nm = function(x) { return stripKcalName(x || "").toLowerCase().trim(); }; var m = portionResult.name && bulkListFor(slotCategory(portionSlot)).find(function(x) { return nm(x.name) === nm(portionResult.name); }); return m ? <div data-testid="snap-matched" style={{ fontSize: 11, fontWeight: 600, color: "#15803d", marginBottom: 6 }}>✓ Matched: {m.name}</div> : null; })()}{/* v2.64.0 (30 Nov B6): the same match Confirm uses (your list for this meal) */}
-                  {!noFood(portionResult) && portionResult.portionNote && <div style={{ fontSize: 10, color: "#6b21a8", fontStyle: "italic", marginBottom: 6 }}>{portionResult.portionNote}</div>}
-                  {!noFood(portionResult) && (function() { var rr = rateByPortion(portionResult, personalLimits(data && data[activeTab]));   /* v2.18.2: a selection → this person's limits */ return <div data-testid="snap-rating" style={{ fontSize: 10, fontWeight: 700, marginBottom: 4, color: ratingColor(rr.rating) }}>{ratingLabel(rr.rating + " · " + rr.freqLabel)}</div>; })()}
-                  {!noFood(portionResult) && portionResult._deep && portionFirst && <div data-testid="deep-compare" style={{ fontSize: 10, color: "#475569", marginBottom: 4 }}>{compareLine(portionFirst, portionResult)}</div>}
-                  {portionResult._deep && <div style={{ fontSize: 11, fontWeight: 600, color: "#0f172a", marginBottom: 4 }}>{portionResult.name}</div>}
-                  {!noFood(portionResult) && gramsLine(portionResult) && <div data-testid="portion-assumed" style={{ fontSize: 10, color: "#0f172a", fontWeight: 600, marginBottom: 6 }}>Assumed: {gramsLine(portionResult)} — {portionResult.kcal} kcal</div>}
-                  {!noFood(portionResult) && <div style={{ marginBottom: 6 }}><NutriKey shown={portionPlanned ? ["kcal"] : ["kcal", "prot", "s/fat", "Add."]} marginTop={0} /></div>}{/* v2.76.0 (E1) */}
-                  <div data-testid="snap-recheck-hint" style={{ marginBottom: 8, padding: 6, border: "2px solid #f59e0b", background: "#fffbeb", borderRadius: 8 }}><div style={{ fontSize: 10, color: "#78350f", fontWeight: 600, marginBottom: 4 }}>{"💡 Re-check – for improved accuracy, you may provide any known weight, calories or portion sizes to help your companion analysis"}{/* v2.56.2: the result shows only the Re-check tip */}</div><input aria-label="Photo description" value={portionDesc} onChange={function(e){ setPortionDesc(e.target.value); }} placeholder="Optional: add detail, e.g. '28g bar', 'small bowl', 'half eaten', 'brand'" style={{ width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #f59e0b", borderRadius: 8, fontSize: 10 }} /></div>
+                {portionResult && <FoodConfirmCard info={portionResult} title={noFood(portionResult) ? null : (portionResult._deep ? "🔎 Re-check deep dive — re-assessed outcome" : !portionPlanned ? "📷 " + (portionResult.name || "Food") : portionResult.matchesPlanned === false ? "⚠️ Looks like " + (portionResult.name || "a different food") + ", not " + portionPlanned.name : "📷 Portion Analysis")}
+                  planned={portionPlanned || null} qty={snapQty} setQty={setSnapQty} drink={slotCategory(portionSlot) === "drink"} limits={personalLimits(data && data[activeTab])}
+                  matchedName={(function() { if (noFood(portionResult) || !portionResult.name) return ""; var nm = function(x) { return stripKcalName(x || "").toLowerCase().trim(); }; var m = bulkListFor(slotCategory(portionSlot)).find(function(x) { return nm(x.name) === nm(portionResult.name); }); return m ? m.name : ""; })()}
+                  compareText={portionResult._deep && portionFirst ? compareLine(portionFirst, portionResult) : ""}
+                  desc={portionDesc} setDesc={setPortionDesc} busy={portionLoading}
+                  onConfirm={async function() { await confirmPortion(); if (picker && picker.snap) setPicker(null); }} onRecheck={recheckPortion}
+                  onCancel={function() { cancelPortion(); if (picker && picker.snap) setPicker(Object.assign({}, picker, { snap: false })); }}
+                  ids={{ card: "snap-card", result: "snap-result", values: "snap-values", confirm: "snap-confirm", recheck: "snap-recheck", qty: "snap-qty" }}>
                   {!noFood(portionResult) && portionResult.matchesPlanned === false && portionPlanned && <div data-testid="snap-update-to" style={{ fontSize: 11, color: "#0f172a", fontWeight: 600, marginBottom: 6 }}>Update to {portionResult.name || "this food"}</div>}
-                  <div data-testid="snap-actions" style={{ display: "flex", gap: 6, alignItems: "stretch" }}>
-                    <button onClick={async function() { await confirmPortion(); if (picker && picker.snap) setPicker(null); }} disabled={noFood(portionResult)} style={Object.assign({}, btnActionLg, snapBtn, noFood(portionResult) ? { opacity: 0.45, cursor: "not-allowed" } : {})}>Confirm</button>
-                    <button data-testid="snap-recheck" disabled={portionLoading} onClick={recheckPortion} style={Object.assign({}, btnMuted, snapBtn)}>{portionLoading ? CHECKING : "↻ Re-check"}</button>{/* v2.80.4 (F3) */}
-                    <button onClick={function() { cancelPortion(); if (picker && picker.snap) setPicker(Object.assign({}, picker, { snap: false })); }} style={Object.assign({ background: accentBtnLight, color: "#475569", border: "1px solid " + accentBtnBorder, borderRadius: 6, cursor: "pointer" }, snapBtn)}>Cancel</button>
-                  </div>
-                </div>)}
+                </FoodConfirmCard>}{/* v2.89.0 (H1): the shared confirm card (Snap and Upload) */}
               </div>); };
           /* ═══ v2.50.0 (Architect night batch 24 Nov, PART 2): ONE wide box per row (✎ filled / + empty) that opens the picker;
              the picker has a sticky action bar — Snap · ♥ Favourites · Add New · Edit Item · Remove; picking an item asks to
@@ -996,11 +981,26 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             var flash = !!value && !!pickFlash && (pickFlash === value || !!(allItemsLookup[value] && allItemsLookup[value].parentId === pickFlash));
             var close = function() { setOpen(false); if (slotOpen && slotOpen.inPicker) setSlotOpen(null); };
             var choose = function(item) {
-              if (row) { upd({ pending: item, qty: "1" }); return; }   // v2.50.0: confirm first
+              if (row) { upd({ pending: item, qty: "1", pickRes: null, pickDesc: "" }); return; }   // v2.50.0: confirm first
               var prev = value; onChange({ target: { value: item.id } }); close(); setPickFlash(item.id); setPickToast({ text: "Added: " + item.name, undo: function() { onChange({ target: { value: prev || "" } }); } }); try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) { /* no haptics */ }
             };
             var confirm = async function() {
-              var item = pending; close();
+              var item = pending, res = ps && ps.pickRes;
+              /* v2.89.0 (H1): a Re-check that changed the values → "Also update in your list?" (B6); No → this meal only */
+              if (res && res._deep && !res._unchanged && row.mode !== "defaults" && !noFood(res)) {
+                var _d = listDiff(item, res, isJC), _cat = CATS.find(function(c0) { return c0.customs.some(function(x) { return x.id === item.id; }); });
+                if (_d.length && _cat && window.confirm("Also update \u201c" + item.name + "\u201d in your list for next time?\n\n" + diffLines(_d))) {
+                  var _upd = withRuleRating(Object.assign(withSnapValues(item, res), addFields(res))); var _ul = _cat.customs.map(function(x) { return x.id === item.id ? _upd : x; });
+                  _cat.setCustoms(_ul); await sSet(_cat.storageKey, JSON.stringify(_ul)); item = _upd;
+                } else {
+                  var pr = scaleSnap(res, qty); close();
+                  var vals = { kcal: pr.kcal || 0, protein: pr.protein || 0, fat: pr.fat || 0, satFat: pr.satFat || 0, addedSugar: pr.addedSugar || 0, carbs: pr.carbs || 0, fibre: pr.fibre || 0, salt: pr.salt || 0 };
+                  var child = makeChild(Object.assign({ name: res.name || item.name, jcKcal: vals.kcal, beckKcal: vals.kcal }, vals, addFields(res)), { date: "", weekday: row.day, slot: row.slot, source: "adhoc", isJC: isJC, parentId: null, portion: { source: "recheck", values: vals, assumed: gramsLine(pr) || pr.assumed || "", check: "re-check" }, notes: (ps && ps.pickDesc) || "", limits: personalLimits(data && data[activeTab]) });
+                  await setChildAt(row.day, row.slot, child);
+                  setPickToast({ text: "Added for this meal only: " + child.snapshot.name }); return;
+                }
+              }
+              close();
               var u = await confirmPick(row, item, row.mode === "defaults" ? 1 : qty);
               setPickFlash(item.id); setPickToast({ text: "Added: " + item.name, undo: function() { if (row.mode === "defaults") putDefs(u); else putMeals(row.day, u); } }); try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) { /* no haptics */ }
             };
@@ -1051,21 +1051,20 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                 <div onMouseDown={function(e){e.preventDefault();close();onChange({target:{value:"__add_new__", searchText: search}});}} style={{padding:"6px 14px",minHeight:44,display:"flex",alignItems:"center",boxSizing:"border-box",fontSize:14,fontWeight:600,color:accent,cursor:"pointer",borderTop:"1px solid #e2e8f0"}}>+ Not in my list?</div>
             </>);
             var kcalOf = function(it) { return Number((isJC ? it.jcKcal : it.beckKcal) || it.kcal || 0); };
+            /* v2.89.0 (H1): the SAME confirm card as Snap / Upload / the Home overlay (values, Add., Portions = kcal, rating, key,
+               Re-check with the detail box); Re-check re-checks the list item's nutrition with the same F5 rules */
+            var itemInfo = function(it) { return Object.assign({}, it, { name: it.name, kcal: kcalOf(it), protein: it.protein != null ? it.protein : (isJC ? it.jcProt : it.beckProt) || 0, fat: it.fat != null ? it.fat : (isJC ? it.jcFat : it.beckFat) || 0, assumed: it.servingDesc || portionLabel(it) }); };
+            var pinfo = pending ? ((ps && ps.pickRes) || itemInfo(pending)) : null;
+            var recheckPick = async function() {
+              upd({ pickBusy: true });
+              try { var r = await recheckItem(itemInfo(pending), (ps && ps.pickDesc) || "", (ps && ps.pickRes) || itemInfo(pending)); upd({ pickRes: r, pickBusy: false }); }
+              catch (e) { setFormMsg(window.aiErrorMsg ? window.aiErrorMsg(e) : "Couldn't re-check just now."); setTimeout(function() { setFormMsg(""); }, 8000); upd({ pickBusy: false }); }
+            };
             var confirmEl = pending ? (<div data-testid="pick-confirm-form" style={{ padding: "12px 14px" }}>
-              <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>{pending.name}</div>
-              <div style={{ fontSize: 12, color: "#475569", margin: "2px 0 10px" }}>{kcalOf(pending)} kcal per portion{pending.servingDesc ? " · " + pending.servingDesc : ""}</div>
-              {row.mode !== "defaults" && (<div>
-                <label htmlFor="pick-qty" style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>How many portions? (e.g. 3 biscuits = 3)</label>
-                <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
-                  <input id="pick-qty" type="number" inputMode="decimal" min="0.25" step="0.25" value={qty} onChange={function(e) { setQty(e.target.value); }} style={{ width: 80, padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 16 }} />
-                  {["0.5", "1", "1.5", "2", "3"].map(function(f) { return <button key={f} type="button" aria-pressed={qty === f} onClick={function() { setQty(f); }} style={{ minWidth: 40, minHeight: 36, borderRadius: 8, border: "1px solid " + (qty === f ? "#1e3a5f" : "#cbd5e1"), background: qty === f ? "#eff6ff" : "#fff", fontSize: 13, fontWeight: 600, color: "#1e3a5f", cursor: "pointer" }}>{f === "0.5" ? "½" : f === "1.5" ? "1½" : f}</button>; })}
-                </div>
-                <div data-testid="pick-total" style={{ fontSize: 12, color: "#0f172a", marginTop: 6 }}>Total: {Math.round(kcalOf(pending) * (parseFloat(qty) || 0))} kcal</div>
-              </div>)}
-              <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                <button type="button" data-testid="pick-confirm" onClick={confirm} style={Object.assign({}, btnP(true), { flex: 1 })}>Confirm</button>
-                <button type="button" onClick={function() { setPending(null); }} style={Object.assign({}, btnS, { flex: 1 })}>Back to the list</button>
-              </div>
+              <FoodConfirmCard info={pinfo} title={(pinfo._deep ? "🔎 " : "") + pinfo.name} qty={qty} setQty={setQty} showPortions={row.mode !== "defaults"} showRecheck={row.mode !== "defaults"}
+                drink={/^dr/.test(row.slot)} limits={personalLimits(data && data[activeTab])} desc={(ps && ps.pickDesc) || ""} setDesc={function(v) { upd({ pickDesc: v }); }} busy={!!(ps && ps.pickBusy)}
+                onConfirm={confirm} onRecheck={recheckPick} onCancel={function() { upd({ pending: null, pickRes: null, pickDesc: "" }); }} cancelLabel="Back to the list"
+                ids={{ card: "pick-card", result: "pick-result", values: "pick-values", confirm: "pick-confirm", recheck: "pick-recheck", qty: "pick-qty" }} />
             </div>) : null;
             /* D16 + v2.50.0: a sheet sized to the VISIBLE viewport (the keyboard never covers the list), on every screen size */
             return (<div role="dialog" aria-label={row ? "Choose a " + catName : "Choose an item"} data-testid="picker-sheet" style={{position:"fixed",left:0,right:0,top:vv.top,height:vv.height,zIndex:95,background:"rgba(15,23,42,0.35)",display:"flex",justifyContent:"center"}}>

@@ -80,6 +80,14 @@ export function snapPrompt(o) {
   return "Analyze this food portion. " + planned + desc + " Estimate the ACTUAL portion shown, with an estimated weight in grams for each component." + NO_FOOD_RULE + CLUSTER_RULE + PORTION_RULES + " Return ONLY JSON: " + JSON_SHAPE;
 }
 
+/** v2.89.0 (H1): Re-check a food chosen from a list (no photo) — the same F5 rules: start from the saved values, change
+ *  only with a stated reason, label / shareable rules, kcal. */
+export function itemRecheckPrompt(item, desc, prev) {
+  return "Re-check: a careful second look at the nutrition of ONE portion of this food from the person's list (no photo): \"" + (item.name || "Food") + "\"" + (item.assumed ? " — portion: " + item.assumed : "") + "."
+    + (desc ? " The user adds: \"" + desc + "\". PREFER the user's description." : "")
+    + " The previous result was: " + JSON.stringify(prev) + ". START FROM IT. Only change a value if the user's description adds information or you find a CLEAR error in the previous result; if you change anything, say what and why in \"change\". If nothing needs changing, return the previous values exactly and set \"change\" to \"\"."
+    + PORTION_RULES + " Return ONLY JSON: " + JSON_SHAPE;
+}
 export function requestBody(o, image) {
   var body = { model: "claude-sonnet-4-6", max_tokens: o.deep ? 1000 : 700, messages: [{ role: "user", content: [image, { type: "text", text: snapPrompt(o) }] }] };
   body.temperature = 0;          // v2.80.6 (F5): first check AND Re-check — as repeatable as possible

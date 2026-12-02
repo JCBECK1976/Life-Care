@@ -1,3 +1,4 @@
+import { personalLimits } from "../lib/goals.js";   // v2.89.0 (H1)
 import React from "react";
 import PersonTabs from "./PersonTabs.jsx";
 import { bodyPhotosOn } from "../lib/platform.js";
@@ -99,7 +100,7 @@ export default function SharePicker(props) {
         </div>
       </div>)}
       {!dest && planAllows("snap") && (!eatOpen ? <button data-testid="share-eat" onClick={function() { setEatOpen(true); }} style={btn}>🍴 Add to today's eating<div style={{ fontSize: 10, fontWeight: 400, color: "#475569" }}>a new row today, checked by your Companion</div></button>
-        : <SnapEatForm file={files[0]} who={who} cat={eatCat} setCat={setEatCat} addSnapToToday={props.addSnapToToday}
+        : <SnapEatForm file={files[0]} who={who} cat={eatCat} setCat={setEatCat} limits={personalLimits(props.data && props.data[who])} addSnapToToday={props.addSnapToToday}
             onCancel={function() { setEatOpen(false); setFiles(null); tidyUrl(); }}
             onDone={async function(done) { if (source === "share") await clearShared(); setEatOpen(false); setFiles(null); tidyUrl(); if (props.goEat) props.goEat(done.who, done.slot, done.id); }} />)}
       {KINDS.filter(function(o) { return (!o.bodyPhotos || bodyPhotosOn()) && (source === "share" || o.snapCapable) && (!dest || o.k === formOpen); }).map(function(o) {

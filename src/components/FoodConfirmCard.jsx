@@ -1,0 +1,61 @@
+import React from "react";
+import NutriNum from "./NutriNum.jsx";
+import Additives from "./Additives.jsx";
+import NutriKey from "./NutriKey.jsx";
+import { NO_FOOD_MSG, basisLine, gramsLine, noFood, recheckLine } from "../lib/snap.js";
+import { rateByPortion } from "../lib/rag.js";
+import { ratingColor, ratingLabel } from "../lib/rating.js";
+import { CHECKING } from "../lib/checking.js";
+
+// v2.89.0 (H1, JC 2 Dec, Architect 16:15): ONE confirm card for every way of choosing food — a list pick (Favourites /
+// list / Add New), My Eating's Snap and Upload, and the Home overlay (Snap / share-in). It shows the same things everywhere:
+// name, label/portions line, coloured values, Add., Portions with = kcal, rating, assumed line, the key, the Re-check box
+// with the detail field, and Confirm / Re-check / Cancel. Test ids default to the My Eating ones (snap-*); `ids` keeps a
+// caller's older ids (e.g. the Home overlay's wit-eat-*) so nothing that already works changes name.
+var DEF_IDS = { card: "food-card", result: "food-card-result", values: "snap-values", confirm: "card-confirm", recheck: "snap-recheck" };
+var RETIP = "💡 Re-check – for improved accuracy, you may provide any known weight, calories or portion sizes to help your companion analysis";
+var b = { minHeight: 44, padding: "8px 12px", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: "pointer" };
+var primary = Object.assign({}, b, { flex: 1, background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none" });
+var muted = Object.assign({}, b, { flex: 1, background: "#f1f5f9", color: "#334155", border: "1px solid #cbd5e1" });
+
+export default function FoodConfirmCard(props) {
+  var ids = Object.assign({}, DEF_IDS, props.ids || {});
+  var info = props.info || {}, none = noFood(info), qty = props.qty == null ? "1" : props.qty, planned = props.planned;
+  var total = Math.round((parseFloat(info.kcal) || 0) * (parseFloat(qty) || 1));
+  var rr = !none ? rateByPortion(info, props.limits) : null;
+  return (<div data-testid={ids.card}>
+    <div data-testid={ids.result}>
+      <b style={{ display: "block", fontSize: 13, color: "#0f172a", marginBottom: 4 }}>{none ? "📷 No food found" : props.title || ((info._deep ? "🔎 " : props.icon || "📷 ") + (info.name || "Food"))}</b>
+      {basisLine(info) && <div data-testid="snap-basis" style={{ fontSize: 12, fontWeight: 700, color: "#1e3a5f", marginBottom: 4 }}>{basisLine(info)}</div>}
+      {recheckLine(info) && <div data-testid="snap-change" style={{ fontSize: 11, fontWeight: 600, color: "#334155", marginBottom: 4 }}>{recheckLine(info)}</div>}
+      {none ? <div data-testid="snap-no-food" role="alert" style={{ fontSize: 12, fontWeight: 600, color: "#92400e", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 6, padding: 8, marginBottom: 6 }}>{NO_FOOD_MSG}</div>
+        : planned ? (<div data-testid="snap-planned" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 4, fontSize: 11, marginBottom: 6 }}>
+            <div></div><div style={{ fontWeight: 600, color: "#475569", textAlign: "center" }}>Planned</div><div style={{ fontWeight: 600, color: "#475569", textAlign: "center" }}>Actual</div>
+            <div style={{ color: "#475569" }}>kcal</div><div style={{ textAlign: "center" }}>{planned.kcal}</div><div style={{ textAlign: "center", fontWeight: 600 }}>{info.kcal}</div>
+            <div style={{ color: "#475569" }}>Protein</div><div style={{ textAlign: "center" }}>{planned.protein}g</div><div style={{ textAlign: "center", fontWeight: 600 }}>{info.protein}g</div>
+            <div style={{ color: "#475569" }}>Sat fat</div><div style={{ textAlign: "center" }}>{planned.satFat}g</div><div style={{ textAlign: "center", fontWeight: 600 }}>{info.satFat}g</div>
+          </div>)
+        : <div data-testid={ids.values} style={{ display: "flex", gap: 8, flexWrap: "wrap", fontSize: 12, marginBottom: 6 }}><span><b>{info.kcal}</b> kcal</span><span><NutriNum k="protein" info={info}>{info.protein || 0}g</NutriNum> prot</span><span><NutriNum k="satFat" info={info} drink={props.drink}>{info.satFat || 0}g</NutriNum> s/fat</span><span><NutriNum k="addedSugar" info={info} drink={props.drink}>{info.addedSugar || 0}g</NutriNum> added sugar</span></div>}
+      {!none && <div data-testid="additives-row" style={{ fontSize: 12, marginBottom: 6 }}>{props.additivesNode || <Additives info={info} fontSize={12} />}</div>}
+      {!none && props.showPortions !== false && (<div data-testid="snap-portions" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, fontSize: 12, marginBottom: 6 }}>
+        <label htmlFor={ids.qty || "snap-qty"} style={{ fontWeight: 700, color: "#334155" }}>Portions</label>
+        <input id={ids.qty || "snap-qty"} data-testid="snap-qty" type="number" inputMode="decimal" min="0.25" step="0.25" value={qty} onChange={function(e) { props.setQty(e.target.value); }} style={{ width: 70, padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 16 }} />
+        {info.countSeen > 1 && <span data-testid="snap-count-seen" style={{ color: "#475569" }}>{info.countSeen} seen in photo</span>}
+        <span data-testid="snap-qty-total" style={{ marginLeft: "auto", fontWeight: 700 }}>= {total} kcal</span>
+      </div>)}
+      {!none && props.matchedName && <div data-testid="snap-matched" style={{ fontSize: 11, fontWeight: 600, color: "#15803d", marginBottom: 6 }}>✓ Matched: {props.matchedName}</div>}
+      {!none && info.portionNote && <div style={{ fontSize: 11, color: "#6b21a8", fontStyle: "italic", marginBottom: 6 }}>{info.portionNote}</div>}
+      {rr && <div data-testid="snap-rating" style={{ fontSize: 11, fontWeight: 700, marginBottom: 4, color: ratingColor(rr.rating) }}>{ratingLabel(rr.rating + " · " + rr.freqLabel)}</div>}
+      {!none && props.compareText && <div data-testid="deep-compare" style={{ fontSize: 11, color: "#475569", marginBottom: 4 }}>{props.compareText}</div>}
+      {!none && (gramsLine(info) || info.assumed || info.servingDesc) && <div data-testid="portion-assumed" style={{ fontSize: 11, fontWeight: 600, color: "#0f172a", marginBottom: 6 }}>Assumed: {gramsLine(info) || info.assumed || info.servingDesc} — {info.kcal} kcal</div>}
+      {!none && <div style={{ marginBottom: 8 }}><NutriKey shown={planned ? ["kcal"] : ["kcal", "prot", "s/fat", "Add."]} marginTop={0} /></div>}
+      {props.showRecheck !== false && <div data-testid="snap-recheck-hint" style={{ marginBottom: 8, padding: 6, border: "2px solid #f59e0b", background: "#fffbeb", borderRadius: 8 }}><div style={{ fontSize: 10, color: "#78350f", fontWeight: 600, marginBottom: 4 }}>{RETIP}</div><input aria-label="Photo description" value={props.desc || ""} onChange={function(e) { props.setDesc(e.target.value); }} placeholder="Optional: add detail, e.g. '28g bar', 'small bowl', 'half eaten', 'brand'" style={{ width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #f59e0b", borderRadius: 8, fontSize: 12 }} /></div>}
+      {props.children}
+      <div data-testid="snap-actions" style={{ display: "flex", gap: 6, alignItems: "stretch" }}>
+        <button type="button" data-testid={ids.confirm} disabled={props.busy || none || props.confirmDisabled} onClick={props.onConfirm} style={Object.assign({}, primary, none ? { opacity: 0.45, cursor: "not-allowed" } : {})}>{props.confirmLabel || "Confirm"}</button>
+        {props.showRecheck !== false && <button type="button" data-testid={ids.recheck} disabled={props.busy} onClick={props.onRecheck} style={muted}>{props.busy ? CHECKING : "↻ Re-check"}</button>}
+        <button type="button" onClick={props.onCancel} style={muted}>{props.cancelLabel || "Cancel"}</button>
+      </div>
+    </div>
+  </div>);
+}
