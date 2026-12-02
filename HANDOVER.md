@@ -3700,3 +3700,6 @@ Every item: reproduced on the real path (360 px phone, real clicks, a real PNG t
 Then: copy the script to main. JC runs the workflow (vault) → the Architect reviews → "D snapshot approved" → bundle. Until approved, the app shows the synthetic demo.
 
 Order: G2 → G1 → G4 (+ copy to main) → G3 → F11. Build only; stop for JC.
+
+### (Architect) 2 Dec 2026 07:08 — G5 (JC): list item view has no Additives row
+The Update Lists item card (VIEWING/EDITING: Portion, Calories, Nutrition, Rating, Type, About) does not show additives at all, even when saved. Add an **Additives** row after Nutrition: "N: E-numbers…" (amber where high-risk) / "– home-made/whole" / "? not known yet". The same in the My Eating row edit card ("Change snack" etc.). Test: save additives on an item → open it → the row shows them. Do G5 with G1.
