@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.83.0** (`c97d9cf`, 2 Dec: FIX BATCH F1–F9; before that v2.80.0 `3f9e1b1`, 1 Dec).
+- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.88.0** (`d938fd9`, 2 Dec: G1–G5 + F11; before that v2.83.0 `c97d9cf`, F batch).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -3711,3 +3711,39 @@ Refresh additives returned "not sure" even for a KitKat 2-Finger. Acceptance, ru
 - Porridge with berries / 2 boiled eggs → "–" (whole/home-made).
 - Grenade Carb Killa → packaged, Add. N.
 If any comes back "?", it isn't done.
+
+### (Coder) 2 Dec 2026 — G1–G5 + F11 (Architect 2 Dec 07:10 / 07:08 / 06:50), build only
+Same evidence rules as F: each item reproduced, a test that FAILED on the build before the fix, then passing; every commit through `scripts/ship.sh`. Screenshots use synthetic data, in `docs/screens/g-batch-2dec/`.
+
+| Item | Version · commit | Root cause (one line) | What changed | Test | Screenshot |
+|---|---|---|---|---|---|
+| **G2** | v2.84.0 · `a72007b` | v2.81.0 asked the AI only "packaged?"; additives came only from OFF, so a product with no confident OFF match always showed "?". | The central food-result rule (food requests only) asks for `additives` + `additivesSource` label / estimate / n/a in the SAME call. Every result builder keeps them (Food Checker photo + typed, Help Me ×3, list photo review, bulk, Re-check nutrition). OFF (barcode or confident match) overrides as off-match. "Add. N (est.)"; tables show "~N"; amber only from the bundled OFF list. | `v2840` | g2-estimate.png |
+| **G1** | v2.85.0 · `e0eda42` | ALL list items went in ONE request and the reply was parsed all-or-nothing; a real list (100+ items) is cut off at the token limit, or has text after the array, so EVERY item came back "Not sure". Reproduced in the unit test (a cut-off reply gave 0 of 30 before, 15+ after). | Batches of 20; every complete row counts; the same request returns the additives. UI: one explanatory line; rows ticked by default ("Add. – home-made/whole", "Add. N: matched …", "Add. N (est.): E…"); "Save ticked"; nothing to propose → "N unknown — kept as ?". | `v2850` (45 items in 3 batches, incl. the 4 acceptance foods via a mock) | g1-refresh.png |
+| **G5** | v2.85.0 · `e0eda42` | The item card never read the additives fields. | An **Additives** row after Nutrition on the Update Lists item card and the My Eating row card: "N: E-numbers" (amber where high-risk, "(est.)"), "– home-made/whole", "? not known yet". | `v2850` G5 | g5-item-card.png |
+| **G4** | v2.86.0 · `abb6608`; main `02711b0` | The demo had no week of eating for "this week". | The script keeps body measurements (all history), shop + meal defaults (counted in the log) and marks the most recent COMPLETE week of eating. In Look around, "this week" shows that week with dates shifted (`src/lib/demoWeek.js`, at read time, so it stays current). Script + helper copied to main. | `v2860` | g4-look-around-this-week.png |
+| **G3** | v2.87.0 · `c30460d` | On the WEB there is no Health Connect: Connect gave only a guide note, and the step-by-step Allow set an error that nothing on screen showed ("does nothing"). | Web: "📱 Available in the Lifecare phone app (Android)…", no Connect / Allow buttons. Android flow unchanged. | `v2870` (+ v2230/v2290/v2320/v2600 green) | g3-web-steps-card.png |
+| **F11** (P1) | v2.88.0 · `d938fd9` | Health values for JC and Becks were hard-coded in prompts (more places than listed: Help Me ×2, Food Checker ×2, list photo + bulk prompts, re-rate, 2 Home placeholders). | `src/lib/personHealth.js` builds the line at runtime from the person's record (sex, age, latest bloods, active medicines, health profile; never HRT); placeholders neutral. Git history NOT rewritten. | `v2880` guard (found 10 places on v2.87.0, 0 now) + e2e | — |
+
+**NOT DONE: the G1/G2 real-AI acceptance run.** The Coder container has no Anthropic API key. Network secrets can't be saved for Anthropic's hosts; a key could only go in as an environment variable that everyone using the environment could read, and JC hasn't decided on that. So KitKat 2-Finger / Brooklea Protein Pudding / Porridge + 2 boiled eggs / Grenade Carb Killa have NOT been run against the live AI. The same four pass with a MOCKED AI in `v2850` (that only proves the app's handling). Per the Architect's rule, G1/G2 aren't done until those four come back non-"?" live. Either JC runs Refresh additives on /build/ with those four in a list, or JC adds `LC_ANTHROPIC_KEY` to the environment and I run it.
+
+**G3, which device:** I can't tell where JC tapped. On the WEB it was the dead end above (fixed). If it was the ANDROID app, the static setup checks out (permissions, the Health Connect query and the rationale activity come from the plugin's manifest), but the permission screen can only be verified on a phone with Health Connect: this container can't run an Android emulator (no KVM). JC: please say where you tapped; on Android, try Settings → Connect my steps on the internal-test app and say what you see.
+
+**Decisions**
+- G2: the AI's additives (label/estimate) are kept unless OFF matches confidently; OFF wins. A barcode product now counts as off-match (it is the OFF product). Alternative rejected: OFF only (that left every unmatched product at "?").
+- G2: the additives rule goes only on food requests (snap, foodRatings, myOwnItem, or a perPortion prompt), never goals, exercise or health.
+- G4: the week is shifted when read, not baked in, so the demo's "this week" never goes stale. Alternative rejected: shifting in the script (stale after a week).
+- F11: target ranges (protein, sat fat, fibre) stay in the prompts; they're goals, not health values. Health values come only from the record.
+
+**For the Architect**
+- **`src/constants/defaultData.js`** (the seed written only when the household database is completely empty) still holds a full copy of JC's and Becks's 2026 records: DOB, medicines, bloods, conditions. It isn't a prompt, so it's outside F11's guard (listed as an exception there). Replacing it changes what an empty database is seeded with. Your decision: replace with a neutral seed (my recommendation), or keep.
+- After F11, prompts include only what is in the record. If "suspected FH", "perimenopausal" or "Portfolio Diet" matter to the AI, JC/Becks should make sure they're in My Health (health profile / conditions).
+
+**JC to test on /build/** (close the tab, reopen, footer **v2.88.0**):
+1. Food Checker: type "Brooklea Protein Pudding" → Check: "Add. N (est.)" (or "matched …").
+2. My Eating → Update Eating Lists → 🧪 Refresh additives: the explanation line, rows ticked, unknowns counted; Save ticked. Please include KitKat 2-Finger, Brooklea Protein Pudding, porridge with berries, 2 boiled eggs and Grenade Carb Killa: this is the live acceptance run.
+3. Open a list item: the Additives row under Nutrition.
+4. Sign out → 👀 Look around → My Eating: this week has food (synthetic until "D snapshot approved").
+5. Settings → steps (web): "Available in the Lifecare phone app (Android)". Then tell me where you tapped before.
+6. Help Me / Food Checker still work as before (the health line now comes from My Health).
+
+**Resume point:** branch `build` at `d938fd9` (v2.88.0); main at `02711b0` + this entry. Done: G1–G5, F11. Open: the real-AI acceptance (needs a key or JC's run), G3 on Android (needs a phone), the defaultData.js decision. Next: JC's re-test; no release until JC says "release".
