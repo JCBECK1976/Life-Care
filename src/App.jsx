@@ -655,8 +655,8 @@ function Dashboard() {
       var personCtx = buildPersonHealthCtx(personData);
       var isJC = activeTab === "jc";
       // Add known targets from project context
-      if (isJC) { personCtx += " Targets: " + kcalTargetText(personData) + ", 110-130g protein, under 20g sat fat, under 25g added sugar, 30-35g fibre. TSH 14.2 (poorly controlled), LDL 3.4, HbA1c 43 (prediabetic range), Cholesterol Ratio 6.3. Levothyroxine 200mcg, Statin 20mg."; }
-      else { personCtx += " Targets: " + kcalTargetText(personData) + ", 90-110g protein, under 20g sat fat (critical), under 25g added sugar, 25-30g fibre. Suspected FH. Total Cholesterol 9.6, LDL 7.2, Triglycerides 2.62, HDL 1.2, Ratio 8.0, Non-HDL 8.4. HbA1c 40, eGFR 67. Perimenopausal. Citalopram. Atorvastatin. Portfolio Diet framework."; }
+      if (isJC) { personCtx += " Targets: " + kcalTargetText(personData) + ", 110-130g protein, under 20g sat fat, under 25g added sugar, 30-35g fibre."   /* v2.88.0 (F11): health values come from the record (buildPersonHealthCtx above) */; }
+      else { personCtx += " Targets: " + kcalTargetText(personData) + ", 90-110g protein, under 20g sat fat (critical), under 25g added sugar, 25-30g fibre."; }
       var totalChanges = 0;
       // Recalculate each category
       if (customBreakfasts.length > 0) {

@@ -1,5 +1,6 @@
 import PicButtons from "../components/PicButtons.jsx";
 import { CHECKING } from "../lib/checking.js";   // v2.80.4 (F3)
+import { healthBrief } from "../lib/personHealth.js";   // v2.88.0 (F11)
 import RefreshAdditives, { autoRefreshAdditives } from "../components/RefreshAdditives.jsx";
 import { needsRefresh } from "../lib/refreshAdditives.js";   // v2.82.0 (F7)
 import { withAdditives } from "../lib/offMatch.js";   // v2.81.0 (F6)
@@ -478,7 +479,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
               try {
                 var p = data[activeTab] || {};
                 var profile = p.profile || {};
-                var suitPrompt = "Food: " + (info.name||"") + " (" + (info.kcal||0) + " kcal, " + (info.protein||0) + "g protein, " + (info.fat||0) + "g fat, " + (info.satFat||0) + "g sat fat, rating: " + (info.rating||"") + "). Person: " + (profile.name||activeTab) + ", targets: " + (isJC ? "" + kcalTargetText(data && data[activeTab]) + ", 110-130g protein, <20g sat fat" : "" + kcalTargetText(data && data[activeTab]) + ", 90-110g protein, <20g sat fat, LDL 7.2 high cholesterol") + ". Give ONE sentence on suitability for this person. Be specific to their health profile.";
+                var suitPrompt = "Food: " + (info.name||"") + " (" + (info.kcal||0) + " kcal, " + (info.protein||0) + "g protein, " + (info.fat||0) + "g fat, " + (info.satFat||0) + "g sat fat, rating: " + (info.rating||"") + "). Person: " + (profile.name||activeTab) + ", targets: " + (isJC ? "" + kcalTargetText(data && data[activeTab]) + ", 110-130g protein, <20g sat fat" : "" + kcalTargetText(data && data[activeTab]) + ", 90-110g protein, <20g sat fat") + "; health: " + healthBrief(data && data[activeTab]) + ". Give ONE sentence on suitability for this person. Be specific to their health profile.";
                 var sResp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "foodRatings", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 100, messages: [{ role: "user", content: suitPrompt }] }) });
                 var sResult = await sResp.json();
                 var sTxt = ""; if (sResult.content) { for (var si=0;si<sResult.content.length;si++) { if(sResult.content[si].text) sTxt+=sResult.content[si].text; } }
@@ -624,7 +625,8 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             setNewItemLoading(true);
             var batches = []; for (var bs = 0; bs < lines.length; bs += BULK_BATCH) batches.push(lines.slice(bs, bs + BULK_BATCH));
             var isJC2 = activeTab === "jc";
-            var targetsStr = isJC2 ? "Daily targets: " + kcalTargetText(data && data[activeTab]) + ", 110-130g protein, <20g sat fat, <25g added sugar, 30-35g fibre, <6g salt" : "Daily targets: " + kcalTargetText(data && data[activeTab]) + ", 90-110g protein, <20g sat fat (critical - LDL 7.2 high cholesterol/suspected FH), <25g added sugar, 25-30g fibre, <6g salt";
+            var targetsStr = isJC2 ? "Daily targets: " + kcalTargetText(data && data[activeTab]) + ", 110-130g protein, <20g sat fat, <25g added sugar, 30-35g fibre, <6g salt" : "Daily targets: " + kcalTargetText(data && data[activeTab]) + ", 90-110g protein, <20g sat fat (critical), <25g added sugar, 25-30g fibre, <6g salt";
+            targetsStr += ". Health: " + healthBrief(data && data[activeTab]);   // v2.88.0 (F11): from the person's own record
             var listItems = bulkListFor(bulkCatArg); var setList = bulkSetterFor(bulkCatArg); var storageKey2 = bulkKeyFor(bulkCatArg);
             var addedCount = 0; var skippedCount = 0; var failed = []; var lastErr = ""; var helpLines = [];   /* v2.19.1: lines that need the person */
             setBulkHelp([]);
@@ -2333,7 +2335,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                       setHelpEatLoading(true);
                       try {
                         var isJC2 = activeTab === "jc";
-                        var personCtx = isJC2 ? "JC, male 49, " + kcalTargetText(data && data[activeTab]) + ", 110-130g protein, under 20g sat fat, under 25g added sugar, 30-35g fibre. Thyroid issues (TSH 14.2), statin 20mg, HbA1c 43." : "Becks, female 48, " + kcalTargetText(data && data[activeTab]) + ", 90-110g protein, under 20g sat fat (critical — LDL 7.2, Total Cholesterol 9.6, suspected FH), under 25g added sugar, 25-30g fibre. Perimenopausal, citalopram, atorvastatin.";
+                        var personCtx = isJC2 ? "JC, " + kcalTargetText(data && data[activeTab]) + ", 110-130g protein, under 20g sat fat, under 25g added sugar, 30-35g fibre. Health: " + healthBrief(data && data[activeTab]) + "." : "Becks, " + kcalTargetText(data && data[activeTab]) + ", 90-110g protein, under 20g sat fat (critical), under 25g added sugar, 25-30g fibre. Health: " + healthBrief(data && data[activeTab]) + ".";
                         var catLabel = helpEatCat;
                         var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "snap", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 800, messages: [{ role: "user", content: "This person needs help choosing a " + catLabel + " option. They are at or considering: " + helpEatText.trim() + ". Person profile: " + personCtx + " Research what food options this place/situation typically offers and recommend the BEST suitable " + catLabel + " option. Include portion advice if relevant (e.g. 'have half portion', 'skip the side'). Classify as 'packaged' if it is a pre-made supermarket product or 'ingredient' if it is home-made/cooked from scratch. If 'ingredient', list individual ingredients needed. Return ONLY JSON: {\"name\":\"recommended food/meal name\",\"kcal\":estimated_calories,\"protein\":grams,\"fat\":total_fat_grams,\"satFat\":saturated_fat_grams,\"addedSugar\":added_sugar_grams_only_not_natural_sugars,\"carbs\":carbs_grams,\"fibre\":fibre_grams,\"salt\":salt_grams,\"rating\":\"GREAT or AMBER or RED\",\"itemType\":\"packaged or ingredient\",\"ingredients\":[\"item1\",\"item2\"] (empty array if packaged),\"recommendation\":\"2-3 sentences explaining why this is the best choice and any portion/modification advice\",\"alternatives\":\"1 sentence naming one alternative if available\"}" }] }) });
                         var result = await resp.json();
