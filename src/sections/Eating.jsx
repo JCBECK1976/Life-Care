@@ -6,8 +6,8 @@ import { healthBrief } from "../lib/personHealth.js";   // v2.88.0 (F11)
 import RefreshAdditives, { autoRefreshAdditives } from "../components/RefreshAdditives.jsx";
 import { needsRefresh } from "../lib/refreshAdditives.js";   // v2.82.0 (F7)
 import { withAdditives } from "../lib/offMatch.js";   // v2.81.0 (F6)
-import { addFields, aiAdd, decideAdditives } from "../lib/additives.js";
-import Additives, { AddCell, AddTotal, AdditivesLine } from "../components/Additives.jsx";
+import { addFields, aiAdd, decideAdditives, setUserAdditives, userCanEdit } from "../lib/additives.js";
+import Additives, { AddCell, AddTotal, AdditivesBox, AdditivesLine } from "../components/Additives.jsx";
 import NutriKey from "../components/NutriKey.jsx";
 import { helpEatPrompt } from "../lib/helpEat.js";
 import { barcodeSupported, readBarcode, lookupBarcode } from "../lib/barcode.js";
@@ -844,10 +844,10 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
           var otherSlots = shownRows("o", "day", dayV);
 
           /* v2.8.0 F5: a list item opened read-only. Edit = the Update Item editor; Delete from list lives ONLY here. */
-          var nutritionRows = function(n, kcal, addInfo) { return (<>
+          var nutritionRows = function(n, kcal, addInfo, onAdd) { return (<>
             <Field label="Calories" testid="view-kcal">{kcal} kcal per portion</Field>
             <Field label="Nutrition (per portion)">{(n.protein || 0) + "g protein · " + (n.fat || 0) + "g fat · " + (n.satFat || 0) + "g sat fat · " + (n.addedSugar || 0) + "g added sugar · " + (n.carbs || 0) + "g carbs · " + (n.fibre || 0) + "g fibre · " + (n.salt || 0) + "g salt"}</Field>
-            <Field label="Additives" testid="view-additives"><AdditivesLine info={addInfo || n} /></Field>{/* v2.85.0 (G5) */}
+            <Field label="Additives" testid="view-additives"><AdditivesLine info={addInfo || n} />{onAdd && userCanEdit(addInfo || n) && <div style={{ marginTop: 4 }}><AdditivesBox info={addInfo || n} id="view-add-box" onChange={onAdd} /></div>}</Field>{/* v2.85.0 (G5) / v2.90.0 (H2): editable only when ? / – / own count */}
           </>); };
           var ragText = function(it) { var b = bandOf(it); return b ? (b.indexOf("RED") === 0 ? "RED" : b) + (FREQ_LABEL[b] ? " · " + FREQ_LABEL[b] : "") : "—"; };
           var renderItemView = function(item, cat) {
@@ -857,7 +857,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
               dangerKind="delete" onDanger={async function() { if (!confirm("Delete " + item.name + " from your " + cat.label + " list? Meals you already logged keep their own copy.")) return; var u = cat.customs.filter(function(x){return x.id !== item.id;}); cat.setCustoms(u); await sSet(cat.storageKey, JSON.stringify(u)); setItemOpen(null); setFormMsg("Deleted " + item.name); setTimeout(function(){setFormMsg("");},2000); }}
               onClose={function() { setItemOpen(null); }}>
               <Field label="Portion" testid="view-portion">{portionLabel(item)}</Field>
-              {nutritionRows(item, kcal)}
+              {nutritionRows(item, kcal, null, async function(v) { var u = cat.customs.map(function(x) { return x.id === item.id ? (function() { var y = setUserAdditives(x, v); delete y._addBefore; return y; })() : x; }); cat.setCustoms(u); await sSet(cat.storageKey, JSON.stringify(u)); })}
               {item.meal && (<Field label="Meal" testid="view-meal">{"Serves " + item.meal.serves + " · " + item.meal.components.map(function(c) { return c.name + " " + c.amount + (c.unit === "g" ? " g" : " portion" + (Number(c.amount) === 1 ? "" : "s")); }).join(", ")}<div><button type="button" onClick={function() { setItemOpen(null); setMealEdit(item.id); }} style={btnOpen}>Edit meal</button></div></Field>)}
               {ratingsShown() && <Field label="Rating" testid="view-rating"><span style={{ fontWeight: 700, color: ratingColor(item.rating) }}>{ragText(item)}</span>{item.ragReason ? <div style={{ fontSize: 10, color: "#475569" }}>{item.ragReason}</div> : null}</Field>}
               <Field label="Type">{item.itemType === "ingredient" ? "🍳 Ingredient prepared" : "📦 Packaged"}{item.servingSize ? " · " + item.servingSize : ""}</Field>
@@ -879,7 +879,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                     <button onClick={function() { cancelPortion(); if (picker && picker.snap) setPicker(Object.assign({}, picker, { snap: false })); }} style={{ padding: "8px 16px", background: accentBtnLight, color: "#475569", border: "1px solid " + accentBtnBorder, borderRadius: 6, fontSize: 11, cursor: "pointer" }}>Cancel</button>
                   </div>
                 </div>)}
-                {portionResult && <FoodConfirmCard info={portionResult} title={noFood(portionResult) ? null : (portionResult._deep ? "🔎 Re-check deep dive — re-assessed outcome" : !portionPlanned ? "📷 " + (portionResult.name || "Food") : portionResult.matchesPlanned === false ? "⚠️ Looks like " + (portionResult.name || "a different food") + ", not " + portionPlanned.name : "📷 Portion Analysis")}
+                {portionResult && <FoodConfirmCard info={portionResult} onAddCount={function(v) { setPortionResult(setUserAdditives(portionResult, v)); }} title={noFood(portionResult) ? null : (portionResult._deep ? "🔎 Re-check deep dive — re-assessed outcome" : !portionPlanned ? "📷 " + (portionResult.name || "Food") : portionResult.matchesPlanned === false ? "⚠️ Looks like " + (portionResult.name || "a different food") + ", not " + portionPlanned.name : "📷 Portion Analysis")}
                   planned={portionPlanned || null} qty={snapQty} setQty={setSnapQty} drink={slotCategory(portionSlot) === "drink"} limits={personalLimits(data && data[activeTab])}
                   matchedName={(function() { if (noFood(portionResult) || !portionResult.name) return ""; var nm = function(x) { return stripKcalName(x || "").toLowerCase().trim(); }; var m = bulkListFor(slotCategory(portionSlot)).find(function(x) { return nm(x.name) === nm(portionResult.name); }); return m ? m.name : ""; })()}
                   compareText={portionResult._deep && portionFirst ? compareLine(portionFirst, portionResult) : ""}
@@ -986,6 +986,11 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             };
             var confirm = async function() {
               var item = pending, res = ps && ps.pickRes;
+              if (res && res.additivesSource === "user" && !(res._deep && !res._unchanged)) {   // v2.90.0 (H2): own count only → onto the list item
+                var _ac = CATS.find(function(c0) { return c0.customs.some(function(x) { return x.id === item.id; }); });
+                if (_ac) { var _ui = Object.assign({}, item, addFields(res)); delete _ui.additives_tags; _ui.additives = null; var _ul2 = _ac.customs.map(function(x) { return x.id === item.id ? _ui : x; }); _ac.setCustoms(_ul2); await sSet(_ac.storageKey, JSON.stringify(_ul2)); item = _ui; }
+                res = null;
+              }
               /* v2.89.0 (H1): a Re-check that changed the values → "Also update in your list?" (B6); No → this meal only */
               if (res && res._deep && !res._unchanged && row.mode !== "defaults" && !noFood(res)) {
                 var _d = listDiff(item, res, isJC), _cat = CATS.find(function(c0) { return c0.customs.some(function(x) { return x.id === item.id; }); });
@@ -1061,7 +1066,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
               catch (e) { setFormMsg(window.aiErrorMsg ? window.aiErrorMsg(e) : "Couldn't re-check just now."); setTimeout(function() { setFormMsg(""); }, 8000); upd({ pickBusy: false }); }
             };
             var confirmEl = pending ? (<div data-testid="pick-confirm-form" style={{ padding: "12px 14px" }}>
-              <FoodConfirmCard info={pinfo} title={(pinfo._deep ? "🔎 " : "") + pinfo.name} qty={qty} setQty={setQty} showPortions={row.mode !== "defaults"} showRecheck={row.mode !== "defaults"}
+              <FoodConfirmCard info={pinfo} onAddCount={function(v) { upd({ pickRes: setUserAdditives(pinfo, v) }); }} title={(pinfo._deep ? "🔎 " : "") + pinfo.name} qty={qty} setQty={setQty} showPortions={row.mode !== "defaults"} showRecheck={row.mode !== "defaults"}
                 drink={/^dr/.test(row.slot)} limits={personalLimits(data && data[activeTab])} desc={(ps && ps.pickDesc) || ""} setDesc={function(v) { upd({ pickDesc: v }); }} busy={!!(ps && ps.pickBusy)}
                 onConfirm={confirm} onRecheck={recheckPick} onCancel={function() { upd({ pending: null, pickRes: null, pickDesc: "" }); }} cancelLabel="Back to the list"
                 ids={{ card: "pick-card", result: "pick-result", values: "pick-values", confirm: "pick-confirm", recheck: "pick-recheck", qty: "pick-qty" }} />

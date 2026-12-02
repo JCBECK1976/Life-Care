@@ -1,6 +1,6 @@
 import React from "react";
 import NutriNum from "./NutriNum.jsx";
-import Additives from "./Additives.jsx";
+import Additives, { AdditivesBox } from "./Additives.jsx";
 import NutriKey from "./NutriKey.jsx";
 import { NO_FOOD_MSG, basisLine, gramsLine, noFood, recheckLine } from "../lib/snap.js";
 import { rateByPortion } from "../lib/rag.js";
@@ -36,7 +36,10 @@ export default function FoodConfirmCard(props) {
             <div style={{ color: "#475569" }}>Sat fat</div><div style={{ textAlign: "center" }}>{planned.satFat}g</div><div style={{ textAlign: "center", fontWeight: 600 }}>{info.satFat}g</div>
           </div>)
         : <div data-testid={ids.values} style={{ display: "flex", gap: 8, flexWrap: "wrap", fontSize: 12, marginBottom: 6 }}><span><b>{info.kcal}</b> kcal</span><span><NutriNum k="protein" info={info}>{info.protein || 0}g</NutriNum> prot</span><span><NutriNum k="satFat" info={info} drink={props.drink}>{info.satFat || 0}g</NutriNum> s/fat</span><span><NutriNum k="addedSugar" info={info} drink={props.drink}>{info.addedSugar || 0}g</NutriNum> added sugar</span></div>}
-      {!none && <div data-testid="additives-row" style={{ fontSize: 12, marginBottom: 6 }}>{props.additivesNode || <Additives info={info} fontSize={12} />}</div>}
+      {!none && <div data-testid="additives-row" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, fontSize: 12, marginBottom: 6 }}>
+        {props.onAddCount ? <AdditivesBox info={info} id={(ids.qty || "snap-qty") + "-add"} onChange={props.onAddCount} /> : null}
+        {props.additivesNode || <Additives info={info} fontSize={12} />}
+      </div>}{/* v2.90.0 (H2): the Additives box */}
       {!none && props.showPortions !== false && (<div data-testid="snap-portions" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, fontSize: 12, marginBottom: 6 }}>
         <label htmlFor={ids.qty || "snap-qty"} style={{ fontWeight: 700, color: "#334155" }}>Portions</label>
         <input id={ids.qty || "snap-qty"} data-testid="snap-qty" type="number" inputMode="decimal" min="0.25" step="0.25" value={qty} onChange={function(e) { props.setQty(e.target.value); }} style={{ width: 70, padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 16 }} />

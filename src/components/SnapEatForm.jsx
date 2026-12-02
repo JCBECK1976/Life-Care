@@ -6,6 +6,7 @@ import NutriNum from "./NutriNum.jsx";
 import Additives from "./Additives.jsx";
 import NutriKey from "./NutriKey.jsx";
 import FoodConfirmCard from "./FoodConfirmCard.jsx";
+import { setUserAdditives } from "../lib/additives.js";
 import { CHECKING } from "../lib/checking.js";
 
 // v2.62.0 (Architect 30 Nov, B1/B2): "Add to today's eating" INSIDE the "What is this?" overlay (from Home Snap and from
@@ -52,7 +53,7 @@ export default function SnapEatForm(props) {
         <button type="button" onClick={props.onCancel} style={muted}>Cancel</button>
       </div>
     </div>)}
-    {res && <FoodConfirmCard info={res} qty={qty} setQty={setQty} drink={cat === "drink"} limits={props.limits} desc={desc} setDesc={setDesc} busy={busy}
+    {res && <FoodConfirmCard info={res} onAddCount={function(v) { setRes(setUserAdditives(res, v)); }} qty={qty} setQty={setQty} drink={cat === "drink"} limits={props.limits} desc={desc} setDesc={setDesc} busy={busy}
       onConfirm={confirm} onRecheck={function() { check(true); }} onCancel={props.onCancel}
       ids={{ card: "wit-eat-card", result: "wit-eat-result", values: "wit-eat-values", confirm: "wit-eat-confirm", recheck: "wit-eat-recheck", qty: "wit-qty" }} />}{/* v2.89.0 (H1): the shared confirm card */}
   </div>);

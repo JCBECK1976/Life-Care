@@ -456,6 +456,7 @@ Each meal drop-down shows **only the items already in that list**. If what you w
 - **Delete** (red, inside the Open form) deletes an item from your list (asks first). Past days keep their own copy, so nothing you logged changes.
 - **📷 Photo or bulk paste** adds an item from a photo, or many at once (**📋 Bulk**).
 - **🧪 Refresh additives** (one-off) looks at every item whose additives aren't known yet: home-made and whole foods get **–**; packaged products get their E-numbers (from Open Food Facts when it matches, otherwise your Companion's estimate, marked *(est.)*). Every proposal is ticked; untick what you don't want and tap **Save ticked**. Items it can't tell are counted at the bottom ("12 unknown — kept as ?"). Ratings don't change.
+- When you confirm a food, an **Additives** box sits next to Portions: grey with the number when it's known; empty (or 0 for home-made / whole food) when it isn't, so you can type your own count (shown as *(yours)*). The same box appears on a list item when its additives aren't known.
 - Opening an item (or a meal in My Eating) shows an **Additives** row under Nutrition: the E-numbers (amber where *high risk of over exposure*), **– home-made/whole**, or **? not known yet**. **🔄 Re-rate all lists** and **🔎 Re-check nutrition** also fill in additives where they are certain.
 - **✕ Close** closes the lists.
 

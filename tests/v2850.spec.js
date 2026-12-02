@@ -94,9 +94,9 @@ test("G5: the item card shows an Additives row after Nutrition (N: E-numbers / �
   await v.screenshot({ path: "test-results/v2850-shots/g5-item-card.png" });
   const shut = async () => { await page.getByTestId("item-view").getByRole("button", { name: /close/i }).first().click(); await expect(page.getByTestId("item-view")).toHaveCount(0); };
   await shut();
-  v = await open("Apple (60 kcal)"); await expect(v.getByTestId("view-additives")).toHaveText("– home-made/whole");
+  v = await open("Apple (60 kcal)"); await expect(v.getByTestId("view-additives")).toContainText("– home-made/whole");   // + the H2 box (v2.90.0)
   await shut();
-  v = await open("Old item (100 kcal)"); await expect(v.getByTestId("view-additives")).toHaveText("? not known yet");
+  v = await open("Old item (100 kcal)"); await expect(v.getByTestId("view-additives")).toContainText("? not known yet");
   // the My Eating row card ("Change snack" etc.) of a selection of that item
   await shut();
   const { key, today } = thisWeek();

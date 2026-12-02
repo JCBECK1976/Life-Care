@@ -46,7 +46,7 @@ export function recalcChild(c, limits) {
 export function snapshotOf(item, isJC) {
   var s = { name: item.name, kcal: (isJC ? item.jcKcal : item.beckKcal) || item.kcal || 0, rating: item.rating || "", ragFreq: item.ragFreq || "" };
   NUTRIENTS.forEach(function(k) { if (item[k] != null) s[k] = item[k]; });
-  ["additives", "additivesSource", "additivesMatch", "additives_tags"].forEach(function(k) { if (item[k] != null) s[k] = item[k]; });   // v2.81.0 (F6)
+  ["additives", "additivesSource", "additivesMatch", "additives_tags", "additivesCount"].forEach(function(k) { if (item[k] != null) s[k] = item[k]; });   // v2.81.0 (F6)
   return s;
 }
 
@@ -98,7 +98,7 @@ export function reconcile(doc, view, lookup, o) {
 // List-item-shaped stand-ins for children, so every existing lookup (totals, warnings, feedback) reads the CHILD.
 // v2.18.2: with limitsFor (date → that person's limits) each child is rated live against the person's goal.
 /** v2.81.0 (F6): an ad-hoc child (no list item) carries its own additives in its snapshot. */
-function addOfSnapshot(sn) { var o = {}; ["additives", "additivesSource", "additivesMatch", "additives_tags"].forEach(function(k) { if (sn && sn[k] != null) o[k] = sn[k]; }); return o; }
+function addOfSnapshot(sn) { var o = {}; ["additives", "additivesSource", "additivesMatch", "additives_tags", "additivesCount"].forEach(function(k) { if (sn && sn[k] != null) o[k] = sn[k]; }); return o; }
 export function childItems(doc, lookup, limitsFor) {
   return Object.keys((doc && doc.children) || {}).map(function(id) {
     var c = doc.children[id]; var p = c.parentId && lookup ? lookup[c.parentId] : null; var n = c.nutrition || childNutrition(c);

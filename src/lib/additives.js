@@ -9,7 +9,7 @@
 // v2.84.0 (G2, JC 2 Dec): the AI returns the additives IN THE SAME CALL as kcal etc. — "label" (read on a label /
 // ingredients list), "estimate" (what the product typically contains), "n/a" (home-made / whole). An Open Food Facts
 // match (barcode, or a confident brand + name match) overrides it as "off-match".
-export var SOURCES = ["label", "estimate", "off-match", "n/a", "unknown"];
+export var SOURCES = ["label", "estimate", "off-match", "n/a", "unknown", "user"];   // v2.90.0 (H2): + "user" (the person's own count)
 /** Appended to every food-result prompt (centrally, lib/api.js): additives come back WITH the nutrition values. */
 export var ADDITIVE_RULE = " For EACH food in the JSON also give: \"packaged\": true for a branded or packaged/processed product (crisps, biscuits, chocolate bars, ready meals, sauces, drinks, protein bars and puddings, sliced bread, ham), false for home-made food or whole foods (fruit, vegetables, plain meat or fish, eggs, porridge oats, a home-cooked meal); \"brand\": the brand if you know or can see it, else \"\"; \"additives\": the additive E-numbers in it as a list like [\"E322\",\"E500\"] — read from the label or ingredients list if one is visible, otherwise the E-numbers this product typically contains ([] for home-made or whole food); \"additivesSource\": \"label\" if you read them on a label or ingredients list, \"estimate\" if from what the product typically contains, \"n/a\" for home-made or whole food.";
 /** E-numbers in any form ("E322", "e500 sodium bicarbonate", "en:e330", "E 471") → Open Food Facts tags ["en:e322", …], no repeats. */
@@ -24,6 +24,7 @@ export function addOf(item) {
   var src = SOURCES.indexOf(item.additivesSource) >= 0 ? item.additivesSource : null;
   var tags = Array.isArray(item.additives) ? normTags(item.additives) : Array.isArray(item.additives_tags) ? normTags(item.additives_tags) : null;
   if (src === "n/a") return { tags: null, source: "n/a", match: "" };
+  if (src === "user") { var uc = parseInt(item.additivesCount, 10); return isFinite(uc) && uc >= 0 ? { tags: null, source: "user", count: uc, match: "" } : { tags: null, source: "unknown", match: "" }; }
   if (!src) src = tags ? "label" : "unknown";
   if (!tags && src !== "unknown") src = "unknown";
   return { tags: tags, source: src, match: src === "off-match" ? String(item.additivesMatch || "") : "" };
@@ -110,7 +111,21 @@ export function withAdditiveRule(body, feature) {
 /** The additives fields of a result, to copy onto a saved item / child. */
 export function addFields(info) {
   var o = {}; if (!info) return o;
-  ["additives", "additivesSource", "additivesMatch", "additives_tags"].forEach(function(k) { if (info[k] !== undefined && info[k] !== null) o[k] = info[k]; });
+  ["additives", "additivesSource", "additivesMatch", "additives_tags", "additivesCount"].forEach(function(k) { if (info[k] !== undefined && info[k] !== null) o[k] = info[k]; });
   if (info.additivesSource === "n/a") o.additives = null;
   return o;
+}
+
+/** v2.90.0 (H2, JC 2 Dec): can the person type their own count? Only when it isn't known ("?"), home-made / whole ("–"),
+ *  or already their own count. Known ones (label, Open Food Facts, an estimate with a number) are shown read-only. */
+export function userCanEdit(info) { var s = addOf(info).source; return s === "unknown" || s === "n/a" || s === "user"; }
+/** The number the box shows: the known count, the person's count, 0 for "–", "" for "?". */
+export function boxValue(info) { var a = addOf(info); return a.source === "user" ? String(a.count) : a.source === "n/a" ? "0" : a.tags ? String(a.tags.length) : ""; }
+/** The person's own count (additivesSource "user"); "" puts back what it was before. "–" items keep "–" while the box says 0. */
+export function setUserAdditives(info, value) {
+  var keep = info._addBefore || { additives: info.additives, additivesSource: info.additivesSource, additivesMatch: info.additivesMatch, additives_tags: info.additives_tags, additivesCount: info.additivesCount };
+  var n = parseInt(value, 10), o = Object.assign({}, info, { _addBefore: keep });
+  ["additives", "additivesSource", "additivesMatch", "additives_tags", "additivesCount"].forEach(function(k) { delete o[k]; });
+  if (String(value).trim() === "" || !(n >= 0) || (n === 0 && keep.additivesSource === "n/a")) { Object.keys(keep).forEach(function(k) { if (keep[k] !== undefined) o[k] = keep[k]; }); return o; }
+  o.additivesSource = "user"; o.additivesCount = n; o.additives = null; return o;
 }
