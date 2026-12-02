@@ -1,5 +1,6 @@
 import PicButtons from "../components/PicButtons.jsx";
 import { CHECKING } from "../lib/checking.js";   // v2.80.4 (F3)
+import RefreshAdditives, { autoRefreshAdditives } from "../components/RefreshAdditives.jsx";   // v2.82.0 (F7)
 import { withAdditives } from "../lib/offMatch.js";   // v2.81.0 (F6)
 import { addFields } from "../lib/additives.js";
 import Additives, { AddCell, AddTotal } from "../components/Additives.jsx";
@@ -518,12 +519,14 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
              by the portion photo when it shows a different food (v2.6.2 D10). */
           var addReviewedItem = async function(cp, cats, slotDay, slotKey, slotCategory, sideType) {
               var addedTo = []; var dupeFound = [];
+              if (!cp.additivesSource || cp.additivesSource === "unknown") cp = await withAdditives(cp);   // v2.82.0 (23:40): additives with every new list item
               for (var ci = 0; ci < cats.length; ci++) {
                 var cat = cats[ci];
                 var listItems = cat === "breakfast" ? customBreakfasts : cat === "lunch" ? customLunches : cat === "dinner" ? customMeals : cat === "drink" ? customDrinks : cat === "dessert" ? customDesserts : customSnacks;
                 var dupeName = cp.name.toLowerCase().trim();
                 if (listItems.some(function(x) { return x.name.toLowerCase().trim() === dupeName; })) { dupeFound.push(cat); continue; }
                 var newItem = withRuleRating({ id: "custom_" + Date.now() + "_" + ci, name: cp.name, jcKcal: cp.kcal, beckKcal: cp.kcal, protein: cp.protein || 0, fat: cp.fat || 0, satFat: cp.satFat || 0, addedSugar: cp.addedSugar || 0, carbs: cp.carbs || 0, fibre: cp.fibre || 0, salt: cp.salt || 0, rating: cp.rating, itemType: cp.itemType || "packaged", ingredients: cp.ingredients || [], freq: "Daily", isCustom: true, source: cp.source || "manual", barcode: cp.barcode || "", servingSize: cp.servingSize || "", suitability: cp.suitability || "" }); /* D11: rule rating */
+                Object.assign(newItem, addFields(cp));   // v2.82.0 (23:40)
                 if (cat === "dinner" && !sideType) { newItem.jcProt = cp.protein; newItem.beckProt = cp.protein; newItem.jcFat = cp.fat; newItem.beckFat = cp.fat; newItem.time = 30; newItem.shop = cp.itemType === "ingredient" ? (cp.ingredients || []) : [cp.name]; }
                 if (cat === "dinner" && sideType) { newItem.sideType = sideType; }
                 var setList = cat === "breakfast" ? setCustomBreakfasts : cat === "lunch" ? setCustomLunches : cat === "dinner" ? setCustomMeals : cat === "drink" ? setCustomDrinks : cat === "dessert" ? setCustomDesserts : setCustomSnacks;
@@ -722,6 +725,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                   if (was !== r.band) { changed++; y.prevRating = was; y._ragChanged = true; y._ragChangedSeen = false; y.checkMe = true; y.checkReason = "Rating changed from " + was + " to " + r.band + ": " + r.reason; }
                   return y;
                 });
+                setRagRecalcMsg("Refreshing additives for " + catLabel(c) + "…"); out = await autoRefreshAdditives(out);   // v2.82.0 (23:40)
                 bulkSetterFor(c)(out); await sSet(bulkKeyFor(c), JSON.stringify(out));
               }
               setRagRecalcMsg("✅ Re-rated " + total + " items by portion: " + changed + " changed (marked Check me).");
@@ -750,6 +754,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                   if (why) { flagged++; touched = true; return Object.assign({}, x, { checkMe: true, portionCheck: true, checkReason: why }); }
                   return x;
                 });
+                var _before = out; out = await autoRefreshAdditives(out); if (out !== _before) touched = true;   // v2.82.0 (23:40): additives refreshed too
                 if (touched) { bulkSetterFor(c)(out); await sSet(bulkKeyFor(c), JSON.stringify(out)); }
               }
               setRagRecalcMsg("✅ Re-checked " + checked + " items per portion: " + flagged + " marked \"Check me — confirm portions\". Nothing else was changed." + (unchecked ? " " + unchecked + " couldn't be checked this time — run it again later." : ""));
@@ -1169,6 +1174,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
 
               {/* Single add item section for manage lists */}
               <button onClick={function(){ openAddForm("", "manage"); }} style={{...btnMuted, marginTop: 4}}>📷 Photo or bulk paste</button>
+              <RefreshAdditives cats={CATS} save={async function(c, list) { c.setCustoms(list); await sSet(c.storageKey, JSON.stringify(list)); }} />{/* v2.82.0 (F7) */}
               {addingNew && (addingSource === "top" || addingSource === "manage") && (<div id="add-item-form-manage" style={{ background: "#eff6ff", borderRadius: 8, padding: 10, marginTop: 6, marginBottom: 8, border: "1px solid #bfdbfe", overflow: "hidden" }}>
                 <div style={{ marginBottom: 4 }}><span style={{ fontSize: 11, fontWeight: 600, color: "#1e3a5f" }}>Add New Item</span></div>
                 <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>

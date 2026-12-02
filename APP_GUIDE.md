@@ -455,6 +455,7 @@ Each meal drop-down shows **only the items already in that list**. If what you w
 - **Meals** you built show their ingredients and **Edit meal**: add or remove ingredients and change amounts and **Serves**. To change an ingredient's own nutrition, edit that item in your list.
 - **Delete** (red, inside the Open form) deletes an item from your list (asks first). Past days keep their own copy, so nothing you logged changes.
 - **📷 Photo or bulk paste** adds an item from a photo, or many at once (**📋 Bulk**).
+- **🧪 Refresh additives** (one-off) looks at every item whose additives aren't known yet: home-made and whole foods get **–**, and packaged products are matched on Open Food Facts by brand and name. You see what it proposes and tick what to save; a match it isn't sure about is never offered (that item stays **?**). Ratings don't change. **🔄 Re-rate all lists** and **🔎 Re-check nutrition** also fill in additives where they are certain.
 - **✕ Close** closes the lists.
 
 ### Adding food by photo
