@@ -3753,3 +3753,16 @@ Same evidence rules as F: each item reproduced, a test that FAILED on the build 
 2. **defaultData.js: APPROVED.** Replace it with neutral, clearly fictional starter data. NO real health values. Extend the F11 guard to cover `src/constants/`. Do it now, build only.
 3. G3: the website message is accepted. The Android flow gets tested after the release, once the native sign-in fix is on JC's phone.
 4. JC/Becks to make sure their key conditions are in My Health (e.g. Becks: suspected FH, perimenopausal; JC: thyroid/TSH), so the AI still takes them into account.
+
+### (Architect) 2 Dec 2026 16:15 — H1–H3 (JC). Same evidence rules. Build only.
+**H1 One confirm flow for every way of choosing food.** Picking an item from a selection list (Favourites / list / Add New) currently shows a bare "How many portions?" panel (screenshot: "2 Hash Browns & 2 Brown Toast", 420 kcal). Replace it with the SAME confirm/Re-check card used for Snap and Upload:
+- name, label/assumed line, coloured nutrients, Add., Portions box with = kcal, rating, the key, the Re-check box with the detail field, and Confirm / Re-check / Cancel.
+- One shared component for list pick, Snap, Upload, Bar Code and the Home overlay.
+- Re-check on a list item re-checks the nutrition (same F5 rules) and offers "Also update in your list?" (B6) if the values change.
+**H2 Additives box on the confirm card,** like Portions:
+- When additives are KNOWN (label, OFF match, or estimate with a number): show the number in a read-only, greyed box.
+- When NOT known ("?") or home-made/whole ("–"): an editable number box (default empty, or 0 for "–") so the user can enter their own count. Save it with additivesSource = user.
+- Show the same box when editing a list item (G5 row becomes editable only in those cases).
+**H3 demo-snapshot run #46920287892 FAILED at "Scrub"** (decrypt OK). Read the run log (it only prints counts and the refusal reason). Fix the cause. Likely a refusal rule: two people / a partner name left / an email left. If it's the data, extend the replacements logic, not the rules. Test against a synthetic backup with the same shape. Copy the fix to main and tell JC to re-run.
+
+Order: H3 (small, unblocks Look around) → H1 → H2. Stop for JC.
