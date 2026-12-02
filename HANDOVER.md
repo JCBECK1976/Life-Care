@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.88.0** (`d938fd9`, 2 Dec: G1–G5 + F11; before that v2.83.0 `c97d9cf`, F batch).
+- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.90.1** (`bbd88fc`, 2 Dec: H1–H3 + neutral seed; before that v2.88.0 `d938fd9`).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -3766,3 +3766,27 @@ Same evidence rules as F: each item reproduced, a test that FAILED on the build 
 **H3 demo-snapshot run #46920287892 FAILED at "Scrub"** (decrypt OK). Read the run log (it only prints counts and the refusal reason). Fix the cause. Likely a refusal rule: two people / a partner name left / an email left. If it's the data, extend the replacements logic, not the rules. Test against a synthetic backup with the same shape. Copy the fix to main and tell JC to re-run.
 
 Order: H3 (small, unblocks Look around) → H1 → H2. Stop for JC.
+
+### (Coder) 2 Dec 2026 — H3, H1, H2 (Architect 16:15) + the neutral seed (Architect 09:45 #2), build only
+Same evidence rules: each item had a test that FAILED on the build before the fix; every commit through `scripts/ship.sh`. Screenshots use synthetic data, in `docs/screens/h-batch-2dec/`.
+
+| Item | Version · commit | Root cause (one line) | What changed | Test | Screenshot |
+|---|---|---|---|---|---|
+| **H3** | v2.88.1 · `c15d684`; main `f097a40` | Run #46920287892 log: "Refused: an email address or an API key is still in it". The scrub dropped only fields named exactly email/emails, so an email or key held anywhere else survived and the safety check refused (correctly). | Fixed in the data handling, not the rules: fields named like *email*, api key, token, secret, password are dropped at any depth; any email or sk-ant key text left in values or key names is removed; a refusal now logs WHERE (key paths only). | `v2890` (a synthetic backup of the same shape with emails/keys planted in odd places, plus the real-mode command the workflow runs) | — |
+| **H1** | v2.89.0 · `af7d8d6` | Three separate confirm UIs had grown apart; a list pick showed only "How many portions?". | One shared `components/FoodConfirmCard.jsx` for the list pick (Favourites / list / Add New), My Eating Snap + Upload, and the Home overlay (Snap / share-in). Re-check on a list item re-checks its nutrition with the F5 rules (starts from the saved values, temperature 0) and, if the values change, asks "Also update in your list?" (B6); No logs this meal only. | `v2891` (card parts in all three places; Re-check Yes updates the list item, No logs this meal only) | h1-list-pick-card.png |
+| **H2** | v2.90.0 · `50b101c` | — (new) | An **Additives** box like Portions: known (label, OFF, estimate) → read-only grey number; "?" or "–" → editable (empty / 0), saved as additivesSource **user** (additivesCount; "Add. N (yours)"; tables and totals include it). List pick → saved on the list item; Snap / Home → with the logged food. The list item card shows the box only for ? / – / own count and saves straight away. | `v2900` (incl. saved as user in the DB) | h2-known-readonly.png, h2-user-count.png |
+| **Seed** | v2.90.1 · `bbd88fc` | `src/constants/defaultData.js` (written only to a completely empty household database) held JC's and Becks's full 2026 records. | Neutral: two people with names only and empty records. The F11 guard now covers `src/constants/` with no exemption and checks the seed is empty. Git history NOT rewritten. | `v2880` (failed on 2 lines in defaultData.js before) | — |
+
+**Decisions**
+- H1, "Bar Code": none of the meal flows has a Bar Code button (it lives in the Food Checker and Help Me, which add to lists or shopping, not to a meal), so the card covers list pick, Snap, Upload and the Home overlay.
+- H2: a count typed on a list pick is saved on the list item, since it's a fact about that food, not about one meal. "–" stays "–" while the box says 0; only a different number becomes "user".
+- H3: the refusal stays as the last safety net; the fix removes the data that caused it.
+
+**JC to do / test**
+1. **Re-run "Make the demo snapshot (to the vault)"** (Actions, type MAKE). If it's refused again, the log now names where (key paths only).
+2. On /build/ (close the tab, reopen, footer **v2.90.1**):
+   - My Eating → pick a food from a list: the same card as for a photo. Try ↻ Re-check, then Confirm (Yes / No to "Also update in your list?").
+   - On a food with "Add. ?": type your own count in the Additives box → "Add. N (yours)".
+3. Still open from before: the real-AI acceptance of the four foods via 🧪 Refresh additives on /build/.
+
+**Resume point:** branch `build` at `bbd88fc` (v2.90.1); main at `f097a40` + this entry. Done: H3, H1, H2, the neutral seed. Next: JC re-runs the demo snapshot and re-tests; no release until JC says "release".
