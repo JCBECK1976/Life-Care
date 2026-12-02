@@ -2,6 +2,7 @@
 // Only changes: these imports replace CDN globals, and `export default`
 // replaces the ReactDOM render call (now in main.jsx).
 import { takePending, noteSave, offerUndo, undoLabel } from "./lib/undo.js";
+import { addFields } from "./lib/additives.js";   // v2.81.0 (F6)
 import { readWeight, withKg, aiBody, unitOf, fmtWeight, weighInEntry } from "./lib/weight.js";
 import { faqEntries, helpIndex, helpSections } from "./lib/faq.js";
 import React from "react";
@@ -795,7 +796,7 @@ function Dashboard() {
     var slot = key(last + 1), date = dateOf(ws, weekday);
     var vals = { kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, addedSugar: info.addedSugar || 0, carbs: info.carbs || 0, fibre: info.fibre || 0, salt: info.salt || 0 };
     var portion = { source: "photo", values: vals, assumed: snapGrams(info) || info.assumed || "", grams: parseFloat(info.totalGrams) || null, check: info._deep ? "deep dive" : "first check" };
-    var child = makeChild(Object.assign({ name: info.name || "Food", jcKcal: vals.kcal, beckKcal: vals.kcal }, vals), { date: date, weekday: weekday, slot: slot, source: "adhoc", isJC: who === "jc", parentId: null, portion: portion, notes: desc || "", limits: personalLimits(data && data[who]) });
+    var child = makeChild(Object.assign({ name: info.name || "Food", jcKcal: vals.kcal, beckKcal: vals.kcal }, vals, addFields(info)), {   /* v2.81.0 (F6): + additives */ date: date, weekday: weekday, slot: slot, source: "adhoc", isJC: who === "jc", parentId: null, portion: portion, notes: desc || "", limits: personalLimits(data && data[who]) });
     doc.children[child.id] = child; doc.empty = (doc.empty || []).filter(function(k) { return k !== weekday + ":" + slot; });
     if (live) { setWeekChildren(doc); setMeals(viewFromDoc(doc)); }
     await saveWeekDoc(who, ws, doc);

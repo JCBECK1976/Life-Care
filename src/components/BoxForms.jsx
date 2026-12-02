@@ -1,5 +1,6 @@
 import React from "react";
 import { runFoodCheck } from "../lib/foodCheck.js";
+import { decideAdditives } from "../lib/additives.js";   // v2.81.0 (F6)
 import { basisLine } from "../lib/snap.js";   // v2.80.6 (F5)
 import { runHelpEat } from "../lib/helpEat.js";
 import { barcodeSupported, readBarcode, lookupBarcode } from "../lib/barcode.js";
@@ -36,7 +37,7 @@ export function FoodCheckForm(props) {
   /* v2.71.0 (B7): read the barcode in this photo → Open Food Facts (values per serving + its additives); not found → say so */
   var scan = async function() { setBusy(true); setErr("");
     try { var code = await readBarcode(props.file); var hit = code ? await lookupBarcode(code) : null;
-      if (hit) setRes(hit); else setErr(code ? "Barcode " + code + " isn't in Open Food Facts — use Check this food." : "No barcode found in this photo — use Check this food."); }
+      if (hit) setRes(decideAdditives(hit, null)); else setErr(code ? "Barcode " + code + " isn't in Open Food Facts — use Check this food." : "No barcode found in this photo — use Check this food."); }
     catch (e) { setErr("Product lookup isn't available right now — use Check this food."); }
     setBusy(false); };
   return (<div data-testid="wit-food-form" style={box}>
@@ -55,7 +56,7 @@ export function FoodCheckForm(props) {
         <span><b>{res.kcal}</b> kcal</span><span><NutriNum k="protein" info={res}>{res.protein}g</NutriNum> prot</span><span><NutriNum k="fat" info={res}>{res.fat}g</NutriNum> fat</span>
         <span><NutriNum k="satFat" info={res}>{res.satFat}g</NutriNum> s/fat</span>
       </div>
-      <div data-testid="additives-row" style={{ fontSize: 12, marginBottom: 6 }}><Additives tags={res.additives_tags} fontSize={12} /></div>{/* v2.76.0 (E1): full width */}
+      <div data-testid="additives-row" style={{ fontSize: 12, marginBottom: 6 }}><Additives info={res} fontSize={12} /></div>{/* v2.76.0 (E1): full width */}
       {res.suitability && <div style={{ fontSize: 11, color: "#475569", fontStyle: "italic", marginBottom: 6 }}>{res.suitability}</div>}
       <div style={{ marginBottom: 8 }}><NutriKey shown={["kcal", "prot", "s/fat", "Add."]} marginTop={0} /></div>
       <label htmlFor="wit-food-cat" style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 4 }}>Add to which list?</label>
@@ -244,7 +245,7 @@ export function HelpEatForm(props) {
         <span><b>{res.kcal}</b> kcal</span><span><NutriNum k="protein" info={res}>{res.protein}g</NutriNum> prot</span>
         <span><NutriNum k="satFat" info={res} drink={cat === "drink"}>{res.satFat}g</NutriNum> s/fat</span><span><NutriNum k="addedSugar" info={res} drink={cat === "drink"}>{res.addedSugar}g</NutriNum> sugar</span>
       </div>
-      <div data-testid="additives-row" style={{ fontSize: 12, marginBottom: 6 }}><Additives tags={res.additives_tags} fontSize={12} /></div>
+      <div data-testid="additives-row" style={{ fontSize: 12, marginBottom: 6 }}><Additives info={res} fontSize={12} /></div>
       {res.recommendation && <div style={{ fontSize: 12, color: "#334155", lineHeight: 1.4, marginBottom: 4 }}>{res.recommendation}</div>}
       {res.alternatives && <div style={{ fontSize: 11, color: "#475569", fontStyle: "italic", marginBottom: 6 }}>Also consider: {res.alternatives}</div>}
       <div style={{ marginBottom: 8 }}><NutriKey shown={["kcal", "prot", "s/fat", "Add."]} marginTop={0} /></div>

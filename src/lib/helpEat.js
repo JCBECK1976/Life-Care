@@ -1,6 +1,7 @@
 // v2.72.0 (30 Nov, Help Me with What to Eat): its photo request, shared by My Eating and the "What is this?" box.
 // Moved here unchanged from Eating.jsx (same prompt, same person context).
 import { readImageForAI } from "./image.js";
+import { withAdditives } from "./offMatch.js";
 import { handleApiError } from "./api.js";
 import { noFood } from "./snap.js";
 import { withRuleRating } from "./rag.js";
@@ -13,7 +14,7 @@ export function helpEatPrompt(catLabel, where, isJC2, person) {
 }
 export function helpEatResultFrom(info, cat) {
   if (noFood(info)) return { noFood: true, name: info.name || "" };
-  return withRuleRating({ name: info.name || "Unknown", kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, addedSugar: info.addedSugar || 0, carbs: info.carbs || 0, fibre: info.fibre || 0, salt: info.salt || 0, rating: info.rating || "AMBER", recommendation: info.recommendation || "", alternatives: info.alternatives || "", category: cat });
+  return withRuleRating({ packaged: info.packaged, brand: info.brand || "", name: info.name || "Unknown", kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, addedSugar: info.addedSugar || 0, carbs: info.carbs || 0, fibre: info.fibre || 0, salt: info.salt || 0, rating: info.rating || "AMBER", recommendation: info.recommendation || "", alternatives: info.alternatives || "", category: cat });
 }
 export async function runHelpEat(file, cat, where, isJC, person) {
   var img = await readImageForAI(file);
@@ -23,5 +24,5 @@ export async function runHelpEat(file, cat, where, isJC, person) {
   var apiErr = handleApiError(result); if (apiErr) throw new Error(apiErr);
   var txt = ""; (result.content || []).forEach(function(c) { if (c.text) txt += c.text; });
   var m = txt.replace(/```json|```/g, "").trim().match(/\{[\s\S]*\}/); if (!m) throw new Error("No JSON found");
-  return helpEatResultFrom(JSON.parse(m[0]), cat);
+  return withAdditives(helpEatResultFrom(JSON.parse(m[0]), cat));   // v2.81.0 (F6)
 }

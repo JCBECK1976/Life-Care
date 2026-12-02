@@ -57,7 +57,7 @@ export default function SnapEatForm(props) {
         : <div data-testid="wit-eat-values" style={{ display: "flex", gap: 8, flexWrap: "wrap", fontSize: 12, marginBottom: 6 }}><span><b>{res.kcal}</b> kcal</span><span><NutriNum k="protein" info={res}>{res.protein || 0}g</NutriNum> prot</span><span><NutriNum k="satFat" info={res} drink={cat === "drink"}>{res.satFat || 0}g</NutriNum> s/fat</span><span><NutriNum k="addedSugar" info={res} drink={cat === "drink"}>{res.addedSugar || 0}g</NutriNum> added sugar</span></div>}
       {basisLine(res) && <div data-testid="snap-basis" style={{ fontSize: 12, fontWeight: 700, color: "#1e3a5f", marginBottom: 6 }}>{basisLine(res)}</div>}{/* v2.80.6 (F5) */}
       {recheckLine(res) && <div data-testid="snap-change" style={{ fontSize: 11, fontWeight: 600, color: "#334155", marginBottom: 6 }}>{recheckLine(res)}</div>}
-      {!noFood(res) && <div data-testid="additives-row" style={{ fontSize: 12, marginBottom: 6 }}><Additives tags={res.additives_tags} fontSize={12} /></div>}
+      {!noFood(res) && <div data-testid="additives-row" style={{ fontSize: 12, marginBottom: 6 }}><Additives info={res} fontSize={12} /></div>}
       {!noFood(res) && (<div data-testid="snap-portions" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, fontSize: 12, marginBottom: 6 }}>
         <label htmlFor="wit-qty" style={{ fontWeight: 700, color: "#334155" }}>Portions</label>
         <input id="wit-qty" data-testid="snap-qty" type="number" inputMode="decimal" min="0.25" step="0.25" value={qty} onChange={function(e) { setQty(e.target.value); }} style={{ width: 70, padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 16 }} />

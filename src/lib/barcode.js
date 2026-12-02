@@ -18,7 +18,7 @@ export async function readBarcode(file) {
   var hit = (found || []).find(function(b) { return /^\d{8,14}$/.test(String(b.rawValue || "")); });
   return hit ? String(hit.rawValue) : null;
 }
-export function productUrl(code) { return OFF_HOST + "/api/v2/product/" + encodeURIComponent(code) + ".json?fields=" + OFF_FIELDS + ",additives_tags"; }
+export function productUrl(code) { return OFF_HOST + "/api/v2/product/" + encodeURIComponent(code) + ".json?fields=" + OFF_FIELDS; }   // OFF_FIELDS includes additives_tags since v2.81.0
 
 /** OFF product for a barcode → a Food Checker result (per serving, else per 100 g), or null when not found. */
 export async function lookupBarcode(code) {

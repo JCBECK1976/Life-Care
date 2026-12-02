@@ -1,5 +1,7 @@
 import PicButtons from "../components/PicButtons.jsx";
 import { CHECKING } from "../lib/checking.js";   // v2.80.4 (F3)
+import { withAdditives } from "../lib/offMatch.js";   // v2.81.0 (F6)
+import { decideAdditives } from "../lib/additives.js";
 import Additives from "../components/Additives.jsx";
 import NutriKey from "../components/NutriKey.jsx";
 import NutriNum from "../components/NutriNum.jsx";
@@ -48,7 +50,7 @@ export default function ShopSection({ ctx }) {
                         var txt = ""; if (result.content) { for (var ri = 0; ri < result.content.length; ri++) { if (result.content[ri].text) txt += result.content[ri].text; } }
                         var jsonStr = txt.replace(/```json|```/g, "").trim(); var jsonMatch = jsonStr.match(/\{[\s\S]*\}/); if (!jsonMatch) throw new Error("No JSON found"); var info = JSON.parse(jsonMatch[0]);
                         if (noFood(info)) { setFoodCheckerPreview({ noFood: true, name: info.name || "" }); setFoodCheckerLoading(false); return; }   // v2.14.1
-                        setFoodCheckerPreview(previewFrom(info, foodCheckerText.trim()));   /* v2.70.0: lib/foodCheck.js (shared with the box) */
+                        setFoodCheckerPreview(await withAdditives(previewFrom(info, foodCheckerText.trim())));   // v2.81.0 (F6)   /* v2.70.0: lib/foodCheck.js (shared with the box) */
                       } catch(ce) { setFormMsg(window.aiErrorMsg(ce)); setTimeout(function(){setFormMsg("");},10000); }
     setFoodCheckerLoading(false);
   };
@@ -84,7 +86,7 @@ export default function ShopSection({ ctx }) {
                   <PicButtons testPrefix="food" onFile={async function(f) { await runFoodPhoto(f); }} onBarcode={async function(f) {
                       setFoodCheckerLoading(true);
                       try { var code = await readBarcode(f); var hit = code ? await lookupBarcode(code) : null;
-                        if (hit) setFoodCheckerPreview(hit); else { setFormMsg(code ? "Barcode " + code + " isn't in Open Food Facts — checking the photo instead" : "No barcode found — checking the photo instead"); setTimeout(function() { setFormMsg(""); }, 6000); await runFoodPhoto(f); }
+                        if (hit) setFoodCheckerPreview(decideAdditives(hit, null)); else {   /* v2.81.0 (F6): the product's own additives ("label") */ setFormMsg(code ? "Barcode " + code + " isn't in Open Food Facts — checking the photo instead" : "No barcode found — checking the photo instead"); setTimeout(function() { setFormMsg(""); }, 6000); await runFoodPhoto(f); }
                       } catch (be) { setFormMsg("Product lookup isn't available right now — checking the photo instead"); setTimeout(function() { setFormMsg(""); }, 6000); await runFoodPhoto(f); }
                       setFoodCheckerLoading(false); }} style={{ flexWrap: "nowrap" }} />{/* v2.80.0 (E5): the app-wide Snap · Upload · Bar Code */}
                 </div>
@@ -98,7 +100,7 @@ export default function ShopSection({ ctx }) {
                       var apiErr = handleApiError(result); if (apiErr) throw new Error(apiErr);
                       var txt = ""; if (result.content) { for (var ri = 0; ri < result.content.length; ri++) { if (result.content[ri].text) txt += result.content[ri].text; } }
                       var jsonStr = txt.replace(/```json|```/g, "").trim(); var jsonMatch = jsonStr.match(/\{[\s\S]*\}/); if (!jsonMatch) throw new Error("No JSON found"); var info = JSON.parse(jsonMatch[0]);
-                      setFoodCheckerPreview(withRuleRating({ assumed: info.assumed || "", name: info.name || foodCheckerText, kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, totalGrams: parseFloat(info.totalGrams) || null, addedSugar: info.addedSugar || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], suitability: info.suitability || "" }));
+                      setFoodCheckerPreview(await withAdditives(Object.assign(withRuleRating({ assumed: info.assumed || "", name: info.name || foodCheckerText, kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, totalGrams: parseFloat(info.totalGrams) || null, addedSugar: info.addedSugar || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], suitability: info.suitability || "" }), { packaged: info.packaged, brand: info.brand, additives_tags: info.additives_tags })));
                     } catch(ce) { setFormMsg(window.aiErrorMsg(ce)); setTimeout(function(){setFormMsg("");},10000); }
                     setFoodCheckerLoading(false);
                   }} disabled={foodCheckerLoading || !foodCheckerText.trim()} style={{ width: "100%", padding: "8px 12px", background: foodCheckerLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>{foodCheckerLoading ? <span>Checking <LoadingDots /></span> : "Check"}</button>
@@ -125,7 +127,7 @@ export default function ShopSection({ ctx }) {
                     {foodCheckerPreview.fibre > 0 && <span><NutriNum k="fibre" info={foodCheckerPreview}>{foodCheckerPreview.fibre}g</NutriNum> fib</span>}
                     {foodCheckerPreview.salt > 0 && <span><NutriNum k="salt" info={foodCheckerPreview}>{foodCheckerPreview.salt}g</NutriNum> salt</span>}
                   </div>
-                  <div data-testid="additives-row" style={{ fontSize: 11, marginBottom: 6 }}><Additives tags={foodCheckerPreview.additives_tags} fontSize={11} /></div>{/* v2.76.0 (E1): full width */}
+                  <div data-testid="additives-row" style={{ fontSize: 11, marginBottom: 6 }}><Additives info={foodCheckerPreview} fontSize={11} /></div>{/* v2.76.0 (E1): full width */}
                   <div style={{ display: "inline-block", padding: "2px 8px", borderRadius: 4, fontSize: 10, fontWeight: 600, marginBottom: 6, background: ratingBg(foodCheckerPreview.rating), color: ratingColor(foodCheckerPreview.rating), border: "1px solid " + (ratingBorder(foodCheckerPreview.rating)) }}>{ratingLabel(foodCheckerPreview.rating)}</div>
                   {foodCheckerPreview.suitability && <div style={{ fontSize: 11, color: "#475569", fontStyle: "italic", lineHeight: 1.4 }}>{foodCheckerPreview.suitability}</div>}
                   <NutriKey shown={["kcal", "prot", "fat"].concat(foodCheckerPreview.satFat > 0 ? ["s/fat"] : [], foodCheckerPreview.carbs > 0 ? ["carbs"] : [], foodCheckerPreview.fibre > 0 ? ["fib"] : [], ["Add."])} />

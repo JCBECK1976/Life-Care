@@ -1,5 +1,6 @@
 import React from "react";
 import { HIGH_RISK, OFF_ATTRIBUTION } from "../data/offHighRiskAdditives.js";
+import { addOf } from "../lib/additives.js";
 
 // v2.69.0 (Architect 30 Nov DECISIONS + 19:00, C2): additives as a count, "Add. 5" (tap for the E-numbers), neutral grey;
 // an additive Open Food Facts marks "High risk of over exposure" (EFSA) is AMBER. No red; never changes the item's dot.
@@ -13,9 +14,14 @@ export function additiveInfo(tags) {
   var list = tags.map(function(t) { var e = eNumber(t); return { e: e, name: HIGH_RISK[e] || "", high: !!HIGH_RISK[e] }; });
   return { count: list.length, high: list.filter(function(a) { return a.high; }).length, list: list };
 }
+/* v2.81.0 (F6): props.info = the whole result/item (its additives + additivesSource); props.tags still works (older callers).
+   "n/a" (home-made / whole food) → "Add. –"; an Open Food Facts name match says what it matched. */
+var adOf = function(props) { return props.info ? addOf(props.info) : { tags: Array.isArray(props.tags) ? props.tags : null, source: Array.isArray(props.tags) ? "label" : "unknown", match: "" }; };
 export default function Additives(props) {
   var _o = React.useState(false), open = _o[0], setOpen = _o[1];
-  var a = additiveInfo(props.tags);
+  var ad = adOf(props);
+  if (ad.source === "n/a") return <span data-testid="additives" data-known="na" title="Home-made or whole food: additives don't apply" style={{ color: GREY, fontSize: props.fontSize || 10 }}>Add. –</span>;
+  var a = additiveInfo(ad.tags);
   if (!a) return <span data-testid="additives" data-known="0" title="Additives not known from a photo" style={{ color: GREY, fontSize: props.fontSize || 10 }}>Add. ?</span>;
   return (<span data-testid="additives" data-known="1" style={{ fontSize: props.fontSize || 10 }}>
     <button type="button" data-testid="additives-chip" aria-expanded={open} onClick={function() { setOpen(!open); }}
@@ -24,6 +30,7 @@ export default function Additives(props) {
     </button>
     {open && (<div data-testid="additives-list" style={{ marginTop: 4, padding: 6, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 6, color: GREY, fontWeight: 400 }}>
       {a.count === 0 ? <div>No additives listed.</div> : a.list.map(function(x, i) { return <div key={i} data-high={x.high ? "1" : "0"} style={{ color: x.high ? AMBER : GREY, fontWeight: x.high ? 700 : 400 }}>{x.e}{x.name ? " " + x.name : ""}{x.high ? " · high risk of over exposure" : ""}</div>; })}
+      {ad.source === "off-match" && <div data-testid="additives-matched" style={{ marginTop: 4, fontWeight: 600 }}>matched: {ad.match || "a product on Open Food Facts"}</div>}
       <div style={{ marginTop: 4, fontSize: 9 }}>Source: Open Food Facts / EFSA overexposure assessment. {OFF_ATTRIBUTION}</div>
     </div>)}
   </span>);
@@ -31,15 +38,20 @@ export default function Additives(props) {
 
 // v2.77.0 (Architect 1 Dec 12:10, E2): the "Add." column of the Nutrition Overview tables.
 /** Distinct additives over several items' tag lists: { n, high, unknown, known } (unknown = an item's additives aren't known). */
+// v2.81.0 (F6): an entry is a tag list (older callers), null (not known) or an item/result; a home-made / whole food ("n/a")
+// counts as known with none, so "?" appears only for a packaged (or not yet classified) item whose additives aren't known.
+var entryOf = function(t) { return Array.isArray(t) ? { tags: t, source: "label" } : t && typeof t === "object" ? addOf(t) : { tags: null, source: "unknown" }; };
 export function distinctAdditives(lists) {
   var set = {}, unknown = false, known = false;
-  (lists || []).forEach(function(t) { if (!Array.isArray(t)) { unknown = true; return; } known = true; t.forEach(function(x) { set[eNumber(x)] = 1; }); });
+  (lists || []).forEach(function(t0) { var e = entryOf(t0); if (e.source === "n/a") { known = true; return; } var t = e.tags; if (!Array.isArray(t)) { unknown = true; return; } known = true; t.forEach(function(x) { set[eNumber(x)] = 1; }); });
   var all = Object.keys(set);
   return { n: all.length, high: all.filter(function(e) { return HIGH_RISK[e]; }).length, unknown: unknown, known: known };
 }
 /** An item row: its additive count (grey; amber with a high-risk one), "?" when not known. */
 export function AddCell(props) {
-  var a = additiveInfo(props.tags);
+  var e = props.info ? addOf(props.info) : entryOf(props.tags);
+  if (e.source === "n/a") return <span data-testid="add-cell" data-known="na" title="Home-made or whole food" style={{ color: GREY }}>–</span>;
+  var a = additiveInfo(e.tags);
   if (!a) return <span data-testid="add-cell" data-known="0" title="Additives not known" style={{ color: GREY }}>?</span>;
   return <span data-testid="add-cell" data-known="1" title={a.high ? a.high + " high risk of over exposure" : undefined} style={{ color: a.high ? AMBER : GREY, fontWeight: a.high ? 700 : undefined }}>{a.count}</span>;
 }

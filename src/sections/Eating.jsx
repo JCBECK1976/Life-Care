@@ -1,5 +1,7 @@
 import PicButtons from "../components/PicButtons.jsx";
 import { CHECKING } from "../lib/checking.js";   // v2.80.4 (F3)
+import { withAdditives } from "../lib/offMatch.js";   // v2.81.0 (F6)
+import { addFields } from "../lib/additives.js";
 import Additives, { AddCell, AddTotal } from "../components/Additives.jsx";
 import NutriKey from "../components/NutriKey.jsx";
 import { helpEatPrompt } from "../lib/helpEat.js";
@@ -333,7 +335,9 @@ export default function EatingSection({ ctx }) {
               var jm = jsonStr.match(/{[\s\S]*}/);
               if (!jm) throw new Error("No JSON");
               var info = finishSnap(JSON.parse(jm[0]));   // v2.80.6 (F5): one portion (label / share ÷ N), kcal
-              if (deep) info = settleRecheck(window._lcPortionPrev, info); else { setPortionFirst(info); setSnapQty("1"); }
+              if (deep) info = settleRecheck(window._lcPortionPrev, info);
+              if (!info._unchanged) info = await withAdditives(info);   // v2.81.0 (F6)
+              if (!deep) { setPortionFirst(info); setSnapQty("1"); }
               window._lcPortionPrev = info;
               setPortionResult(info);
             } catch(ce) { setFormMsg(window.aiErrorMsg(ce)); setTimeout(function(){setFormMsg("");},10000); setPortionSlot(""); }
@@ -365,11 +369,11 @@ export default function EatingSection({ ctx }) {
                 if (_cat) { var _upd = withRuleRating(withSnapValues(match, portionResult)); var _ul = _cat.customs.map(function(x) { return x.id === match.id ? _upd : x; }); _cat.setCustoms(_ul); await sSet(_cat.storageKey, JSON.stringify(_ul)); parent = _upd; }
               }
               if (!match && confirm("Save \u201c" + (pr.name || "this food") + "\u201d to your " + catLabel(cat) + " list for future selection?")) {
-                var cpS = { name: pr.name || "Photo item", kcal: vals.kcal, protein: vals.protein, fat: vals.fat, satFat: vals.satFat, addedSugar: vals.addedSugar, carbs: vals.carbs, fibre: vals.fibre, salt: vals.salt, rating: pr.rating || "AMBER", itemType: "packaged", ingredients: [], source: "photo", servingSize: pr.assumed || "" };
+                var cpS = Object.assign(addFields(pr), { name: pr.name || "Photo item", kcal: vals.kcal, protein: vals.protein, fat: vals.fat, satFat: vals.satFat, addedSugar: vals.addedSugar, carbs: vals.carbs, fibre: vals.fibre, salt: vals.salt, rating: pr.rating || "AMBER", itemType: "packaged", ingredients: [], source: "photo", servingSize: pr.assumed || "" });
                 var resS = await addReviewedItem(cpS, [cat], null, null, cat, "");
                 parent = resS.itemId ? (_listLookup[resS.itemId] || null) : null;
               }
-              child = makeChild(parent || Object.assign({ name: pr.name || "Food", jcKcal: vals.kcal, beckKcal: vals.kcal }, vals), { date: "", weekday: day, slot: slot, source: parent ? "snap" : "adhoc", isJC: isJC, parentId: parent ? parent.id : null, portion: portion, notes: portionDesc || "" });
+              child = makeChild(parent || Object.assign({ name: pr.name || "Food", jcKcal: vals.kcal, beckKcal: vals.kcal }, vals, addFields(pr)), { date: "", weekday: day, slot: slot, source: parent ? "snap" : "adhoc", isJC: isJC, parentId: parent ? parent.id : null, portion: portion, notes: portionDesc || "" });
               msg = parent ? "✓ " + child.snapshot.name + (match ? " (from your list)" : " saved to your list") + " logged" : "✓ " + child.snapshot.name + " logged for this meal only";
             }
             var prev = await setChildAt(day, slot, child);
@@ -499,7 +503,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                           var txt = ""; if (result.content) { for (var ri = 0; ri < result.content.length; ri++) { if (result.content[ri].text) txt += result.content[ri].text; } }
                           var jsonStr = txt.replace(/```json|```/g, "").trim(); var jsonMatch = jsonStr.match(/\{[\s\S]*\}/); if (!jsonMatch) throw new Error("No JSON found"); var info = JSON.parse(jsonMatch[0]);
                           if (noFood(info)) { setHelpEatResult({ noFood: true, name: info.name || "" }); setHelpEatLoading(false); return; }   // v2.14.1
-                          setHelpEatResult(withRuleRating({ name: info.name || "Unknown", kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, addedSugar: info.addedSugar || 0, carbs: info.carbs || 0, fibre: info.fibre || 0, salt: info.salt || 0, rating: info.rating || "AMBER", recommendation: info.recommendation || "", alternatives: info.alternatives || "", category: helpEatCat }));
+                          setHelpEatResult(await withAdditives(Object.assign(withRuleRating({ name: info.name || "Unknown", kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, addedSugar: info.addedSugar || 0, carbs: info.carbs || 0, fibre: info.fibre || 0, salt: info.salt || 0, rating: info.rating || "AMBER", recommendation: info.recommendation || "", alternatives: info.alternatives || "", category: helpEatCat }), { packaged: info.packaged, brand: info.brand, additives_tags: info.additives_tags })));
                         } catch(ce) { setFormMsg(window.aiErrorMsg(ce)); setTimeout(function(){setFormMsg("");},10000); }
             setHelpEatLoading(false);
           };
@@ -873,7 +877,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                     <div style={{ color: "#475569" }}>Protein</div><div style={{ textAlign: "center" }}>{portionPlanned.protein}g</div><div style={{ textAlign: "center", fontWeight: 600 }}>{portionResult.protein}g</div>
                     <div style={{ color: "#475569" }}>Sat fat</div><div style={{ textAlign: "center" }}>{portionPlanned.satFat}g</div><div style={{ textAlign: "center", color: portionResult.satFat > portionPlanned.satFat * 1.1 ? "#b91c1c" : "#0c4a6e", fontWeight: 600 }}>{portionResult.satFat}g</div>
                   </div>) : (<div data-testid="snap-values" style={{ display: "flex", gap: 8, flexWrap: "wrap", fontSize: 10, marginBottom: 6 }}><span><b>{portionResult.kcal}</b> kcal</span><span><NutriNum k="protein" info={portionResult}>{portionResult.protein || 0}g</NutriNum> prot</span><span><NutriNum k="satFat" info={portionResult} drink={slotCategory(portionSlot) === "drink"}>{portionResult.satFat || 0}g</NutriNum> s/fat</span><span><NutriNum k="addedSugar" info={portionResult} drink={slotCategory(portionSlot) === "drink"}>{portionResult.addedSugar || 0}g</NutriNum> added sugar</span></div>)}
-                  {!noFood(portionResult) && !portionPlanned && <div data-testid="additives-row" style={{ fontSize: 10, marginBottom: 6 }}><Additives tags={portionResult.additives_tags} fontSize={10} /></div>}{/* v2.68.0 (C1): FSA number colours */}
+                  {!noFood(portionResult) && !portionPlanned && <div data-testid="additives-row" style={{ fontSize: 10, marginBottom: 6 }}><Additives info={portionResult} fontSize={10} /></div>}{/* v2.68.0 (C1): FSA number colours */}
                   {!noFood(portionResult) && (<div data-testid="snap-portions" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, fontSize: 12, marginBottom: 6 }}><label htmlFor="snap-qty" style={{ fontWeight: 700, color: "#334155" }}>Portions</label><input id="snap-qty" data-testid="snap-qty" type="number" inputMode="decimal" min="0.25" step="0.25" value={snapQty} onChange={function(e) { setSnapQty(e.target.value); }} style={{ width: 70, padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 16 }} />{portionResult.countSeen > 1 && <span data-testid="snap-count-seen" style={{ color: "#475569" }}>{portionResult.countSeen} seen in photo</span>}<span data-testid="snap-qty-total" style={{ marginLeft: "auto", fontWeight: 700, color: "#0f172a" }}>= {Math.round((parseFloat(portionResult.kcal) || 0) * (parseFloat(snapQty) || 1))} kcal</span></div>)}
                   {!noFood(portionResult) && (function() { var nm = function(x) { return stripKcalName(x || "").toLowerCase().trim(); }; var m = portionResult.name && bulkListFor(slotCategory(portionSlot)).find(function(x) { return nm(x.name) === nm(portionResult.name); }); return m ? <div data-testid="snap-matched" style={{ fontSize: 11, fontWeight: 600, color: "#15803d", marginBottom: 6 }}>✓ Matched: {m.name}</div> : null; })()}{/* v2.64.0 (30 Nov B6): the same match Confirm uses (your list for this meal) */}
                   {!noFood(portionResult) && portionResult.portionNote && <div style={{ fontSize: 10, color: "#6b21a8", fontStyle: "italic", marginBottom: 6 }}>{portionResult.portionNote}</div>}
@@ -1406,7 +1410,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                       var carbs = found.carbs || 0;
                       var fibre = found.fibre || 0;
                       var salt = found.salt || 0;
-                      dayKcal += kcal; dayProt += prot; daySfat += sfat; dayCarbs += carbs; dayFib += fibre; daySalt += salt; dayTags.push(found.additives_tags);
+                      dayKcal += kcal; dayProt += prot; daySfat += sfat; dayCarbs += carbs; dayFib += fibre; daySalt += salt; dayTags.push(found);   // v2.81.0 (F6): the item (its additives + source), not just the tags
                     }
                     catWeekKcal += dayKcal; catWeekProt += dayProt; catWeekSfat += daySfat; catWeekCarbs += dayCarbs; catWeekFib += dayFib; catWeekSalt += daySalt;
                     return { day: day, kcal: dayKcal, prot: dayProt, sfat: daySfat, carbs: dayCarbs, fib: dayFib, salt: daySalt, tags: dayTags };
@@ -1901,7 +1905,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                     var fibre = found.fibre || 0;
                     var salt = found.salt || 0;
                     dayTotalConsumed += kcal; dayProtConsumed += prot; daySfatConsumed += sfat; dayCarbsConsumed += carbs; dayFibConsumed += fibre; daySaltConsumed += salt;
-                    catItems.push({ name: found.name, kcal: kcal, prot: prot, fat: fat, sfat: sfat, carbs: carbs, fibre: fibre, salt: salt, rating: found.rating || '', tags: found.additives_tags, drink: cat.label === "Drinks", info: { kcal: kcal, protein: prot, satFat: sfat, fibre: fibre, salt: salt, grams: found.totalGrams != null ? found.totalGrams : found.grams } });   /* v2.77.0 (E2): additives + C1 colours */
+                    catItems.push({ name: found.name, kcal: kcal, prot: prot, fat: fat, sfat: sfat, carbs: carbs, fibre: fibre, salt: salt, rating: found.rating || '', tags: found, drink: cat.label === "Drinks", info: { kcal: kcal, protein: prot, satFat: sfat, fibre: fibre, salt: salt, grams: found.totalGrams != null ? found.totalGrams : found.grams } });   /* v2.77.0 (E2): additives + C1 colours */
                   }
                   return { label: cat.label, items: catItems };
                 });
@@ -2327,7 +2331,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                         var apiErr = handleApiError(result); if (apiErr) throw new Error(apiErr);
                         var txt = ""; if (result.content) { for (var ri = 0; ri < result.content.length; ri++) { if (result.content[ri].text) txt += result.content[ri].text; } }
                         var jsonStr = txt.replace(/```json|```/g, "").trim(); var jsonMatch = jsonStr.match(/\{[\s\S]*\}/); if (!jsonMatch) throw new Error("No JSON found"); var info = JSON.parse(jsonMatch[0]);
-                        setHelpEatResult(withRuleRating({ name: info.name || helpEatText, kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, addedSugar: info.addedSugar || 0, carbs: info.carbs || 0, fibre: info.fibre || 0, salt: info.salt || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], recommendation: info.recommendation || "", alternatives: info.alternatives || "", category: helpEatCat }));
+                        setHelpEatResult(await withAdditives(Object.assign(withRuleRating({ name: info.name || helpEatText, kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, addedSugar: info.addedSugar || 0, carbs: info.carbs || 0, fibre: info.fibre || 0, salt: info.salt || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], recommendation: info.recommendation || "", alternatives: info.alternatives || "", category: helpEatCat }), { packaged: info.packaged, brand: info.brand, additives_tags: info.additives_tags })));
                       } catch(ce) { setFormMsg(window.aiErrorMsg(ce)); setTimeout(function(){setFormMsg("");},10000); }
                       setHelpEatLoading(false);
                     }} disabled={helpEatLoading || !helpEatText.trim()} style={{ width: "100%", padding: "8px 12px", background: helpEatLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>{helpEatLoading ? <span>Finding best options <LoadingDots /></span> : "Find Best Option"}</button>
@@ -2352,7 +2356,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                     {helpEatResult.fibre > 0 && <span><NutriNum k="fibre" info={helpEatResult}>{helpEatResult.fibre}g</NutriNum> fib</span>}
                     {helpEatResult.salt > 0 && <span><NutriNum k="salt" info={helpEatResult} drink={helpEatCat === "drink"}>{helpEatResult.salt}g</NutriNum> salt</span>}
                   </div>
-                  <div data-testid="help-additives" style={{ fontSize: 11, marginBottom: 6 }}><Additives tags={helpEatResult.additives_tags} fontSize={11} /></div>{/* v2.76.0 (E1): full width */}
+                  <div data-testid="help-additives" style={{ fontSize: 11, marginBottom: 6 }}><Additives info={helpEatResult} fontSize={11} /></div>{/* v2.76.0 (E1): full width */}
                   <div style={{ display: "inline-block", padding: "2px 8px", borderRadius: 4, fontSize: 10, fontWeight: 600, marginBottom: 6, background: ratingBg(helpEatResult.rating), color: ratingColor(helpEatResult.rating), border: "1px solid " + (ratingBorder(helpEatResult.rating)) }}>{ratingLabel(helpEatResult.rating)}</div>
                   {helpEatResult.recommendation && <div style={{ fontSize: 11, color: "#475569", lineHeight: 1.4, marginBottom: 4 }}>{helpEatResult.recommendation}</div>}
                   {helpEatResult.alternatives && <div style={{ fontSize: 10, color: "#475569", fontStyle: "italic", lineHeight: 1.4 }}>Also consider: {helpEatResult.alternatives}</div>}
