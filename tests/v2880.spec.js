@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { openApp, tab } from "./helpers.js";
 import { healthBrief } from "../src/lib/personHealth.js";
+import { DEFAULT_DATA } from "../src/constants/defaultData.js";
 
 // v2.88.0 (F11, P1 privacy, Architect 2 Dec 06:50): personal health details were hard-coded in prompt text in this PUBLIC
 // repo (Help Me ×2, Food Checker ×2, list photo/bulk prompts, the re-rate prompt, Home placeholders). The prompt context is
@@ -10,8 +11,8 @@ import { healthBrief } from "../src/lib/personHealth.js";
 const PNG = { name: "p.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64") };
 // values and phrases that identify JC's or Becks's health (from the old prompts); generic words like "statin" alone are fine
 const PERSONAL = /TSH\s*\(?\s*\d|HbA1c\s*\d|\bLDL\s*\d|\bHDL\s*\d|eGFR\s*\d|Cholesterol\s*(Ratio\s*)?\d|Triglycerides\s*\d|Non-HDL\s*\d|male 49|female 48|Levothyroxine\s*200|Statin\s*20\s*mg|Atorvastatin\s*20|suspected FH|Perimenopausal, citalopram|Portfolio Diet framework/i;
-// The seed safety net (src/constants/defaultData.js) is a separate open item for the Architect (see HANDOVER), not a prompt.
-const EXEMPT = new Set(["src/constants/defaultData.js"]);
+// v2.90.1 (Architect 2 Dec 09:45): the guard covers src/constants/ too — the empty-database seed (defaultData.js) is neutral now.
+const EXEMPT = new Set([]);
 
 test("guard: no personal health values in any source file used to build prompts (src/)", () => {
   const hits = [];
@@ -39,4 +40,13 @@ test("Help Me photo: the request carries the person's OWN record (synthetic), no
   const text = JSON.parse(bodies[0]).messages[0].content.find((c) => c.type === "text").text;
   expect(text).toMatch(/Health: [^.]*latest bloods/);                                  // from the (synthetic) record
   for (const old of ["TSH 14.2", "HbA1c 43", "LDL 7.2", "male 49", "statin 20mg", "Total Cholesterol 9.6"]) expect(text).not.toContain(old);   // the old hard-coded values
+});
+
+test("v2.90.1: the empty-database seed is neutral — names only, no birth dates, medicines, bloods, body data or programmes", () => {
+  for (const k of ["jc", "becks"]) {
+    const p = DEFAULT_DATA[k];
+    expect(p.profile.dob).toBeUndefined(); expect(p.profile.age).toBe(""); expect(p.profile.notes).toBe("");
+    expect(p.meds).toEqual([]); expect(p.bloods).toEqual([]); expect(p.body.weight).toEqual([]);
+    expect(Object.values(p.exercises).flat()).toEqual([]);
+  }
 });
