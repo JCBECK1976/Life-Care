@@ -31,13 +31,13 @@ test("signed out: the sign-in screen shows and no data is loaded", async ({ page
   await expect(page.getByText("Week ", { exact: false })).toHaveCount(0);
 });
 
-test("an account without access gets the denied screen with Sign out (never a blank app)", async ({ page }) => {
+test("an account without access gets the denied screen with 'Use a different account' (never a blank app; v2.80.2 F2)", async ({ page }) => {
   const errors = []; page.on("pageerror", (e) => errors.push(e.message));
   await mockAnthropic(page);
   await gotoSignedIn(page, "other");
   await expect(page.getByTestId("access-denied")).toBeVisible({ timeout: 20000 });
-  await expect(page.getByText("This Google account doesn't have access.")).toBeVisible();
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByText("This account isn't your household account.")).toBeVisible();
+  await page.getByRole("button", { name: "Use a different account" }).click();
   await expect(page.getByTestId("sign-in")).toBeVisible();
   expect(errors).toEqual([]);
 });

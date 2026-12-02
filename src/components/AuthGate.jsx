@@ -4,6 +4,7 @@ import LoadingScreen from "./LoadingScreen.jsx";
 import AppLockGate from "./AppLockGate.jsx";
 import { isNative, nativeGoogleSignIn, nativeSignOut } from "../lib/native.js";
 import LookAroundBar from "./LookAroundBar.jsx";
+import { maskEmail } from "../lib/tracker.js";
 import { lookAroundAvailable, startLookAround, stopLookAround } from "../lib/lookAround.js";
 import { accountsOn, prepareAccount, sendEmailLink, completeEmailLink, appleSignIn } from "../lib/accounts.js";
 
@@ -74,11 +75,16 @@ export default function AuthGate({ children }) {
   return (
     <div className="boot" data-testid={s.phase === "denied" ? "access-denied" : "access-error"}>
       {logo}
+      {/* v2.80.2 (F2): never a dead end — say which account is signed in (masked) and go straight back to the account
+          picker. Personal accounts aren't switched on, so only the household's Google account opens the household data. */}
       <p role="alert" style={{ color: "#b91c1c", fontWeight: 700 }}>
-        {s.phase === "denied" ? (s.individual ? "Your own account is ready, but personal accounts aren't switched on yet. Please try again later." : "This Google account doesn't have access.") : "Couldn't reach your data: " + s.error}
+        {s.phase === "denied" ? "This account isn't your household account." : "Couldn't reach your data: " + s.error}
       </p>
+      {s.phase === "denied" && <p data-testid="denied-account" style={{ fontSize: 13, color: "#334155", margin: "0 0 4px" }}>Signed in as <strong>{maskEmail(s.user && s.user.email) || "another account"}</strong></p>}
+      {s.phase === "denied" && <p style={{ fontSize: 12, color: "#475569", margin: "0 0 10px" }}>{s.individual ? "Personal accounts aren't switched on yet. " : ""}Sign in with the Google account your household uses for Lifecare.</p>}
       {s.phase === "error" && <button style={btn} onClick={() => window.location.reload()}>Try again</button>}
-      <button style={{ ...btn, background: "#64748b" }} onClick={signOut}>Sign out</button>
+      {s.phase === "denied" ? <button data-testid="denied-switch" style={btn} onClick={signOut}>Use a different account</button>
+        : <button style={{ ...btn, background: "#64748b" }} onClick={signOut}>Sign out</button>}
     </div>
   );
 }
