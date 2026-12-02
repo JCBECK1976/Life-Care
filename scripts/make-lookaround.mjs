@@ -17,6 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { makeFixture } from "./make-fixture.mjs";
 import { EXERCISE_DATABASE } from "../src/constants/exercise.js";
+import { pickDemoWeek } from "../src/lib/demoWeek.js";
 
 const PERSON = "jc";
 // Identifiers that are already public in this repo (the footer, the brief). Everything else private comes from LA_REPLACE.
@@ -62,6 +63,9 @@ export function scrub(flat, extraReplace) {
     if (v && typeof v === "object" && !Array.isArray(v) && (PERSON in v) && Object.keys(v).some((x) => BECKS_KEY.test(x))) { out[k] = JSON.stringify({ [PERSON]: keep(v[PERSON], rep) }); continue; }
     out[k] = typeof flat[k] === "string" && v === flat[k] ? rep(flat[k]) : JSON.stringify(keep(v, rep));
   }
+  // v2.86.0 (G4): the most recent COMPLETE week of eating; the app shows it as "this week" (src/lib/demoWeek.js)
+  const dw = pickDemoWeek(out, PERSON);
+  if (dw) out._demoEatWeek = JSON.stringify({ key: dw.key, week: dw.week, kind: dw.kind, days: dw.days });
   return { out, dropped: [...dropped].sort() };
 }
 
@@ -88,6 +92,8 @@ export function counts(out) {
   return { keys: Object.keys(out).length, people: Object.keys(d).filter((k) => k !== "config").length, exercises: ex.length,
     sessionLogs: ex.reduce((n, e) => n + (e.prog || []).length, 0), eatWeeks: Object.keys(out).filter((k) => k.startsWith("eat_children:")).length,
     comments: Object.keys(out).filter((k) => k.startsWith("comment:")).length, bodySeries: Object.keys(p.body || {}).length,
+    measurements: Object.keys(p.measurements || {}).length, shopDefaults: "shop_defaults" in out ? 1 : 0, mealDefaults: "meal_defaults" in out ? 1 : 0,
+    demoEatWeekDays: out._demoEatWeek ? JSON.parse(out._demoEatWeek).days : 0,
     healthFields: ["meds", "medsHistory", "bloods", "vitals", "hrt", "symptoms", "healthLog", "healthNotes", "healthProfile"].filter((f) => f in p).length,
     emails: EMAIL.test(all) ? 1 : 0, apiKeys: APIKEY.test(all) ? 1 : 0, partnerNames: /\b(becks|rebecca)\b/i.test(all) ? 1 : 0,
     photos: /data:image\//.test(all) ? 1 : 0, bytes: Buffer.byteLength(all) };
