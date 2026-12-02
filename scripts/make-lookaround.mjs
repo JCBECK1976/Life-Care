@@ -29,13 +29,19 @@ const BECKS_KEY = /(^|[:_])becks?($|[:_])/i;
 const DROP_FIELD = /^(email|emails|uid|userId|accountId|dob|dateOfBirth|birthDate|birthday|born|photo|photos|photoUrl|image|images|imageUrl|attachments|attachment|avatar|picture|phone|mobile|address|postcode|postCode|nhs|nhsNumber|gpName|gpPractice|surgery|fileData|dataUrl|base64)$/i;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
 const APIKEY = /sk-ant-[A-Za-z0-9_-]{8,}/;
+// v2.88.1 (H3): run #46920287892 was refused because an email / a key sat somewhere other than a field named "email".
+// Now any field NAMED like an email, key, token, secret or password is dropped, and any email or key text left anywhere
+// (values and key names) is removed. The refusal stays as the last safety net.
+const SECRET_FIELD = /email|(^|_)(api_?key|apikey|access_?token|refresh_?token|id_?token|auth_?token|secret|password)$|^(apiKey|token)$/i;
+const EMAIL_G = new RegExp(EMAIL.source, "g"), APIKEY_G = new RegExp(APIKEY.source, "g");
+export const redact = (s) => String(s).replace(APIKEY_G, "(key removed)").replace(EMAIL_G, "(email removed)");
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export function replacer(extra) {
   const list = DEFAULT_REPLACE.concat((extra || []).map((r) => Array.isArray(r) ? r : [r.find, r.with == null ? "" : r.with])).filter((r) => r && r[0]);
   list.sort((a, b) => b[0].length - a[0].length);   // longest first ("Jan-Christian" before "JC")
   const res = list.map(([f, w]) => [new RegExp("(^|[^A-Za-z0-9])" + esc(f) + "(?=$|[^A-Za-z0-9])", f === f.toUpperCase() && f.length <= 3 ? "g" : "gi"), w]);
-  return (s) => { let t = s; for (const [re, w] of res) t = t.replace(re, (m, pre) => pre + w); return t.replace(/ {2,}/g, " ").replace(/ ([,.;:!?])/g, "$1"); };
+  return (s) => { let t = redact(s); for (const [re, w] of res) t = t.replace(re, (m, pre) => pre + w); return t.replace(/ {2,}/g, " ").replace(/ ([,.;:!?])/g, "$1"); };
 }
 const parse = (v) => { if (typeof v === "string" && /^[[{]/.test(v)) { try { return JSON.parse(v); } catch (e) { /* plain */ } } return v; };
 
@@ -43,7 +49,7 @@ const parse = (v) => { if (typeof v === "string" && /^[[{]/.test(v)) { try { ret
 export function keep(v, rep) {
   if (typeof v === "string") { const j = parse(v); if (j !== v) return JSON.stringify(keep(j, rep)); return rep(v); }
   if (Array.isArray(v)) return v.map((x) => keep(x, rep)).filter((x) => x !== undefined);
-  if (v && typeof v === "object") { const o = {}; for (const k of Object.keys(v)) { if (DROP_FIELD.test(k) || BECKS_KEY.test(k)) continue; const c = keep(v[k], rep); if (c !== undefined) o[k] = c; } return o; }
+  if (v && typeof v === "object") { const o = {}; for (const k of Object.keys(v)) { if (DROP_FIELD.test(k) || SECRET_FIELD.test(k) || EMAIL.test(k) || APIKEY.test(k) || BECKS_KEY.test(k)) continue; const c = keep(v[k], rep); if (c !== undefined) o[k] = c; } return o; }
   return v;
 }
 
@@ -51,7 +57,7 @@ export function scrub(flat, extraReplace) {
   const rep = replacer(extraReplace), out = {}, dropped = new Set();
   for (const k of Object.keys(flat)) {
     const name = k.replace(/:.*$/, ":*").replace(/_(jc|becks?)(_.*)?$/, "_*");
-    if (DROP_KEY.test(k) || BECKS_KEY.test(k)) { dropped.add(name); continue; }
+    if (DROP_KEY.test(k) || BECKS_KEY.test(k) || EMAIL.test(k) || APIKEY.test(k)) { dropped.add(EMAIL.test(k) ? "<a key holding an email>" : name); continue; }
     if (k === "dashboard:data") {
       const d = parse(flat[k]) || {};
       out[k] = JSON.stringify({ config: keep(d.config || {}, rep), [PERSON]: Object.assign(keep(d[PERSON] || {}, rep), { profile: Object.assign(keep((d[PERSON] || {}).profile || {}, rep), { name: "Alex" }) }) });
@@ -98,6 +104,13 @@ export function counts(out) {
     emails: EMAIL.test(all) ? 1 : 0, apiKeys: APIKEY.test(all) ? 1 : 0, partnerNames: /\b(becks|rebecca)\b/i.test(all) ? 1 : 0,
     photos: /data:image\//.test(all) ? 1 : 0, bytes: Buffer.byteLength(all) };
 }
+/** v2.88.1 (H3): the key PATHS whose text matches `re` (for the log — never the values). */
+export function where(out, re) {
+  const hits = [];
+  const walk = (v, p) => { if (typeof v === "string") { const j = parse(v); if (j !== v) return walk(j, p); if (re.test(v)) hits.push(p.join(" › ")); } else if (v && typeof v === "object") Object.keys(v).forEach((k) => walk(v[k], p.concat(re.test(k) ? "<key>" : k))); };
+  Object.keys(out).forEach((k) => walk(out[k], [re.test(k) ? "<key>" : k]));
+  return hits;
+}
 /** Why the snapshot must not be written, or "" when it is fine. */
 export function refusal(c) {
   if (c.people !== 1) return "the snapshot must hold one person";
@@ -116,7 +129,7 @@ if (process.argv[1] && /make-lookaround\.mjs$/.test(process.argv[1])) {
     const extra = rf && fs.existsSync(rf) ? JSON.parse(fs.readFileSync(rf, "utf8")) : [];
     const raw = JSON.parse(fs.readFileSync(src, "utf8"));
     const { out, dropped } = scrub(raw.data || raw, extra), c = counts(out), why = refusal(c), f = flags(out);
-    if (why) { console.log("Refused: " + why + ". Nothing written."); process.exit(1); }
+    if (why) { console.log("Refused: " + why + ". Nothing written."); console.log("Found at (key paths only): " + JSON.stringify(where(out, new RegExp(EMAIL.source + "|" + APIKEY.source + "|\\b(becks|rebecca)\\b", "i")).slice(0, 20))); process.exit(1); }
     fs.writeFileSync(dest, JSON.stringify(out));
     if (fl) fs.writeFileSync(fl, JSON.stringify({ note: "Capitalised words left mid-sentence — check each; add any name/place to life-care/demo/replacements.json and run again.", words: f }, null, 1));
     console.log(JSON.stringify({ counts: c, privateReplacements: extra.length, flaggedWords: f.length, droppedKeyNames: dropped }, null, 1));   // counts and key NAMES only, never values
