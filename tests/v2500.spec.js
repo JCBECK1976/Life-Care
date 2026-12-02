@@ -32,13 +32,13 @@ test("rows: one aligned box each, '+' when empty / '✎' when filled, 'Add break
   expect(errors).toEqual([]);
 });
 
-test("picker action bar on an EMPTY row: Snap, Favourites, Add New, Edit Item (greyed), Remove (closes, no change)", async ({ page }) => {
+test("picker action bar on an EMPTY row: Snap, Favourites, Edit Item (greyed), Remove (closes, no change), Add to List (v2.92.0 I2)", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await openApp(page);
   await day(page);
   await trig(page, 0).click();
   const bar = page.getByTestId("picker-actions");
-  expect(await bar.getByRole("button").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")))).toEqual(["Snap", "Favourites", "Add New", "Edit Item", "Remove"]);
+  expect(await bar.getByRole("button").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")))).toEqual(["Snap", "Favourites", "Edit Item", "Remove", "Add to List"]);   // v2.92.0 (I2): Add to List last, far right
   await expect(bar.getByTestId("act-edit")).toBeDisabled();
   const h = await sheet(page).getByTestId("picker-row").first().boundingBox(); expect(h.height).toBeGreaterThanOrEqual(43); expect(h.height).toBeLessThan(50);   // ~44 px rows
   await page.screenshot({ path: "test-results/v2500-shots/picker-empty-360.png" });
