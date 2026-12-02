@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.80.0** (`3f9e1b1`, 1 Dec: D snapshot workflow, header, E1–E5; before that v2.74.0 `a26d793`, 30 Nov batch + overnight).
+- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.83.0** (`c97d9cf`, 2 Dec: FIX BATCH F1–F9; before that v2.80.0 `3f9e1b1`, 1 Dec).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -3624,3 +3624,47 @@ Additives must be part of EVERY code path that produces or refreshes nutrition v
 - The day/week tables then read from the stored field.
 
 Test: a grep-style guard plus unit tests that every nutrition-producing function returns the `additives` field. One e2e per path above (synthetic data).
+
+### (Coder) 2 Dec 2026 — FIX BATCH F1–F10 (Architect 1 Dec 23:45 + 23:40), build only
+Every item: reproduced on the real path (360 px phone, real clicks, a real PNG through the picker), a test that FAILED on the build before the fix, the fix, the test passing; every commit through `scripts/ship.sh` (full suite green). Screenshots are SYNTHETIC test data only, in `docs/screens/f-batch-1dec/`.
+
+| F | Version · commit | Root cause (one line) | What changed | Test | Screenshot |
+|---|---|---|---|---|---|
+| **F1** (P1) | v2.80.1 · `3405d7c` | "This week" for Home Snap / share-in / Help Me "Add to today" was 19 Jul + N × 7 × 86 400 000 ms; after the clocks went back (25 Oct) that is **Saturday 23:00**, so the row was saved into a week My Eating never shows. The suite ran in UTC, so earlier "e2e passes" never saw it. | `children.currentWeekStart` (calendar days) for Snap and `isCurrentWeek`. | `v2801` runs in **Europe/London on Tue 1 Dec** and checks the row **in the database**: Home Snap (Snap and Upload), share-in, My Eating's own Snap. | f1-home-snap-today.png |
+| **F2** (P1) | v2.80.2 · `75279c7` | That screen appears only when the signed-in account is **not** the household UID (`prepareAccount`: the locked UID always routes to the household data; Look around / onboarding / sign-out don't change that; `prepareAccount` only reads). Most likely a different Google account (or Email link) was picked after "Sign in / Sign up". | The denied screen names the signed-in account (masked), says "This account isn't your household account" and offers **Use a different account** (back to the picker) instead of a dead end. | `v2802`: sign out → Look around → Sign in (household) → household data; another account → the new screen → switch → household. `auth.spec` follows. | f2-household-after-signin.png, f2-other-account.png |
+| **F8** (P1) | v2.80.3 · `3363371` | The card had ONE headline (target, else "to be set", or cardio's last log) and the Log showed "Previous" plus a source line only with a target: one of the two facts was always missing. | `lib/sessionLines.js`: line 1 "Set for this session: … (set by <name> / Your Companion)" or "Nothing set for this session"; line 2 "Last session (week N): …" or "No previous session"; min/km for cardio; legacy shapes read. On the card and at the top of the Log. Pre-fill unchanged. | `v2803`: (target set/not) × (last yes/no) × (legacy/new) + cardio + unit. Older exercise tests follow the wording. | f8-card-*.png (8), f8-log-new-*.png (4 states) |
+| **F3** | v2.80.4 · `fbcb6ca` | Re-check had no in-button state (Home overlay: a status line at the top of the box, off screen on a phone; My Eating: nothing, and the result vanished; Food Checker/Help Me: a bare "⏳…"). | One label `⏳ Checking…` (button disabled) for the check and Re-check everywhere; My Eating keeps the result on screen. | `v2804` holds the AI reply to see the in-between state (Home overlay, My Eating, Food Checker, Help Me). | f3-*.png |
+| **F4** | v2.80.5 · `7fba24a` | Tiles had only a minimum width (the word set the width; they could shrink in My Body's row); My Body's Log was 19 px tall beside 44 px tiles. | `PicButtons`: one fixed tile 64 × 44 everywhere; Log 44 px; the My Body Stats header wraps at 200 % text. | `v2805` measures My Body and every set. | f4-my-body-buttons.png |
+| **F5** | v2.80.6 · `46020be` | No label/shareable-item rule in the photo prompt, and Re-check was an INDEPENDENT deep dive at default temperature that never saw the first result (620 → 820 kcal). | Label → per-portion values + "Label: per …" (kcal only); identical items → one + countSeen; one shareable item → whole + portionsOf N, the app divides EVERY value ("1 of ~N portions", Portions 1); Re-check starts from the previous result at temperature 0 and changes values only with a stated reason. Same rules in the Food Checker photo prompt. | `v2806` (fixtures: label, 7 biscuits, whole garlic bread + Re-check); `food.spec` D15 updated to the new rule. | f5-label.png, f5-garlic-bread-recheck.png |
+| **F6** + 23:40 | v2.81.0 · `ad9b149` | Only a barcode lookup ever produced additives; photo/name results had no product identity, and home-made food couldn't say "not applicable". | `lib/additives.js`: `additives` + `additivesSource` (label / off-match / n/a / unknown) on every result; the packaged + brand rule added centrally to every food-result request (end of the user text, the cache untouched); packaged → OFF by brand + name, confident only, "matched: …"; whole/home-made → "Add. –"; saved with Snap children and list items; tables read the source. | `v2810`: unit + a guard over every nutrition file + e2e (Snap OFF match, Snap whole food saved n/a in the DB, Food Checker no match "?", Help Me "–"). | f6-snap-off-match.png |
+| **F7** + 23:40 | v2.82.0 · `17d45eb` | Items saved before v2.81.0 have no additives or classification. | Update Lists → **🧪 Refresh additives**: one classification request, OFF matches, proposals ticked by the person, weak never offered, ratings untouched. New list items (photo/typed/bulk) and Re-rate all lists / Re-check nutrition fill additives where certain. | `v2820` (unit + e2e saves only the ticked one; ratings unchanged in the DB). | f7-refresh-additives.png |
+| **F9** | v2.83.0 · `c97d9cf` | The whitelist scrub (no health, no free text) was rejected by JC. | `make-lookaround.mjs`: everything real except identifiers; My Health incl. HRT kept; free text kept with replacements (JC → Alex, Becks/Rebecca → partner, surname removed, plus the PRIVATE list in the vault `life-care/demo/replacements.json`); capitalised words left go to `alex-snapshot-<date>.flags.json` in the vault; refuses on two people / email / API key / partner name / photo. The app keeps its synthetic demo. | `v2741` rewritten for the new rules. | — (script only) |
+| **F10** | main · `9638107` | — | `demo-snapshot.yml` + the revised script copied to main (their imports are already identical on main). No app change. | — | — |
+
+**Decisions**
+- F2: the household UID must log in; the app can't route another Google account to the household data (the live rules lock it to one UID). Fixed as no dead end, not as a reroute. Alternative rejected: switching off useAccounts on /build/, which still leaves another account locked out.
+- F5: shareable items: the model gives the WHOLE item + N and the app divides, so every nutrient is divided the same way. Alternative rejected: asking the model for per-portion values directly (it was the inconsistent part).
+- F6: the packaged/brand rule is injected centrally (like the medication rule), so a prompt can't leave it out; it goes at the end of the user text so prompt caching is unchanged (three caching tests caught the first attempt).
+- F7: Refresh offers only "–" and confident matches; anything else stays "?" (never a weak match).
+- F9: the private replacement list lives in the vault, never in this public repo; the flags list also goes only to the vault.
+- Baselines updated (Architect-requested): my-exercise-session (F8), my-eating-update-lists (F7).
+
+**For the Architect**
+- F2 data check (I can't touch live Firebase): please look in the console under `apps/lifecare/users/` for a uid other than the household one (counts/keys only). The repo's live rules (`database.rules.json`) deny every write outside `data` / `data_build`, so no personal-account record should exist.
+- F9 privacy: with JC's decision the Look around bundle will hold JC's real health data (medicines, HRT, bloods) on a PUBLIC URL. Please confirm the DPIA covers that before approving a real snapshot. Create `life-care/demo/replacements.json` in the vault (children's names, employer, town) BEFORE JC runs the workflow, then review the `.flags.json`.
+- Found while working (not changed, out of scope): `src/lib/helpEat.js`, `src/sections/Eating.jsx` (Help Me) and `src/App.jsx` (re-rate) hard-code JC's and Becks's health details (TSH, statin, HbA1c, cholesterol) in prompt text in this public repo.
+- 23:40 coverage, honestly: wired = Food Checker (typed/photo/barcode), Snap (Home, share-in, My Eating), Help Me (×3), Re-check, list add (photo/typed/bulk), Re-rate, Re-check nutrition. Editing a list item keeps its additives unchanged. The meal generator and shopping suggestions store list ids / text lines, not nutrition (by code reading), so there's nothing to add there. e2e covers Snap, Food Checker photo, Help Me photo and Refresh; the other paths are covered by the guard test, not their own e2e.
+- One gate run flaked once on `v2330` (sign out everywhere, two tabs; its own note says it's slow under load). It passed 3/3 alone and on the re-run; nothing was changed to get green.
+
+**JC to test on /build/** (close the tab, reopen, footer **v2.83.0**):
+1. Home → Snap → a photo → Add to today's eating → Confirm → My Eating opens on **today** with the row highlighted. The same from My Eating's own Snap.
+2. Sign out → 👀 Look around → Sign in → choose the **household** Google account → your data. (Another account now says so and offers "Use a different account".)
+3. My Exercise: every card shows "Set for this session …" AND "Last session (week N) …"; the Log form shows the same two lines.
+4. Re-check anywhere: the button says "⏳ Checking…".
+5. My Body: Snap, Upload and Log are the same height.
+6. Snap the garlic bread: "1 of ~N portions"; Re-check with nothing new keeps the values. A product with a label shows "Label: per …".
+7. A packaged product shows "Add. N" (tap → "matched: …"); porridge or fruit shows "Add. –".
+8. My Eating → Update Eating Lists → 🧪 Refresh additives → tick → Save ticked.
+9. F10: Actions → "Make the demo snapshot (to the vault)" (type MAKE), after the Architect has added the private replacement list.
+
+**Resume point:** branch `build` at `c97d9cf` (v2.83.0); main at `9638107` + this entry. Done: F1–F10. Next: JC re-tests F1–F9 on /build/; the Architect answers the F2 data check and the F9 privacy/replacements items; release only when JC says "release".
