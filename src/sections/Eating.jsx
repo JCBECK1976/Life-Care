@@ -1,8 +1,9 @@
 import PicButtons from "../components/PicButtons.jsx";
 import { CHECKING } from "../lib/checking.js";   // v2.80.4 (F3)
-import RefreshAdditives, { autoRefreshAdditives } from "../components/RefreshAdditives.jsx";   // v2.82.0 (F7)
+import RefreshAdditives, { autoRefreshAdditives } from "../components/RefreshAdditives.jsx";
+import { needsRefresh } from "../lib/refreshAdditives.js";   // v2.82.0 (F7)
 import { withAdditives } from "../lib/offMatch.js";   // v2.81.0 (F6)
-import { addFields } from "../lib/additives.js";
+import { addFields, aiAdd, decideAdditives } from "../lib/additives.js";
 import Additives, { AddCell, AddTotal } from "../components/Additives.jsx";
 import NutriKey from "../components/NutriKey.jsx";
 import { helpEatPrompt } from "../lib/helpEat.js";
@@ -468,7 +469,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
               if (pr.type === "question") { setNewItemLoading(false); setFormMsg(""); toOwnItem("", [{ role: "user", text: "A photo of a food" + (descText ? ": " + descText : "") + "." }, { role: "assistant", text: pr.question }]); return; }
               var pit = itemFromReply(pr.reply);
               var info = pit;   /* for the suitability line below (per portion) */
-              setCameraPreview(withRuleRating(Object.assign({}, pit, { kcal: pit.kcal, itemType: pit.servings > 1 ? "ingredient" : (pr.reply.itemType === "ingredient" ? "ingredient" : "packaged"), originalIngredients: (pit.ingredients || []).join(", "), source: "photo", category: addingCategory })));
+              setCameraPreview(withRuleRating(Object.assign({}, aiAdd(pr.reply), pit, {   /* v2.84.0 (G2): the additives from the same reply */ kcal: pit.kcal, itemType: pit.servings > 1 ? "ingredient" : (pr.reply.itemType === "ingredient" ? "ingredient" : "packaged"), originalIngredients: (pit.ingredients || []).join(", "), source: "photo", category: addingCategory })));
               setReviewCategories([addingCategory]);
               setReviewSideType("");
               setFormMsg("");
@@ -504,7 +505,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                           var txt = ""; if (result.content) { for (var ri = 0; ri < result.content.length; ri++) { if (result.content[ri].text) txt += result.content[ri].text; } }
                           var jsonStr = txt.replace(/```json|```/g, "").trim(); var jsonMatch = jsonStr.match(/\{[\s\S]*\}/); if (!jsonMatch) throw new Error("No JSON found"); var info = JSON.parse(jsonMatch[0]);
                           if (noFood(info)) { setHelpEatResult({ noFood: true, name: info.name || "" }); setHelpEatLoading(false); return; }   // v2.14.1
-                          setHelpEatResult(await withAdditives(Object.assign(withRuleRating({ name: info.name || "Unknown", kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, addedSugar: info.addedSugar || 0, carbs: info.carbs || 0, fibre: info.fibre || 0, salt: info.salt || 0, rating: info.rating || "AMBER", recommendation: info.recommendation || "", alternatives: info.alternatives || "", category: helpEatCat }), { packaged: info.packaged, brand: info.brand, additives_tags: info.additives_tags })));
+                          setHelpEatResult(await withAdditives(Object.assign(withRuleRating({ name: info.name || "Unknown", kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, addedSugar: info.addedSugar || 0, carbs: info.carbs || 0, fibre: info.fibre || 0, salt: info.salt || 0, rating: info.rating || "AMBER", recommendation: info.recommendation || "", alternatives: info.alternatives || "", category: helpEatCat }), aiAdd(info))));
                         } catch(ce) { setFormMsg(window.aiErrorMsg(ce)); setTimeout(function(){setFormMsg("");},10000); }
             setHelpEatLoading(false);
           };
@@ -519,7 +520,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
              by the portion photo when it shows a different food (v2.6.2 D10). */
           var addReviewedItem = async function(cp, cats, slotDay, slotKey, slotCategory, sideType) {
               var addedTo = []; var dupeFound = [];
-              if (!cp.additivesSource || cp.additivesSource === "unknown") cp = await withAdditives(cp);   // v2.82.0 (23:40): additives with every new list item
+              cp = await withAdditives(cp);   // v2.82.0 / v2.84.0 (G2): the AI's label/estimate, an OFF match overriding it, or "–"
               for (var ci = 0; ci < cats.length; ci++) {
                 var cat = cats[ci];
                 var listItems = cat === "breakfast" ? customBreakfasts : cat === "lunch" ? customLunches : cat === "dinner" ? customMeals : cat === "drink" ? customDrinks : cat === "dessert" ? customDesserts : customSnacks;
@@ -646,7 +647,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                 got.help.forEach(function(h) { helpLines.push(h); });
                 var batchNew = [];
                 for (var bi = 0; bi < got.items.length; bi++) {
-                  var it = itemFromReply(got.items[bi].reply);
+                  var it = Object.assign(itemFromReply(got.items[bi].reply), addFields(decideAdditives(Object.assign({ name: got.items[bi].reply.name }, aiAdd(got.items[bi].reply)), null)));   // v2.84.0 (G2): bulk items keep the additives from the same reply (no OFF search per line)
                   var dupeName2 = (it.name || "").toLowerCase().trim();
                   if (listItems.concat(batchNew).some(function(x) { return x.name.toLowerCase().trim() === dupeName2; })) { skippedCount++; continue; }
                   var newItem = withRuleRating(Object.assign({}, it, { id: "custom_" + Date.now() + "_" + bn + "_" + bi, source: "bulk", checkMe: true, checkReason: "Added by bulk upload: check the portion (" + portionLabel(it) + "), weight and ingredients match what you have, then save." }));
@@ -750,6 +751,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                 var touched = false;
                 var out = list.map(function(x) {
                   var v = verdict[x.id]; if (!v) return x; checked++;
+                  if (needsRefresh(x) && v.additivesSource) { var _d = decideAdditives(Object.assign({ name: x.name }, aiAdd(v)), null); if (_d.additivesSource !== "unknown") { x = Object.assign({}, x, addFields(_d)); touched = true; } }   // v2.84.0 (G2): additives from the same reply
                   var why = recheckFlag(parseFloat(x.jcKcal || x.kcal) || 0, v);
                   if (why) { flagged++; touched = true; return Object.assign({}, x, { checkMe: true, portionCheck: true, checkReason: why }); }
                   return x;
@@ -2337,7 +2339,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                         var apiErr = handleApiError(result); if (apiErr) throw new Error(apiErr);
                         var txt = ""; if (result.content) { for (var ri = 0; ri < result.content.length; ri++) { if (result.content[ri].text) txt += result.content[ri].text; } }
                         var jsonStr = txt.replace(/```json|```/g, "").trim(); var jsonMatch = jsonStr.match(/\{[\s\S]*\}/); if (!jsonMatch) throw new Error("No JSON found"); var info = JSON.parse(jsonMatch[0]);
-                        setHelpEatResult(await withAdditives(Object.assign(withRuleRating({ name: info.name || helpEatText, kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, addedSugar: info.addedSugar || 0, carbs: info.carbs || 0, fibre: info.fibre || 0, salt: info.salt || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], recommendation: info.recommendation || "", alternatives: info.alternatives || "", category: helpEatCat }), { packaged: info.packaged, brand: info.brand, additives_tags: info.additives_tags })));
+                        setHelpEatResult(await withAdditives(Object.assign(withRuleRating({ name: info.name || helpEatText, kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, addedSugar: info.addedSugar || 0, carbs: info.carbs || 0, fibre: info.fibre || 0, salt: info.salt || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], recommendation: info.recommendation || "", alternatives: info.alternatives || "", category: helpEatCat }), aiAdd(info))));
                       } catch(ce) { setFormMsg(window.aiErrorMsg(ce)); setTimeout(function(){setFormMsg("");},10000); }
                       setHelpEatLoading(false);
                     }} disabled={helpEatLoading || !helpEatText.trim()} style={{ width: "100%", padding: "8px 12px", background: helpEatLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>{helpEatLoading ? <span>Finding best options <LoadingDots /></span> : "Find Best Option"}</button>

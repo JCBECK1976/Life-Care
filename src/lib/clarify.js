@@ -3,6 +3,7 @@
 // retried (up to 2 times) with the specific problem; if they still fail the person gets a friendly question, never
 // "could not be read". docs/design/EATING_LISTS.md §3c.
 import { handleApiError } from "./api.js";
+import { aiAdd } from "./additives.js";   // v2.84.0 (G2)
 import { parseJsonReply, validateItemReply } from "./portion.js";
 
 export var MAX_RETRIES = 2;
@@ -130,7 +131,7 @@ export async function recheckBatch(items, opts) {
     if (a >= 0 && b > a) { try { arr = JSON.parse(t.slice(a, b + 1)); } catch (e) { arr = null; } }
     if (Array.isArray(arr)) {
       var byId = {};
-      arr.forEach(function(r) { var k = parseFloat(r && r.perPortionKcal); if (r && r.id != null && isFinite(k) && k > 0 && ["portion", "wholeRecipe", "per100g"].indexOf(r.looksLike) >= 0) byId[r.id] = { perPortionKcal: k, looksLike: r.looksLike, servingsGuess: parseFloat(r.servingsGuess) || null }; });
+      arr.forEach(function(r) { var k = parseFloat(r && r.perPortionKcal); if (r && r.id != null && isFinite(k) && k > 0 && ["portion", "wholeRecipe", "per100g"].indexOf(r.looksLike) >= 0) byId[r.id] = Object.assign(aiAdd(r), { perPortionKcal: k, looksLike: r.looksLike, servingsGuess: parseFloat(r.servingsGuess) || null });  });
       if (Object.keys(byId).length) return { byId: byId, unchecked: items.filter(function(x) { return !byId[x.id]; }).map(function(x) { return x.id; }) };
     }
     prompt += "\n\n(Your previous reply wasn't a usable JSON array — reply with ONLY the array.)";

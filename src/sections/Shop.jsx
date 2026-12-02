@@ -1,7 +1,7 @@
 import PicButtons from "../components/PicButtons.jsx";
 import { CHECKING } from "../lib/checking.js";   // v2.80.4 (F3)
 import { withAdditives } from "../lib/offMatch.js";   // v2.81.0 (F6)
-import { decideAdditives } from "../lib/additives.js";
+import { aiAdd, decideAdditives } from "../lib/additives.js";
 import Additives from "../components/Additives.jsx";
 import NutriKey from "../components/NutriKey.jsx";
 import NutriNum from "../components/NutriNum.jsx";
@@ -100,7 +100,7 @@ export default function ShopSection({ ctx }) {
                       var apiErr = handleApiError(result); if (apiErr) throw new Error(apiErr);
                       var txt = ""; if (result.content) { for (var ri = 0; ri < result.content.length; ri++) { if (result.content[ri].text) txt += result.content[ri].text; } }
                       var jsonStr = txt.replace(/```json|```/g, "").trim(); var jsonMatch = jsonStr.match(/\{[\s\S]*\}/); if (!jsonMatch) throw new Error("No JSON found"); var info = JSON.parse(jsonMatch[0]);
-                      setFoodCheckerPreview(await withAdditives(Object.assign(withRuleRating({ assumed: info.assumed || "", name: info.name || foodCheckerText, kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, totalGrams: parseFloat(info.totalGrams) || null, addedSugar: info.addedSugar || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], suitability: info.suitability || "" }), { packaged: info.packaged, brand: info.brand, additives_tags: info.additives_tags })));
+                      setFoodCheckerPreview(await withAdditives(Object.assign(withRuleRating({ assumed: info.assumed || "", name: info.name || foodCheckerText, kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, totalGrams: parseFloat(info.totalGrams) || null, addedSugar: info.addedSugar || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], suitability: info.suitability || "" }), aiAdd(info))));
                     } catch(ce) { setFormMsg(window.aiErrorMsg(ce)); setTimeout(function(){setFormMsg("");},10000); }
                     setFoodCheckerLoading(false);
                   }} disabled={foodCheckerLoading || !foodCheckerText.trim()} style={{ width: "100%", padding: "8px 12px", background: foodCheckerLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>{foodCheckerLoading ? <span>Checking <LoadingDots /></span> : "Check"}</button>

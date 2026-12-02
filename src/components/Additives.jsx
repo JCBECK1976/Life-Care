@@ -26,10 +26,11 @@ export default function Additives(props) {
   return (<span data-testid="additives" data-known="1" style={{ fontSize: props.fontSize || 10 }}>
     <button type="button" data-testid="additives-chip" aria-expanded={open} onClick={function() { setOpen(!open); }}
       style={Object.assign({}, chip, { color: a.high ? AMBER : GREY, borderColor: a.high ? "#f59e0b" : "#cbd5e1" })}>
-      Add. {a.count}{a.high ? <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}> ({a.high} high risk of over exposure)</span> : null}
+      Add. {a.count}{ad.source === "estimate" ? " (est.)" : ""}{a.high ? <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}> ({a.high} high risk of over exposure)</span> : null}
     </button>
     {open && (<div data-testid="additives-list" style={{ marginTop: 4, padding: 6, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 6, color: GREY, fontWeight: 400 }}>
       {a.count === 0 ? <div>No additives listed.</div> : a.list.map(function(x, i) { return <div key={i} data-high={x.high ? "1" : "0"} style={{ color: x.high ? AMBER : GREY, fontWeight: x.high ? 700 : 400 }}>{x.e}{x.name ? " " + x.name : ""}{x.high ? " · high risk of over exposure" : ""}</div>; })}
+      {ad.source === "estimate" && <div data-testid="additives-estimate" style={{ marginTop: 4 }}>Estimated: what this product usually contains (no label read).</div>}
       {ad.source === "off-match" && <div data-testid="additives-matched" style={{ marginTop: 4, fontWeight: 600 }}>matched: {ad.match || "a product on Open Food Facts"}</div>}
       <div style={{ marginTop: 4, fontSize: 9 }}>Source: Open Food Facts / EFSA overexposure assessment. {OFF_ATTRIBUTION}</div>
     </div>)}
@@ -53,7 +54,7 @@ export function AddCell(props) {
   if (e.source === "n/a") return <span data-testid="add-cell" data-known="na" title="Home-made or whole food" style={{ color: GREY }}>–</span>;
   var a = additiveInfo(e.tags);
   if (!a) return <span data-testid="add-cell" data-known="0" title="Additives not known" style={{ color: GREY }}>?</span>;
-  return <span data-testid="add-cell" data-known="1" title={a.high ? a.high + " high risk of over exposure" : undefined} style={{ color: a.high ? AMBER : GREY, fontWeight: a.high ? 700 : undefined }}>{a.count}</span>;
+  return <span data-testid="add-cell" data-known="1" title={(e.source === "estimate" ? "estimated · " : "") + (a.high ? a.high + " high risk of over exposure" : "")} style={{ color: a.high ? AMBER : GREY, fontWeight: a.high ? 700 : undefined }}>{e.source === "estimate" ? "~" : ""}{a.count}</span>;
 }
 /** A total row: the number of DISTINCT additives, "+?" when an item's are not known; "?" when none are known. */
 export function addTotalText(lists) { if (!lists || !lists.length) return "-"; var d = distinctAdditives(lists); return !d.known ? "?" : d.n + (d.unknown ? " +?" : ""); }

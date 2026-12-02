@@ -36,7 +36,7 @@ test("unit: confident name + brand match only; brand mismatch or a loose match i
   expect(addOf(decideAdditives(PORRIDGE, null))).toEqual({ tags: null, source: "n/a", match: "" });
   expect(addOf(decideAdditives({ ...CRISPS }, [OFF_HIT]))).toEqual({ tags: ["en:e621", "en:e330"], source: "off-match", match: "Walkers Ready Salted Crisps" });
   expect(addOf(decideAdditives({ ...CRISPS }, []))).toMatchObject({ tags: null, source: "unknown" });
-  expect(addOf(decideAdditives({ name: "x", additives_tags: ["en:e300"] }, null))).toMatchObject({ source: "label" });   // barcode / OFF product
+  expect(addOf(decideAdditives({ name: "x", source: "barcode", additives_tags: ["en:e300"] }, null))).toMatchObject({ source: "off-match" });   // barcode = the product on OFF (v2.84.0 G2)
   expect(addOf({ name: "older item" })).toMatchObject({ source: "unknown" });
   expect(addOf({ name: "older barcode item", additives_tags: [] })).toMatchObject({ source: "label", tags: [] });
 });

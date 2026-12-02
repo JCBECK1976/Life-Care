@@ -2,7 +2,7 @@
 // the SAME check and adds to lists the SAME way). Moved here unchanged from Shop.jsx.
 import { readImageForAI } from "./image.js";
 import { withAdditives } from "./offMatch.js";
-import { addFields } from "./additives.js";
+import { addFields, aiAdd } from "./additives.js";
 import { handleApiError } from "./api.js";
 import { NO_FOOD_RULE, PORTION_RULES, finishSnap, noFood } from "./snap.js";
 import { withRuleRating } from "./rag.js";
@@ -17,7 +17,7 @@ export function descHintOf(desc) { var d = String(desc || "").trim(); return d ?
 export function previewFrom(info, fallbackName) {
   if (noFood(info)) return { noFood: true, name: info.name || "" };
   info = finishSnap(info);   // v2.80.6 (F5): ONE portion (label per-portion / a shareable item ÷ N), kcal
-  return withRuleRating({ packaged: info.packaged, brand: info.brand || "", additives_tags: info.additives_tags, basis: info.basis || "", labelPortion: info.labelPortion || "", portionsOf: info.portionsOf || 1, assumed: info.assumed || "", name: info.name || fallbackName || "Unknown", kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, totalGrams: parseFloat(info.totalGrams) || null, addedSugar: info.addedSugar || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], suitability: info.suitability || "" });
+  return withRuleRating(Object.assign(aiAdd(info), { basis: info.basis || "", labelPortion: info.labelPortion || "", portionsOf: info.portionsOf || 1, assumed: info.assumed || "", name: info.name || fallbackName || "Unknown", kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, totalGrams: parseFloat(info.totalGrams) || null, addedSugar: info.addedSugar || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], suitability: info.suitability || "" }));
 }
 /** The new list item from a Food Checker result (dinners also get protein/fat per person, time and a shopping line). */
 export function listItemFrom(cp, cat) {
