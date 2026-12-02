@@ -62,3 +62,16 @@ export function AddTotal(props) {
   var d = distinctAdditives(props.lists);
   return <span data-testid="add-total" style={{ color: d.high ? AMBER : GREY, fontWeight: d.high ? 700 : undefined, whiteSpace: props.wrap ? "normal" : undefined }}>{addTotalText(props.lists)}</span>;
 }
+
+/** v2.85.0 (G5, JC 2 Dec): the "Additives" row of an item card (Update Lists item, My Eating row): "N: E322, E500"
+ *  (amber where high risk; "(est.)" for an estimate; "matched …" for Open Food Facts), "– home-made/whole", "? not known yet". */
+export function AdditivesLine(props) {
+  var ad = addOf(props.info);
+  if (ad.source === "n/a") return <span data-testid="additives-line" data-known="na">– home-made/whole</span>;
+  var a = additiveInfo(ad.tags);
+  if (!a) return <span data-testid="additives-line" data-known="0" style={{ color: GREY }}>? not known yet</span>;
+  return (<span data-testid="additives-line" data-known="1">{a.count}{a.count ? ": " : ""}
+    {a.list.map(function(x, i) { return <span key={i} data-high={x.high ? "1" : "0"} style={{ color: x.high ? AMBER : undefined, fontWeight: x.high ? 700 : undefined }}>{i ? ", " : ""}{x.e}{x.name ? " " + x.name : ""}{x.high ? " (high risk of over exposure)" : ""}</span>; })}
+    {a.count === 0 ? "none listed" : ""}{ad.source === "estimate" ? " (est.)" : ""}{ad.source === "off-match" && ad.match ? " · matched " + ad.match : ""}
+  </span>);
+}

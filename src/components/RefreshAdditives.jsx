@@ -2,7 +2,7 @@ import React from "react";
 import { handleApiError } from "../lib/api.js";
 import { searchOffRaw } from "../lib/off.js";
 import { searchTerm } from "../lib/additives.js";
-import { applyProposal, classifyPrompt, needsRefresh, parseClasses, proposalFor } from "../lib/refreshAdditives.js";
+import { BATCH, applyProposal, classifyPrompt, needsRefresh, parseClasses, proposalFor } from "../lib/refreshAdditives.js";
 import { CHECKING } from "../lib/checking.js";
 
 // v2.82.0 (F7, Architect 1 Dec 23:45): Update Lists → "🧪 Refresh additives" (a one-off). Proposals first; the person ticks
@@ -11,9 +11,15 @@ var btn = { width: "100%", padding: "8px 10px", border: "1px solid #cbd5e1", bor
 var small = { padding: "6px 10px", border: "1px solid #cbd5e1", borderRadius: 6, background: "#f1f5f9", color: "#334155", fontSize: 11, fontWeight: 600, cursor: "pointer", minHeight: 32 };   // as "📷 Photo or bulk paste"
 var primary = Object.assign({}, btn, { background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none", flex: 1 });
 
+/** v2.85.0 (G1): in batches of BATCH (one request for 100+ items was cut off → every item "not sure"). */
 async function classify(names) {
+  var out = [];
+  for (var i = 0; i < names.length; i += BATCH) out = out.concat(await classifyBatch(names.slice(i, i + BATCH)));
+  return out;
+}
+async function classifyBatch(names) {
   var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "foodRatings", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
-    body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 2000, temperature: 0, messages: [{ role: "user", content: classifyPrompt(names) }] }) });
+    body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 3000, temperature: 0, messages: [{ role: "user", content: classifyPrompt(names) }] }) });
   var result = await resp.json(); var err = handleApiError(result); if (err) throw new Error(err);
   var txt = ""; (result.content || []).forEach(function(c) { if (c.text) txt += c.text; });
   return parseClasses(txt, names.length);
@@ -65,11 +71,12 @@ export default function RefreshAdditives(props) {
     {st !== "review" && <button type="button" data-testid="refresh-additives" disabled={st === "busy"} onClick={start} style={small}>{st === "busy" ? CHECKING : "🧪 Refresh additives"}</button>}
     {msg && <div role="status" data-testid="refresh-additives-msg" style={{ fontSize: 11, color: "#334155", marginTop: 6 }}>{msg}</div>}
     {st === "review" && (<div data-testid="refresh-additives-review" style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: 8, marginTop: 6 }}>
-      <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>Proposed additives — tick what to save (ratings don't change)</div>
-      {rows.map(function(r, i) { return (<div key={i} data-testid="refresh-row" data-kind={r.p.kind} style={{ display: "flex", gap: 8, alignItems: "flex-start", padding: "4px 0", borderTop: i ? "1px solid #f1f5f9" : "none", fontSize: 11 }}>
-        {r.p.kind !== "none" ? <input type="checkbox" aria-label={"Save for " + r.item.name} checked={!!r.p.tick} onChange={function() { tick(i); }} style={{ width: 24, height: 24, flexShrink: 0 }} /> : <span style={{ width: 24, flexShrink: 0 }} />}
-        <div><b>{r.item.name}</b> <span style={{ color: "#475569" }}>({r.cat})</span><div style={{ color: r.p.kind === "none" ? "#92400e" : "#334155" }}>{r.p.text}</div></div>
-      </div>); })}
+      <div data-testid="refresh-additives-explain" style={{ fontSize: 11, color: "#334155", marginBottom: 6 }}>For each item whose additives aren't known yet: home-made and whole foods get <b>–</b>; packaged products get their E-numbers (from Open Food Facts when it matches, otherwise your Companion's estimate). Untick anything you don't want. Ratings don't change.</div>
+      {rows.map(function(r, i) { if (r.p.kind === "none") return null; return (<label key={i} data-testid="refresh-row" data-kind={r.p.kind} style={{ display: "flex", gap: 8, alignItems: "flex-start", padding: "4px 0", borderTop: "1px solid #f1f5f9", fontSize: 11, cursor: "pointer" }}>
+        <input type="checkbox" aria-label={"Save for " + r.item.name} checked={!!r.p.tick} onChange={function() { tick(i); }} style={{ width: 24, height: 24, flexShrink: 0 }} />
+        <div><b>{r.item.name}</b> <span style={{ color: "#475569" }}>({r.cat})</span><div style={{ color: "#334155" }}>{r.p.text}</div></div>
+      </label>); })}
+      {(function() { var n = rows.filter(function(r) { return r.p.kind === "none"; }).length; return n ? <div data-testid="refresh-unknown" style={{ fontSize: 11, color: "#92400e", padding: "6px 0 0", borderTop: "1px solid #f1f5f9" }}>{n} unknown — kept as ?</div> : null; })()}
       <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
         <button type="button" data-testid="refresh-additives-save" onClick={save} style={primary}>Save ticked</button>
         <button type="button" onClick={function() { setRows([]); setSt("idle"); }} style={Object.assign({}, btn, { flex: 1, width: "auto" })}>Cancel</button>

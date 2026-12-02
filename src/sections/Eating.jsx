@@ -4,7 +4,7 @@ import RefreshAdditives, { autoRefreshAdditives } from "../components/RefreshAdd
 import { needsRefresh } from "../lib/refreshAdditives.js";   // v2.82.0 (F7)
 import { withAdditives } from "../lib/offMatch.js";   // v2.81.0 (F6)
 import { addFields, aiAdd, decideAdditives } from "../lib/additives.js";
-import Additives, { AddCell, AddTotal } from "../components/Additives.jsx";
+import Additives, { AddCell, AddTotal, AdditivesLine } from "../components/Additives.jsx";
 import NutriKey from "../components/NutriKey.jsx";
 import { helpEatPrompt } from "../lib/helpEat.js";
 import { barcodeSupported, readBarcode, lookupBarcode } from "../lib/barcode.js";
@@ -262,7 +262,7 @@ export default function EatingSection({ ctx }) {
                 <button type="button" data-testid="slot-review-save" onClick={save} style={{ ...btnMuted, marginTop: 4 }}>Save these values</button>
               </div>); })()}
               {c.portion && c.portion.change && !o.editing && <Field label="What changed">{c.portion.change}</Field>}
-              {nutritionRows(n, n.kcal)}
+              {nutritionRows(n, n.kcal, parent || c.snapshot)}
               {ratingsShown() && <Field label="Rating today" testid="slot-rating"><span style={{ fontWeight: 700, color: ratingColor(c.rating) }}>{ragText(c)}</span>{c.ragReason ? <div style={{ fontSize: 10, color: "#475569" }}>{c.ragReason}</div> : null}</Field>}
               {parent && <Field label="Your list item" testid="slot-parent-rating">{ragText(parent)}{note ? <div data-testid="slot-rag-diff" style={{ fontSize: 10, color: "#475569" }}>Differs today: {note}</div> : null}</Field>}
             </OpenForm>);
@@ -840,9 +840,10 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
           var otherSlots = shownRows("o", "day", dayV);
 
           /* v2.8.0 F5: a list item opened read-only. Edit = the Update Item editor; Delete from list lives ONLY here. */
-          var nutritionRows = function(n, kcal) { return (<>
+          var nutritionRows = function(n, kcal, addInfo) { return (<>
             <Field label="Calories" testid="view-kcal">{kcal} kcal per portion</Field>
             <Field label="Nutrition (per portion)">{(n.protein || 0) + "g protein · " + (n.fat || 0) + "g fat · " + (n.satFat || 0) + "g sat fat · " + (n.addedSugar || 0) + "g added sugar · " + (n.carbs || 0) + "g carbs · " + (n.fibre || 0) + "g fibre · " + (n.salt || 0) + "g salt"}</Field>
+            <Field label="Additives" testid="view-additives"><AdditivesLine info={addInfo || n} /></Field>{/* v2.85.0 (G5) */}
           </>); };
           var ragText = function(it) { var b = bandOf(it); return b ? (b.indexOf("RED") === 0 ? "RED" : b) + (FREQ_LABEL[b] ? " · " + FREQ_LABEL[b] : "") : "—"; };
           var renderItemView = function(item, cat) {

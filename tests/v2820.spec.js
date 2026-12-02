@@ -28,7 +28,7 @@ test("unit: whole food → '–' ticked; confident match ticked; weak/none never
   expect(saved).toMatchObject({ rating: "AMBER", ragFreq: "Weekly", jcKcal: 130, additivesSource: "off-match", additives: ["en:e621", "en:e330"] });
   expect(applyProposal(ITEMS[2], proposalFor(ITEMS[2], null, null))).toBe(ITEMS[2]);
   expect(needsRefresh(ITEMS[0])).toBe(true); expect(needsRefresh(saved)).toBe(false);
-  expect(parseClasses('[{"i":0,"packaged":true,"brand":"Walkers"},{"i":1,"packaged":false}]', 3)).toEqual([{ packaged: true, brand: "Walkers" }, { packaged: false, brand: "" }, null]);
+  expect(parseClasses('[{"i":0,"packaged":true,"brand":"Walkers"},{"i":1,"packaged":false}]', 3)).toEqual([{ packaged: true, brand: "Walkers", additives: null, additivesSource: "" }, { packaged: false, brand: "", additives: null, additivesSource: "" }, null]);   // v2.85.0: + additives
 });
 
 test("Update Lists → Refresh additives: proposals shown, weak not offered, ticked saved, ratings unchanged", async ({ page }) => {
@@ -46,10 +46,10 @@ test("Update Lists → Refresh additives: proposals shown, weak not offered, tic
   const rev = page.getByTestId("refresh-additives-review");
   await expect(rev).toBeVisible();
   const row = (n) => rev.getByTestId("refresh-row").filter({ hasText: n });
-  await expect(row("Walkers Ready Salted Crisps")).toContainText("matched: Walkers Ready Salted Crisps");
+  await expect(row("Walkers Ready Salted Crisps")).toContainText("Add. 2: matched Walkers Ready Salted Crisps");   // v2.85.0 (G1) wording
   await expect(row("Apple")).toContainText("Add. –");
-  await expect(row("Mystery protein bar")).toContainText("stays ?");
-  await expect(row("Mystery protein bar").getByRole("checkbox")).toHaveCount(0);       // a weak / no match is never offered
+  await expect(row("Mystery protein bar")).toHaveCount(0);                                // v2.85.0 (G1): nothing to propose → only counted
+  await expect(rev.getByTestId("refresh-unknown")).toContainText("unknown — kept as ?");
   await page.screenshot({ path: "test-results/v2820-shots/f7-refresh-additives.png", fullPage: false });
   await row("Apple").getByRole("checkbox").uncheck();                                   // the person decides
   await page.getByTestId("refresh-additives-save").click();
