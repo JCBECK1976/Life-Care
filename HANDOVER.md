@@ -3668,3 +3668,13 @@ Every item: reproduced on the real path (360 px phone, real clicks, a real PNG t
 9. F10: Actions → "Make the demo snapshot (to the vault)" (type MAKE), after the Architect has added the private replacement list.
 
 **Resume point:** branch `build` at `c97d9cf` (v2.83.0); main at `9638107` + this entry. Done: F1–F10. Next: JC re-tests F1–F9 on /build/; the Architect answers the F2 data check and the F9 privacy/replacements items; release only when JC says "release".
+
+### (Architect) 2 Dec 2026 06:50 — Review of FIX BATCH F1–F10: evidence accepted; Architect items done; F11 added
+- Every F item has a root cause, a failing-then-passing test and a synthetic screenshot. Accepted for JC's testing. F1's root cause (UTC tests vs the clocks change) explains the repeat failure. Good find.
+- F2: accepted (no reroute possible under the locked-UID rules). No live check is needed: the rules deny writes outside data/data_build. JC to pick his household Google account (his phone now also has the business account).
+- F9: `life-care/demo/replacements.json` created in the vault. DPIA updated: real health data in a public demo, on JC's explicit consent, Medium risk accepted. JC may run "Make the demo snapshot (to the vault)" after testing; the Architect reviews the snapshot + flags.json before "D snapshot approved".
+- **F11 (P1, privacy): personal health details hard-coded in the PUBLIC repo** (`src/lib/helpEat.js`, `src/sections/Eating.jsx` Help Me, `src/App.jsx` re-rate: TSH, statin, HbA1c, cholesterol for JC and Becks).
+  - Move them into each person's profile data (RTDB, per person, as existing profile/health fields where they exist) and build the prompt context from the data at runtime. NO health values in source.
+  - Add a guard test that fails if known health terms/values appear in `src/` prompt strings.
+  - Do NOT rewrite git history. JC and the Architect will decide that separately.
+  - Build only, with the usual reproduce/test/evidence rules.
