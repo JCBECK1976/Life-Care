@@ -79,6 +79,12 @@ export default function HealthSetup(props) {
   };
 
   var maker = makerOf();
+  /* v2.87.0 (G3, JC 2 Dec): on the WEB there is nothing to connect — say where it works, no Allow button */
+  if (nativeSource() === "none") return (<div style={box} data-testid="health-setup">
+    <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>Connect my health data</div>
+    <div data-testid="hs-web" style={Object.assign({}, note, { marginTop: 6 })}>📱 Available in the Lifecare phone app (Android). Health data comes from Health Connect on your phone, so connect it there.</div>
+    <button type="button" data-testid="hs-web-done" style={Object.assign({}, btn, { marginTop: 8 })} onClick={done}>OK</button>
+  </div>);
   return (<div style={box} data-testid="health-setup">
     <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>Connect my health data</div>
     <div style={{ fontSize: 12, color: "#475569", margin: "2px 0 8px" }}>We read only steps{st.activeCalories ? ", active calories" : ""} and, if you choose, weight and body fat. Nothing is ever written to {ios ? "Apple Health" : "Health Connect"}.</div>

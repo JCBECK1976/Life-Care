@@ -111,7 +111,9 @@ export default function StepsCard(props) {
       Also read daily active calories (watch users; replaces the steps estimate on those days)
     </label>
 
-    {connected
+    {/* v2.87.0 (G3): on the web this never pretends — no Connect button, it says where it works */}
+    {nativeSource() === "none" ? <div data-testid="steps-web" style={{ marginTop: 8, padding: 10, borderRadius: 8, background: "#f8fafc", border: "1px solid #e2e8f0", fontSize: 13, color: "#0f172a" }}>📱 Available in the Lifecare phone app (Android). Steps and weigh-ins come from Health Connect on your phone, so connect them there.</div>
+      : connected
       ? <div data-testid="steps-connected" style={{ marginTop: 8, padding: 10, borderRadius: 8, background: "#f0fdf4", border: "1px solid #bbf7d0", fontSize: 13, color: "#0f172a" }}>
           Connected: <b>{SOURCES[st.source].label}</b> · steps for <b>{who ? who.name : st.person}</b>
           {today && today.steps != null && <div>Today: <b>{today.steps.toLocaleString("en-GB")}</b> steps{today.activeKcal != null ? " · " + today.activeKcal + " active kcal" : ""}</div>}
@@ -125,14 +127,14 @@ export default function StepsCard(props) {
       : <button type="button" data-testid="steps-connect" disabled={busy || (people.length > 1 && !st.person)} style={Object.assign({}, btnP, { marginTop: 8 })} onClick={doConnect}>{busy ? "Connecting…" : "Connect my steps"}</button>}
     {!connected && people.length > 1 && !st.person && <div style={{ fontSize: 11, color: "#475569", marginTop: 4 }}>Choose whose steps first.</div>}
     {guide && <Guide reason={guide} ios={nativeSource() === "healthKit"} calories={st.activeCalories} onOpenSettings={guide === "denied" || guide === "update" ? openSettings : null} />}
-    {!guide && !connected && <button type="button" style={{ background: "none", border: "none", color: "#1d4ed8", fontSize: 12, padding: "6px 0", cursor: "pointer" }} onClick={function() { setGuide(nativeSource() === "none" ? "web" : "not-installed"); }}>Steps not showing? How to fix it</button>}
+    {!guide && !connected && nativeSource() !== "none" && <button type="button" style={{ background: "none", border: "none", color: "#1d4ed8", fontSize: 12, padding: "6px 0", cursor: "pointer" }} onClick={function() { setGuide(nativeSource() === "none" ? "web" : "not-installed"); }}>Steps not showing? How to fix it</button>}
     {weighInsOn() && <div data-testid="weighins-settings" style={{ marginTop: 12, paddingTop: 10, borderTop: "1px solid #e2e8f0" }}>
       <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44, fontSize: 13, fontWeight: 700 }}>
         <input type="checkbox" data-testid="weighins-toggle" checked={!!st.weighIns} onChange={function(e) { weighOn(e.target.checked).catch(function(er) { setMsg(String((er && er.message) || er)); }); }} style={{ width: 20, height: 20 }} />
         ⚖️ Import my weigh-ins</label>
       <div style={small}>Reads only <b>weight and body fat</b> from your smart scales or weight app (through {nativeSource() === "healthKit" ? "Apple Health" : "Health Connect"}): one reading per day, the earliest. Weigh-ins you type always win.</div>
       {st.weighIns && <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4, fontSize: 12 }}><input type="checkbox" data-testid="weighins-delete" checked={wDel} onChange={function(e) { setWDel(e.target.checked); }} /> When switching off, also delete the imported readings (typed ones are never touched)</label>}
-      {!setup && <button type="button" data-testid="health-setup-open" style={Object.assign({}, btn, { marginTop: 8 })} onClick={function() { setSetup(true); }}>Connect my health data (step by step)</button>}
+      {!setup && nativeSource() !== "none" && <button type="button" data-testid="health-setup-open" style={Object.assign({}, btn, { marginTop: 8 })} onClick={function() { setSetup(true); }}>Connect my health data (step by step)</button>}
     </div>}
     {setup && <div style={{ marginTop: 10 }}><HealthSetup data={data} saveData={props.saveData} onDone={function() { setSetup(false); setSt(deviceSettings()); }} /></div>}
     {msg && <div role="status" aria-live="polite" data-testid="steps-msg" style={{ marginTop: 8, fontSize: 12, color: "#0f172a" }}>{msg}</div>}
