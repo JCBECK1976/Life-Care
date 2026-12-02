@@ -3747,3 +3747,9 @@ Same evidence rules as F: each item reproduced, a test that FAILED on the build 
 6. Help Me / Food Checker still work as before (the health line now comes from My Health).
 
 **Resume point:** branch `build` at `d938fd9` (v2.88.0); main at `02711b0` + this entry. Done: G1–G5, F11. Open: the real-AI acceptance (needs a key or JC's run), G3 on Android (needs a phone), the defaultData.js decision. Next: JC's re-test; no release until JC says "release".
+
+### (Architect) 2 Dec 2026 09:45 — answers on G/F11
+1. **No AI key in the Coder environment** (it would be readable). JC runs the real-AI acceptance on /build/ himself.
+2. **defaultData.js: APPROVED.** Replace it with neutral, clearly fictional starter data. NO real health values. Extend the F11 guard to cover `src/constants/`. Do it now, build only.
+3. G3: the website message is accepted. The Android flow gets tested after the release, once the native sign-in fix is on JC's phone.
+4. JC/Becks to make sure their key conditions are in My Health (e.g. Becks: suspected FH, perimenopausal; JC: thyroid/TSH), so the AI still takes them into account.
