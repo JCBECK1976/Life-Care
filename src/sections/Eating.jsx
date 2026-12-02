@@ -981,7 +981,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             var flash = !!value && !!pickFlash && (pickFlash === value || !!(allItemsLookup[value] && allItemsLookup[value].parentId === pickFlash));
             var close = function() { setOpen(false); if (slotOpen && slotOpen.inPicker) setSlotOpen(null); };
             var choose = function(item) {
-              if (row) { upd({ pending: item, qty: "1", pickRes: null, pickDesc: "" }); return; }   // v2.50.0: confirm first
+              if (row) { upd({ pending: item, qty: "1", pickRes: null, pickDesc: "", snap: false }); setTimeout(function() { if (bodyRef.current) bodyRef.current.scrollTop = 0; }, 0); return; }   // v2.50.0: confirm first; v2.93.0 (I1): another item swaps the card (typed values dropped) and shows it
               var prev = value; onChange({ target: { value: item.id } }); close(); setPickFlash(item.id); setPickToast({ text: "Added: " + item.name, undo: function() { onChange({ target: { value: prev || "" } }); } }); try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) { /* no haptics */ }
             };
             var confirm = async function() {
@@ -1013,6 +1013,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             var filled = !!value && value !== "__empty__" && value !== "__placeholder__";
             var displayName = filled ? selectionName(value, props.snap, selected || allItemsLookup[value] || allItemsLookup["gb_" + value]) : null; // D6: never the raw id
             var inputRef = React.useRef(null);
+            var bodyRef = React.useRef(null);   // v2.93.0 (I1): the card + list scroll area
             var readVV = function() { var v = typeof window !== "undefined" && window.visualViewport; return v ? { top: v.offsetTop, height: v.height } : { top: 0, height: typeof window !== "undefined" ? window.innerHeight : 600 }; };
             var _vv = React.useState(readVV); var vv = _vv[0]; var setVV = _vv[1];
             React.useEffect(function() {
@@ -1080,9 +1081,12 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                     <button aria-label="Close the list" onClick={close} style={{minWidth:44,minHeight:40,padding:"8px 12px",background:"#fff",border:"1px solid #2563eb",borderRadius:8,fontSize:13,fontWeight:700,color:"#1e3a8a",cursor:"pointer"}}>✕ Close</button>
                   </div>
                   {bar}
-                  {!pending && !(ps && ps.snap) && !(ps && ps.edit) && <div style={{ padding: "8px 12px", borderBottom: "1px solid #e2e8f0" }}><input ref={inputRef} autoFocus={!(window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches)} value={search} onChange={function(e){setSearch(e.target.value);}} placeholder="Type to search..." aria-label="Search items" style={{width:"100%",padding:"10px 12px",border:"1px solid "+accent,borderRadius:8,fontSize:16,background:"#fff",boxSizing:"border-box"}} /></div>}
+                  {!(ps && ps.edit) && <div style={{ padding: "8px 12px", borderBottom: "1px solid #e2e8f0" }}><input ref={inputRef} autoFocus={!(window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches)} value={search} onChange={function(e){setSearch(e.target.value);}} placeholder="Type to search..." aria-label="Search items" style={{width:"100%",padding:"10px 12px",border:"1px solid "+accent,borderRadius:8,fontSize:16,background:"#fff",boxSizing:"border-box"}} /></div>}
                 </div>
-                {ps && ps.edit && slotOpen && slotOpen.inPicker && slotOpen.day === row.day && slotOpen.slot === row.slot ? <div data-testid="picker-edit" style={{ flex: 1, overflowY: "auto", padding: "6px 12px" }}>{renderSlotForm()}</div> : ps && ps.snap && portionSlot === row.slot ? <div data-testid="picker-snap" style={{ flex: 1, overflowY: "auto", padding: "10px 12px" }}>{renderSnapPanel()}</div> : pending ? confirmEl : <div data-testid="picker-results" role="listbox" aria-label="Items" style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch"}}>{rowsEl}</div>}
+                {ps && ps.edit && slotOpen && slotOpen.inPicker && slotOpen.day === row.day && slotOpen.slot === row.slot ? <div data-testid="picker-edit" style={{ flex: 1, overflowY: "auto", padding: "6px 12px" }}>{renderSlotForm()}</div> : <div ref={bodyRef} data-testid="picker-body" style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch"}}>{/* v2.93.0 (I1): the confirm card (or the Snap / Upload result) sits BETWEEN the search box and the list; the list stays below */}
+                  {ps && ps.snap && portionSlot === row.slot ? <div data-testid="picker-snap" style={{ padding: "10px 12px", borderBottom: "2px solid #cbd5e1", background: "#f8fafc" }}>{renderSnapPanel()}</div> : pending ? <div style={{ borderBottom: "2px solid #cbd5e1", background: "#f8fafc" }}>{confirmEl}</div> : null}
+                  <div data-testid="picker-results" role="listbox" aria-label="Items">{rowsEl}</div>
+                </div>}
               </div>
             </div>);
           };
