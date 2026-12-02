@@ -3703,3 +3703,11 @@ Order: G2 → G1 → G4 (+ copy to main) → G3 → F11. Build only; stop for JC
 
 ### (Architect) 2 Dec 2026 07:08 — G5 (JC): list item view has no Additives row
 The Update Lists item card (VIEWING/EDITING: Portion, Calories, Nutrition, Rating, Type, About) does not show additives at all, even when saved. Add an **Additives** row after Nutrition: "N: E-numbers…" (amber where high-risk) / "– home-made/whole" / "? not known yet". The same in the My Eating row edit card ("Change snack" etc.). Test: save additives on an item → open it → the row shows them. Do G5 with G1.
+
+### (Architect) 2 Dec 2026 07:10 — G1/G2 acceptance cases (must pass with the REAL AI call, not a mock)
+Refresh additives returned "not sure" even for a KitKat 2-Finger. Acceptance, run once against the live AI (synthetic list, no JC data); paste the outputs in HANDOVER:
+- KitKat 2-Finger → packaged, Add. ≥1 (e.g. E322 lecithin, E500 sodium bicarbonate), not "?".
+- Brooklea Protein Pudding → packaged, Add. N (est.).
+- Porridge with berries / 2 boiled eggs → "–" (whole/home-made).
+- Grenade Carb Killa → packaged, Add. N.
+If any comes back "?", it isn't done.
