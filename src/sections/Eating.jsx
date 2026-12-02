@@ -1,4 +1,5 @@
 import PicButtons from "../components/PicButtons.jsx";
+import { CHECKING } from "../lib/checking.js";   // v2.80.4 (F3)
 import Additives, { AddCell, AddTotal } from "../components/Additives.jsx";
 import NutriKey from "../components/NutriKey.jsx";
 import { helpEatPrompt } from "../lib/helpEat.js";
@@ -307,7 +308,7 @@ export default function EatingSection({ ctx }) {
             setPortionUndo(null);
             setPortionSlot(slotKey);
             setPortionLoading(true);
-            setPortionResult(null);
+            if (!deep) setPortionResult(null);   // v2.80.4 (F3): a Re-check keeps the result on screen while its button says Checking…
             var val = getMeal(eatDay, slotKey);
             var planned = (val && val !== "__empty__") ? itemsList.find(function(it) { return it.id === val; }) : null;
             setSnapPre("");
@@ -882,7 +883,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                   {!noFood(portionResult) && portionResult.matchesPlanned === false && portionPlanned && <div data-testid="snap-update-to" style={{ fontSize: 11, color: "#0f172a", fontWeight: 600, marginBottom: 6 }}>Update to {portionResult.name || "this food"}</div>}
                   <div data-testid="snap-actions" style={{ display: "flex", gap: 6, alignItems: "stretch" }}>
                     <button onClick={async function() { await confirmPortion(); if (picker && picker.snap) setPicker(null); }} disabled={noFood(portionResult)} style={Object.assign({}, btnActionLg, snapBtn, noFood(portionResult) ? { opacity: 0.45, cursor: "not-allowed" } : {})}>Confirm</button>
-                    <button onClick={recheckPortion} style={Object.assign({}, btnMuted, snapBtn)}>↻ Re-check</button>
+                    <button data-testid="snap-recheck" disabled={portionLoading} onClick={recheckPortion} style={Object.assign({}, btnMuted, snapBtn)}>{portionLoading ? CHECKING : "↻ Re-check"}</button>{/* v2.80.4 (F3) */}
                     <button onClick={function() { cancelPortion(); if (picker && picker.snap) setPicker(Object.assign({}, picker, { snap: false })); }} style={Object.assign({ background: accentBtnLight, color: "#475569", border: "1px solid " + accentBtnBorder, borderRadius: 6, cursor: "pointer" }, snapBtn)}>Cancel</button>
                   </div>
                 </div>)}
@@ -2333,7 +2334,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                 <input aria-label="Help me eat description" value={helpEatText} onChange={function(e) { setHelpEatText(e.target.value); }} placeholder="e.g. M&S services, hotel buffet, Pizza Express..." style={{ width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, marginBottom: 6 }} />
                 <div style={{ display: "flex", gap: 6 }}>
                   <button disabled style={{ flex: 1, padding: 8, background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 600, opacity: 0.45, cursor: "not-allowed" }}>Confirm</button>
-                  <button disabled={helpEatLoading} onClick={function() { if (window._lcHelpEatFile) window._lcHelpEatPhoto(window._lcHelpEatFile); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>{helpEatLoading ? "⏳…" : "Re-check"}</button>
+                  <button disabled={helpEatLoading} onClick={function() { if (window._lcHelpEatFile) window._lcHelpEatPhoto(window._lcHelpEatFile); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>{helpEatLoading ? CHECKING : "Re-check"}</button>
                   <button onClick={function() { setHelpEatResult(null); setHelpEatCat(""); setHelpEatText(""); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Cancel</button>
                 </div>
               </div>) : (<div>

@@ -1,4 +1,5 @@
 import PicButtons from "../components/PicButtons.jsx";
+import { CHECKING } from "../lib/checking.js";   // v2.80.4 (F3)
 import Additives from "../components/Additives.jsx";
 import NutriKey from "../components/NutriKey.jsx";
 import NutriNum from "../components/NutriNum.jsx";
@@ -107,7 +108,7 @@ export default function ShopSection({ ctx }) {
                 <input aria-label="Food description" value={foodCheckerText} onChange={function(e) { setFoodCheckerText(e.target.value); }} placeholder="Optional: add detail, e.g. '28g bar', 'brand'" style={{ width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, marginBottom: 6 }} />
                 <div style={{ display: "flex", gap: 6 }}>
                   <button disabled style={{ flex: 1, padding: 8, background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 600, opacity: 0.45, cursor: "not-allowed" }}>Confirm</button>
-                  <button disabled={foodCheckerLoading} onClick={function() { if (window._lcFoodPhoto) runFoodPhoto(window._lcFoodPhoto); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>{foodCheckerLoading ? "⏳…" : "Re-check"}</button>
+                  <button disabled={foodCheckerLoading} onClick={function() { if (window._lcFoodPhoto) runFoodPhoto(window._lcFoodPhoto); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>{foodCheckerLoading ? CHECKING : "Re-check"}</button>
                   <button onClick={function() { setFoodCheckerPreview(null); setFoodCheckerText(""); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Cancel</button>
                 </div>
               </div>) : (<div>

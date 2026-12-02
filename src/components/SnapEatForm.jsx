@@ -5,6 +5,7 @@ import { EAT_CATEGORIES } from "../lib/eatShare.js";
 import NutriNum from "./NutriNum.jsx";
 import Additives from "./Additives.jsx";
 import NutriKey from "./NutriKey.jsx";
+import { CHECKING } from "../lib/checking.js";
 
 // v2.62.0 (Architect 30 Nov, B1/B2): "Add to today's eating" INSIDE the "What is this?" overlay (from Home Snap and from
 // share-in): today's category, the details box, the Companion's check of the photo already taken, the result with
@@ -46,7 +47,7 @@ export default function SnapEatForm(props) {
     {!res && (<div>
       <div style={yellow}><div style={tipText}>{TIP}</div><input aria-label="Photo description" value={desc} onChange={function(e) { setDesc(e.target.value); }} placeholder="Optional: size and detail, e.g. 'large plate', '2 sausages'" style={detail} /></div>
       <div style={{ display: "flex", gap: 6 }}>
-        <button type="button" data-testid="wit-eat-check" disabled={busy} onClick={function() { check(false); }} style={primary}>Check with my Companion</button>
+        <button type="button" data-testid="wit-eat-check" disabled={busy} onClick={function() { check(false); }} style={primary}>{busy ? CHECKING : "Check with my Companion"}</button>
         <button type="button" onClick={props.onCancel} style={muted}>Cancel</button>
       </div>
     </div>)}
@@ -66,7 +67,7 @@ export default function SnapEatForm(props) {
       <div style={yellow}><div style={tipText}>{RETIP}</div><input aria-label="Photo description" value={desc} onChange={function(e) { setDesc(e.target.value); }} placeholder="Optional: add detail, e.g. '28g bar', 'half eaten'" style={detail} /></div>
       <div style={{ display: "flex", gap: 6 }}>
         <button type="button" data-testid="wit-eat-confirm" disabled={busy || noFood(res)} onClick={confirm} style={Object.assign({}, primary, noFood(res) ? { opacity: 0.45, cursor: "not-allowed" } : {})}>Confirm</button>
-        <button type="button" disabled={busy} onClick={function() { check(true); }} style={muted}>↻ Re-check</button>
+        <button type="button" data-testid="wit-eat-recheck" disabled={busy} onClick={function() { check(true); }} style={muted}>{busy ? CHECKING : "↻ Re-check"}</button>{/* v2.80.4 (F3) */}
         <button type="button" onClick={props.onCancel} style={muted}>Cancel</button>
       </div>
     </div>)}
