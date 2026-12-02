@@ -2,19 +2,20 @@
 // the SAME check and adds to lists the SAME way). Moved here unchanged from Shop.jsx.
 import { readImageForAI } from "./image.js";
 import { handleApiError } from "./api.js";
-import { NO_FOOD_RULE, noFood } from "./snap.js";
+import { NO_FOOD_RULE, PORTION_RULES, finishSnap, noFood } from "./snap.js";
 import { withRuleRating } from "./rag.js";
 import { kcalTargetText } from "./goals.js";
 
 /** The request text (as in Shop since v2.14.1). person = the person's record (for the kcal target). */
 export function foodCheckText(descHint, isJC, person) {
-  return "Identify this food or product." + descHint + NO_FOOD_RULE + " Read any nutrition label if visible. Classify as 'packaged' if it is a pre-made supermarket product or 'ingredient' if it is a home-made recipe cooked from scratch. If 'ingredient', list the individual ingredients needed. Return ONLY JSON: {\"isFood\":true/false,\"assumed\":\"the size or weight these values are for, e.g. 28g bar\",\"name\":\"product or food name\",\"kcal\":calories_per_serving,\"protein\":grams,\"fat\":total_fat_grams,\"satFat\":saturated_fat_grams,\"addedSugar\":added_sugar_grams_only_not_natural_sugars,\"carbs\":carbs_grams,\"fibre\":fibre_grams,\"salt\":salt_grams,\"rating\":\"GREAT or AMBER or RED based on healthiness\",\"itemType\":\"packaged or ingredient\",\"ingredients\":[\"item1\",\"item2\"] (empty array if packaged),\"suitability\":\"ONE sentence suitability for " + (isJC ? "JC, male 49, " + kcalTargetText(person) + ", <20g sat fat, thyroid issues" : "Becks, female 48, " + kcalTargetText(person) + ", <20g sat fat, LDL 7.2") + "\"}";
+  return "Identify this food or product." + descHint + NO_FOOD_RULE + PORTION_RULES + " Read any nutrition label if visible. Classify as 'packaged' if it is a pre-made supermarket product or 'ingredient' if it is a home-made recipe cooked from scratch. If 'ingredient', list the individual ingredients needed. Return ONLY JSON: {\"isFood\":true/false,\"assumed\":\"the size or weight these values are for, e.g. 28g bar\",\"name\":\"product or food name\",\"kcal\":calories_per_serving,\"protein\":grams,\"fat\":total_fat_grams,\"satFat\":saturated_fat_grams,\"addedSugar\":added_sugar_grams_only_not_natural_sugars,\"carbs\":carbs_grams,\"fibre\":fibre_grams,\"salt\":salt_grams,\"rating\":\"GREAT or AMBER or RED based on healthiness\",\"itemType\":\"packaged or ingredient\",\"ingredients\":[\"item1\",\"item2\"] (empty array if packaged),\"suitability\":\"ONE sentence suitability for " + (isJC ? "JC, male 49, " + kcalTargetText(person) + ", <20g sat fat, thyroid issues" : "Becks, female 48, " + kcalTargetText(person) + ", <20g sat fat, LDL 7.2") + "\"}";
 }
 export function descHintOf(desc) { var d = String(desc || "").trim(); return d ? " The user describes this as: \"" + d + "\". PREFER the user's description over your own size or product guess." : ""; }
 /** The result shown by the Food Checker (or { noFood: true }). */
 export function previewFrom(info, fallbackName) {
   if (noFood(info)) return { noFood: true, name: info.name || "" };
-  return withRuleRating({ assumed: info.assumed || "", name: info.name || fallbackName || "Unknown", kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, totalGrams: parseFloat(info.totalGrams) || null, addedSugar: info.addedSugar || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], suitability: info.suitability || "" });
+  info = finishSnap(info);   // v2.80.6 (F5): ONE portion (label per-portion / a shareable item ÷ N), kcal
+  return withRuleRating({ basis: info.basis || "", labelPortion: info.labelPortion || "", portionsOf: info.portionsOf || 1, assumed: info.assumed || "", name: info.name || fallbackName || "Unknown", kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, totalGrams: parseFloat(info.totalGrams) || null, addedSugar: info.addedSugar || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], suitability: info.suitability || "" });
 }
 /** The new list item from a Food Checker result (dinners also get protein/fat per person, time and a shopping line). */
 export function listItemFrom(cp, cat) {

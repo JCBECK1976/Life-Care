@@ -1,5 +1,6 @@
 import React from "react";
 import { runFoodCheck } from "../lib/foodCheck.js";
+import { basisLine } from "../lib/snap.js";   // v2.80.6 (F5)
 import { runHelpEat } from "../lib/helpEat.js";
 import { barcodeSupported, readBarcode, lookupBarcode } from "../lib/barcode.js";
 import { extractHealth, noAdvice } from "../lib/healthExtract.js";
@@ -48,6 +49,7 @@ export function FoodCheckForm(props) {
       <div style={{ display: "flex", gap: 6 }}><button type="button" onClick={function() { setRes(null); }} style={primary}>Try again</button><button type="button" onClick={props.onCancel} style={muted}>Cancel</button></div>
     </div>) : (<div data-testid="wit-food-result">
       <b style={{ display: "block", fontSize: 13, color: "#0f172a", marginBottom: 4 }}>📷 {res.name}</b>
+      {basisLine(res) && <div data-testid="snap-basis" style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f", marginBottom: 4 }}>{basisLine(res)}</div>}{/* v2.80.6 (F5) */}
       {res.assumed && <div style={{ fontSize: 11, fontWeight: 600, marginBottom: 4 }}>{res.source === "barcode" ? "Per " + res.assumed + " · from Open Food Facts" : "Assumed: " + res.assumed}</div>}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", fontSize: 12, marginBottom: 6 }}>
         <span><b>{res.kcal}</b> kcal</span><span><NutriNum k="protein" info={res}>{res.protein}g</NutriNum> prot</span><span><NutriNum k="fat" info={res}>{res.fat}g</NutriNum> fat</span>

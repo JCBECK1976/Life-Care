@@ -36,7 +36,7 @@ import { GatePrompt } from "../components/PlanGate.jsx";
 import { askItem, askItemsBatch, recheckBatch, recheckFlag, CLARIFY_SYSTEM, clarifyMealChange, mealChangeRequest } from "../lib/clarify.js";
 import { applyDefaultsTo, generatorSummary, mergeGenerated, selectionName } from "../lib/meals.js";
 import { fuzzyFind } from "../lib/foodSearch.js";
-import { listDiff, diffLines, withSnapValues, NO_FOOD_MSG, NO_FOOD_RULE, compareLine, gramsLine, noFood, requestBody, scaleSnap } from "../lib/snap.js";
+import { listDiff, diffLines, withSnapValues, NO_FOOD_MSG, NO_FOOD_RULE, compareLine, gramsLine, noFood, requestBody, scaleSnap, finishSnap, settleRecheck, basisLine, recheckLine } from "../lib/snap.js";
 import { PHASE_LABEL } from "../lib/eatPhase.js";
 import { dateOf, foodKey, loadWeekDoc, makeChild, occurrences, ragNote, reconcile, saveWeekDoc, viewFromDoc } from "../lib/children.js";
 
@@ -323,7 +323,7 @@ export default function EatingSection({ ctx }) {
               var apiKey = await window.ensureApiKey();
               var isJC3 = activeTab === "jc";
               var plannedName = planned ? planned.name : "unknown food";
-              var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "snap", "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify(requestBody({ plannedName: planned ? plannedName : "", desc: desc, deep: !!deep }, { type: "image", source: { type: "base64", media_type: mediaType, data: base64 } })) });
+              var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "snap", "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify(requestBody({ plannedName: planned ? plannedName : "", desc: desc, deep: !!deep, prev: deep && window._lcPortionPrev ? (window._lcPortionPrev._raw || window._lcPortionPrev) : null }, { type: "image", source: { type: "base64", media_type: mediaType, data: base64 } })) });
               var result = await resp.json();
               var apiErr = handleApiError(result);
               if (apiErr) throw new Error(apiErr);
@@ -332,8 +332,9 @@ export default function EatingSection({ ctx }) {
               var jsonStr = txt.replace(/```json|```/g, "").trim();
               var jm = jsonStr.match(/{[\s\S]*}/);
               if (!jm) throw new Error("No JSON");
-              var info = JSON.parse(jm[0]);
-              if (deep) info._deep = true; else { setPortionFirst(info); setSnapQty("1"); }
+              var info = finishSnap(JSON.parse(jm[0]));   // v2.80.6 (F5): one portion (label / share ÷ N), kcal
+              if (deep) info = settleRecheck(window._lcPortionPrev, info); else { setPortionFirst(info); setSnapQty("1"); }
+              window._lcPortionPrev = info;
               setPortionResult(info);
             } catch(ce) { setFormMsg(window.aiErrorMsg(ce)); setTimeout(function(){setFormMsg("");},10000); setPortionSlot(""); }
             setPortionLoading(false);
@@ -864,6 +865,8 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                 </div>)}
                 {portionResult && (<div>
                   <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>{noFood(portionResult) ? "📷 No food found" : portionResult._deep ? "🔎 Re-check deep dive — re-assessed outcome" : !portionPlanned ? "📷 " + (portionResult.name || "Food") : portionResult.matchesPlanned === false ? "⚠️ Looks like " + (portionResult.name || "a different food") + ", not " + portionPlanned.name : "📷 Portion Analysis"}</div>
+                  {basisLine(portionResult) && <div data-testid="snap-basis" style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f", marginBottom: 4 }}>{basisLine(portionResult)}</div>}{/* v2.80.6 (F5) */}
+                  {recheckLine(portionResult) && <div data-testid="snap-change" style={{ fontSize: 10, fontWeight: 600, color: "#334155", marginBottom: 4 }}>{recheckLine(portionResult)}</div>}
                   {noFood(portionResult) ? <div data-testid="snap-no-food" role="alert" style={{ fontSize: 11, fontWeight: 600, color: "#92400e", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 6, padding: 8, marginBottom: 6 }}>{NO_FOOD_MSG}</div> : portionPlanned ? (<div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 4, fontSize: 10, marginBottom: 6 }}>
                     <div style={{ fontWeight: 600, color: "#475569" }}></div><div style={{ fontWeight: 600, color: "#475569", textAlign: "center" }}>Planned</div><div style={{ fontWeight: 600, color: "#475569", textAlign: "center" }}>Actual</div>
                     <div style={{ color: "#475569" }}>kcal</div><div style={{ textAlign: "center" }}>{portionPlanned.kcal}</div><div style={{ textAlign: "center", color: portionResult.kcal > portionPlanned.kcal * 1.1 ? "#b91c1c" : portionResult.kcal < portionPlanned.kcal * 0.9 ? "#1d4ed8" : "#0c4a6e", fontWeight: 600 }}>{portionResult.kcal}</div>

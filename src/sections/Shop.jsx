@@ -6,7 +6,7 @@ import NutriNum from "../components/NutriNum.jsx";
 import { foodCheckText, previewFrom, listItemFrom } from "../lib/foodCheck.js";
 import { barcodeSupported, readBarcode, lookupBarcode } from "../lib/barcode.js";
 import { companionProfileCtx } from "../lib/profileCtx.js";
-import { NO_FOOD_MSG, NO_FOOD_RULE, noFood } from "../lib/snap.js";
+import { NO_FOOD_MSG, NO_FOOD_RULE, basisLine, noFood } from "../lib/snap.js";
 import LoadingDots from "../components/LoadingDots.jsx";
 import { readImageForAI } from "../lib/image.js";
 import { calcWeek, mealKey } from "../lib/utils.js";
@@ -114,6 +114,7 @@ export default function ShopSection({ ctx }) {
               </div>) : (<div>
                 <div style={{ background: "#f0fdf4", borderRadius: 8, padding: 10, border: "1px solid #86efac", marginBottom: 6 }}>
                   <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>📷 {foodCheckerPreview.name}</div>
+                  {basisLine(foodCheckerPreview) && <div data-testid="snap-basis" style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f", marginBottom: 4 }}>{basisLine(foodCheckerPreview)}</div>}{/* v2.80.6 (F5) */}
                   {foodCheckerPreview.assumed && <div data-testid="checker-assumed" style={{ fontSize: 11, fontWeight: 600, color: "#0f172a", marginBottom: 4 }}>Assumed: {foodCheckerPreview.assumed} — {foodCheckerPreview.kcal} kcal</div>}
                   <div style={{ display: "flex", gap: 10, marginBottom: 6, fontSize: 11 }}>
                     <span><b>{foodCheckerPreview.kcal}</b> kcal</span>

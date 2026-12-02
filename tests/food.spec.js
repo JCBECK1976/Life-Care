@@ -127,7 +127,7 @@ async function portionSetup(page, reply, desc, plan) {
   const prompts = [];
   await page.route("https://api.anthropic.com/**", (r) => {
     const b = r.request().postData() || "";
-    if (!/Analyze this food portion|Re-check deep dive/.test(b)) return r.fallback();
+    if (!/Analyze this food portion|Re-check deep dive|Re-check: a careful second look/.test(b)) return r.fallback();   // v2.80.6 (F5): the Re-check prompt
     prompts.push(b);
     return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(aiText(typeof reply === "function" ? reply(b) : reply)) });
   });
@@ -357,12 +357,12 @@ test("D14: no inline RAG note; the selected item's text is coloured by the CHILD
   expect(errors).toEqual([]);
 });
 
-test("D15: first check at temperature 0 with grams per component; Re-check is an independent deep dive with a comparison; Confirm uses it", async ({ page }) => {
+test("D15 → v2.80.6 (F5): first check AND Re-check at temperature 0; Re-check starts from the first result and changes it only with a stated reason; comparison; Confirm uses it", async ({ page }) => {
   const { errors } = await openApp(page);
   const first = { name: "Frankfurters, rice and beans", matchesPlanned: false, portionSize: "large", components: [{ name: "rice", grams: 200 }, { name: "frankfurters", grams: 120 }, { name: "beans", grams: 130 }], totalGrams: 450, kcal: 780, protein: 30, satFat: 14, addedSugar: 6 };
-  const deep = { name: "Frankfurters, rice and beans", matchesPlanned: false, portionSize: "medium", components: [{ name: "rice", grams: 150 }, { name: "frankfurters", grams: 80 }, { name: "beans", grams: 100 }], totalGrams: 330, kcal: 520, protein: 18, satFat: 4, addedSugar: 3 };
+  const deep = { name: "Frankfurters, rice and beans", matchesPlanned: false, portionSize: "medium", components: [{ name: "rice", grams: 150 }, { name: "frankfurters", grams: 80 }, { name: "beans", grams: 100 }], totalGrams: 330, kcal: 520, protein: 18, satFat: 4, addedSugar: 3 , change: "Smaller than first estimated: 150 g rice, 80 g frankfurters" };
   const bodies = [];
-  const { today } = await portionSetup(page, (raw) => { bodies.push(JSON.parse(raw)); return /Re-check deep dive/.test(raw) ? deep : first; }, "large plate, 2 frankfurters", (t) => ({ [t]: { b: "__empty__" } }));
+  const { today } = await portionSetup(page, (raw) => { bodies.push(JSON.parse(raw)); return /Re-check: a careful second look/.test(raw) ? deep : first; }, "large plate, 2 frankfurters", (t) => ({ [t]: { b: "__empty__" } }));
   await expect(page.getByTestId("portion-assumed")).toHaveText("Assumed: ~450g — rice 200g, frankfurters 120g, beans 130g — 780 kcal");
   await page.getByRole("button", { name: "↻ Re-check" }).click();
   await expect(page.getByText("🔎 Re-check deep dive — re-assessed outcome")).toBeVisible();
@@ -370,11 +370,12 @@ test("D15: first check at temperature 0 with grams per component; Re-check is an
   await expect(page.getByTestId("portion-assumed")).toHaveText("Assumed: ~330g — rice 150g, frankfurters 80g, beans 100g — 520 kcal");
   const [b1, b2] = bodies.slice(-2);
   expect(b1.temperature).toBe(0);
-  expect(b2.temperature).toBeUndefined();
+  expect(b2.temperature).toBe(0);                                                                   // v2.80.6 (F5): Re-check too
   const p2 = b2.messages[0].content[1].text;
-  expect(p2).toMatch(/^Re-check deep dive: give an independent, careful second opinion/);
+  expect(p2).toMatch(/^Re-check: a careful second look/);
   expect(p2).toContain("large plate, 2 frankfurters");                                              // description prioritised
-  expect(p2).not.toMatch(/780|450|Frankfurters, rice and beans/);                                   // not anchored to the first result
+  expect(p2).toContain("The previous result was:"); expect(p2).toContain('"kcal":780');            // starts FROM the first result (F5)
+  await expect(page.getByTestId("snap-change")).toHaveText("Re-check: Smaller than first estimated: 150 g rice, 80 g frankfurters");
   page.on("dialog", (d) => d.dismiss());
   await page.getByRole("button", { name: "Confirm", exact: true }).click();
   await expect.poll(async () => (await childOf(today, "b"))?.nutrition?.kcal).toBe(520);           // the latest shown result

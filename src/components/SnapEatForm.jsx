@@ -1,6 +1,6 @@
 import React from "react";
 import { analyzeSnap } from "../lib/snapCheck.js";
-import { NO_FOOD_MSG, gramsLine, noFood, scaleSnap } from "../lib/snap.js";
+import { NO_FOOD_MSG, basisLine, gramsLine, noFood, recheckLine, scaleSnap } from "../lib/snap.js";
 import { EAT_CATEGORIES } from "../lib/eatShare.js";
 import NutriNum from "./NutriNum.jsx";
 import Additives from "./Additives.jsx";
@@ -28,7 +28,7 @@ export default function SnapEatForm(props) {
   var cat = props.cat, setCat = props.setCat;
   var check = async function(deep) {
     setBusy(true); setErr("");
-    try { var r = await analyzeSnap(props.file, desc, deep); setRes(r); if (!deep) setQty("1"); }
+    try { var r = await analyzeSnap(props.file, desc, deep, res); setRes(r); if (!deep) setQty("1"); }
     catch (e) { setErr(window.aiErrorMsg ? window.aiErrorMsg(e) : "Your Companion couldn't check the photo just now."); }
     setBusy(false);
   };
@@ -55,6 +55,8 @@ export default function SnapEatForm(props) {
       <b style={{ display: "block", fontSize: 13, color: "#0f172a", marginBottom: 4 }}>{noFood(res) ? "📷 No food found" : (res._deep ? "🔎 " : "📷 ") + (res.name || "Food")}</b>
       {noFood(res) ? <div role="alert" style={{ fontSize: 12, fontWeight: 600, color: "#92400e", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 6, padding: 8, marginBottom: 6 }}>{NO_FOOD_MSG}</div>
         : <div data-testid="wit-eat-values" style={{ display: "flex", gap: 8, flexWrap: "wrap", fontSize: 12, marginBottom: 6 }}><span><b>{res.kcal}</b> kcal</span><span><NutriNum k="protein" info={res}>{res.protein || 0}g</NutriNum> prot</span><span><NutriNum k="satFat" info={res} drink={cat === "drink"}>{res.satFat || 0}g</NutriNum> s/fat</span><span><NutriNum k="addedSugar" info={res} drink={cat === "drink"}>{res.addedSugar || 0}g</NutriNum> added sugar</span></div>}
+      {basisLine(res) && <div data-testid="snap-basis" style={{ fontSize: 12, fontWeight: 700, color: "#1e3a5f", marginBottom: 6 }}>{basisLine(res)}</div>}{/* v2.80.6 (F5) */}
+      {recheckLine(res) && <div data-testid="snap-change" style={{ fontSize: 11, fontWeight: 600, color: "#334155", marginBottom: 6 }}>{recheckLine(res)}</div>}
       {!noFood(res) && <div data-testid="additives-row" style={{ fontSize: 12, marginBottom: 6 }}><Additives tags={res.additives_tags} fontSize={12} /></div>}
       {!noFood(res) && (<div data-testid="snap-portions" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, fontSize: 12, marginBottom: 6 }}>
         <label htmlFor="wit-qty" style={{ fontWeight: 700, color: "#334155" }}>Portions</label>
