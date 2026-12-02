@@ -19,6 +19,7 @@ import { companionProfileCtx } from "../lib/profileCtx.js";
 import { isCardioEx, cardioHasForm, EFFORT, effortLabel } from "../lib/cardio.js";
 import SetNextSession from "../components/SetNextSession.jsx";
 import { aiExerciseContext, autoDerivedTarget, isSkippedEntry, makeTarget, nextTarget, prefillFrom, targetHeadline } from "../lib/nextTarget.js";
+import { lastLine, setLine } from "../lib/sessionLines.js";   // v2.80.3 (F8)
 import OpenForm, { Field, inputStyle as openInput } from "../components/OpenForm.jsx";
 import { btnAction, btnActionLg, btnDelete, btnEdit, btnFilledOn, btnLog, btnMuted, btnOpen, btnP, btnProgress, btnS, inputStyle, labelStyle } from "../constants/styles.js";
 import { FullChart } from "../components/charts.jsx";
@@ -293,7 +294,8 @@ export default function ExerciseSection({ ctx }) {
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontWeight: 600, fontSize: 13, cursor: "pointer", marginBottom: 3, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }} onClick={function() { var curType=ex.exType||getExerciseType(ex.name);var tc=getExerciseTypeConfig(curType);var curM2=(ex.reps||tc.defaultM2).replace(/x\d+$/,"");setSelectedEx({day:day,idx:i});setAddExConfirm({name:ex.name,type:curType,sets:ex.sets||3,m1:ex.current||tc.defaultM1,m2:curM2,progression:ex.progressionNotes||"Double progression: build reps to target then increase weight.",notes:ex.notes||"",exerciseGuide:ex.exerciseGuide||"",prePostGuide:ex.prePostGuide||"",isCustom:false,_editMode:true,_editDay:day,_editIdx:i});setAddExOpen(false); }}>{ex.name} <span style={{ fontSize: 9, color: "#475569" }}>✎</span></div>
-                          <div style={{ color: "#475569", fontSize: 11, fontWeight: 500 }}><span data-testid="ex-headline">{targetHeadline(ex) || (isCardioEx(ex) ? cardioHeadline(ex) : "Next session: to be set")}{/* v2.66.0 (A3): no target → no numbers */}</span>{ex.exType && ex.exType !== "weights" && <span style={{fontSize:9,color:"#475569",marginLeft:6}}>{EXERCISE_TYPES[ex.exType] ? EXERCISE_TYPES[ex.exType].label : ""}</span>}</div>
+                          <div style={{ color: "#475569", fontSize: 11, fontWeight: 500 }}><span data-testid="ex-headline">{setLine(ex, personName(data, activeTab))}</span>{ex.exType && ex.exType !== "weights" && <span style={{fontSize:9,color:"#475569",marginLeft:6}}>{EXERCISE_TYPES[ex.exType] ? EXERCISE_TYPES[ex.exType].label : ""}</span>}</div>
+                          <div data-testid="ex-last" style={{ color: "#475569", fontSize: 11, fontWeight: 500, marginTop: 1 }}>{lastLine(ex, latestEntry(ex.prog))}</div>{/* v2.80.3 (F8): BOTH lines, always */}
                           {autoDerivedTarget(ex) && !ex.stopped && <div data-testid="ex-set-next" style={{ fontSize: 10, color: "#1e3a5f", marginTop: 2 }}>→ Set my next session (in My Companion Session Feedback)</div>}   {/* v2.41.0 (night batch P4b): an app-worked-out target is ignored */}
                           {!ex.stopped && (function() { var _st = pillOf(ex.status), _pl = PILLS[_st], _wkE = (ex.prog || []).find(function(pp) { return parseInt(pp.wk, 10) === currentWeek; }); /* v2.42.0 (night batch P3): three pills; older statuses shown as one of them; a greyed Skipped marker */
                             return (<div style={{ marginTop: 3 }} data-derived-status={!ex.status ? "1" : undefined}>
@@ -318,11 +320,12 @@ export default function ExerciseSection({ ctx }) {
             return (<div ref={logFormRef} style={{ background: "#fff", borderRadius: 12, border: "2px solid " + accent, padding: 14, marginTop: 10, marginBottom: 14 }}>
               <div data-testid="log-for" style={{ fontSize: 11, fontWeight: 700, color: accent, marginBottom: 2 }}>Logging for {personName(data, activeTab)}</div>
               <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 2 }}>Log: {ex.name}</div>
-              <div style={{ fontSize: 11, color: "#475569", marginBottom: 6 }}><span data-testid="log-previous">Previous: {prev ? (isCardioEx(ex) ? (isProse(prev.w) ? "—" : String(prev.w || "").replace(/kg$/i, "") + " min") + (prev.r && String(prev.r) !== "0" ? " · " + (isProse(prev.r) ? "—" : prev.r + " km") : "") : fmtEntry(prev)) + " (Wk " + prev.wk + ")" : "No data"}</span></div>
+              {/* v2.80.3 (F8): the two lines, always — what is set for this session (and by whom), and the last session */}
+              <div data-testid="log-set-line" style={{ fontSize: 12, fontWeight: 700, color: "#1e3a5f", marginBottom: 2 }}>{setLine(ex, personName(data, activeTab))}</div>
+              <div data-testid="log-last-line" style={{ fontSize: 11, fontWeight: 600, color: "#334155", marginBottom: 6 }}>{lastLine(ex, prev)}</div>
               {/* v2.66.0 (A3): who sets this session's numbers, or (this week already logged) an unmistakable "editing" line */}
               {editPrev && window._lcEditWk != null ? <div data-testid="log-editing" role="status" style={{ fontSize: 12, fontWeight: 800, color: "#92400e", background: "#fef3c7", border: "2px solid #f59e0b", borderRadius: 6, padding: "6px 8px", marginBottom: 6 }}>✏️ Editing this week's log (week {window._lcEditWk})</div>
-                : (function() { var _t = prefillFrom(ex, prev), _n = personName(data, activeTab); return <div data-testid="log-source" style={{ fontSize: 11, fontWeight: 600, color: "#334155", marginBottom: 4 }}>{_t ? (_t.source === "Companion" ? "Your Companion" : _n) + " set this session's data since the last session" : _n + " to set this session's exercise data"}</div>; })()}
-              {(function() { var _nx = prefillFrom(ex, prev); var _mu = measureOf(ex).unit; return _nx ? <div data-testid="log-progression" style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f", marginBottom: 6 }}>Progression: {targetHeadline(ex) || (_mu === "kg" ? _nx.w + " kg × " + _nx.r : _nx.r + " " + _mu)} ({_nx.source}) — pre-filled below</div> : null; })()}
+                : null}
               {prevComment && (<div style={{ padding: 8, background: "#fef3c7", borderRadius: 8, marginBottom: 8, border: "1px solid #fcd34d" }}>
                 <div style={{ fontSize: 10, fontWeight: 700, color: "#92400e", marginBottom: 3 }}>📋 NOTES FROM LAST SESSION</div>
                 <div style={{ fontSize: 11, color: "#92400e", lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{prevComment}</div>

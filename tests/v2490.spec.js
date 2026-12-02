@@ -92,14 +92,14 @@ async function seed(page, list) {
 test("older Swimming with sentences in its measures: the card shows '—' and the words as a note (nothing rewritten)", async ({ page }) => {
   const { errors } = await openApp(page);
   await seed(page, [{ ...SWIM(), prog: [] }]);
-  await expect(page.getByTestId("ex-headline").first()).toHaveText("— · —");
+  await expect(page.getByTestId("ex-headline").first()).toHaveText("Nothing set for this session");   // v2.80.3 (F8)
   await expect(page.getByTestId("ex-plan-note")).toContainText("Plan: 20 minutes continuous at easy conversational pace");
   await page.setViewportSize({ width: 360, height: 800 });
   await page.getByText("Swimming").first().scrollIntoViewIfNeeded();
   await page.screenshot({ path: "test-results/v2490-shots/swimming-card-360.png" });
   expect((await get("dashboard:data")).jc.exercises[D][0].current).toBe(SWIM_PROSE.metric1);   // no data rewrite
   await seed(page, [SWIM()]);
-  await expect(page.getByTestId("ex-headline").first()).toHaveText("20 min · 0.8 km");          // the latest log, in min/km (never "20kg")
+  await expect(page.getByTestId("ex-last").first()).toContainText("20 min · 0.8 km");   // v2.80.3 (F8): the last session line          // the latest log, in min/km (never "20kg")
   expect(errors).toEqual([]);
 });
 

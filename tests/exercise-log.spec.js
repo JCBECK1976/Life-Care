@@ -54,7 +54,7 @@ test("D2: different weights per set are saved and shown per set; Edit Previous E
   await page.getByRole("button", { name: "📋 Log", exact: true }).first().click();
   // v2.16.0 D23: this week is already logged, so the form opens it for editing ("Update"); Previous = the week before
   await expect(page.getByRole("button", { name: "Update", exact: true })).toBeVisible();
-  await expect(page.getByTestId("log-previous")).not.toContainText("16kg×10, 22kg×8, 22kg×8");
+  await expect(page.getByTestId("log-last-line")).not.toContainText("16kg × 10, 22kg × 8, 22kg × 8");   // v2.80.3 (F8)
   expect(await w.evaluateAll((els) => els.slice(0, 3).map((e) => e.value))).toEqual(["16", "22", "22"]);
   expect(errors).toEqual([]);
 });
@@ -175,13 +175,13 @@ test("a new week's log pre-fills each set from the previous entry; Progress and 
   await expect(page.getByText("Week ", { exact: false }).first()).toBeVisible({ timeout: 20000 });
   await page.getByRole("button", { name: "My Exercise", exact: true }).first().click();
   await page.getByRole("button", { name: "Sun", exact: true }).click();
-  await expect(page.getByTestId("ex-headline").nth(i)).toHaveText("Next session: to be set");   // v2.66.0 (A3): no target → no numbers on the card
+  await expect(page.getByTestId("ex-headline").nth(i)).toHaveText("Nothing set for this session");   // v2.66.0 (A3) / v2.80.3 (F8): no target → no numbers on the card
   await page.getByRole("button", { name: PROGRESS }).nth(i).click();
   await expect(page.getByTestId("prog-weight").filter({ hasText: "56–63kg" })).toHaveCount(1);
   await expect(page.getByTestId("prog-sets")).toHaveCount(1);                          // only the mixed entry
   await expect(page.getByTestId("prog-sets")).toHaveText("Sets: 63kg×10, 56kg×8, 63kg×8");
   await page.getByRole("button", { name: "📋 Log", exact: true }).nth(i).click();
-  await expect(page.getByText(/Previous: 63kg×10, 56kg×8, 63kg×8/)).toBeVisible();
+  await expect(page.getByTestId("log-last-line")).toContainText("63kg × 10, 56kg × 8, 63kg × 8");   // v2.80.3 (F8)
   const w = page.getByPlaceholder("Weight"), r = page.getByPlaceholder("Reps");
   expect(await w.evaluateAll((els) => els.slice(0, 3).map((e) => e.value))).toEqual(["63", "56", "63"]);
   expect(await r.evaluateAll((els) => els.slice(0, 3).map((e) => e.value))).toEqual(["10", "8", "8"]);
