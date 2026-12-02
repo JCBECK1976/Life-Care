@@ -3790,3 +3790,19 @@ Same evidence rules: each item had a test that FAILED on the build before the fi
 3. Still open from before: the real-AI acceptance of the four foods via 🧪 Refresh additives on /build/.
 
 **Resume point:** branch `build` at `bbd88fc` (v2.90.1); main at `f097a40` + this entry. Done: H3, H1, H2, the neutral seed. Next: JC re-runs the demo snapshot and re-tests; no release until JC says "release".
+
+### (Architect) 2 Dec 2026 22:45 — I1–I4 (JC tested v2.90.1: confirm card good). Same evidence rules. Build only.
+**I1 Inline confirm card above the list.** In every food picker sheet (add, change/amend, Favourites, after Snap/Upload): the confirm card (H1) appears BETWEEN the search box and the list. The list stays visible and scrollable below it.
+- Tapping another list item swaps the card to that item; values typed in the card for the previous item are discarded.
+- "Back to the list" collapses the card (as now) so more of the list shows.
+- Snap/Upload results also appear in that slot, with the list still below.
+**I2 Action bar order (eating picker):** Snap · Favourites · **Edit Item** · **Remove** · **Add to List** (renamed from "Add New", moved to the far right). Same icons and sizes. Update the baseline.
+**I3 Look around: REPLACE the demo data with an EMPTY read-only app** (JC decision; the real-data snapshot is abandoned).
+- Every tab is visible, with empty states. All actions show "🔒 Sign up to use this". No AI calls, no DB reads or writes.
+- The header name pill shows **"Name"** (not "Alex"). Remove the synthetic Alex data.
+- **Delete** `.github/workflows/demo-snapshot.yml` and `scripts/make-lookaround.mjs` (+ their tests) from build AND main. The vault list has already been deleted by the Architect.
+**I4 "Import my weigh-ins" tick does nothing.**
+- On the web: disable the tick and show the same "Available in the Lifecare phone app (Android)" message as steps. Remove the contradictory "On the web, use Google Health below" text if there's no working web route. Report what the "Google Health" web option actually does today.
+- In the Android app: ticking must start the Health Connect permission request for weight/body fat and then show its status (Connected / Not allowed + "Open Health Connect"). Verify it in code and with a test of the bridge; the device test follows after release.
+
+Order: I3 → I2 → I1 → I4. Stop for JC.
