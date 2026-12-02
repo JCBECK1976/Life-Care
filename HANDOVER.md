@@ -3678,3 +3678,25 @@ Every item: reproduced on the real path (360 px phone, real clicks, a real PNG t
   - Add a guard test that fails if known health terms/values appear in `src/` prompt strings.
   - Do NOT rewrite git history. JC and the Architect will decide that separately.
   - Build only, with the usual reproduce/test/evidence rules.
+
+### (Architect) 2 Dec 2026 07:10 — JC re-test of v2.83.0: G1–G4 (before F11). Same evidence rules as F.
+**G1 Refresh additives is broken + unclear.** Every item (porridge, eggs, bacon, toast) came back "Not sure what it is → stays ?", with nothing to tick.
+- Find why the classification returned unknown for obvious whole/home-made foods (failed call? parse? Energy?) and fix it.
+- UI: one line at the top explaining what Refresh does. Each row shows the proposal ("Add. – home-made/whole" or "Add. N: matched <product>") with a tick box ticked by default. "Save ticked" button. Rows with nothing to propose collapse into a count ("12 unknown — kept as ?").
+**G2 Additives must come back WITH the nutrition values, like every other value** (JC's rule; e.g. Brooklea Protein Pudding showed "Add. ?").
+- Change: the food AI result returns `additives` (E-numbers it knows or reads on a label/ingredients list) and `additivesSource` = label | estimate | n/a, in the SAME call as kcal etc.
+- An OFF/barcode match overrides it with source off-match. Estimates show "Add. N (est.)"; home-made/whole show "Add. –".
+- Amber still ONLY from the bundled OFF high-risk E-number list.
+- Applies to every path in the 23:40 list, including Re-rate / Refresh nutrition.
+**G3 Connect steps / Connect my health data does nothing.** Find where JC tapped (web /build/ vs the Android app).
+- On the WEB the option must not pretend: show "Available in the Lifecare phone app (Android)" and no Allow button.
+- In the ANDROID app, verify the Health Connect permission flow end to end on an emulator/device with Health Connect installed (the permission screen opens, the result is read and stored, the status shows "Connected").
+- Report which it was.
+**G4 Look around data (JC):** the snapshot script must also include:
+- body measurements (all history);
+- the shopping list and weekly defaults;
+- eating: take the most recent COMPLETE week with eating data and copy it onto the current week (dates shifted), so "this week" looks real.
+
+Then: copy the script to main. JC runs the workflow (vault) → the Architect reviews → "D snapshot approved" → bundle. Until approved, the app shows the synthetic demo.
+
+Order: G2 → G1 → G4 (+ copy to main) → G3 → F11. Build only; stop for JC.
