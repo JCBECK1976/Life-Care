@@ -1,10 +1,13 @@
 # D (Architect 1 Dec 09:05): make the "Look around" demo snapshot from the LATEST nightly encrypted backup. Run by JC only
 # (Actions → "Make the demo snapshot (to the vault)" → Run workflow). The Coder never runs it.
-#   The backup is decrypted inside the runner only; scripts/make-lookaround.mjs keeps one person ("Alex"), drops all of
-#   My Health and all free text (whitelist); the result goes ONLY to the private vault at
-#   life-care/demo/alex-snapshot-<date>.json. The log shows counts and dropped field NAMES only. Nothing is uploaded as an
-#   artifact and nothing is committed to this repo. The app keeps its synthetic demo until the Architect writes
-#   "D snapshot approved" in HANDOVER.
+#   The backup is decrypted inside the runner only; scripts/make-lookaround.mjs keeps one person ("Alex") and, since
+#   v2.83.0 (F9, JC 1 Dec), everything real EXCEPT personal identifiers: My Health and free text are kept, with names
+#   replaced (JC → Alex, Becks → partner, plus the PRIVATE list in the vault at life-care/demo/replacements.json:
+#   [{"find": "<name>", "with": "my son"}, …] — children's names, employer, town and places). Becks's data, account /
+#   email / uid / keys, date of birth and photos are dropped. The result goes ONLY to the private vault:
+#   life-care/demo/alex-snapshot-<date>.json, plus alex-snapshot-<date>.flags.json (capitalised words left mid-sentence,
+#   for the Architect's review). The log shows counts and key NAMES only. Nothing is uploaded as an artifact and nothing
+#   is committed to this repo. The app keeps its synthetic demo until the Architect writes "D snapshot approved" in HANDOVER.
 name: Make the demo snapshot (to the vault)
 
 on:
@@ -61,12 +64,15 @@ jobs:
         run: |
           d=$(date -u +%F); mkdir -p "$RUNNER_TEMP/vault/life-care/demo"
           echo "OUT=life-care/demo/alex-snapshot-$d.json" >> "$GITHUB_ENV"
-          LA_REAL=1 LA_SRC="$RUNNER_TEMP/src/backup.json" LA_OUT="$RUNNER_TEMP/vault/life-care/demo/alex-snapshot-$d.json" node scripts/make-lookaround.mjs
+          echo "FLAGS=life-care/demo/alex-snapshot-$d.flags.json" >> "$GITHUB_ENV"
+          r="$RUNNER_TEMP/vault/life-care/demo/replacements.json"; [ -f "$r" ] && echo "Private replacement list found." || echo "No private replacement list yet (life-care/demo/replacements.json): check the flags file."
+          LA_REAL=1 LA_SRC="$RUNNER_TEMP/src/backup.json" LA_OUT="$RUNNER_TEMP/vault/life-care/demo/alex-snapshot-$d.json" \
+            LA_FLAGS="$RUNNER_TEMP/vault/life-care/demo/alex-snapshot-$d.flags.json" LA_REPLACE="$r" node scripts/make-lookaround.mjs
 
       - name: Push the snapshot to the vault only
         run: |
           cd "$RUNNER_TEMP/vault" && git config user.name "lifecare-backup" && git config user.email "actions@users.noreply.github.com"
-          git add "$OUT" && git commit -q -m "life-care demo snapshot $(date -u +%F)" && GIT_SSH_COMMAND="ssh -i ~/.ssh/vault -o IdentitiesOnly=yes" git push -q
+          git add "$OUT" "$FLAGS" && git commit -q -m "life-care demo snapshot $(date -u +%F)" && GIT_SSH_COMMAND="ssh -i ~/.ssh/vault -o IdentitiesOnly=yes" git push -q
           echo "Demo snapshot pushed to the vault: $OUT (for the Architect to review)."
 
       - name: Clean up
