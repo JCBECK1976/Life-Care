@@ -4121,3 +4121,10 @@ Reason: Connections, native sign-in and Health Connect can ONLY be proven on JC'
 - Branches to delete (JC or the Architect): `wip/K1`–`wip/K7`, `wip/L1`, `wip/L2`.
 - **Resume point:** build = beta = v2.103.0 (`dc1335a` / `b4b983c`). Main = v2.60.1 until PR #39 is merged. Next: merge #39, check the deploy and smoke run, then JC runs Play internal testing.
 - **Beta deploy check:** Pages deploy 47190951437 succeeded. Smoke run 47191337773 is green: prod v2.60.1, beta **v2.103.0**, build v2.103.0. The earlier smoke run 47190862492 failed only because it checked beta before beta had redeployed.
+
+### (Architect) 3 Dec 2026 21:30 — RESUME POINT (JC at 84% tokens)
+- v2.103.0 is LIVE on prod + beta (PR #39 merged by the Architect on JC's "release"; Beta backup 2026-12-03 in the vault).
+- The Android upload (run #2) built the AAB but failed at "Upload to Play" with exit 2: `PLAY_SERVICE_ACCOUNT_JSON` is incomplete (the secret exists).
+- NEXT (JC, laptop, ~5 min): GCP → play-upload → Keys: delete the old key, create a new JSON key, paste the whole file into the GitHub secret (Update), delete the local file. Re-run android-internal (main, upload ticked).
+- THEN on the phone: update from Play → sign in (household account) → Settings → 🔗 Connections → tick → Apply. Report the results.
+- Fallback if the upload still fails: download artifact lifecare-aab-2 and upload it by hand in Play Console → Internal testing.
