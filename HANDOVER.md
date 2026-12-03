@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.96.0** (`f07e2e0`, 3 Dec: K2; before that v2.95.0 `3187c90`, K4).
+- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.97.0** (`7eff61b`, 3 Dec: K1; before that v2.96.0 `f07e2e0`, K2).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -3905,3 +3905,28 @@ Screenshots (synthetic data): `docs/screens/k-batch-3dec/k2-set-defaults-card.pn
 3. In a day row, pick an item, type a difference and press Re-check. Confirm: there's no "Also update" question, and the list item is unchanged.
 
 **Resume point:** branch `build` at `f07e2e0` (v2.96.0). Done: K4, K2. Next: K1 (edit row uses the same card above the list) → K3; stop for JC.
+
+### (Coder) 3 Dec 2026 — K1 on build (v2.97.0 `7eff61b`)
+| Item | Version · commit | Root cause → fix | Test |
+|---|---|---|---|
+| **K1** | v2.97.0 · `7eff61b` | JC's separate "EDITING" page with no list (Change dinner → jacket potato from Snap) happened because **Edit Item** replaced the picker's body with the older meal form (OpenForm) and hid the search box, so there was no list to swap from. **Now** Edit Item shows the **same card** (FoodConfirmCard) where the pick card goes, **above the list**, filled in with the row's **own values**: its portion, and a photo-checked or re-checked meal's own per-portion values (`lib/editChild.js`). The card has **Save** (this meal only, back to the list), **↻ Re-check** with the differences box, **Cancel**, and **🗑 Remove from this meal** (asks first; the picker stays open). The search box and the list stay, so tapping another item swaps the card, then the row. The list item is never changed. | `v2970` (5 tests, all failed on v2.96.0). open.spec, v2132, v2371, v2500, v2570 and v2850 moved from the old form to the card. No visual baseline changed. |
+
+Screenshots (synthetic data): `docs/screens/k-batch-3dec/k1-edit-card-360.png`, `k1-swap-360.png`.
+
+**Decisions**
+- **(Coder) The meal-change conversation is replaced in My Eating.** "Changes to this meal", where the Companion could ask a follow-up question, is now the card's differences box plus ↻ Re-check: one call with the F5 rules, and you review the values before Save. Reason: K1 and K2 say one card. The conversation stays for "My own" in Update Lists.
+- **(Coder) Remove is a full-width button under the card's three buttons.** It isn't a fourth button in the row, so the row still fits at 360 px.
+- **(Coder) Set Defaults → Edit Item is unchanged:** it still opens the list item in Update Lists, because K1 is about meal rows. A default's portion and values are set on its pick card (K2).
+- **(Coder) The "Differs today" rating note** from the old form isn't on the card. The card shows this meal's own rating.
+
+**Notes**
+- The first K1 gate run was void: the background emulator hit its 2-hour limit mid-run. Nothing was committed. I restarted and reseeded the emulator, and the unchanged re-run was green.
+- **`wip/K1`, `wip/K2` and `wip/K4` couldn't be deleted** (the proxy refused). **JC or the Architect: please delete them.**
+
+**JC to test on /build/** (close the tab, reopen, footer **v2.97.0**):
+1. Open a filled dinner row and tap **✎ Edit Item**. The card appears above the list, with the search box still there.
+2. Tap **1½** and **Save**. The kcal on the day changes, and your list item doesn't.
+3. Tap Edit Item again, then tap another food in the list. It swaps; tap **Confirm**.
+4. Tap Edit Item, then **🗑 Remove from this meal**.
+
+**Resume point:** branch `build` at `7eff61b` (v2.97.0). Done: K4, K2, K1. Next: K3 (leaving My Eating resets its panels); stop for JC.
