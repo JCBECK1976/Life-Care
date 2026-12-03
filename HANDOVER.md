@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.97.0** (`7eff61b`, 3 Dec: K1; before that v2.96.0 `f07e2e0`, K2).
+- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.98.0** (`91fa3e3`, 3 Dec: K3; K-batch v2.95.0–v2.98.0).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -3930,3 +3930,28 @@ Screenshots (synthetic data): `docs/screens/k-batch-3dec/k1-edit-card-360.png`, 
 4. Tap Edit Item, then **🗑 Remove from this meal**.
 
 **Resume point:** branch `build` at `7eff61b` (v2.97.0). Done: K4, K2, K1. Next: K3 (leaving My Eating resets its panels); stop for JC.
+
+### (Coder) 3 Dec 2026 — K3 on build (v2.98.0 `91fa3e3`); K batch done
+| Item | Version · commit | Root cause → fix | Test |
+|---|---|---|---|
+| **K3** | v2.98.0 · `91fa3e3` | My Eating's panels stayed open after you left the tab. Their open/closed state is kept in `App.jsx`, outside the My Eating section, so it lasted after you left, and nothing reset it when you chose another tab. The panels: **Update Eating Lists**, the Day / Week **👁 Full Breakdown** (Nutrition Overview), **Copy Day / Copy Week** and a Snap result. **Now** leaving My Eating by any route (a tab, Settings, a Home shortcut) closes them all; it's one `useEffect` on `section`. The picker belongs to the section, so it closes with it. Coming back shows My Eating collapsed, on the same day. | `v2980` (3 tests, all failed on v2.97.0) |
+
+Screenshots (synthetic data): `docs/screens/k-batch-3dec/k3-before-leaving-360.png`, `k3-back-collapsed-360.png`.
+
+**Decisions**
+- **(Coder) The chosen day (or Week view) is kept on return.** Only the panels collapse. Reason: K3 asks for the panels to reset, not the day.
+- **(Coder) An item being edited inside Update Lists isn't discarded.** The panel just closes. Reason: a half-typed edit shouldn't be lost by a tab tap.
+
+**Notes**
+- The gate passed first time.
+- **`wip/K1`, `wip/K2`, `wip/K3` and `wip/K4` are still on GitHub.** The Coder session can't delete branches (the proxy refuses it). **JC or the Architect: please delete all four.**
+
+**JC to test on /build/** (close the tab, reopen, footer **v2.98.0**):
+1. In My Eating, open Update Eating Lists and 👁 Full Breakdown.
+2. Tap Home, then My Eating again. Both should be closed.
+
+**K batch summary (all on build, none on beta yet):** K4 v2.95.0 `3187c90` · K2 v2.96.0 `f07e2e0` · K1 v2.97.0 `7eff61b` · K3 v2.98.0 `91fa3e3`.
+
+**Still open:** the real-AI acceptance check (Re-check wording with the live model) and the Android device test of Connections.
+
+**Resume point:** branch `build` at `91fa3e3` (v2.98.0). Done: K4, K2, K1, K3. Next: wait for JC's /build/ test and the Architect's verification; the Architect then opens PR build → beta.
