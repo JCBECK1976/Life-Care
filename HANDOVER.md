@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.100.0** (`a3816ff`, 3 Dec: K6; before that v2.99.0 `b963b10`, K5).
+- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.101.0** (`f70fa45`, 3 Dec: K7; K5–K7 = v2.99.0–v2.101.0).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4018,3 +4018,30 @@ Screenshot (synthetic data): `docs/screens/k-batch-3dec/k6-tick-360.png`.
 2. Type an Additives count on a food whose count is "?". The list item now shows it as yours.
 
 **Resume point:** branch `build` at `a3816ff` (v2.100.0). Done: K5, K6. Next: K7 (combination quantities); stop for JC.
+
+### (Coder) 3 Dec 2026 — K7 on build (v2.101.0 `f70fa45`); K5–K7 done
+| Item | Version · commit | Root cause → fix | Test |
+|---|---|---|---|
+| **K7** | v2.101.0 · `f70fa45` | You couldn't simply save "2 eggs + 2 toast" as one portion of the summed values. Two reasons: each food in **Build a meal** had an unlabelled "Amount" box rather than a clear quantity, and **"How many portions does this make?" was required with no default**. **Now** each food has its own **× quantity** box (default 1; grams still possible where the weight is known). "How many portions does this make?" **starts at 1**. It can still be changed (e.g. 4 for a bake) and is still required if cleared. The totals = Σ food × quantity, and the saved item is **1 portion**. Opening the item shows "Egg × 2, Toast × 2", and **Edit meal** shows the same boxes. Existing list items are untouched (no migration). | `v21010` (3 tests, all failed on v2.100.0): build → 320 kcal saved as 1 portion; view and edit show the quantities; picked with Portions 2 → 640. v2201 (serves now starts at 1; still required if cleared) and v2192 (the box's new label) updated. No visual baseline changed. |
+
+Screenshots (synthetic data): `docs/screens/k-batch-3dec/k7-build-360.png`, `k7-view.png`.
+
+**Decisions**
+- **(JC, 3 Dec) The portion model, in JC's words:** everything in a selection list is 1 portion, however it was made up. When you set up a list item you can combine several real portions into one, e.g. 2 slices of a 6-slice cake, or 3 biscuits. When the Companion analyses food made for several people (e.g. a Tesco Victoria sponge for 6), it divides by the number of people to give the default 1 portion. That applies both in Update Lists and when adding via Snap. At pick time you can still choose 2 portions. "How many portions does this make?" starts at 1 and stays changeable. Rejected: removing it (a bake would have to be built from one portion's amounts); adding quantity boxes to "My own" items now.
+- **(Coder) Dividing a multi-portion food was already in place**, so nothing changed there. Snap and photo results: a shareable item's whole values ÷ its portions (`finishSnap`, F5 v2.80.6). "My own": the Companion returns values per portion (whole ÷ servings).
+- **(Coder) New combinations list their ingredients as "Egg × 2"** (before: "Egg 2 portions"). Grams items are unchanged ("Penne 250 g").
+- **(Coder) The ingredient card row was re-spaced for 360 px:** the quantity column is wider, the units column narrower and the gaps 8 px. The ✕ still sits ≥ 12 px clear of the kcal, as the v2192 layout test requires.
+
+**Notes**
+- The test for "existing items untouched" checks values and contents. The app's older load-time tidy-up still adds a "1 portion (as entered)" label to items that don't have one; that isn't part of K7.
+- To avoid a void run, I restarted the emulator before the gate. The gate passed first time.
+- **Branches to delete (JC or the Architect): `wip/K1` to `wip/K7`.** The Coder can't delete them.
+
+**JC to test on /build/** (close the tab, reopen, footer **v2.101.0**):
+1. Update Eating Lists → **Build a meal**. Add Eggs and Toast, set each **×** box to 2, and check "How many portions…" says 1. Then Next → Save.
+2. Open the new item. It shows "Eggs × 2, Toast × 2".
+3. Pick it in My Eating with Portions 2. The calories double.
+
+**Still open:** the real-AI check of K5, i.e. how often the live model asks its one question, and the Android device test of Connections.
+
+**Resume point:** branch `build` at `f70fa45` (v2.101.0). Done: K5, K6, K7. Next: JC tests /build/; the Architect verifies and opens PR build → beta.
