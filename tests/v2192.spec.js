@@ -194,7 +194,7 @@ test("layout at 360 px: the three tabs on one line, equal width; meal ingredient
   await expect(rows).toHaveCount(2);
   for (let i = 0; i < 2; i++) {
     const r = rows.nth(i);
-    const name = await r.getByTestId("meal-comp-name").boundingBox(), amt = await r.getByLabel(/^Amount of/).boundingBox();
+    const name = await r.getByTestId("meal-comp-name").boundingBox(), amt = await r.getByLabel(/^(Amount|Quantity) of/).boundingBox();
     const kcal = await r.getByTestId("meal-comp-kcal").boundingBox(), x = await r.getByRole("button", { name: /^Remove/ }).boundingBox();
     expect(name.y + name.height).toBeLessThanOrEqual(amt.y);                                              // name on its own line
     expect(await r.getByTestId("meal-comp-kcal").evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);   // kcal text not clipped

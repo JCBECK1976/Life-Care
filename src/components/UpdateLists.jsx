@@ -283,7 +283,9 @@ export function MealBuilder(props) {
   var init = props.initial;
   var [comps, setComps] = React.useState(function() { return init && init.meal ? relinkComponents(init.meal.components, props.lookup, props.isJC) : []; });
   var [name, setName] = React.useState(init ? init.name : "");
-  var [serves, setServes] = React.useState(init && init.meal ? String(init.meal.serves) : "");   // v2.20.1: required, no silent default
+  /* v2.101.0 (K7, JC 3 Dec): every list item is 1 portion; a combination = Σ food × quantity. "How many portions does this
+     make?" starts at 1 (JC: still changeable — a bake that serves 4, or 2 slices of a 6-slice cake as one portion). */
+  var [serves, setServes] = React.useState(init && init.meal ? String(init.meal.serves) : "1");
   var [ready, setReady] = React.useState(false);
   var [msg, setMsg] = React.useState("");
   /* v2.20.1 (JC): adding must be obvious and never duplicate a row — clear the search, "Added: …" (live), highlight and
@@ -342,8 +344,9 @@ export function MealBuilder(props) {
       {comps.map(function(c, i) { var n = componentNutrition(c); var hi = added && added.i === i; return (<div key={i} data-testid="meal-comp" data-idx={i} data-new={hi ? "true" : "false"} style={{ border: hi ? "2px solid #16a34a" : "1px solid #bfdbfe", borderRadius: 8, padding: hi ? 7 : 8, marginTop: 8, background: hi ? "#f0fdf4" : "#f8fafc", transition: "background 0.3s" }}>
         <div data-testid="meal-comp-name" style={{ fontSize: 12, fontWeight: 600, color: "#0f172a", overflowWrap: "anywhere" }}>{c.name}</div>
         {c.check && <div style={Object.assign({}, small, { marginTop: 2 })}><span style={tag}>{c.check}</span>{c.hint || "check the amount — values are per 100 g"}</div>}
-        <div style={{ display: "grid", gridTemplateColumns: "minmax(40px, 52px) minmax(80px, 110px) auto minmax(30px, 1fr)", alignItems: "center", columnGap: 12, marginTop: 6 }}>
-          <input aria-label={"Amount of " + c.name} type="number" inputMode="decimal" value={c.amount} onChange={function(e) { upd(i, { amount: e.target.value }); }} style={Object.assign({}, inp, { width: "100%", minWidth: 0, padding: "6px 6px", fontSize: 12 })} />
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(56px, 70px) minmax(76px, 100px) auto minmax(34px, 1fr)", alignItems: "center", columnGap: 8, marginTop: 6 }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 2, minWidth: 0 }}>{c.unit !== "g" && <span data-testid="meal-comp-times" aria-hidden="true" style={{ fontSize: 13, fontWeight: 700, color: "#1e3a5f" }}>×</span>}{/* v2.101.0 (K7): each food's quantity */}
+          <input aria-label={(c.unit === "g" ? "Amount of " : "Quantity of ") + c.name} type="number" inputMode="decimal" min="0" step="any" value={c.amount} onChange={function(e) { upd(i, { amount: e.target.value }); }} style={Object.assign({}, inp, { width: "100%", minWidth: 0, padding: "6px 6px", fontSize: 12 })} /></span>
           <SheetSelect label={"Unit for " + c.name} title={"Unit for " + c.name} testId="unit-choice" value={c.unit} options={[{ value: "portion", label: "portions" }].concat(canUseGrams(c) ? [{ value: "g", label: "grams" }] : [])} onChange={function(v) { upd(i, { unit: v }); }} style={{ width: "100%", padding: "6px 6px", fontSize: 12 }} />
           <span data-testid="meal-comp-kcal" style={{ fontSize: 12, color: "#334155", whiteSpace: "nowrap" }}>{n ? n0(n.kcal) + " kcal" : "—"}</span>
           <button type="button" aria-label={"Remove " + c.name} style={Object.assign({}, btn, { padding: "4px 8px", justifySelf: "end" })} onClick={function() { setComps(comps.filter(function(x, j) { return j !== i; })); }}>✕</button>
