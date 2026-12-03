@@ -13,7 +13,11 @@ import { CHECKING } from "../lib/checking.js";
 // with the detail field, and Confirm / Re-check / Cancel. Test ids default to the My Eating ones (snap-*); `ids` keeps a
 // caller's older ids (e.g. the Home overlay's wit-eat-*) so nothing that already works changes name.
 var DEF_IDS = { card: "food-card", result: "food-card-result", values: "snap-values", confirm: "card-confirm", recheck: "snap-recheck" };
-var RETIP = "💡 Re-check – for improved accuracy, you may provide any known weight, calories or portion sizes to help your companion analysis";
+// v2.96.0 (K2, Architect 3 Dec 10:45): one complete card everywhere — Portions chips + typed, the Additives box, the
+// "differences" box (what Re-check uses), Re-check, and the note under the buttons. Set Defaults too (JC 3 Dec).
+export var DIFF_LABEL = "Enter any differences in weight or information";
+export var CARD_NOTE = "Updated information only applies to this selection. Update your lists for permanent changes.";
+var CHIPS = [["0.5", "½"], ["1", "1"], ["1.5", "1½"], ["2", "2"], ["3", "3"]];
 var b = { minHeight: 44, padding: "8px 12px", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: "pointer" };
 var primary = Object.assign({}, b, { flex: 1, background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none" });
 var muted = Object.assign({}, b, { flex: 1, background: "#f1f5f9", color: "#334155", border: "1px solid #cbd5e1" });
@@ -42,6 +46,7 @@ export default function FoodConfirmCard(props) {
       </div>}{/* v2.90.0 (H2): the Additives box */}
       {!none && props.showPortions !== false && (<div data-testid="snap-portions" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, fontSize: 12, marginBottom: 6 }}>
         <label htmlFor={ids.qty || "snap-qty"} style={{ fontWeight: 700, color: "#334155" }}>Portions</label>
+        <span role="group" aria-label="Portions" style={{ display: "inline-flex", gap: 4 }}>{CHIPS.map(function(c) { var on = String(parseFloat(qty)) === c[0]; return <button key={c[0]} type="button" aria-pressed={on} onClick={function() { props.setQty(c[0]); }} style={{ minWidth: 32, minHeight: 32, padding: "4px 6px", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: "pointer", border: "1px solid " + (on ? "#1e3a5f" : "#cbd5e1"), background: on ? "#e0e7ff" : "#fff", color: "#1e3a5f" }}>{c[1]}</button>; })}</span>
         <input id={ids.qty || "snap-qty"} data-testid="snap-qty" type="number" inputMode="decimal" min="0.25" step="0.25" value={qty} onChange={function(e) { props.setQty(e.target.value); }} style={{ width: 70, padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 16 }} />
         {info.countSeen > 1 && <span data-testid="snap-count-seen" style={{ color: "#475569" }}>{info.countSeen} seen in photo</span>}
         <span data-testid="snap-qty-total" style={{ marginLeft: "auto", fontWeight: 700 }}>= {total} kcal</span>
@@ -52,13 +57,14 @@ export default function FoodConfirmCard(props) {
       {!none && props.compareText && <div data-testid="deep-compare" style={{ fontSize: 11, color: "#475569", marginBottom: 4 }}>{props.compareText}</div>}
       {!none && (gramsLine(info) || info.assumed || info.servingDesc) && <div data-testid="portion-assumed" style={{ fontSize: 11, fontWeight: 600, color: "#0f172a", marginBottom: 6 }}>Assumed: {gramsLine(info) || info.assumed || info.servingDesc} — {info.kcal} kcal</div>}
       {!none && <div style={{ marginBottom: 8 }}><NutriKey shown={planned ? ["kcal"] : ["kcal", "prot", "s/fat", "Add."]} marginTop={0} /></div>}
-      {props.showRecheck !== false && <div data-testid="snap-recheck-hint" style={{ marginBottom: 8, padding: 6, border: "2px solid #f59e0b", background: "#fffbeb", borderRadius: 8 }}><div style={{ fontSize: 10, color: "#78350f", fontWeight: 600, marginBottom: 4 }}>{RETIP}</div><input aria-label="Photo description" value={props.desc || ""} onChange={function(e) { props.setDesc(e.target.value); }} placeholder="Optional: add detail, e.g. '28g bar', 'small bowl', 'half eaten', 'brand'" style={{ width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #f59e0b", borderRadius: 8, fontSize: 12 }} /></div>}
+      {props.showRecheck !== false && <div data-testid="snap-recheck-hint" style={{ marginBottom: 8, padding: 6, border: "2px solid #f59e0b", background: "#fffbeb", borderRadius: 8 }}><label htmlFor={(ids.qty || "snap-qty") + "-diff"} style={{ display: "block", fontSize: 11, color: "#78350f", fontWeight: 700, marginBottom: 4 }}>{DIFF_LABEL}</label><input id={(ids.qty || "snap-qty") + "-diff"} value={props.desc || ""} onChange={function(e) { props.setDesc(e.target.value); }} placeholder="e.g. '28g bar', 'small bowl', 'half eaten', 'made with whole milk', 'brand'" style={{ width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #f59e0b", borderRadius: 8, fontSize: 16 }} /></div>}
       {props.children}
       <div data-testid="snap-actions" style={{ display: "flex", gap: 6, alignItems: "stretch" }}>
         <button type="button" data-testid={ids.confirm} disabled={props.busy || none || props.confirmDisabled} onClick={props.onConfirm} style={Object.assign({}, primary, none ? { opacity: 0.45, cursor: "not-allowed" } : {})}>{props.confirmLabel || "Confirm"}</button>
         {props.showRecheck !== false && <button type="button" data-testid={ids.recheck} disabled={props.busy} onClick={props.onRecheck} style={muted}>{props.busy ? CHECKING : "↻ Re-check"}</button>}
         <button type="button" onClick={props.onCancel} style={muted}>{props.cancelLabel || "Cancel"}</button>
       </div>
+      {!none && <div data-testid="card-note" style={{ marginTop: 6, fontSize: 11, color: "#475569" }}>{CARD_NOTE}</div>}
     </div>
   </div>);
 }

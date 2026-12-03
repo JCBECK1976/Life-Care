@@ -1,6 +1,7 @@
 import PicButtons from "../components/PicButtons.jsx";
 import { CHECKING } from "../lib/checking.js";   // v2.80.4 (F3)
 import FoodConfirmCard from "../components/FoodConfirmCard.jsx";   // v2.89.0 (H1)
+import { applyPf, pfEntry, pfStart, withPf } from "../lib/defaultPortions.js";   // v2.96.0 (K2)
 import { recheckItem } from "../lib/snapCheck.js";
 import { healthBrief } from "../lib/personHealth.js";   // v2.88.0 (F11)
 import RefreshAdditives, { autoRefreshAdditives } from "../components/RefreshAdditives.jsx";
@@ -45,7 +46,7 @@ import { applyDefaultsTo, generatorSummary, mergeGenerated, selectionName } from
 import { fuzzyFind } from "../lib/foodSearch.js";
 import { listDiff, diffLines, withSnapValues, NO_FOOD_MSG, NO_FOOD_RULE, compareLine, gramsLine, noFood, requestBody, scaleSnap, finishSnap, settleRecheck, basisLine, recheckLine } from "../lib/snap.js";
 import { PHASE_LABEL } from "../lib/eatPhase.js";
-import { dateOf, foodKey, loadWeekDoc, makeChild, occurrences, ragNote, reconcile, saveWeekDoc, viewFromDoc } from "../lib/children.js";
+import { dateOf, foodKey, loadWeekDoc, makeChild, occurrences, ragNote, recalcChild, reconcile, saveWeekDoc, viewFromDoc } from "../lib/children.js";
 
 // Moved verbatim from Dashboard in App.jsx. It receives the Dashboard values it uses
 // (state, setters, handlers) as one `ctx` prop; state management is unchanged.
@@ -73,7 +74,7 @@ export default function EatingSection({ ctx }) {
     setHelpEatCat, setHelpEatLoading, setHelpEatResult, setHelpEatText, setManageListsOpen, setMealDefaults, setMealTracking, setMeals,
     setNewItemLoading, setNewItemName, setOffResults, setOffSearchTerm, setPortionLoading, setPortionOverrides, setPortionPlanned, setPortionResult,
     setPortionSlot, setQuickPrepMins, setRagRecalcMsg, setReviewCategories, setReviewSideType, setSaving, setWeekOff, updateEatDayFb,
-    updateEatWeekFb, weekLabel, weekOff, weekStart, saveData, mealLoading, setFactorNow
+    updateEatWeekFb, weekLabel, weekOff, weekStart, saveData, mealLoading, setFactorNow, patchChildrenNow
   } = ctx;
   /* v2.6.2 D10/F7: Undo for a replaced item, and the optional photo description */
   const [portionUndo, setPortionUndo] = React.useState(null);
@@ -784,16 +785,24 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
           };
 
           /* v2.6.5: write another person's or another week's selections as CHILDREN (never the old plan keys) */
-          var editWeekChildren = async function(person, ws, editView, source, otherChildren) {
+          var editWeekChildren = async function(person, ws, editView, source, otherChildren, after) {   // v2.96.0 (K2): after(doc) before the save
             var doc = await loadWeekDoc(person, ws, { write: true, lookup: _listLookup });
             var view = viewFromDoc(doc); editView(view);
             var nd = reconcile(doc, view, _listLookup, { weekStart: ws, isJC: person === "jc", source: source, otherChildren: otherChildren, limitsFor: function() { return personalLimits(data && data[person]); } });
+            if (after) after(nd);
             await saveWeekDoc(person, ws, nd);
           };
           var applyDefaults = async function() {
             var planned = applyDefaultsTo(meals, mealDefaults[activeTab]); /* D9: keep selections, then defaults */
             var n = planned.meals;
-            setMeals(n); saveMeals(n, "default");
+            setMeals(n); await saveMeals(n, "default");
+            /* v2.96.0 (K2, JC 3 Dec): the slots the defaults just filled start with each default's remembered portion / re-checked values */
+            var myDefs = mealDefaults[activeTab] || {}, myPf = myDefs.__pf || {}, fills = [];
+            DAYS.forEach(function(d) { Object.keys(n[d] || {}).forEach(function(sl) {
+              var fromDef = planned.src[d + ":" + sl] === "default" || (/^o\d$/.test(sl) && !(meals[d] && meals[d][sl]) && myDefs[sl] === n[d][sl]);
+              var e = fromDef && myPf[n[d][sl]]; if (e) fills.push({ weekday: d, slot: sl, patch: function(c) { return applyPf(c, e); } });
+            }); });
+            if (fills.length && patchChildrenNow) await patchChildrenNow(fills);
             var otherPeople = Object.keys(data).filter(function(k) { return k !== "config" && k !== activeTab; });
             for (var opi = 0; opi < otherPeople.length; opi++) {
               var op = otherPeople[opi];
@@ -807,7 +816,10 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                   if (opDefs.d && !opM[d].d) opM[d].d = opDefs.d;
                   for (var i = 1; i <= 7; i++) { if (opDefs["o" + i] && !opM[d]["o" + i]) opM[d]["o" + i] = opDefs["o" + i]; }
                 });
-              }, "default");
+              }, "default", undefined, function(nd) {   // v2.96.0 (K2): their defaults' remembered portions too
+                var opPf = opDefs.__pf || {}; if (!Object.keys(opPf).length) return;
+                Object.keys(nd.children || {}).forEach(function(id) { var c = nd.children[id]; var e = c.source === "default" && c.parentId && opPf[c.parentId]; if (e) nd.children[id] = recalcChild(applyPf(c, e), personalLimits(data && data[op])); });
+              });
             }
             setFormMsg("Defaults applied (all people)"); setTimeout(function() { setFormMsg(""); }, 2000);
             return planned;
@@ -923,8 +935,8 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             setMealDefaults(nd); sSet("meal_defaults", JSON.stringify(nd));
           };
           /* Confirm a pick: it fills (or replaces) the row; on the category's last row ONE blank row follows. */
-          var confirmPick = async function(row, item, qty) {
-            var keys = rowKeys(rowPrefix(row.slot), row.mode), i = keys.indexOf(row.slot), patch = {};
+          var confirmPick = async function(row, item, qty, extra) {   // v2.96.0 (K2): extra = more defaults keys in the same save (__pf)
+            var keys = rowKeys(rowPrefix(row.slot), row.mode), i = keys.indexOf(row.slot), patch = Object.assign({}, row.mode === "defaults" ? extra || {} : {});
             patch[row.slot] = item.id;
             var later = keys.slice(i + 1).some(function(k) { return !!rowVal(row, k); });
             if (!later && i >= 0 && i + 1 < keys.length) patch[keys[i + 1]] = blankVal(row);
@@ -981,33 +993,32 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             var flash = !!value && !!pickFlash && (pickFlash === value || !!(allItemsLookup[value] && allItemsLookup[value].parentId === pickFlash));
             var close = function() { setOpen(false); if (slotOpen && slotOpen.inPicker) setSlotOpen(null); };
             var choose = function(item) {
-              if (row) { upd({ pending: item, qty: "1", pickRes: null, pickDesc: "", snap: false }); setTimeout(function() { if (bodyRef.current) bodyRef.current.scrollTop = 0; }, 0); return; }   // v2.50.0: confirm first; v2.93.0 (I1): another item swaps the card (typed values dropped) and shows it
+              if (row) { var _st = row.mode === "defaults" ? pfStart((defs.__pf || {})[item.id], itemInfo(item)) : { qty: "1", res: null };   // v2.96.0 (K2): a default remembers its portion
+                upd({ pending: item, qty: _st.qty, pickRes: _st.res, pickDesc: "", snap: false }); setTimeout(function() { if (bodyRef.current) bodyRef.current.scrollTop = 0; }, 0); return; }   // v2.50.0: confirm first; v2.93.0 (I1): another item swaps the card (typed values dropped) and shows it
               var prev = value; onChange({ target: { value: item.id } }); close(); setPickFlash(item.id); setPickToast({ text: "Added: " + item.name, undo: function() { onChange({ target: { value: prev || "" } }); } }); try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) { /* no haptics */ }
             };
             var confirm = async function() {
               var item = pending, res = ps && ps.pickRes;
-              if (res && res.additivesSource === "user" && !(res._deep && !res._unchanged)) {   // v2.90.0 (H2): own count only → onto the list item
-                var _ac = CATS.find(function(c0) { return c0.customs.some(function(x) { return x.id === item.id; }); });
-                if (_ac) { var _ui = Object.assign({}, item, addFields(res)); delete _ui.additives_tags; _ui.additives = null; var _ul2 = _ac.customs.map(function(x) { return x.id === item.id ? _ui : x; }); _ac.setCustoms(_ul2); await sSet(_ac.storageKey, JSON.stringify(_ul2)); item = _ui; }
-                res = null;
+              /* v2.96.0 (K2, JC 3 Dec): Set Defaults has the full card; the default remembers its portion and any re-checked values */
+              if (row.mode === "defaults") {
+                close();
+                var ud = await confirmPick(row, item, 1, { __pf: withPf(defs.__pf, item.id, pfEntry(qty, res)) });
+                setPickFlash(item.id); setPickToast({ text: "Added: " + item.name, undo: function() { putDefs(ud); } }); return;
               }
-              /* v2.89.0 (H1): a Re-check that changed the values → "Also update in your list?" (B6); No → this meal only */
-              if (res && res._deep && !res._unchanged && row.mode !== "defaults" && !noFood(res)) {
-                var _d = listDiff(item, res, isJC), _cat = CATS.find(function(c0) { return c0.customs.some(function(x) { return x.id === item.id; }); });
-                if (_d.length && _cat && window.confirm("Also update \u201c" + item.name + "\u201d in your list for next time?\n\n" + diffLines(_d))) {
-                  var _upd = withRuleRating(Object.assign(withSnapValues(item, res), addFields(res))); var _ul = _cat.customs.map(function(x) { return x.id === item.id ? _upd : x; });
-                  _cat.setCustoms(_ul); await sSet(_cat.storageKey, JSON.stringify(_ul)); item = _upd;
-                } else {
-                  var pr = scaleSnap(res, qty); close();
-                  var vals = { kcal: pr.kcal || 0, protein: pr.protein || 0, fat: pr.fat || 0, satFat: pr.satFat || 0, addedSugar: pr.addedSugar || 0, carbs: pr.carbs || 0, fibre: pr.fibre || 0, salt: pr.salt || 0 };
-                  var child = makeChild(Object.assign({ name: res.name || item.name, jcKcal: vals.kcal, beckKcal: vals.kcal }, vals, addFields(res)), { date: "", weekday: row.day, slot: row.slot, source: "adhoc", isJC: isJC, parentId: null, portion: { source: "recheck", values: vals, assumed: gramsLine(pr) || pr.assumed || "", check: "re-check" }, notes: (ps && ps.pickDesc) || "", limits: personalLimits(data && data[activeTab]) });
-                  await setChildAt(row.day, row.slot, child);
-                  setPickToast({ text: "Added for this meal only: " + child.snapshot.name }); return;
-                }
+              /* v2.96.0 (K2): a Re-check on a list pick changes ONLY this meal — no "Also update in your list?" (that stays for Snap
+                 matches); the list item is never changed here. Updated information only applies to this selection. */
+              if (res && res._deep && !res._unchanged && !noFood(res)) {
+                var pr = scaleSnap(res, qty); close();
+                var vals = { kcal: pr.kcal || 0, protein: pr.protein || 0, fat: pr.fat || 0, satFat: pr.satFat || 0, addedSugar: pr.addedSugar || 0, carbs: pr.carbs || 0, fibre: pr.fibre || 0, salt: pr.salt || 0 };
+                var child = makeChild(Object.assign({ name: res.name || item.name, jcKcal: vals.kcal, beckKcal: vals.kcal }, vals, addFields(res)), { date: "", weekday: row.day, slot: row.slot, source: "adhoc", isJC: isJC, parentId: null, portion: { source: "recheck", values: vals, assumed: gramsLine(pr) || pr.assumed || "", check: "re-check" }, notes: (ps && ps.pickDesc) || "", limits: personalLimits(data && data[activeTab]) });
+                await setChildAt(row.day, row.slot, child);
+                setPickToast({ text: "Added for this meal only: " + child.snapshot.name }); return;
               }
               close();
-              var u = await confirmPick(row, item, row.mode === "defaults" ? 1 : qty);
-              setPickFlash(item.id); setPickToast({ text: "Added: " + item.name, undo: function() { if (row.mode === "defaults") putDefs(u); else putMeals(row.day, u); } }); try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) { /* no haptics */ }
+              var u = await confirmPick(row, item, qty);
+              /* v2.96.0 (K2): an Additives count typed on the card is this meal's own (before: written onto the list item) */
+              if (res && res.additivesSource === "user" && patchChildrenNow) await patchChildrenNow([{ weekday: row.day, slot: row.slot, patch: function(c) { return Object.assign({}, c, { snapshot: Object.assign({}, c.snapshot || {}, addFields(res)) }); } }]);
+              setPickFlash(item.id); setPickToast({ text: "Added: " + item.name + (res && res.additivesSource === "user" ? " (your additives count, this meal only)" : ""), undo: function() { putMeals(row.day, u); } }); try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) { /* no haptics */ }
             };
             var selected = value ? items.find(function(it) { return it.id === value; }) : null;
             var filled = !!value && value !== "__empty__" && value !== "__placeholder__";
@@ -1067,7 +1078,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
               catch (e) { setFormMsg(window.aiErrorMsg ? window.aiErrorMsg(e) : "Couldn't re-check just now."); setTimeout(function() { setFormMsg(""); }, 8000); upd({ pickBusy: false }); }
             };
             var confirmEl = pending ? (<div data-testid="pick-confirm-form" style={{ padding: "12px 14px" }}>
-              <FoodConfirmCard info={pinfo} onAddCount={function(v) { upd({ pickRes: setUserAdditives(pinfo, v) }); }} title={(pinfo._deep ? "🔎 " : "") + pinfo.name} qty={qty} setQty={setQty} showPortions={row.mode !== "defaults"} showRecheck={row.mode !== "defaults"}
+              <FoodConfirmCard info={pinfo} onAddCount={function(v) { upd({ pickRes: setUserAdditives(pinfo, v) }); }} title={(pinfo._deep ? "🔎 " : "") + pinfo.name} qty={qty} setQty={setQty}
                 drink={/^dr/.test(row.slot)} limits={personalLimits(data && data[activeTab])} desc={(ps && ps.pickDesc) || ""} setDesc={function(v) { upd({ pickDesc: v }); }} busy={!!(ps && ps.pickBusy)}
                 onConfirm={confirm} onRecheck={recheckPick} onCancel={function() { upd({ pending: null, pickRes: null, pickDesc: "" }); }} cancelLabel="Back to the list"
                 ids={{ card: "pick-card", result: "pick-result", values: "pick-values", confirm: "pick-confirm", recheck: "pick-recheck", qty: "pick-qty" }} />

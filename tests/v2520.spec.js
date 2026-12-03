@@ -8,7 +8,7 @@ import { openApp, tab } from "./helpers.js";
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
 const day = async (page) => { await tab(page, "My Eating"); await page.getByRole("button", { name: /^Sun( \d+)?$/ }).first().click(); };
 const ADD = "Additional Information – for improved accuracy, you may provide any known weight, calories or portion sizes to help your companion analysis";
-const RE = "Re-check – for improved accuracy, you may provide any known weight, calories or portion sizes to help your companion analysis";
+const RE = "Enter any differences in weight or information";   // v2.96.0 (K2): the result card's box is labelled this (was the Re-check tip)
 
 async function snapInPicker(page) {
   await page.getByTestId("picker-trigger").first().click();
