@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(LcAppLockPlugin.class);    // v2.33.0: the optional app lock
         registerPlugin(LcAgeSignalPlugin.class);  // v2.35.0: the store's age signal at onboarding
         registerPlugin(LcSharePlugin.class);      // v2.44.0: an image shared into the app
+        registerPlugin(LcAppInfoPlugin.class);    // v2.103.1: package + signing SHA-1 for the sign-in Details
         LcSharePlugin.keep(getIntent());
         super.onCreate(savedInstanceState);
     }
