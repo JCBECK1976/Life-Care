@@ -16,6 +16,7 @@ const put = (k, v) => fetch(KEY(k), { method: "PUT", headers: H, body: JSON.stri
 const PNG = { name: "p.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64") };
 const reply = (obj) => ({ status: 200, contentType: "application/json", body: JSON.stringify({ id: "m", type: "message", role: "assistant", model: "claude-sonnet-4-6", content: [{ type: "text", text: JSON.stringify(obj) }], stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 } }) });
 const NOTE = "Updated information only applies to this selection. Update your lists for permanent changes.";
+const LIST_NOTE = "Updated information only applies to this selection unless you tick 'Also save to my list'.";   // v2.100.0 (K6): on a list pick
 const LABEL = "Enter any differences in weight or information";
 const ITEM = { id: "t_k2", name: "Porridge K2", jcKcal: 300, beckKcal: 300, protein: 10, fat: 6, satFat: 1, addedSugar: 0, carbs: 50, fibre: 5, salt: 0.1, rating: "GOOD", servingDesc: "1 bowl" };
 const RECHECKED = { isFood: true, name: "Porridge K2", kcal: 360, protein: 12, fat: 8, satFat: 1.5, addedSugar: 0, carbs: 55, fibre: 6, salt: 0.1, change: "Made with whole milk", additives: [], additivesSource: "n/a" };
@@ -28,14 +29,14 @@ function week() {
 const childOf = async (day, slot) => { const w = week(); const doc = await get(w.childKey); return doc ? doc.children["c_" + w.dateOf(day) + "_" + slot] || null : null; };
 
 /** Every confirm card has the complete set of parts. */
-async function complete(card, qtySel) {
+async function complete(card, qtySel, note = NOTE) {
   const p = card.getByTestId("snap-portions");
   await expect(p).toBeVisible();
   for (const c of ["½", "1", "1½", "2", "3"]) await expect(p.getByRole("button", { name: c, exact: true })).toBeVisible();
   await expect(card.getByTestId("additives-row")).toBeVisible();
   await expect(card.getByLabel(LABEL)).toBeVisible();
   await expect(card.getByRole("button", { name: "↻ Re-check" })).toBeVisible();
-  await expect(card.getByTestId("card-note")).toHaveText(NOTE);
+  await expect(card.getByTestId("card-note")).toHaveText(note);
   await p.getByRole("button", { name: "1½", exact: true }).click();
   await expect(card.locator(qtySel)).toHaveValue("1.5");
 }
@@ -53,7 +54,7 @@ test("Set Defaults: the card is complete (Portions, Additives, differences box, 
   await page.getByText("Set Defaults", { exact: true }).locator("xpath=..").getByTestId("picker-trigger").first().click();
   await page.getByTestId("picker-sheet").getByRole("option", { name: /^Porridge K2/ }).dispatchEvent("mousedown");
   const card = page.getByTestId("pick-confirm-form");
-  await complete(card, "#pick-qty");
+  await complete(card, "#pick-qty", LIST_NOTE);
   await expect(card.getByTestId("snap-qty-total")).toHaveText("= 450 kcal");
   await card.screenshot({ path: "test-results/v2960-shots/k2-set-defaults-card.png" });
   expect(errors).toEqual([]);
@@ -68,7 +69,7 @@ test("every card is the same: a day-row list pick, My Eating's Snap and the Home
   await page.getByTestId("picker-trigger").filter({ hasText: /Add breakfast/ }).first().click();
   await page.getByTestId("picker-sheet").getByText("Porridge K2 (300 kcal)").first().click();
   const pick = page.getByTestId("pick-confirm-form");
-  await complete(pick, "#pick-qty");
+  await complete(pick, "#pick-qty", LIST_NOTE);
   await pick.screenshot({ path: "test-results/v2960-shots/k2-day-pick-card.png" });
   await page.getByRole("button", { name: "Close the list" }).click();
   await tab(page, "Home");

@@ -1,6 +1,7 @@
 import PicButtons from "../components/PicButtons.jsx";
 import { CHECKING } from "../lib/checking.js";   // v2.80.4 (F3)
-import FoodConfirmCard from "../components/FoodConfirmCard.jsx";   // v2.89.0 (H1)
+import FoodConfirmCard, { SAVE_NOTE } from "../components/FoodConfirmCard.jsx";   // v2.89.0 (H1)
+import { listWithCount, listWithRecheck, recheckChanged } from "../lib/listSave.js";
 import { applyPf, pfEntry, pfStart, withPf } from "../lib/defaultPortions.js";   // v2.96.0 (K2)
 import { recheckItem } from "../lib/snapCheck.js";
 import { editPatch, editStart } from "../lib/editChild.js";
@@ -935,6 +936,13 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             Object.keys(patch).forEach(function(k) { if (patch[k] === "") delete nd[activeTab][k]; else nd[activeTab][k] = patch[k]; });
             setMealDefaults(nd); sSet("meal_defaults", JSON.stringify(nd));
           };
+          /* v2.100.0 (K6): write one list item (by id) through its category; returns the updated item, or null (not a list item). */
+          var saveListItem = async function(id, fn) {
+            var cat = CATS.find(function(c0) { return c0.customs.some(function(x) { return x.id === id; }); }); if (!cat) return null;
+            var up = null, ul = cat.customs.map(function(x) { if (x.id !== id) return x; up = withRuleRating(fn(x)); return up; });
+            cat.setCustoms(ul); await sSet(cat.storageKey, JSON.stringify(ul)); return up;
+          };
+          var isListItem = function(id) { return !!id && CATS.some(function(c0) { return c0.customs.some(function(x) { return x.id === id; }); }); };
           /* Confirm a pick: it fills (or replaces) the row; on the category's last row ONE blank row follows. */
           var confirmPick = async function(row, item, qty, extra) {   // v2.96.0 (K2): extra = more defaults keys in the same save (__pf)
             var keys = rowKeys(rowPrefix(row.slot), row.mode), i = keys.indexOf(row.slot), patch = Object.assign({}, row.mode === "defaults" ? extra || {} : {});
@@ -995,31 +1003,44 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             var close = function() { setOpen(false); if (slotOpen && slotOpen.inPicker) setSlotOpen(null); };
             var choose = function(item) {
               if (row) { var _st = row.mode === "defaults" ? pfStart((defs.__pf || {})[item.id], itemInfo(item)) : { qty: "1", res: null };   // v2.96.0 (K2): a default remembers its portion
-                upd({ pending: item, qty: _st.qty, pickRes: _st.res, pickDesc: "", snap: false, edit: null }); setTimeout(function() { if (bodyRef.current) bodyRef.current.scrollTop = 0; }, 0); return; }   // v2.50.0: confirm first; v2.93.0 (I1): another item swaps the card (typed values dropped) and shows it
+                upd({ pending: item, qty: _st.qty, pickRes: _st.res, pickDesc: "", snap: false, edit: null, saveList: false }); setTimeout(function() { if (bodyRef.current) bodyRef.current.scrollTop = 0; }, 0); return; }   // v2.50.0: confirm first; v2.93.0 (I1): another item swaps the card (typed values dropped) and shows it
               var prev = value; onChange({ target: { value: item.id } }); close(); setPickFlash(item.id); setPickToast({ text: "Added: " + item.name, undo: function() { onChange({ target: { value: prev || "" } }); } }); try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) { /* no haptics */ }
             };
             var confirm = async function() {
               var item = pending, res = ps && ps.pickRes;
+              /* v2.100.0 (K6, Architect 3 Dec 15:05): a list pick can save back to the list item, always PER 1 PORTION (the card's
+                 values; the meal is Portions × them): (a) an Additives count the person typed is saved to the list item; (b) after a
+                 Re-check, the tick "Also save to my list (per 1 portion)" (unticked by default) saves the re-checked nutrition and
+                 additives. Days already planned keep their own values (each meal is its own copy). */
+              var changed = recheckChanged(res), toList = changed && !!(ps && ps.saveList) && isListItem(item.id);
+              var ownCount = !changed && res && res.additivesSource === "user" && isListItem(item.id);
               /* v2.96.0 (K2, JC 3 Dec): Set Defaults has the full card; the default remembers its portion and any re-checked values */
               if (row.mode === "defaults") {
                 close();
-                var ud = await confirmPick(row, item, 1, { __pf: withPf(defs.__pf, item.id, pfEntry(qty, res)) });
-                setPickFlash(item.id); setPickToast({ text: "Added: " + item.name, undo: function() { putDefs(ud); } }); return;
+                if (toList) await saveListItem(item.id, function(x) { return listWithRecheck(x, res); });
+                else if (ownCount) await saveListItem(item.id, function(x) { return listWithCount(x, res); });
+                var ud = await confirmPick(row, item, 1, { __pf: withPf(defs.__pf, item.id, pfEntry(qty, toList ? Object.assign({}, res, { _unchanged: true }) : res)) });
+                setPickFlash(item.id); setPickToast({ text: "Added: " + item.name + (toList ? " (saved to your list)" : ""), undo: function() { putDefs(ud); } }); return;
               }
-              /* v2.96.0 (K2): a Re-check on a list pick changes ONLY this meal — no "Also update in your list?" (that stays for Snap
-                 matches); the list item is never changed here. Updated information only applies to this selection. */
-              if (res && res._deep && !res._unchanged && !noFood(res)) {
+              if (changed) {
                 var pr = scaleSnap(res, qty); close();
+                if (toList) {   // K6 (b): the list item now holds the re-checked values (one portion); this meal = Portions × it, still from the list
+                  var up = await saveListItem(item.id, function(x) { return listWithRecheck(x, res); });
+                  var lc = makeChild(up, { date: "", weekday: row.day, slot: row.slot, source: "manual", isJC: isJC, portion: { factor: parseFloat(qty) > 0 ? parseFloat(qty) : 1 }, notes: (ps && ps.pickDesc) || "", limits: personalLimits(data && data[activeTab]) });
+                  await setChildAt(row.day, row.slot, lc);
+                  setPickFlash(item.id); setPickToast({ text: "Added, and saved to your list (per 1 portion): " + up.name }); return;
+                }
+                /* v2.96.0 (K2): no tick → a Re-check on a list pick changes ONLY this meal; the list item is never changed here */
                 var vals = { kcal: pr.kcal || 0, protein: pr.protein || 0, fat: pr.fat || 0, satFat: pr.satFat || 0, addedSugar: pr.addedSugar || 0, carbs: pr.carbs || 0, fibre: pr.fibre || 0, salt: pr.salt || 0 };
                 var child = makeChild(Object.assign({ name: res.name || item.name, jcKcal: vals.kcal, beckKcal: vals.kcal }, vals, addFields(res)), { date: "", weekday: row.day, slot: row.slot, source: "adhoc", isJC: isJC, parentId: null, portion: { source: "recheck", values: vals, assumed: gramsLine(pr) || pr.assumed || "", check: "re-check" }, notes: (ps && ps.pickDesc) || "", limits: personalLimits(data && data[activeTab]) });
                 await setChildAt(row.day, row.slot, child);
                 setPickToast({ text: "Added for this meal only: " + child.snapshot.name }); return;
               }
               close();
+              if (ownCount) await saveListItem(item.id, function(x) { return listWithCount(x, res); });   // K6 (a): reverses K2 for additives only
               var u = await confirmPick(row, item, qty);
-              /* v2.96.0 (K2): an Additives count typed on the card is this meal's own (before: written onto the list item) */
               if (res && res.additivesSource === "user" && patchChildrenNow) await patchChildrenNow([{ weekday: row.day, slot: row.slot, patch: function(c) { return Object.assign({}, c, { snapshot: Object.assign({}, c.snapshot || {}, addFields(res)) }); } }]);
-              setPickFlash(item.id); setPickToast({ text: "Added: " + item.name + (res && res.additivesSource === "user" ? " (your additives count, this meal only)" : ""), undo: function() { putMeals(row.day, u); } }); try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) { /* no haptics */ }
+              setPickFlash(item.id); setPickToast({ text: "Added: " + item.name + (ownCount ? " (your additives count saved to your list)" : ""), undo: function() { putMeals(row.day, u); } }); try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) { /* no haptics */ }
             };
             var selected = value ? items.find(function(it) { return it.id === value; }) : null;
             var filled = !!value && value !== "__empty__" && value !== "__placeholder__";
@@ -1081,7 +1102,8 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             var confirmEl = pending ? (<div data-testid="pick-confirm-form" style={{ padding: "12px 14px" }}>
               <FoodConfirmCard info={pinfo} onAddCount={function(v) { upd({ pickRes: setUserAdditives(pinfo, v) }); }} title={(pinfo._deep ? "🔎 " : "") + pinfo.name} qty={qty} setQty={setQty}
                 drink={/^dr/.test(row.slot)} limits={personalLimits(data && data[activeTab])} desc={(ps && ps.pickDesc) || ""} setDesc={function(v) { upd({ pickDesc: v }); }} busy={!!(ps && ps.pickBusy)}
-                onConfirm={confirm} onRecheck={recheckPick} onCancel={function() { upd({ pending: null, pickRes: null, pickDesc: "" }); }} cancelLabel="Back to the list"
+                onConfirm={confirm} onRecheck={recheckPick} onCancel={function() { upd({ pending: null, pickRes: null, pickDesc: "", saveList: false }); }} cancelLabel="Back to the list"
+                saveList={!!(ps && ps.saveList)} setSaveList={isListItem(pending.id) ? function(v) { upd({ saveList: v }); } : null} note={isListItem(pending.id) ? SAVE_NOTE : null}
                 ids={{ card: "pick-card", result: "pick-result", values: "pick-values", confirm: "pick-confirm", recheck: "pick-recheck", qty: "pick-qty" }} />
             </div>) : null;
             /* v2.97.0 (K1, Architect 3 Dec 10:45): Edit Item = the SAME card in the SAME slot above the list, pre-filled with the
@@ -1092,8 +1114,11 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             var editEl = null;
             if (ed && ec) {
               var est = editStart(ec), einfo = ed.res || est.info;
+              var editList = isListItem(ec.parentId) ? ec.parentId : null;   // v2.100.0 (K6): a row from a list item can save back to it
               var saveEdit = async function() {
                 var q = ed.qty, r = ed.res;
+                if (editList && recheckChanged(r) && ed.saveList) await saveListItem(editList, function(x) { return listWithRecheck(x, r); });
+                else if (editList && !recheckChanged(r) && r && r.additivesSource === "user") await saveListItem(editList, function(x) { return listWithCount(x, r); });
                 if (patchChildrenNow) await patchChildrenNow([{ weekday: row.day, slot: row.slot, patch: function(c) { return editPatch(c, q, r); } }]);
                 upd({ edit: null }); setPickToast({ text: "✓ Saved for this meal only", undo: null });
               };
@@ -1107,6 +1132,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                 <FoodConfirmCard info={einfo} onAddCount={function(v) { updEdit({ res: setUserAdditives(einfo, v) }); }} title={(einfo._deep ? "🔎 " : "✎ ") + einfo.name} qty={ed.qty} setQty={function(v) { updEdit({ qty: v }); }}
                   drink={/^dr/.test(row.slot)} limits={personalLimits(data && data[activeTab])} desc={ed.desc || ""} setDesc={function(v) { updEdit({ desc: v }); }} busy={!!ed.busy}
                   onConfirm={saveEdit} confirmLabel="Save" onRecheck={recheckEdit} onCancel={function() { upd({ edit: null }); }} cancelLabel="Cancel" onDanger={removeEdit}
+                  saveList={!!ed.saveList} setSaveList={editList ? function(v) { updEdit({ saveList: v }); } : null} note={editList ? SAVE_NOTE : null}
                   ids={{ card: "edit-card", result: "edit-result", values: "edit-values", confirm: "edit-save", recheck: "edit-recheck", qty: "edit-qty", danger: "edit-remove" }} />
               </div>);
             }

@@ -16,7 +16,7 @@ function thisWeek() { const base = new Date(2026, 6, 19), now = new Date(); cons
 async function childOf(slot) { const w = thisWeek(); const doc = await getKey(w.childKey); return doc ? doc.children["c_" + w.date + "_" + slot] || null : null; }
 const reply = (obj) => ({ status: 200, contentType: "application/json", body: JSON.stringify({ id: "m", type: "message", role: "assistant", model: "claude-sonnet-4-6", content: [{ type: "text", text: JSON.stringify(obj) }], stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 } }) });
 const LABEL = "Enter any differences in weight or information";
-const NOTE = "Updated information only applies to this selection. Update your lists for permanent changes.";
+const NOTE = "Updated information only applies to this selection unless you tick 'Also save to my list'.";   // v2.100.0 (K6): a row from a list item
 const POTATO = { id: "t_jacket", name: "Jacket Potato K1", jcKcal: 500, beckKcal: 450, protein: 12, fat: 8, satFat: 3, addedSugar: 0, carbs: 80, fibre: 8, salt: 0.5, rating: "GOOD" };
 const FISH = { id: "t_fishk1", name: "Fish Pie K1", jcKcal: 550, beckKcal: 500, protein: 30, fat: 20, satFat: 8, addedSugar: 1, carbs: 50, fibre: 4, salt: 1.2, rating: "AMBER" };
 

@@ -17,6 +17,9 @@ var DEF_IDS = { card: "food-card", result: "food-card-result", values: "snap-val
 // "differences" box (what Re-check uses), Re-check, and the note under the buttons. Set Defaults too (JC 3 Dec).
 export var DIFF_LABEL = "Enter any differences in weight or information";
 export var CARD_NOTE = "Updated information only applies to this selection. Update your lists for permanent changes.";
+// v2.100.0 (K6, Architect 3 Dec 15:05): on a list pick (and Edit Item on a list row) a Re-check offers this tick; the note says so.
+export var SAVE_TICK = "Also save to my list (per 1 portion)";
+export var SAVE_NOTE = "Updated information only applies to this selection unless you tick 'Also save to my list'.";
 var CHIPS = [["0.5", "½"], ["1", "1"], ["1.5", "1½"], ["2", "2"], ["3", "3"]];
 var b = { minHeight: 44, padding: "8px 12px", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: "pointer" };
 var primary = Object.assign({}, b, { flex: 1, background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none" });
@@ -59,6 +62,8 @@ export default function FoodConfirmCard(props) {
       {!none && (gramsLine(info) || info.assumed || info.servingDesc) && <div data-testid="portion-assumed" style={{ fontSize: 11, fontWeight: 600, color: "#0f172a", marginBottom: 6 }}>Assumed: {gramsLine(info) || info.assumed || info.servingDesc} — {info.kcal} kcal</div>}
       {!none && <div style={{ marginBottom: 8 }}><NutriKey shown={planned ? ["kcal"] : ["kcal", "prot", "s/fat", "Add."]} marginTop={0} /></div>}
       {props.showRecheck !== false && <div data-testid="snap-recheck-hint" style={{ marginBottom: 8, padding: 6, border: "2px solid #f59e0b", background: "#fffbeb", borderRadius: 8 }}><label htmlFor={(ids.qty || "snap-qty") + "-diff"} style={{ display: "block", fontSize: 11, color: "#78350f", fontWeight: 700, marginBottom: 4 }}>{DIFF_LABEL}</label><input id={(ids.qty || "snap-qty") + "-diff"} value={props.desc || ""} onChange={function(e) { props.setDesc(e.target.value); }} placeholder="e.g. '28g bar', 'small bowl', 'half eaten', 'made with whole milk', 'brand'" style={{ width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #f59e0b", borderRadius: 8, fontSize: 16 }} /></div>}
+      {props.setSaveList && !none && info._deep && !info._unchanged && <label data-testid="save-to-list" style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44, fontSize: 13, fontWeight: 700, color: "#1e3a5f", marginBottom: 6, cursor: "pointer" }}>
+        <input type="checkbox" checked={!!props.saveList} onChange={function(e) { props.setSaveList(e.target.checked); }} style={{ width: 20, height: 20 }} />{SAVE_TICK}</label>}
       {props.children}
       <div data-testid="snap-actions" style={{ display: "flex", gap: 6, alignItems: "stretch" }}>
         <button type="button" data-testid={ids.confirm} disabled={props.busy || none || props.confirmDisabled} onClick={props.onConfirm} style={Object.assign({}, primary, none ? { opacity: 0.45, cursor: "not-allowed" } : {})}>{props.confirmLabel || "Confirm"}</button>
@@ -66,7 +71,7 @@ export default function FoodConfirmCard(props) {
         <button type="button" onClick={props.onCancel} style={muted}>{props.cancelLabel || "Cancel"}</button>
       </div>
       {props.onDanger && <button type="button" data-testid={ids.danger || "card-remove"} onClick={props.onDanger} style={Object.assign({}, muted, { width: "100%", marginTop: 6, color: "#b91c1c", borderColor: "#fecaca", background: "#fff" })}>{props.dangerLabel || "🗑 Remove from this meal"}</button>}{/* v2.97.0 (K1): Edit Item keeps Remove */}
-      {!none && <div data-testid="card-note" style={{ marginTop: 6, fontSize: 11, color: "#475569" }}>{CARD_NOTE}</div>}
+      {!none && <div data-testid="card-note" style={{ marginTop: 6, fontSize: 11, color: "#475569" }}>{props.note || CARD_NOTE}</div>}
     </div>
   </div>);
 }
