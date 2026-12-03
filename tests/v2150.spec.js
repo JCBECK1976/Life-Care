@@ -112,11 +112,11 @@ test("v2.15.0: no plan available → a clear message; saved entries still listed
 test("v2.15.0: admin Settings in sections; Reset to Default Data is gone; Data & backups opens each tool", async ({ page }) => {
   const { errors } = await openApp(page);
   await openSettings(page);
-  for (const id of ["app-ai", "data", "firebase", "github", "integrations", "tracker", "docs"]) await expect(page.getByTestId("admin-section-" + id)).toBeVisible();
-  await expect(page.getByRole("heading")).toContainText(["App & AI", "Data & backups", "Firebase", "GitHub & releases", "Integrations", "Tracker", "Documentation"]);
+  for (const id of ["app-ai", "data", "firebase", "github", "tracker", "docs"]) await expect(page.getByTestId("admin-section-" + id)).toBeVisible();
+  await expect(page.getByRole("heading")).toContainText(["App & AI", "Data & backups", "Firebase", "GitHub & releases", "Tracker", "Documentation"]);
   await expect(page.getByText(/Reset to Default/)).toHaveCount(0);
   await expect(page.getByText("⚠ Reset Data")).toHaveCount(0);
-  await expect(page.getByTestId("integrations").getByText("Google OAuth Client ID (for Health Connect)")).toBeVisible();
+  await expect(page.getByTestId("integrations")).toHaveCount(0);   // v2.95.0 (K4): went with the web Google Health connection
   await expect(page.getByTestId("firebase-info")).toContainText("life-care-app-64d04");
   await expect(page.getByTestId("docs-links").getByRole("link", { name: "Plan (plan.json)" })).toHaveAttribute("href", "https://jcbeck1976.github.io/Life-Care/plan.json");
   await expect(page.getByTestId("vault-docs")).toContainText("DPIA");

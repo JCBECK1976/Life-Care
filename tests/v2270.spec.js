@@ -21,7 +21,7 @@ test("with no switches on, nothing new appears (as beta and prod today)", async 
   await openApp(page, "member");
   await page.locator('button[title="Settings"]').first().click();
   await expect(page.getByText("My Colour Theme")).toBeVisible();
-  for (const id of ["my-plan", "steps-card", "account-consent", "go-live-switches"]) await expect(page.getByTestId(id)).toHaveCount(0);
+  for (const id of ["my-plan", "connections", "account-consent", "go-live-switches"]) await expect(page.getByTestId(id)).toHaveCount(0);
 });
 
 test("the admin card lists the switches in go-live order and flips them for everyone", async ({ page }) => {

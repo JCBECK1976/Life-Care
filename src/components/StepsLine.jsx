@@ -11,7 +11,7 @@ var link = { background: "none", border: "none", padding: "0 0 0 6px", color: "#
 /** Settings → the steps card (where steps are connected). */
 export function openStepsSettings() {
   if (window._lcGo) window._lcGo("admin");
-  setTimeout(function() { var el = document.querySelector('[data-testid="steps-card"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: "center" }); }, 250);
+  setTimeout(function() { var el = document.querySelector('[data-testid="connections"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: "center" }); }, 250);
 }
 
 /** "👣 Steps 6,240 steps · +180 kcal" — "—" when none that day; "Connect my steps" when never set up. */

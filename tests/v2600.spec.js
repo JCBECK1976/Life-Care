@@ -55,7 +55,7 @@ test("never set up: '—' with 'Connect my steps', which opens Settings at the s
   await tab(page, "My Exercise"); await dayTab(page).click();
   await expect(page.getByTestId("steps-day").getByTestId("steps-value")).toHaveText("—");
   await page.getByTestId("steps-day").getByTestId("steps-connect").click();
-  await expect(page.getByTestId("steps-card")).toBeVisible();
+  await expect(page.getByTestId("connections")).toBeVisible();   // v2.95.0 (K4)
 });
 
 test("Summary: tapping Exercise Benefit shows 'Steps +N · Workouts +N'", async ({ page }) => {

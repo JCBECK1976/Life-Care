@@ -20,7 +20,6 @@ import { refreshRatingsOnce } from "./lib/refreshRatings.js";
 import { offProduct, offToItem, portionLabel, migrateList } from "./lib/portion.js";
 import { searchOffRaw } from "./lib/off.js";
 import { apiTurns, historyBlock, qaToMessages, sharedContext } from "./lib/memory.js";
-import { GH, fetchWeekCalories, fetchWeekSteps, forgetToken, loadToken, mergeDaily, mergeSteps, saveToken } from "./lib/googleHealth.js";
 import LoadingDots from "./components/LoadingDots.jsx";
 import firebase, { DATA_ROOT } from "./lib/firebase.js";
 import ChatThread from "./components/ChatThread.jsx";
@@ -322,9 +321,6 @@ function Dashboard() {
   const [editMeasName, setEditMeasName] = useState("");
   const [assessment, setAssessment] = useState(null);
   const [assessmentExpanded, setAssessmentExpanded] = useState(false);
-  const [googleToken, setGoogleToken] = useState(null);
-  const [googleConnected, setGoogleConnected] = useState(false);
-  const [syncLoading, setSyncLoading] = useState(false);
   const [ragRecalcLoading, setRagRecalcLoading] = useState(false);
   const [ragRecalcMsg, setRagRecalcMsg] = useState("");
   const [healthDataHash, setHealthDataHash] = useState("");
@@ -443,51 +439,6 @@ function Dashboard() {
     }
   };
 
-  // Google Health Connect - OAuth + Fitness API
-  const GOOGLE_CLIENT_ID = "464885753789-a8flgh64f1u9qeocktt6uljvjvsd0sf2.apps.googleusercontent.com";
-
-  // v2.16.2 R4: rebuilt. The token stays on this device (googleHealth.js), never in the database.
-  const connectGoogle = function() {
-    if (!allowedBy(window._lcConsent, "health")) { setFormMsg("Google Health is off in your privacy choices (Settings → Privacy & consent)"); setTimeout(function() { setFormMsg(""); }, 4000); return; }
-    sGet("google_client_id").then(function(id) {
-      var clientId = id || GOOGLE_CLIENT_ID;
-      if (typeof google === "undefined" || !google.accounts) { setFormMsg("✗ Google sign-in didn't load — check the connection and try again"); setTimeout(function() { setFormMsg(""); }, 4000); return; }
-      var who = activeTab;
-      var client = google.accounts.oauth2.initTokenClient({
-        client_id: clientId, scope: GH.scope,
-        callback: function(response) {
-          if (response && response.access_token) {
-            saveToken(who, response.access_token, response.expires_in);
-            setGoogleToken(response.access_token); setGoogleConnected(true);
-            setFormMsg("✓ Google Health connected on this device"); setTimeout(function() { setFormMsg(""); }, 3000);
-          } else { setFormMsg("✗ Google Health not connected" + (response && response.error ? " (" + response.error + ")" : "")); setTimeout(function() { setFormMsg(""); }, 4000); }
-        }
-      });
-      client.requestAccessToken();
-    });
-  };
-  const syncGoogleHealth = async function() {
-    var who = activeTab; var t = loadToken(who);
-    if (!t) { setGoogleConnected(false); setFormMsg("Connect Google Health on this device first"); setTimeout(function() { setFormMsg(""); }, 3000); return; }
-    setSyncLoading(true); setFormMsg("⏳ Reading this week's calories from Google Health…");
-    var nd = JSON.parse(JSON.stringify(data)); var at = new Date().toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-    try {
-      var totals = await fetchWeekCalories(t.token, new Date());
-      mergeDaily(nd[who], totals);
-      var steps = {}; try { steps = await fetchWeekSteps(t.token, new Date()); mergeSteps(nd[who], steps, "Google Health"); } catch (se) { if (se.expired) throw se; } /* v2.17.1 */
-      var n = Object.keys(totals).length, ns = Object.keys(steps).length;
-      nd[who].googleSync = { at: at, days: n, stepDays: ns };
-      await saveData(nd);
-      setFormMsg(n || ns ? "✓ Synced — " + n + " day(s) of calories burned, " + ns + " day(s) of steps this week" : "No calorie or step data from Google Health for this week yet");
-    } catch (err) {
-      if (err.expired) { forgetToken(who); setGoogleConnected(false); setGoogleToken(null); }
-      nd[who].googleSync = { at: at, days: 0, error: String(err.message || err).slice(0, 80) };
-      try { await saveData(nd); } catch (e2) { /* status only */ }
-      setFormMsg("✗ " + String(err.message || err).slice(0, 100));
-    }
-    setTimeout(function() { setFormMsg(""); }, 5000);
-    setSyncLoading(false);
-  };
   const [showNewSection, setShowNewSection] = useState(false);
   const [newSectionName, setNewSectionName] = useState("");
   const [editExercise, setEditExercise] = useState(null);
@@ -620,7 +571,7 @@ function Dashboard() {
     if (cmt) setCustomMeasTypes(JSON.parse(cmt));
     if (sfAll) { setSessionFeedback(JSON.parse(sfAll)); }
     if (ak) window._anthropicKey = ak;
-    void gt; removeOldGoogleTokens(); /* v2.16.5: one-off cleanup */ if (stillSelected()) { var _ght = loadToken(activeTab); setGoogleToken(_ght ? _ght.token : null); setGoogleConnected(!!_ght); }
+    void gt; removeOldGoogleTokens(); /* v2.16.5: one-off cleanup */
     if (qa) setQaHistory(JSON.parse(qa));
     if (hh) setHelpHistory(JSON.parse(hh));
     if (savedMood && stillSelected()) setUserMood(JSON.parse(savedMood));
@@ -1865,7 +1816,7 @@ function Dashboard() {
 
   // Dev/test only (removed from builds): the selected person's loaded state, so tests can check
   // that nothing from a previously selected person is shown (tests/person-race.spec.js).
-  if (import.meta.env.DEV) window.__lcPerson = { activeTab, userColour, userMood, dailyMood, journalEntries, mealTracking, portionOverrides, googleConnected };
+  if (import.meta.env.DEV) window.__lcPerson = { activeTab, userColour, userMood, dailyMood, journalEntries, mealTracking, portionOverrides };
 
   const isJC = activeTab === "jc";
   const isAdmin = activeTab === "jc";
@@ -1884,7 +1835,7 @@ function Dashboard() {
   const accentBtnBorder = accentVariant(accent, 80);
   const accentChatUser = accentVariant(accent, 88);
   /* Per-person settings — shared by the top name tabs and the switch inside the exercise log */
-  const loadUserSettings = function(k) { activeTabRef.current = k; var stale = function() { return activeTabRef.current !== k; }; /* v2.5.1 */ if (bodyFbAll[k]) setBodyFeedback(bodyFbAll[k]); else setBodyFeedback(null); if (healthFbAll[k]) setHealthFb(healthFbAll[k]); else setHealthFb(null); if (measFbAll[k]) setMeasFeedback(measFbAll[k]); else setMeasFeedback(null); sGet("meal_tracking:" + k).then(function(mt) { if (stale()) return; if (mt) setMealTracking(JSON.parse(mt)); else setMealTracking({}); }); sGet("user_mood_" + k).then(function(m) { if (stale()) return; if (m) setUserMood(JSON.parse(m)); else setUserMood(null); }); sGet("journal_" + k).then(function(j) { if (stale()) return; if (j) setJournalEntries(JSON.parse(j)); else setJournalEntries([]); }); sGet("daily_mood_" + k).then(function(dm) { if (stale()) return; if (dm) { var parsed = JSON.parse(dm); var todayStr = new Date().toISOString().split("T")[0]; if (parsed && parsed.date === todayStr) setDailyMood(parsed); else setDailyMood(null); } else setDailyMood(null); }); sGet("wellbeing_flags_" + k).then(function(wf) { if (stale()) return; if (wf) setWellbeingFlags(JSON.parse(wf)); else setWellbeingFlags({}); }); sGet("user_colour_" + k).then(function(uc) { if (stale()) return; if (uc) setUserColour(uc); else setUserColour(null); }); sGet("portion_overrides:" + k).then(function(po) { if (stale()) return; setPortionOverrides(po ? JSON.parse(po) : {}); }); (function() { var _t = loadToken(k); setGoogleToken(_t ? _t.token : null); setGoogleConnected(!!_t); })(); /* v2.16.2: device only */ };
+  const loadUserSettings = function(k) { activeTabRef.current = k; var stale = function() { return activeTabRef.current !== k; }; /* v2.5.1 */ if (bodyFbAll[k]) setBodyFeedback(bodyFbAll[k]); else setBodyFeedback(null); if (healthFbAll[k]) setHealthFb(healthFbAll[k]); else setHealthFb(null); if (measFbAll[k]) setMeasFeedback(measFbAll[k]); else setMeasFeedback(null); sGet("meal_tracking:" + k).then(function(mt) { if (stale()) return; if (mt) setMealTracking(JSON.parse(mt)); else setMealTracking({}); }); sGet("user_mood_" + k).then(function(m) { if (stale()) return; if (m) setUserMood(JSON.parse(m)); else setUserMood(null); }); sGet("journal_" + k).then(function(j) { if (stale()) return; if (j) setJournalEntries(JSON.parse(j)); else setJournalEntries([]); }); sGet("daily_mood_" + k).then(function(dm) { if (stale()) return; if (dm) { var parsed = JSON.parse(dm); var todayStr = new Date().toISOString().split("T")[0]; if (parsed && parsed.date === todayStr) setDailyMood(parsed); else setDailyMood(null); } else setDailyMood(null); }); sGet("wellbeing_flags_" + k).then(function(wf) { if (stale()) return; if (wf) setWellbeingFlags(JSON.parse(wf)); else setWellbeingFlags({}); }); sGet("user_colour_" + k).then(function(uc) { if (stale()) return; if (uc) setUserColour(uc); else setUserColour(null); }); sGet("portion_overrides:" + k).then(function(po) { if (stale()) return; setPortionOverrides(po ? JSON.parse(po) : {}); }); };
   const accentBorder = accentVariant(accent, 78);
   const btnST = Object.assign({}, btnS, { background: accentBtnLight, border: "1px solid " + accentBtnBorder });
   const btnMT = Object.assign({}, btnMuted, { background: accentBtnLight, border: "1px solid " + accentBtnBorder });
@@ -1997,7 +1948,7 @@ function Dashboard() {
         {/* HEALTH */}
         {section === "bloods" && <ErrorBoundary name="Health"><HealthSection ctx={{ accent, accentBorder, accentBtnBorder, accentBtnLight, accentLight, accentMid, activeTab, bloodInputs, customBloodTests, customMedNames, data, editHealthText, editMedIdx, editingHealthLog, getCrossSectionCtx, getOnboardingCtx, healthComment, healthFb, healthFbAll, healthFbExpanded, healthFbLoading, healthView, isJC, medInputs, p, saveData, setBloodInputs, setCustomMedNames, setEditHealthText, setEditMedIdx, setEditingHealthLog, setFormMsg, setHealthComment, setHealthFb, setHealthFbExpanded, setHealthFbLoading, setHealthView, setMedInputs, setShowBloodForm, setShowBloodResults, setShowMedForm, setVitalsInput, setWeekOff, showBloodForm, showBloodResults, showMedForm, userMood, vitalsInput, weekLabel }} /></ErrorBoundary>}
 
-{section === "admin" && (<ErrorBoundary name="Settings"><SettingsSection ctx={{ data, saveData, accentBtnLight, activeTab, companionEnergy, connectGoogle, customMeasTypes, debugLog, debugMode, googleConnected, isAdmin, isJC, measInputs, setCustomMeasTypes, setDebugLog, setDebugMode, setFormMsg, setGoogleConnected, setGoogleToken, setMeasInputs, setUserColour, syncGoogleHealth, syncLoading, userColour , setSection}} /></ErrorBoundary>)}
+{section === "admin" && (<ErrorBoundary name="Settings"><SettingsSection ctx={{ data, saveData, accentBtnLight, activeTab, companionEnergy, customMeasTypes, debugLog, debugMode, isAdmin, isJC, measInputs, setCustomMeasTypes, setDebugLog, setDebugMode, setFormMsg, setMeasInputs, setUserColour, userColour , setSection}} /></ErrorBoundary>)}
 
 {section === "data" && isAdmin && (<ErrorBoundary name="Data"><DataSection ctx={{ accent, accentBorder, accentLight, data, dataExpandEx, saveData, setDataExpandEx, setFormMsg, setSection }} /></ErrorBoundary>)}
 

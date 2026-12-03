@@ -69,10 +69,11 @@ test("Settings: Import my weigh-ins — asks for weight + body fat only, reads 3
   await phone(page, { device: { source: "healthConnect", person: "becks" }, weights: [[0, "07:02", 64.2, 27.5], [0, "08:30", 64.9, null], [3, "07:00", 64.6, 27.9], [9, "07:10", 65.1, 28.1]] });
   const { errors } = await openApp(page);
   await page.locator('button[title="Settings"]').first().click();
-  await page.getByTestId("weighins-toggle").check();
-  await expect(page.getByTestId("steps-msg")).toContainText("Weigh-ins on: found 3 from Fitdays");
+  await page.getByTestId("conn-tick-weighins").check();   // v2.95.0 (K4): Connections → Weigh-ins → Apply
+  await page.getByTestId("conn-apply").click();
+  await expect(page.getByTestId("conn-msg")).toContainText("Weigh-ins on: found 3 from Fitdays");
   const asked = await page.evaluate(() => window.__hc.asked);
-  expect(asked).toContain("weight+bodyFat");                                                                   // only these two
+  expect(asked).toContain("steps+weight+bodyFat");                                                             // v2.95.0 (K4): one Apply asks for what's ticked: steps (already on) + these two
   expect(asked).toContain("read:weight:30");
   const d = await dash();
   expect(Object.keys(d.becks.weighIns || {}).length).toBe(3);
@@ -103,9 +104,10 @@ test("disconnect: switching weigh-ins off stops the import and (if ticked) delet
   await expect.poll(async () => Object.keys((await dash()).jc.weighIns || {}).length).toBe(2);
   const typedBefore = (await dash()).jc.body.weight.filter((e) => !e.src);
   await page.locator('button[title="Settings"]').first().click();
-  await page.getByTestId("weighins-delete").check();
-  await page.getByTestId("weighins-toggle").click();                                                          // switching off finishes after the save
-  await expect(page.getByTestId("steps-msg")).toContainText("2 imported readings deleted; your typed weigh-ins are kept");
+  await page.getByTestId("conn-delete").check();
+  await page.getByTestId("conn-tick-weighins").uncheck();
+  await page.getByTestId("conn-apply").click();                                                               // switching off finishes after the save
+  await expect(page.getByTestId("conn-msg")).toContainText("2 imported readings deleted; your typed weigh-ins are kept");
   const d = await dash();
   expect(d.jc.weighIns).toBeUndefined();
   expect(d.jc.body.weight.filter((e) => e.src)).toEqual([]);

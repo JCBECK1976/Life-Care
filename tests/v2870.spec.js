@@ -10,10 +10,10 @@ test("web: Settings → steps card says it's in the phone app; no Connect button
   await page.addInitScript(() => localStorage.setItem("lc_flags", JSON.stringify({ useSteps: true, useWeighIns: true })));
   const { errors } = await openApp(page);
   await page.getByRole("button", { name: /Settings/ }).first().click();
-  const card = page.getByTestId("steps-card");
+  const card = page.getByTestId("connections");   // v2.95.0 (K4): the Connections section
   await card.scrollIntoViewIfNeeded();
-  await expect(card.getByTestId("steps-web")).toContainText("Available in the Lifecare phone app (Android)");
-  await expect(card.getByTestId("steps-connect")).toHaveCount(0);
+  await expect(card.getByTestId("connections-web")).toContainText("Connections are made in the Lifecare phone app (Android)");
+  await expect(card.getByTestId("conn-apply")).toHaveCount(0);
   await expect(card.getByTestId("health-setup-open")).toHaveCount(0);
   await card.screenshot({ path: "test-results/v2870-shots/g3-web-steps-card.png" });
   expect(errors).toEqual([]);

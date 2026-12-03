@@ -9,7 +9,7 @@ export var LEGAL_DOCS = { privacy: { title: "Privacy Notice", file: "legal/priva
 export var CHOICES = [
   { k: "ai", label: "AI feedback and answers", hint: "Your entries and questions are sent to the AI provider to give you feedback. Without this, AI features are off." },
   { k: "photos", label: "Photo checks", hint: "Photos are shrunk, analysed and then discarded, never stored." },
-  { k: "health", label: "Google Health / Apple Health", hint: "Read your daily calories burned, if you connect it." },
+  { k: "health", label: "Health Connect / Apple Health", hint: "Read your daily steps, active calories and weigh-ins on your phone, if you connect them." },
 ];
 
 export function consentActive() { return flag("pilotConsent"); }
