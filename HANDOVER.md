@@ -4135,3 +4135,13 @@ JC installed 1003 (2.103.0) from Play internal testing via the store link; it st
 - Implement option (b) properly: `MainActivity` implements `ModifiedMainActivityForSocialLoginPlugin` and forwards `onActivityResult` to the SocialLogin plugin, exactly per the @capgo/capacitor-social-login docs for the installed version (check its README in node_modules).
 - Prove it by building a debug APK and running sign-in on an Android emulator with Google Play services (a screenshot of the signed-in state), not a unit test.
 - Then also fix the upload robot: make `play-upload.mjs` print WHICH check failed (no secret values). JC will re-create the key.
+
+### (Architect) 3 Dec 2026 22:50 — P1 UPDATE: native sign-in now fails with [16] "Account reauth failed" (the scopes error is FIXED in 1003)
+Checked and correct: package; Android OAuth clients with SHA-1 BB:F3… (Play) and A4:69… (upload); GOOGLE_WEB_CLIENT_ID = 464885753789-ptot… (Firebase web client); consent screen branding completed and published to Production 3 Dec 22:41. Fails for both jc.zaluski (Advanced Protection) and the business account.
+**Do first after the reset:**
+1. On a sign-in failure in the native app, show a "Details" expander with what the plugin logs under the GoogleProvider tag: package, signingSha1 of the RUNNING app, and the webClientId actually used (no secrets). JC screenshots it.
+2. Check the AAB actually contains the right VITE_GOOGLE_WEB_CLIENT_ID (the build log prints a masked prefix).
+3. Remove the leftover Google Fit sensitive scopes from GCP Auth Platform → Data access (web Fit was removed in K4), so the project isn't flagged for verification.
+4. If those all match, try `filterByAuthorizedAccounts:false` + `autoSelectEnabled:false` explicitly, and the plugin's "bottom" style vs the button flow.
+- PLAY_SERVICE_ACCOUNT_JSON still needs a fresh key (JC). Make play-upload.mjs print which check failed.
+- Also: a WORKFLOW edit (adding an APK artifact) needs JC or the Coder; the Architect's token can't edit workflows.
