@@ -31,10 +31,10 @@ test("item 1: every photo feature sends a shrunk photo (request < 1 MB, long edg
   // 📷 Snap (My Eating)
   await tab(page, "My Eating");
   await closePicker(page); await page.getByTestId("picker-trigger").first().click(); await page.getByTestId("act-snap").click();   // v2.50.0: Snap is in the picker
-  await page.getByTestId("snap-pre").locator('input[type="file"]').setInputFiles(photo); await expectSent(1);
+  await page.getByTestId("snap-pre").locator('input[type="file"][capture]').setInputFiles(photo); await expectSent(1);
   await closePicker(page);   // v2.52.0: the Snap result is in the picker
   // Food Checker (My Shop)
-  await tab(page, "My Shop"); await page.locator('input[data-share="food"]').setInputFiles(photo); await expectSent(2);
+  await tab(page, "My Shop"); await page.getByTestId("food-take").locator("input").setInputFiles(photo); await expectSent(2);
   // Body balance (My Body)
   const d = await getDash(); d.jc.bodyBalance = { optIn: true }; d.jc.measurements = { chest: [{ wk: 1, v: 100 }] }; await putDash(d); await page.reload();
   await tab(page, "My Body"); await page.getByTestId("body-balance").locator('input[type="file"]').setInputFiles([photo, photo]); await expectSent(3);
@@ -160,7 +160,7 @@ test("item 10: Send Feedback also saves a Feedback/New tracker entry (masked acc
   await expect.poll(async () => Object.keys(await trackerAll()).length).toBe(1);
   const e = Object.values(await trackerAll())[0];
   expect(e).toMatchObject({ category: "Feedback", status: "New", kind: "feature", person: "jc", text: "Please add a water tracker", env: "prod", source: "feedback" });
-  expect(e.version).toMatch(/^v2\.(1[4-9]|[2-9]\d)\./); expect(e.created).toMatch(/^\d{4}-\d\d-\d\dT/);
+  expect(e.version).toMatch(/^v2\.(1[4-9]|[2-9]\d|[1-9]\d\d)\./);   // v2.100.0: three-digit minor versions too expect(e.created).toMatch(/^\d{4}-\d\d-\d\dT/);
   expect(e.account).toMatch(/^.\*\*\*@.\*\*\*\..+$/);                                    // masked, never the address
   await expect.poll(() => page.evaluate(() => window._mailto.length)).toBe(1);           // existing email behaviour kept (to the admin setting)
   expect(errors).toEqual([]);

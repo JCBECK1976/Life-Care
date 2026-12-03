@@ -34,7 +34,7 @@ test("D23: Week 17 with 15 and 16 logged → Week defaults to 17 and Previous is
   await page.getByRole("button", { name: "My Exercise", exact: true }).first().click();
   await page.getByRole("button", { name: "Sun", exact: true }).click();
   await page.getByRole("button", { name: "📋 Log", exact: true }).first().click();
-  await expect(page.getByTestId("log-previous")).toContainText("(Wk " + (cw - 1) + ")");
+  await expect(page.getByTestId("log-last-line")).toContainText("Last session (week " + (cw - 1) + ")");   // v2.80.3 (F8)
   await expect(page.getByRole("spinbutton").first()).toHaveValue(String(cw));
   // switch to Becks inside the form: same rule for her
   await page.getByTestId("log-person-tabs").getByRole("button").nth(1).click();

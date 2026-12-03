@@ -4,6 +4,7 @@ import { deviceSettings, saveDeviceSettings, getHealth, nativeSource } from "../
 import { alsoRecorded, connectWeighIns, manualCount, stLabel, syncWeighIns, weighInsOn } from "../lib/weighIns.js";
 import { trainingWeekOf } from "../lib/calories.js";
 import { SCALES_APPS } from "./HealthSetup.jsx";
+import { CONNECTIONS_PLACE, CONNECT_ON_PHONE, openStepsSettings } from "./StepsLine.jsx";
 
 // v2.32.0 (flag useWeighIns): My Body → Weigh In. (1) "Do you use smart scales or a weight app?" on the phone app;
 // (2) after 3 typed weigh-ins with no import, ONE gentle tip — never again once dismissed; (3) the imported readings,
@@ -47,8 +48,8 @@ export default function WeighInsPanel({ p, data, activeTab, saveData }) {
       </div></div>}
     {tip && <div data-testid="scales-tip" role="note" style={Object.assign({}, card, { background: "#f8fafc", border: "1px solid #e2e8f0", display: "flex", gap: 8, alignItems: "flex-start" })}>
       <div style={{ flex: 1 }}>💡 <b>Use smart scales?</b> Connect them and your weigh-ins arrive automatically.
-        {phone ? <div><button type="button" data-testid="scales-tip-connect" disabled={busy} style={Object.assign({}, btn, { marginTop: 6 })} onClick={yes}>Connect my scales</button></div>
-          : <div style={{ fontSize: 12, color: "#475569" }}>In the Lifecare Companion phone app: Settings → Connect my health data.</div>}</div>
+        {phone ? <div><button type="button" data-testid="scales-tip-connect" style={Object.assign({}, btn, { marginTop: 6 })} onClick={openStepsSettings}>{CONNECTIONS_PLACE}</button></div>
+          : <div style={{ fontSize: 12, color: "#475569" }}>{CONNECT_ON_PHONE}.</div>}</div>{/* v2.103.0 (L2): the real place; no link on the web */}
       <button type="button" data-testid="scales-tip-dismiss" aria-label="Dismiss this tip" onClick={function() { setTip("scalesTip"); }} style={{ minWidth: 44, minHeight: 44, border: "none", background: "transparent", fontSize: 18, color: "#475569", cursor: "pointer" }}>×</button>
     </div>}
     {msg && <div role="status" data-testid="scales-msg" style={{ fontSize: 12, marginBottom: 8 }}>{msg}</div>}

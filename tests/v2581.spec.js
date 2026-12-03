@@ -84,7 +84,7 @@ for (const c of ["breakfast", "snack"]) test(`Snap on the last ${c} row → Conf
   await blanks(page, c).first().click();
   await page.getByTestId("act-snap").click();
   const box = page.getByTestId("picker-snap");
-  await box.locator("label", { hasText: "📷 Take photo" }).locator("input[type=file]").setInputFiles({ name: "p.png", mimeType: "image/png", buffer: PNG });
+  await box.getByTestId("snap-take").locator("input[type=file]").setInputFiles({ name: "p.png", mimeType: "image/png", buffer: PNG });
   await box.getByRole("button", { name: "Confirm", exact: true }).click();
   await expect(page.getByTestId("picker-sheet")).toHaveCount(0);
   await expect(blanks(page, c)).toHaveCount(1);

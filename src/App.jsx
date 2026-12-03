@@ -2,6 +2,7 @@
 // Only changes: these imports replace CDN globals, and `export default`
 // replaces the ReactDOM render call (now in main.jsx).
 import { takePending, noteSave, offerUndo, undoLabel } from "./lib/undo.js";
+import { addFields } from "./lib/additives.js";   // v2.81.0 (F6)
 import { readWeight, withKg, aiBody, unitOf, fmtWeight, weighInEntry } from "./lib/weight.js";
 import { faqEntries, helpIndex, helpSections } from "./lib/faq.js";
 import React from "react";
@@ -19,7 +20,6 @@ import { refreshRatingsOnce } from "./lib/refreshRatings.js";
 import { offProduct, offToItem, portionLabel, migrateList } from "./lib/portion.js";
 import { searchOffRaw } from "./lib/off.js";
 import { apiTurns, historyBlock, qaToMessages, sharedContext } from "./lib/memory.js";
-import { GH, fetchWeekCalories, fetchWeekSteps, forgetToken, loadToken, mergeDaily, mergeSteps, saveToken } from "./lib/googleHealth.js";
 import LoadingDots from "./components/LoadingDots.jsx";
 import firebase, { DATA_ROOT } from "./lib/firebase.js";
 import ChatThread from "./components/ChatThread.jsx";
@@ -57,18 +57,19 @@ import HelpPanel from "./components/HelpPanel.jsx";
 import PrivacyPolicy from "./components/PrivacyPolicy.jsx";
 import FeedbackForm from "./components/FeedbackForm.jsx";
 import { APP_VERSION } from "./constants/version.js";
-import EnvBadge from "./components/EnvBadge.jsx";
+import HeaderAccount from "./components/HeaderAccount.jsx";
 import { loadDebugMode, redact, summariseReply } from "./lib/debugLog.js";
 import AppSkeleton from "./components/Skeleton.jsx";
 import PersonTabs, { peopleOf, personName, hiddenTabs } from "./components/PersonTabs.jsx";
 import { ALLOW_ADD_PERSON } from "./constants/features.js";
 import { PHASE_LABEL, dayPhase, readFeedback, weekPhase } from "./lib/eatPhase.js";
 import SharePicker from "./components/SharePicker.jsx";
+import { listItemFrom, withShopLine } from "./lib/foodCheck.js";
 import { isCardioEx, cardioHasForm } from "./lib/cardio.js";
 import { trainingStyleCtx, companionProfileCtx } from "./lib/profileCtx.js";
 import { startNativeShare } from "./lib/nativeShare.js";
 import { stripMeasurementPhotos, stripPhotoFragments } from "./lib/bodyBalance.js";
-import { childItems, dateOf, emptyDoc, loadParentLookup, loadWeekDoc, makeChild, reconcile, recalcChild, saveWeekDoc, viewFromDoc, weekKey, ymd } from "./lib/children.js";
+import { childItems, currentWeekStart, dateOf, emptyDoc, loadParentLookup, loadWeekDoc, makeChild, reconcile, recalcChild, saveWeekDoc, viewFromDoc, weekKey, ymd } from "./lib/children.js";
 import { gramsLine as snapGrams } from "./lib/snap.js";
 import { stepsCtx } from "./lib/stepsView.js";
 import { stepsShown } from "./components/StepsLine.jsx";
@@ -299,6 +300,14 @@ function Dashboard() {
   const [addingCategory, setAddingCategory] = useState("other");
   const [newItemName, setNewItemName] = useState("");
   const [newItemLoading, setNewItemLoading] = useState(false);
+  /* v2.98.0 (K3, Architect 3 Dec 10:45): leaving My Eating resets its panels. Their open/closed state lives here (it outlives
+     the section), so another tab — however it is reached — closes Update Eating Lists, the Day / Week Full Breakdown
+     (Nutrition Overview), Copy Day / Week and a Snap result; the picker is the section's own and closes with it. */
+  useEffect(function() {
+    if (section === "meals") return;
+    setManageListsOpen(false); setEatDayEyeOpen(false); setEatDayChartOpen(false); setEatWeekEyeOpen(false);
+    setCopyDayOpen(false); setCopyWeekOpen(false); setPortionSlot(""); setPortionResult(null);
+  }, [section]);
   const [customMeasTypes, setCustomMeasTypes] = useState([]);
   const [bodyFbLoading, setBodyFbLoading] = useState(false);
   const [bodyFeedback, setBodyFeedback] = useState(null);
@@ -320,9 +329,6 @@ function Dashboard() {
   const [editMeasName, setEditMeasName] = useState("");
   const [assessment, setAssessment] = useState(null);
   const [assessmentExpanded, setAssessmentExpanded] = useState(false);
-  const [googleToken, setGoogleToken] = useState(null);
-  const [googleConnected, setGoogleConnected] = useState(false);
-  const [syncLoading, setSyncLoading] = useState(false);
   const [ragRecalcLoading, setRagRecalcLoading] = useState(false);
   const [ragRecalcMsg, setRagRecalcMsg] = useState("");
   const [healthDataHash, setHealthDataHash] = useState("");
@@ -441,51 +447,6 @@ function Dashboard() {
     }
   };
 
-  // Google Health Connect - OAuth + Fitness API
-  const GOOGLE_CLIENT_ID = "464885753789-a8flgh64f1u9qeocktt6uljvjvsd0sf2.apps.googleusercontent.com";
-
-  // v2.16.2 R4: rebuilt. The token stays on this device (googleHealth.js), never in the database.
-  const connectGoogle = function() {
-    if (!allowedBy(window._lcConsent, "health")) { setFormMsg("Google Health is off in your privacy choices (Settings → Privacy & consent)"); setTimeout(function() { setFormMsg(""); }, 4000); return; }
-    sGet("google_client_id").then(function(id) {
-      var clientId = id || GOOGLE_CLIENT_ID;
-      if (typeof google === "undefined" || !google.accounts) { setFormMsg("✗ Google sign-in didn't load — check the connection and try again"); setTimeout(function() { setFormMsg(""); }, 4000); return; }
-      var who = activeTab;
-      var client = google.accounts.oauth2.initTokenClient({
-        client_id: clientId, scope: GH.scope,
-        callback: function(response) {
-          if (response && response.access_token) {
-            saveToken(who, response.access_token, response.expires_in);
-            setGoogleToken(response.access_token); setGoogleConnected(true);
-            setFormMsg("✓ Google Health connected on this device"); setTimeout(function() { setFormMsg(""); }, 3000);
-          } else { setFormMsg("✗ Google Health not connected" + (response && response.error ? " (" + response.error + ")" : "")); setTimeout(function() { setFormMsg(""); }, 4000); }
-        }
-      });
-      client.requestAccessToken();
-    });
-  };
-  const syncGoogleHealth = async function() {
-    var who = activeTab; var t = loadToken(who);
-    if (!t) { setGoogleConnected(false); setFormMsg("Connect Google Health on this device first"); setTimeout(function() { setFormMsg(""); }, 3000); return; }
-    setSyncLoading(true); setFormMsg("⏳ Reading this week's calories from Google Health…");
-    var nd = JSON.parse(JSON.stringify(data)); var at = new Date().toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-    try {
-      var totals = await fetchWeekCalories(t.token, new Date());
-      mergeDaily(nd[who], totals);
-      var steps = {}; try { steps = await fetchWeekSteps(t.token, new Date()); mergeSteps(nd[who], steps, "Google Health"); } catch (se) { if (se.expired) throw se; } /* v2.17.1 */
-      var n = Object.keys(totals).length, ns = Object.keys(steps).length;
-      nd[who].googleSync = { at: at, days: n, stepDays: ns };
-      await saveData(nd);
-      setFormMsg(n || ns ? "✓ Synced — " + n + " day(s) of calories burned, " + ns + " day(s) of steps this week" : "No calorie or step data from Google Health for this week yet");
-    } catch (err) {
-      if (err.expired) { forgetToken(who); setGoogleConnected(false); setGoogleToken(null); }
-      nd[who].googleSync = { at: at, days: 0, error: String(err.message || err).slice(0, 80) };
-      try { await saveData(nd); } catch (e2) { /* status only */ }
-      setFormMsg("✗ " + String(err.message || err).slice(0, 100));
-    }
-    setTimeout(function() { setFormMsg(""); }, 5000);
-    setSyncLoading(false);
-  };
   const [showNewSection, setShowNewSection] = useState(false);
   const [newSectionName, setNewSectionName] = useState("");
   const [editExercise, setEditExercise] = useState(null);
@@ -618,7 +579,7 @@ function Dashboard() {
     if (cmt) setCustomMeasTypes(JSON.parse(cmt));
     if (sfAll) { setSessionFeedback(JSON.parse(sfAll)); }
     if (ak) window._anthropicKey = ak;
-    void gt; removeOldGoogleTokens(); /* v2.16.5: one-off cleanup */ if (stillSelected()) { var _ght = loadToken(activeTab); setGoogleToken(_ght ? _ght.token : null); setGoogleConnected(!!_ght); }
+    void gt; removeOldGoogleTokens(); /* v2.16.5: one-off cleanup */
     if (qa) setQaHistory(JSON.parse(qa));
     if (hh) setHelpHistory(JSON.parse(hh));
     if (savedMood && stillSelected()) setUserMood(JSON.parse(savedMood));
@@ -653,8 +614,8 @@ function Dashboard() {
       var personCtx = buildPersonHealthCtx(personData);
       var isJC = activeTab === "jc";
       // Add known targets from project context
-      if (isJC) { personCtx += " Targets: " + kcalTargetText(personData) + ", 110-130g protein, under 20g sat fat, under 25g added sugar, 30-35g fibre. TSH 14.2 (poorly controlled), LDL 3.4, HbA1c 43 (prediabetic range), Cholesterol Ratio 6.3. Levothyroxine 200mcg, Statin 20mg."; }
-      else { personCtx += " Targets: " + kcalTargetText(personData) + ", 90-110g protein, under 20g sat fat (critical), under 25g added sugar, 25-30g fibre. Suspected FH. Total Cholesterol 9.6, LDL 7.2, Triglycerides 2.62, HDL 1.2, Ratio 8.0, Non-HDL 8.4. HbA1c 40, eGFR 67. Perimenopausal. Citalopram. Atorvastatin. Portfolio Diet framework."; }
+      if (isJC) { personCtx += " Targets: " + kcalTargetText(personData) + ", 110-130g protein, under 20g sat fat, under 25g added sugar, 30-35g fibre."   /* v2.88.0 (F11): health values come from the record (buildPersonHealthCtx above) */; }
+      else { personCtx += " Targets: " + kcalTargetText(personData) + ", 90-110g protein, under 20g sat fat (critical), under 25g added sugar, 25-30g fibre."; }
       var totalChanges = 0;
       // Recalculate each category
       if (customBreakfasts.length > 0) {
@@ -727,7 +688,7 @@ function Dashboard() {
   const weekChildrenRef = React.useRef(emptyDoc());
   const setWeekChildren = function(doc) { weekChildrenRef.current = doc; setWeekChildrenState(doc); };
   const skRef = React.useRef(sk); skRef.current = sk;
-  const isCurrentWeek = ymd(weekStart) === ymd(new Date(baseStart.getTime() + Math.floor((new Date() - baseStart) / (7 * 864e5)) * 7 * 864e5));
+  const isCurrentWeek = ymd(weekStart) === ymd(currentWeekStart(baseStart));
   useEffect(() => {
     setMealLoading(true);
     const mySk = sk; const who = activeTab; const ws = new Date(weekStart);
@@ -767,6 +728,16 @@ function Dashboard() {
     const c = (weekChildrenRef.current.children || {})["c_" + dateOf(weekStart, weekday) + "_" + slot]; if (!c) return;
     await setChildAt(weekday, slot, Object.assign({}, c, { portion: Object.assign({}, c.portion || {}, { factor: factor }) }));
   };
+  /* v2.96.0 (K2): change several of this week's children in ONE save, read from the live doc. list = [{ weekday, slot, patch(child) → child }];
+     a slot without a child is skipped. Used for a meal's own additives count and for the portion a default meal carries. */
+  const patchChildrenNow = async (list) => {
+    const doc = JSON.parse(JSON.stringify(weekChildrenRef.current)); let n = 0;
+    (list || []).forEach(function(x) { const id = "c_" + dateOf(weekStart, x.weekday) + "_" + x.slot; const c = doc.children && doc.children[id]; if (!c) return; doc.children[id] = recalcChild(x.patch(c), limitsForActive()); n++; });
+    if (!n) return 0;
+    setWeekChildren(doc); setMeals(viewFromDoc(doc));
+    await saveWeekDoc(activeTab, weekStart, doc);
+    return n;
+  };
   /* Write one child directly (Snap). child = null removes it. Returns the previous child (for Undo). */
   const setChildAt = async (weekday, slot, child) => {
     const doc = JSON.parse(JSON.stringify(weekChildrenRef.current)); const id = "c_" + dateOf(weekStart, weekday) + "_" + slot;
@@ -781,7 +752,7 @@ function Dashboard() {
      chosen category for the chosen person, as "this meal only" (adhoc, the photo values). Returns an Undo. The photo is
      never stored. The person's current week is used live when it is the one on screen; otherwise it is loaded and saved. */
   const addSnapToToday = async (who, cat, info, desc) => {
-    var now = new Date(), ws = new Date(baseStart.getTime() + Math.floor((now - baseStart) / (7 * 864e5)) * 7 * 864e5);
+    var now = new Date(), ws = currentWeekStart(baseStart, now);   // v2.80.1 (F1): calendar days, not ms (summer/winter time)
     var weekday = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"][now.getDay()];
     var live = who === activeTab && ymd(ws) === ymd(weekStart);
     var doc = live ? JSON.parse(JSON.stringify(weekChildrenRef.current)) : await loadWeekDoc(who, ws, { write: false, lookup: await loadParentLookup() });
@@ -794,11 +765,11 @@ function Dashboard() {
     var slot = key(last + 1), date = dateOf(ws, weekday);
     var vals = { kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, addedSugar: info.addedSugar || 0, carbs: info.carbs || 0, fibre: info.fibre || 0, salt: info.salt || 0 };
     var portion = { source: "photo", values: vals, assumed: snapGrams(info) || info.assumed || "", grams: parseFloat(info.totalGrams) || null, check: info._deep ? "deep dive" : "first check" };
-    var child = makeChild(Object.assign({ name: info.name || "Food", jcKcal: vals.kcal, beckKcal: vals.kcal }, vals), { date: date, weekday: weekday, slot: slot, source: "adhoc", isJC: who === "jc", parentId: null, portion: portion, notes: desc || "", limits: personalLimits(data && data[who]) });
+    var child = makeChild(Object.assign({ name: info.name || "Food", jcKcal: vals.kcal, beckKcal: vals.kcal }, vals, addFields(info)), {   /* v2.81.0 (F6): + additives */ date: date, weekday: weekday, slot: slot, source: "adhoc", isJC: who === "jc", parentId: null, portion: portion, notes: desc || "", limits: personalLimits(data && data[who]) });
     doc.children[child.id] = child; doc.empty = (doc.empty || []).filter(function(k) { return k !== weekday + ":" + slot; });
     if (live) { setWeekChildren(doc); setMeals(viewFromDoc(doc)); }
     await saveWeekDoc(who, ws, doc);
-    return { who: who, slot: slot, name: child.snapshot.name, undo: async function() {
+    return { who: who, slot: slot, id: child.id, name: child.snapshot.name, undo: async function() {
       var d2 = who === activeTab && ymd(ws) === ymd(weekStart) ? JSON.parse(JSON.stringify(weekChildrenRef.current)) : await loadWeekDoc(who, ws, { write: false, lookup: await loadParentLookup() });
       delete (d2.children || {})[child.id];
       if (who === activeTab && ymd(ws) === ymd(weekStart)) { setWeekChildren(d2); setMeals(viewFromDoc(d2)); }
@@ -809,6 +780,7 @@ function Dashboard() {
   const pickMeal = (dk, id) => { const n = { ...meals, [dk]: id }; setMeals(n); saveMeals(n); setEditDay(null); };
   const clearMeal = dk => { const n = { ...meals }; delete n[dk]; setMeals(n); saveMeals(n); };
   const saveData = async (nd) => {
+    if (window._lcLookAround) { window.dispatchEvent(new CustomEvent("lc-lookaround-blocked")); return; }   // v2.74.0 (D): Look around is read-only
     /* v2.30.1: after an accepted Delete/Remove/Stop confirmation, offer Undo (restores the records as they were) */
     const armed = takePending(), prev = data; noteSave();
     setData(nd); await sSet("dashboard:data", JSON.stringify(nd));
@@ -1862,7 +1834,7 @@ function Dashboard() {
 
   // Dev/test only (removed from builds): the selected person's loaded state, so tests can check
   // that nothing from a previously selected person is shown (tests/person-race.spec.js).
-  if (import.meta.env.DEV) window.__lcPerson = { activeTab, userColour, userMood, dailyMood, journalEntries, mealTracking, portionOverrides, googleConnected };
+  if (import.meta.env.DEV) window.__lcPerson = { activeTab, userColour, userMood, dailyMood, journalEntries, mealTracking, portionOverrides };
 
   const isJC = activeTab === "jc";
   const isAdmin = activeTab === "jc";
@@ -1881,7 +1853,7 @@ function Dashboard() {
   const accentBtnBorder = accentVariant(accent, 80);
   const accentChatUser = accentVariant(accent, 88);
   /* Per-person settings — shared by the top name tabs and the switch inside the exercise log */
-  const loadUserSettings = function(k) { activeTabRef.current = k; var stale = function() { return activeTabRef.current !== k; }; /* v2.5.1 */ if (bodyFbAll[k]) setBodyFeedback(bodyFbAll[k]); else setBodyFeedback(null); if (healthFbAll[k]) setHealthFb(healthFbAll[k]); else setHealthFb(null); if (measFbAll[k]) setMeasFeedback(measFbAll[k]); else setMeasFeedback(null); sGet("meal_tracking:" + k).then(function(mt) { if (stale()) return; if (mt) setMealTracking(JSON.parse(mt)); else setMealTracking({}); }); sGet("user_mood_" + k).then(function(m) { if (stale()) return; if (m) setUserMood(JSON.parse(m)); else setUserMood(null); }); sGet("journal_" + k).then(function(j) { if (stale()) return; if (j) setJournalEntries(JSON.parse(j)); else setJournalEntries([]); }); sGet("daily_mood_" + k).then(function(dm) { if (stale()) return; if (dm) { var parsed = JSON.parse(dm); var todayStr = new Date().toISOString().split("T")[0]; if (parsed && parsed.date === todayStr) setDailyMood(parsed); else setDailyMood(null); } else setDailyMood(null); }); sGet("wellbeing_flags_" + k).then(function(wf) { if (stale()) return; if (wf) setWellbeingFlags(JSON.parse(wf)); else setWellbeingFlags({}); }); sGet("user_colour_" + k).then(function(uc) { if (stale()) return; if (uc) setUserColour(uc); else setUserColour(null); }); sGet("portion_overrides:" + k).then(function(po) { if (stale()) return; setPortionOverrides(po ? JSON.parse(po) : {}); }); (function() { var _t = loadToken(k); setGoogleToken(_t ? _t.token : null); setGoogleConnected(!!_t); })(); /* v2.16.2: device only */ };
+  const loadUserSettings = function(k) { activeTabRef.current = k; var stale = function() { return activeTabRef.current !== k; }; /* v2.5.1 */ if (bodyFbAll[k]) setBodyFeedback(bodyFbAll[k]); else setBodyFeedback(null); if (healthFbAll[k]) setHealthFb(healthFbAll[k]); else setHealthFb(null); if (measFbAll[k]) setMeasFeedback(measFbAll[k]); else setMeasFeedback(null); sGet("meal_tracking:" + k).then(function(mt) { if (stale()) return; if (mt) setMealTracking(JSON.parse(mt)); else setMealTracking({}); }); sGet("user_mood_" + k).then(function(m) { if (stale()) return; if (m) setUserMood(JSON.parse(m)); else setUserMood(null); }); sGet("journal_" + k).then(function(j) { if (stale()) return; if (j) setJournalEntries(JSON.parse(j)); else setJournalEntries([]); }); sGet("daily_mood_" + k).then(function(dm) { if (stale()) return; if (dm) { var parsed = JSON.parse(dm); var todayStr = new Date().toISOString().split("T")[0]; if (parsed && parsed.date === todayStr) setDailyMood(parsed); else setDailyMood(null); } else setDailyMood(null); }); sGet("wellbeing_flags_" + k).then(function(wf) { if (stale()) return; if (wf) setWellbeingFlags(JSON.parse(wf)); else setWellbeingFlags({}); }); sGet("user_colour_" + k).then(function(uc) { if (stale()) return; if (uc) setUserColour(uc); else setUserColour(null); }); sGet("portion_overrides:" + k).then(function(po) { if (stale()) return; setPortionOverrides(po ? JSON.parse(po) : {}); }); };
   const accentBorder = accentVariant(accent, 78);
   const btnST = Object.assign({}, btnS, { background: accentBtnLight, border: "1px solid " + accentBtnBorder });
   const btnMT = Object.assign({}, btnMuted, { background: accentBtnLight, border: "1px solid " + accentBtnBorder });
@@ -1922,7 +1894,7 @@ function Dashboard() {
             <button onClick={() => setHelpOpen(true)} style={{ background: helpOpen ? "rgba(255,255,255,0.15)" : "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, padding: "0 10px", height: 38, cursor: "pointer", display: "flex", alignItems: "center", gap: 5, color: "#cbd5e1", fontSize: 13, fontWeight: 600, transition: "all 0.2s ease", marginTop: 2 }} title="Help using the app" aria-label="Help using the app">Help <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 18, height: 18, borderRadius: "50%", border: "1.5px solid #94a3b8", fontSize: 11, fontWeight: 800, color: "#cbd5e1" }}>?</span></button>
               <button onClick={() => { setSection("admin"); setShowOnboarding(false); setSetupTab("profile"); }} style={{ background: section === "admin" ? "rgba(255,255,255,0.15)" : "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, padding: 8, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s ease", marginTop: 2 }} title="Settings"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
           </div>
-          <EnvBadge />
+          <HeaderAccount />{/* v2.75.0 (Architect 1 Dec 09:05): Sign in / Sign up, or the first name (with BETA/BUILD on test versions) */}
           {debugMode && <span data-testid="debug-badge" title="Debug Mode is on (Settings → App & AI)" style={{ display: "inline-block", padding: "2px 8px", borderRadius: 6, background: "#dc2626", color: "#fff", fontSize: 10, fontWeight: 800, letterSpacing: "0.08em" }}>🔧 DEBUG ON</span>}
           </div>
         </div>
@@ -1954,7 +1926,24 @@ function Dashboard() {
 
       <div style={{ padding: 16 }}>
         {/* HOME */}
-        <SharePicker people={data ? peopleOf(data) : []} activeKey={activeTab} accentMid={accentMid} setPerson={function(k) { setActiveTab(k); loadUserSettings(k); }} go={function(kind) { if (kind === "body" || kind === "progress") setSection("body"); else if (kind === "food") setSection("shop"); else if (kind === "eat") setSection("meals"); }} />
+        <SharePicker people={data ? peopleOf(data) : []} activeKey={activeTab} accentMid={accentMid} setPerson={function(k) { setActiveTab(k); loadUserSettings(k); }} go={function(kind) { if (kind === "body" || kind === "progress") setSection("body"); else if (kind === "food") setSection("shop"); else if (kind === "eat") setSection("meals"); }}
+          goBody={function(metric) { setSection("body"); setShowBodyForm(false); setBodyMetricShowAll(false); if (metric === "waist") { setBodyView("measurements"); setBodyMetricOpen(null); setMeasMetricOpen("waist"); } else { setBodyView("data"); setMeasMetricOpen(null); setBodyMetricOpen(metric || "weight"); } }}
+          goHealth={function(tab) { setSection("bloods"); setHealthView(tab || "general"); }}
+          addSnapToToday={addSnapToToday} data={data} saveData={saveData} customBloodTests={customBloodTests}
+          say={function(t) { setFormMsg(t); setTimeout(function() { setFormMsg(""); }, 3000); }}
+          addToList={async function(cp, cat) {   /* v2.70.0 (B2): the Food Checker's "Add to list", inside the box (as My Shop) */
+            var it = listItemFrom(cp, cat);
+            if (cat === "breakfast") { var u1 = [].concat(customBreakfasts, [it]); setCustomBreakfasts(u1); await sSet("custom_breakfasts", JSON.stringify(u1)); }
+            else if (cat === "lunch") { var u2 = [].concat(customLunches, [it]); setCustomLunches(u2); await sSet("custom_lunches", JSON.stringify(u2)); }
+            else if (cat === "dinner") { var u3 = [].concat(customMeals, [it]); setCustomMeals(u3); await sSet("custom_meals", JSON.stringify(u3)); }
+            else { var u4 = [].concat(customSnacks, [it]); setCustomSnacks(u4); await sSet("custom_snacks", JSON.stringify(u4)); }
+          }}
+          addToShopping={function(cp) { setGeneratedShop(function(prev) { return withShopLine(prev, cp.name + " (" + cp.kcal + " kcal)"); }); }}
+          goEat={function(who, slot, id) {   /* v2.62.0 (30 Nov B2): after Confirm → My Eating, today, scrolled to the new row (highlighted ~2 s) */
+            if (who !== activeTab) { setActiveTab(who); loadUserSettings(who); }
+            setWeekOff(Math.floor((new Date() - new Date(2026, 6, 19)) / (7*24*60*60*1000)));
+            setEatDay(["sunday","monday","tuesday","wednesday","thursday","friday","saturday"][new Date().getDay()]);
+            window._lcFlashRow = { who: who, slot: slot, id: id }; setSection("meals"); }} />
         {data && data[activeTab] && <SetupGuide who={activeTab} p={data[activeTab]} data={data} saveData={saveData} section={section} go={setSection} openGoal={openGoalSetup} goalOpen={goalSetupOpen} colour={userColour} setColour={setUserColour} onHold={function(h) { setGoalHold(function(q) { if (!!q[activeTab] === h) return q; var o = Object.assign({}, q); o[activeTab] = h; return o; }); }} />}   {/* v2.38.0 (brief P5c): set-up guide, checklist, tips */}
         {section === "overview" && (<ErrorBoundary name="Home"><HomeSection ctx={{ addSnapToToday, homePeople: data ? peopleOf(data) : [], weekChildren, openGoalSetup, accent, accentBorder, accentBtnBorder, accentBtnLight, accentLight, accentMid, activeTab, assessment, assessmentExpanded, btnMT, calcAge, checkCompanionEnergy, companionEnergy, customBreakfasts, customDesserts, customDrinks, customLunches, customMeals, customSnacks, dailyMood, data, energyLoading, feedbackHistory, feedbackLoading, feedbackResults, genPlanLoading, generateFeedback, generatedTargets, getCrossSectionCtx, homeFbExpanded, isJC, journalEntries, journalText, meals, onboardInputs, p, profileInputs, renderThread, saveData, setAssessment, setAssessmentExpanded, setDailyMood, setEatDay, setExerciseDay, setFormMsg, setGenPlanLoading, setGeneratedTargets, setHomeFbExpanded, setJournalEntries, setJournalText, setOnboardInputs, setProfileInputs, setSection, setSetupDirty, setSetupTab, setShowFbHistory, setShowFullJournal, setShowMyDay, setShowOnboarding, setShowProfile, setShowRecentJournal, setUserMood, setupDirty, setupTab, showFbHistory, showFullJournal, showMyDay, showOnboarding, showProfile, showRecentJournal, updateHomeFb, userMood }} /></ErrorBoundary>)}
 
@@ -1967,7 +1956,7 @@ function Dashboard() {
         {/* MEDS */}
 
         {/* MEALS */}
-        {section === "meals" && <ErrorBoundary name="Eating"><EatingSection ctx={{ mealLoading, setFactorNow, saveData, accent, accentBorder, accentBtnBorder, accentBtnLight, accentLight, accentMid, activeTab, addingCategory, addingNew, addingSlotDay, addingSlotKey, addingSource, baseStart, bulkReviewItems, calcRAG, cameraPreview, copyDayOpen, copyDayTargets, copyWeekOpen, copyWeekTargets, customBreakfasts, customDesserts, customDrinks, customLunches, customMeals, customSnacks, data, defScopes, eatDay, eatDayEyeOpen, eatFbExpanded, eatFbLoading, eatFbResults, eatWeekEyeOpen, editDraft, editingItem, formMsg, generateEatFeedback, generateWeekEatFeedback, generating, helpEatCat, helpEatLoading, helpEatResult, helpEatText, isJC, manageListsOpen, mealDefaults, mealTracking, meals, newItemLoading, newItemName, offLoading, offResults, openAddForm, p, pastWeeksMeals, portionLoading, portionOverrides, portionPlanned, portionResult, portionSlot, quickPrepMins, ragRecalcLoading, ragRecalcMsg, recalculateAllRag, renderThread, reviewCategories, reviewSideType, saveMeals, setChildAt, weekChildren, childItemsList, searchOFF, setAddingCategory, setAddingNew, setAddingSlotDay, setAddingSlotKey, setBulkReviewItems, setCameraPreview, setCopyDayOpen, setCopyDayTargets, setCopyWeekOpen, setCopyWeekTargets, setCustomBreakfasts, setCustomDesserts, setCustomDrinks, setCustomLunches, setCustomMeals, setCustomSnacks, setDefScopes, setEatDay, setEatDayChartOpen, setEatDayEyeOpen, setEatFbExpanded, setEatWeekEyeOpen, setEditDraft, setEditingItem, setFormMsg, setGenerating, setHelpEatCat, setHelpEatLoading, setHelpEatResult, setHelpEatText, setManageListsOpen, setMealDefaults, setMealTracking, setMeals, setNewItemLoading, setNewItemName, setOffResults, setOffSearchTerm, setPortionLoading, setPortionOverrides, setPortionPlanned, setPortionResult, setPortionSlot, setQuickPrepMins, setRagRecalcMsg, setReviewCategories, setReviewSideType, setSaving, setWeekOff, updateEatDayFb, updateEatWeekFb, weekLabel, weekOff, weekStart }} /></ErrorBoundary>}
+        {section === "meals" && <ErrorBoundary name="Eating"><EatingSection ctx={{ mealLoading, setFactorNow, patchChildrenNow, saveData, accent, accentBorder, accentBtnBorder, accentBtnLight, accentLight, accentMid, activeTab, addingCategory, addingNew, addingSlotDay, addingSlotKey, addingSource, baseStart, bulkReviewItems, calcRAG, cameraPreview, copyDayOpen, copyDayTargets, copyWeekOpen, copyWeekTargets, customBreakfasts, customDesserts, customDrinks, customLunches, customMeals, customSnacks, data, defScopes, eatDay, eatDayEyeOpen, eatFbExpanded, eatFbLoading, eatFbResults, eatWeekEyeOpen, editDraft, editingItem, formMsg, generateEatFeedback, generateWeekEatFeedback, generating, helpEatCat, helpEatLoading, helpEatResult, helpEatText, isJC, manageListsOpen, mealDefaults, mealTracking, meals, newItemLoading, newItemName, offLoading, offResults, openAddForm, p, pastWeeksMeals, portionLoading, portionOverrides, portionPlanned, portionResult, portionSlot, quickPrepMins, ragRecalcLoading, ragRecalcMsg, recalculateAllRag, renderThread, reviewCategories, reviewSideType, saveMeals, setChildAt, weekChildren, childItemsList, searchOFF, setAddingCategory, setAddingNew, setAddingSlotDay, setAddingSlotKey, setBulkReviewItems, setCameraPreview, setCopyDayOpen, setCopyDayTargets, setCopyWeekOpen, setCopyWeekTargets, setCustomBreakfasts, setCustomDesserts, setCustomDrinks, setCustomLunches, setCustomMeals, setCustomSnacks, setDefScopes, setEatDay, setEatDayChartOpen, setEatDayEyeOpen, setEatFbExpanded, setEatWeekEyeOpen, setEditDraft, setEditingItem, setFormMsg, setGenerating, setHelpEatCat, setHelpEatLoading, setHelpEatResult, setHelpEatText, setManageListsOpen, setMealDefaults, setMealTracking, setMeals, setNewItemLoading, setNewItemName, setOffResults, setOffSearchTerm, setPortionLoading, setPortionOverrides, setPortionPlanned, setPortionResult, setPortionSlot, setQuickPrepMins, setRagRecalcMsg, setReviewCategories, setReviewSideType, setSaving, setWeekOff, updateEatDayFb, updateEatWeekFb, weekLabel, weekOff, weekStart }} /></ErrorBoundary>}
 
         {section === "shop" && (<ErrorBoundary name="Shop"><ShopSection ctx={{ accentBorder, accentBtnBorder, accentBtnLight, accentLight, activeTab, customBreakfasts, customDesserts, customDrinks, customLunches, customMeals, customSnacks, data, editHealthText, editingHealthLog, foodCheckerCategory, foodCheckerLoading, foodCheckerPreview, foodCheckerText, generatedShop, planned, setCustomBreakfasts, setCustomLunches, setCustomMeals, setCustomSnacks, setEditHealthText, setEditingHealthLog, setFoodCheckerCategory, setFoodCheckerLoading, setFoodCheckerPreview, setFoodCheckerText, setFormMsg, setGeneratedShop, setShopDefaults, setShopLoading, setSupermarket, setWeekOff, shopDefaults, shopList, shopLoading, supermarket, weekLabel, weekStart }} /></ErrorBoundary>)}
 
@@ -1977,7 +1966,7 @@ function Dashboard() {
         {/* HEALTH */}
         {section === "bloods" && <ErrorBoundary name="Health"><HealthSection ctx={{ accent, accentBorder, accentBtnBorder, accentBtnLight, accentLight, accentMid, activeTab, bloodInputs, customBloodTests, customMedNames, data, editHealthText, editMedIdx, editingHealthLog, getCrossSectionCtx, getOnboardingCtx, healthComment, healthFb, healthFbAll, healthFbExpanded, healthFbLoading, healthView, isJC, medInputs, p, saveData, setBloodInputs, setCustomMedNames, setEditHealthText, setEditMedIdx, setEditingHealthLog, setFormMsg, setHealthComment, setHealthFb, setHealthFbExpanded, setHealthFbLoading, setHealthView, setMedInputs, setShowBloodForm, setShowBloodResults, setShowMedForm, setVitalsInput, setWeekOff, showBloodForm, showBloodResults, showMedForm, userMood, vitalsInput, weekLabel }} /></ErrorBoundary>}
 
-{section === "admin" && (<ErrorBoundary name="Settings"><SettingsSection ctx={{ data, saveData, accentBtnLight, activeTab, companionEnergy, connectGoogle, customMeasTypes, debugLog, debugMode, googleConnected, isAdmin, isJC, measInputs, setCustomMeasTypes, setDebugLog, setDebugMode, setFormMsg, setGoogleConnected, setGoogleToken, setMeasInputs, setUserColour, syncGoogleHealth, syncLoading, userColour , setSection}} /></ErrorBoundary>)}
+{section === "admin" && (<ErrorBoundary name="Settings"><SettingsSection ctx={{ data, saveData, accentBtnLight, activeTab, companionEnergy, customMeasTypes, debugLog, debugMode, isAdmin, isJC, measInputs, setCustomMeasTypes, setDebugLog, setDebugMode, setFormMsg, setMeasInputs, setUserColour, userColour , setSection}} /></ErrorBoundary>)}
 
 {section === "data" && isAdmin && (<ErrorBoundary name="Data"><DataSection ctx={{ accent, accentBorder, accentLight, data, dataExpandEx, saveData, setDataExpandEx, setFormMsg, setSection }} /></ErrorBoundary>)}
 
@@ -1999,7 +1988,7 @@ function Dashboard() {
       {consentActive() ? (showPrivacy && <LegalViewer which="privacy" onClose={function() { setShowPrivacy(false); }} />) /* v2.16.7 P8: pilot Privacy Notice replaces the old policy */
         : <ErrorBoundary name="PrivacyPolicy"><PrivacyPolicy ctx={{ accent, setShowPrivacy, showPrivacy }} /></ErrorBoundary>}
       {data && consentRec !== undefined && needsConsent(consentRec) && <ConsentScreen person={activeTab} name={personName(data, activeTab)} current={consentRec} onDone={function(c) { window._lcConsent = c; setConsentRec(c); auditLog("consent", activeTab, "pilot legal docs + choices"); }} />}
-      {data && data[activeTab] && !(consentRec !== undefined && needsConsent(consentRec)) && (goalSetupOpen || (!setupComplete(data[activeTab]) && !goalLater[activeTab] && !goalHold[activeTab])) && <GoalSetup key={activeTab} data={data} who={activeTab} name={personName(data, activeTab)} saveData={saveData} editing={goalSetupOpen && setupComplete(data[activeTab])} onDone={function() { setGoalSetupOpen(false); setFormMsg("✓ Goal saved"); setTimeout(function() { setFormMsg(""); }, 3000); }} onLater={function() { setGoalSetupOpen(false); setGoalLater(function(q) { var o = Object.assign({}, q); o[activeTab] = true; return o; }); }} laterLabel={goalSetupOpen && setupComplete(data[activeTab]) ? "Cancel" : "Later"} />}
+      {data && data[activeTab] && !(consentRec !== undefined && needsConsent(consentRec)) && (goalSetupOpen || (!setupComplete(data[activeTab]) && !goalLater[activeTab] && !goalHold[activeTab] && !window._lcLookAround)) && <GoalSetup key={activeTab} data={data} who={activeTab} name={personName(data, activeTab)} saveData={saveData} editing={goalSetupOpen && setupComplete(data[activeTab])} onDone={function() { setGoalSetupOpen(false); setFormMsg("✓ Goal saved"); setTimeout(function() { setFormMsg(""); }, 3000); }} onLater={function() { setGoalSetupOpen(false); setGoalLater(function(q) { var o = Object.assign({}, q); o[activeTab] = true; return o; }); }} laterLabel={goalSetupOpen && setupComplete(data[activeTab]) ? "Cancel" : "Later"} />}
       <div style={{ textAlign: "center", fontSize: 9, color: "#475569", paddingBottom: 12 }}>{APP_VERSION}
       </div>
 

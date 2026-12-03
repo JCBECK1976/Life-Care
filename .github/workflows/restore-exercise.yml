@@ -1,0 +1,119 @@
+# A2-R (Architect 30 Nov 19:40): put ONE deleted exercise back from a nightly encrypted backup. Run by JC only
+# (Actions → "Restore one exercise" → Run workflow). The Coder never runs it against live data.
+#   1. mode = list-dates  → the backup dates in the vault (names only).
+#   2. mode = dry-run     → counts only: fields, session logs, comments, first/last week, and whether it exists in live now.
+#   3. mode = apply       → ONLY after the Architect says go: a fresh encrypted backup first, then that one exercise
+#                           (refused if it already exists, unless allow_merge = true: then only the missing session logs).
+# Nothing personal is printed, uploaded or kept: the decrypted backup lives only in the runner and is shredded at the end.
+name: Restore one exercise (from a backup)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Pick one: list-dates, dry-run or apply"
+        type: choice
+        required: true
+        options: ["(pick one)", list-dates, dry-run, apply]
+      backup_date:
+        description: "Backup date, e.g. 2026-11-27 (the last one BEFORE the deletion)"
+        required: false
+      person:
+        description: "Whose exercise (jc or becks)"
+        required: false
+        default: jc
+      exercise_name:
+        description: "Exercise name, e.g. Bicep Curl"
+        required: false
+      allow_merge:
+        description: "If it already exists: add only the missing session logs"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    env:
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      BACKUP_KEY: ${{ secrets.BACKUP_KEY }}
+      VAULT_DEPLOY_KEY: ${{ secrets.VAULT_DEPLOY_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: A mode must be picked
+        if: inputs.mode == '(pick one)'
+        run: |
+          echo "Pick a mode (list-dates, dry-run or apply) and run again. Nothing was read or written."; exit 1
+
+      - name: Check the secrets are set
+        run: |
+          for n in FIREBASE_SERVICE_ACCOUNT BACKUP_KEY VAULT_DEPLOY_KEY; do [ -n "${!n}" ] || { echo "Secret $n not set: stopped, nothing read or written."; exit 1; }; done
+
+      - name: Open the vault
+        run: |
+          set +x
+          mkdir -p ~/.ssh && printf '%s\n' "$VAULT_DEPLOY_KEY" > ~/.ssh/vault && chmod 600 ~/.ssh/vault
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/vault -o IdentitiesOnly=yes" git clone -q --depth 1 git@github.com:JCBECK1976/vault.git vault
+
+      - name: List the backup dates (names only)
+        if: inputs.mode == 'list-dates'
+        run: |
+          echo "Daily:";   ls -1 vault/life-care/backups/daily   | sed 's/\.json\.gpg$//'
+          echo "Monthly:"; ls -1 vault/life-care/backups/monthly | sed 's/\.json\.gpg$//'
+
+      - name: Install the Firebase admin library (job only)
+        if: inputs.mode != 'list-dates'
+        run: npm install --no-save --no-package-lock --prefix scripts/automation firebase-admin@12.7.0
+
+      - name: Decrypt the chosen backup (stays in the runner)
+        if: inputs.mode != 'list-dates'
+        env:
+          D: ${{ inputs.backup_date }}
+        run: |
+          set +x
+          [[ "$D" =~ ^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$ ]] || { echo "backup_date must look like 2026-11-27: stopped."; exit 1; }
+          f=vault/life-care/backups/daily/$D.json.gpg; [ -f "$f" ] || f=vault/life-care/backups/monthly/$D.json.gpg
+          [ -f "$f" ] || { echo "No backup named $D (run list-dates): stopped."; exit 1; }
+          mkdir -p out && printf '%s' "$BACKUP_KEY" | gpg --batch --quiet --yes --pinentry-mode loopback --passphrase-fd 0 -d -o out/restore-src.json "$f"
+          echo "Backup $D opened."
+
+      - name: Apply only — a fresh encrypted backup first
+        if: inputs.mode == 'apply'
+        run: |
+          set +x
+          LAST_FINGERPRINT="" node scripts/automation/backup.mjs
+          d=$(date -u +%F-%H%M)-pre-restore; B=vault/life-care/backups
+          mkdir -p "$B/pre-restore"
+          printf '%s' "$BACKUP_KEY" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 --compress-algo zlib -o "$B/pre-restore/$d.json.gpg" out/backup.json
+          shred -u out/backup.json
+          cd vault && git config user.name "lifecare-backup" && git config user.email "actions@users.noreply.github.com"
+          git add -A life-care/backups && git commit -q -m "life-care backup $d" && GIT_SSH_COMMAND="ssh -i ~/.ssh/vault -o IdentitiesOnly=yes" git push -q
+          echo "Fresh encrypted backup $d pushed to the vault."
+
+      - name: Restore (counts only)
+        if: inputs.mode != 'list-dates'
+        env:
+          SRC_FILE: out/restore-src.json
+          ROOT: data
+          MODE: ${{ inputs.mode }}
+          PERSON: ${{ inputs.person }}
+          EXERCISE: ${{ inputs.exercise_name }}
+          ALLOW_MERGE: ${{ inputs.allow_merge }}
+        run: node scripts/automation/restore-exercise.mjs
+
+      - name: Clean up
+        if: always()
+        run: |
+          [ -f out/restore-src.json ] && shred -u out/restore-src.json || true
+          rm -rf ~/.ssh/vault out vault

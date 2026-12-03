@@ -83,10 +83,11 @@ test("Apple Health (iPhone): the steps card's fix-it guide speaks iPhone (Health
   });
   await openApp(page);
   await page.locator('button[title="Settings"]').first().click();
-  const c = page.getByTestId("steps-card");
-  await c.getByTestId("steps-connect").click();
-  const g = c.getByTestId("steps-guide");
-  await expect(g.getByTestId("steps-guide-ios")).toContainText("Health app → tap your picture → Apps → Lifecare Companion → turn on Steps");
-  await expect(g).not.toContainText("Health Connect");
-  await expect(g).not.toContainText("Samsung");
+  const c = page.getByTestId("connections");   // v2.95.0 (K4): the iPhone bridge is kept; the same section speaks Apple Health
+  await c.getByTestId("conn-tick-steps").check();
+  await c.getByTestId("conn-apply").click();
+  const g = c.getByTestId("conn-result-steps");
+  await expect(g).toContainText("Health app → tap your picture → Apps → Lifecare Companion → turn on Steps");
+  await expect(c).not.toContainText("Health Connect");
+  await expect(c).not.toContainText("Samsung");
 });

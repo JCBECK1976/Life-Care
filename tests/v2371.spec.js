@@ -35,37 +35,34 @@ test("the meal-change conversation: a question when unclear, retries a broken re
   expect(r.sys).toBe("CLARIFY_MEAL_CHANGE");
 });
 
-test("My Eating → Open → Edit → Changes: the Companion asks, you answer, you review the values, then Save stores them (nothing before)", async ({ page }) => {
+// v2.97.0 (K1 + K2): a meal's changes are now typed in the shared card's differences box and ↻ Re-checked (one call, the
+// F5 rules); the values are reviewed on the card and nothing is stored before Save. The conversation above stays for "My own".
+test("My Eating → Edit Item → differences + Re-check: you review the values, then Save stores them (nothing before)", async ({ page }) => {
   const { errors } = await openApp(page);
   const { key, today } = thisWeek();
   const dinner = { id: "t_pie", name: "Test Fish Pie", jcKcal: 500, beckKcal: 450, protein: 30, satFat: 6, addedSugar: 0, rating: "GOOD" };
   await setKey("custom_meals", [dinner, ...((await getKey("custom_meals")) || [])]);
   await setKey(key, { [today]: { d: dinner.id } });
   const asked = [];
-  let turn = 0;
-  await page.route("https://api.anthropic.com/**", (r) => { const t = r.request().postData() || ""; if (!/CLARIFY_MEAL_CHANGE/.test(t)) return r.fallback(); asked.push(JSON.parse(t)); turn++;
-    return r.fulfill(aiText(turn === 1 ? JSON.stringify({ type: "question", question: "How much extra cheese, roughly?" }) : JSON.stringify(ITEM))); });
+  await page.route("https://api.anthropic.com/**", (r) => { const t = r.request().postData() || ""; if (!/from the person's list \(no photo\)/.test(t)) return r.fallback(); asked.push(t);
+    const p = ITEM.perPortion; return r.fulfill(aiText(JSON.stringify({ isFood: true, name: ITEM.name, kcal: p.kcal, protein: p.protein, fat: p.fat, satFat: p.satFat, carbs: p.carbs, addedSugar: p.addedSugar, fibre: p.fibre, salt: p.salt, change: ITEM.change, additives: [], additivesSource: "n/a" }))); });
   await page.waitForTimeout(300); await fetch(KEY(thisWeek().childKey), { method: "DELETE", headers: H });
   await page.reload(); await expect(page.getByText("Week ", { exact: false }).first()).toBeVisible({ timeout: 20000 });
   await tab(page, "My Eating");
-  await page.locator('[data-testid=picker-trigger]:has([data-testid=row-icon]:text-is("✎"))').first().click(); await page.getByTestId("act-edit").click();   // v2.50.0: Edit Item in the picker
-  const form = page.getByTestId("slot-open-form");
-  await form.getByLabel("Changes to this meal").fill("extra cheese on top");                         // v2.57.0: opens already editing
-  await form.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(form.getByTestId("slot-clarify")).toContainText("How much extra cheese, roughly?");
+  await page.locator('[data-testid=picker-trigger]:has([data-testid=row-icon]:text-is("✎"))').first().click(); await page.getByTestId("act-edit").click();
+  const form = page.getByTestId("pick-edit-form");
+  await form.getByLabel("Enter any differences in weight or information").fill("extra cheese on top, about 30 g of cheddar");
+  await form.getByRole("button", { name: "↻ Re-check" }).click();
+  await expect(form.getByTestId("edit-values")).toContainText("620 kcal");
   await expect(form).not.toContainText(/didn't understand|couldn't work out/i);
-  await form.getByTestId("slot-clarify-answer").fill("about 30 g of cheddar");
-  await form.getByTestId("slot-clarify-send").click();
-  await expect(form.getByTestId("slot-review-values")).toHaveText("620 kcal · protein 38 g · fat 30 g (sat 14 g) · carbs 48 g · added sugar 0 g · fibre 4 g · salt 2.1 g");
   await page.setViewportSize({ width: 360, height: 800 });
   await form.screenshot({ path: "test-results/v2371-shots/meal-change-review-360.png" });
   const kids = async () => JSON.stringify(await getKey(thisWeek().childKey));
   expect(await kids()).not.toContain("620");                                                       // nothing saved before the review
-  await form.getByTestId("slot-review-save").click();
-  await expect(page.getByTestId("pick-toast")).toContainText("✓ Saved for this meal only");      // v2.57.0: back to the picker list
+  await form.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByTestId("pick-toast")).toContainText("✓ Saved for this meal only");      // back to the picker list
   await expect.poll(kids).toContain("620");
-  expect(asked[1].messages.map((m) => m.content).join(" ")).toContain("about 30 g of cheddar");     // the answer went back to the Companion
-  expect(asked[0].messages[0].content).toContain('with these changes: "extra cheese on top"');
+  expect(asked[0]).toContain("extra cheese on top, about 30 g of cheddar");
   expect(errors).toEqual([]);
 });
 

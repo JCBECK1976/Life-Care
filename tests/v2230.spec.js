@@ -56,12 +56,13 @@ test("joint account: 'Whose steps are on this phone?' → Becks → Connect: ste
   const { errors } = await openApp(page);
   const jcBefore = JSON.stringify(((await getKey("dashboard:data")).jc.dailyActivity) || {});
   await settings(page);
-  const card = page.getByTestId("steps-card");
-  await expect(card.getByTestId("steps-connect")).toBeDisabled();                         // choose whose steps first
+  const card = page.getByTestId("connections");   // v2.95.0 (K4): the Connections section
+  await card.getByTestId("conn-tick-steps").check();
+  await expect(card.getByTestId("conn-apply")).toBeDisabled();                             // choose whose data first
   await card.getByLabel("Becks").check();
-  await card.getByTestId("steps-connect").click();
-  await expect(card.getByTestId("steps-connected")).toContainText("Health Connect · steps for Becks");
-  await expect(card.getByTestId("steps-msg")).toContainText("last 8 days");
+  await card.getByTestId("conn-apply").click();
+  await expect(card.getByTestId("conn-result-steps")).toContainText("✓ Connected");
+  await expect(card.getByTestId("conn-msg")).toContainText("last 8 days");
   expect(await page.evaluate(() => window.__hc.asked[0])).toEqual({ read: ["steps"], write: [] });   // steps only; nothing written
   await expect.poll(async () => (((await getKey("dashboard:data")).becks.dailyActivity || {})[TODAY] || {}).steps).toBe(9007);
   const d = await getKey("dashboard:data");
@@ -76,13 +77,15 @@ test("active calories toggle: asks for both, stores activeKcal; the choice and t
   await fakeHealth(page, { device: { source: "none", person: "jc", activeCalories: true } });
   await openApp(page);
   await settings(page);
-  const card = page.getByTestId("steps-card");
-  await card.getByTestId("steps-connect").click();
-  await expect(card.getByTestId("steps-connected")).toContainText("steps for JC");
+  const card = page.getByTestId("connections");
+  await card.getByTestId("conn-tick-steps").check();
+  await expect(card.getByTestId("conn-tick-calories")).toBeChecked();                     // the calories choice was kept on this phone
+  await card.getByTestId("conn-apply").click();
+  await expect(card.getByTestId("conn-result-calories")).toContainText("✓ Connected");
   expect(await page.evaluate(() => window.__hc.asked[0])).toEqual({ read: ["steps", "calories"], write: [] });
   await expect.poll(async () => (((await getKey("dashboard:data")).jc.dailyActivity || {})[TODAY] || {}).activeKcal).toBe(300);
   await card.getByLabel("Becks").check();                                                  // change whose phone
-  await card.getByTestId("steps-sync").click();
+  await card.getByTestId("conn-sync").click();
   await expect.poll(async () => (((await getKey("dashboard:data")).becks.dailyActivity || {})[TODAY] || {}).steps).toBe(9007);
 });
 
@@ -91,34 +94,38 @@ test("app open syncs a connected phone; Disconnect keeps the totals, or deletes 
   await openApp(page);
   await expect.poll(async () => (((await getKey("dashboard:data")).becks.dailyActivity || {})[TODAY] || {}).steps).toBe(9007);   // on open
   await settings(page);
-  const card = page.getByTestId("steps-card");
-  await card.getByTestId("steps-delete").check();
-  await card.getByTestId("steps-disconnect").click();
-  await expect(card.getByTestId("steps-msg")).toContainText("8 stored daily totals deleted");
+  const card = page.getByTestId("connections");
+  await expect(card.getByTestId("conn-tick-steps")).toBeChecked();
+  await card.getByTestId("conn-delete").check();
+  await card.getByTestId("conn-tick-steps").uncheck();
+  await card.getByTestId("conn-apply").click();
+  await expect(card.getByTestId("conn-msg")).toContainText("8 stored daily totals deleted");
   await expect.poll(async () => JSON.stringify((await getKey("dashboard:data")).becks.dailyActivity || {})).not.toContain("Health Connect");
-  await expect(card.getByTestId("steps-connect")).toBeVisible();
+  await expect(card.getByTestId("conn-tick-steps")).not.toBeChecked();
 });
 
 test("guide: Health Connect missing → Play Store link + Samsung Health steps; permission denied → open Health Connect settings", async ({ page }) => {
   await fakeHealth(page, { available: false, device: { person: "jc" } });
   await openApp(page);
   await settings(page);
-  const card = page.getByTestId("steps-card");
-  await card.getByTestId("steps-connect").click();
-  const g = card.getByTestId("steps-guide");
-  await expect(g).toContainText("isn't on this phone yet");
-  await expect(g.getByTestId("hc-play-link")).toHaveAttribute("href", "https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata");
-  await expect(g).toContainText("Samsung Health → Settings → Health Connect");
+  const card = page.getByTestId("connections");
+  await card.getByTestId("conn-tick-steps").check();
+  await card.getByTestId("conn-apply").click();
+  const g = card.getByTestId("conn-result-steps");
+  await expect(g).toContainText("Health Connect not installed");
+  await expect(g.getByRole("link", { name: /Play Store/ })).toHaveAttribute("href", "https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata");
 });
 
 test("guide when steps are refused; Bronze sees 'part of Silver' instead of Connect", async ({ page }) => {
   await fakeHealth(page, { deny: true, device: { person: "jc" } });
   await openApp(page);
   await settings(page);
-  const card = page.getByTestId("steps-card");
-  await card.getByTestId("steps-connect").click();
-  await expect(card.getByTestId("steps-guide")).toContainText("Steps weren't allowed");
-  await card.getByTestId("hc-open-settings").click();
+  const card = page.getByTestId("connections");
+  await card.getByTestId("conn-tick-steps").check();
+  await card.getByTestId("conn-apply").click();
+  await expect(card.getByTestId("conn-result-steps")).toContainText("✗ Not allowed");
+  await expect(card.getByTestId("conn-samsung")).toContainText("Samsung Health → Settings → Health Connect");
+  await card.getByRole("button", { name: "Open Health Connect" }).click();
   expect(await page.evaluate(() => window.__hc.opened)).toBe(true);
   // Bronze (an ordinary account with plans on)
   await page.evaluate(async () => { localStorage.setItem("lc_flags", JSON.stringify({ useSteps: true, useTiers: true })); });
@@ -126,10 +133,11 @@ test("guide when steps are refused; Bronze sees 'part of Silver' instead of Conn
 
 test("Bronze: Connect my steps is part of Silver", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("lc_flags", JSON.stringify({ useSteps: true, useTiers: true })));
+  await page.addInitScript(() => { window.__lcHealth = { platform: "android" }; });   // v2.95.0 (K4): the phone app (the web only says "use the phone app")
   await openApp(page, "member");
   await page.waitForFunction(() => window._lcPlan && window._lcPlan.loaded);
   await settings(page);
-  await expect(page.getByTestId("steps-card").getByTestId("plan-gate-healthSync")).toContainText("Steps and health sync is part of Silver.");
+  await expect(page.getByTestId("connections").getByTestId("plan-gate-healthSync")).toContainText("Steps and health sync is part of Silver.");
 });
 
 test("Android: only READ_STEPS, READ_ACTIVE_CALORIES_BURNED and (v2.32.0) READ_WEIGHT + READ_BODY_FAT are requested; the rationale screen links the privacy policy; minSdk 26", () => {

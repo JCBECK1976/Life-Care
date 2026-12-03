@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import fs from "node:fs";
+import { makeFixture } from "../scripts/make-fixture.mjs";
 import { mockAnthropic } from "./mock-ai.js";
 import { gotoSignedIn } from "./helpers.js";
 
@@ -10,7 +11,7 @@ const DB = "http://127.0.0.1:9000/data.json?ns=life-care-app-64d04-default-rtdb"
 const EXTRA = ["Alexandra", "Christopher-James", "Maximilian", "Anastasia-Josephine", "Bartholomew", "Wilhelmina-Rose"];
 
 async function seedPeople(n) {
-  const data = JSON.parse(fs.readFileSync(FILE, "utf8"));
+  const data = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : makeFixture();   // v2.74.1: synthetic when no local backup (the 3 Nov copy was deleted, Architect 1 Dec)
   if (data.anthropic_api_key) data.anthropic_api_key = "dev-placeholder-not-a-real-key";
   const blob = JSON.parse(data["dashboard:data"]);
   if (n === 1) delete blob.becks;

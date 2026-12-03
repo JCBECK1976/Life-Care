@@ -1,5 +1,6 @@
 import React from "react";
 import { buildFlag } from "../lib/platform.js";
+import { nativeSource } from "../lib/steps.js";
 import { stepsDay, stepsSetUp, stepsText, stepsWeek } from "../lib/stepsView.js";
 
 // v2.60.0 (Architect, 26 Nov "Show steps in the day"): steps on My Exercise (each day + the week) and Home → My Day.
@@ -11,17 +12,27 @@ var link = { background: "none", border: "none", padding: "0 0 0 6px", color: "#
 /** Settings → the steps card (where steps are connected). */
 export function openStepsSettings() {
   if (window._lcGo) window._lcGo("admin");
-  setTimeout(function() { var el = document.querySelector('[data-testid="steps-card"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: "center" }); }, 250);
+  setTimeout(function() { var el = document.querySelector('[data-testid="connections"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: "center" }); }, 250);
 }
 
-/** "👣 Steps 6,240 steps · +180 kcal" — "—" when none that day; "Connect my steps" when never set up. */
+// v2.103.0 (L2, Architect 3 Dec 18:05): a connection hint names the REAL place. Phone app: a link "Settings → 🔗 Connections"
+// that opens Settings at Connections. Web: plain text "Connect in the Lifecare phone app (Android)" — no link (nothing to
+// connect in a browser).
+export var CONNECTIONS_PLACE = "Settings → 🔗 Connections";
+export var CONNECT_ON_PHONE = "Connect in the Lifecare phone app (Android)";
+export function ConnectHint(props) {
+  if (nativeSource() !== "none") return <button type="button" data-testid={props.testid} onClick={openStepsSettings} style={props.style || link}>{CONNECTIONS_PLACE}</button>;
+  return <span data-testid={props.testid} style={{ padding: "0 0 0 6px", fontSize: 11, color: "#475569" }}>{CONNECT_ON_PHONE}</span>;
+}
+
+/** "👣 Steps 6,240 steps · +180 kcal" — "—" when none that day; the connection hint when never set up. */
 export function StepsDay(props) {
   if (!stepsShown()) return null;
   var d = stepsDay(props.p, props.date), setUp = stepsSetUp(props.p);
   return (<div data-testid={props.testid || "steps-day"} style={Object.assign({ fontSize: 11, color: "#334155", display: "flex", alignItems: "center", flexWrap: "wrap", gap: 2 }, props.style)}>
     <span aria-hidden="true">👣</span><b style={{ marginRight: 4 }}>Steps</b>
     <span data-testid="steps-value">{d ? stepsText(d) : "—"}</span>
-    {!setUp && <button type="button" data-testid="steps-connect" onClick={openStepsSettings} style={link}>Connect my steps</button>}
+    {!setUp && <ConnectHint testid="steps-connect" />}
   </div>);
 }
 
@@ -34,7 +45,7 @@ export function StepsWeek(props) {
     <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 6, marginBottom: 6 }}>
       <b style={{ fontSize: 12, color: "#0f172a" }}><span aria-hidden="true">👣 </span>Steps this week</b>
       {w.count > 0 ? <span data-testid="steps-week-total" style={{ fontSize: 11, color: "#334155" }}>{w.total.toLocaleString("en-GB")} total · {w.avg.toLocaleString("en-GB")} a day on average</span>
-        : <span style={{ fontSize: 11, color: "#475569" }}>—{!setUp && <button type="button" data-testid="steps-connect" onClick={openStepsSettings} style={link}>Connect my steps</button>}</span>}
+        : <span style={{ fontSize: 11, color: "#475569" }}>—{!setUp && <ConnectHint testid="steps-connect" />}</span>}
     </div>
     <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 2, textAlign: "center" }}>
       {w.days.map(function(d, i) { return (<div key={d.date} data-testid="steps-week-day" data-date={d.date} style={{ fontSize: 10, color: d.future ? "#64748b" : "#0f172a" }}>

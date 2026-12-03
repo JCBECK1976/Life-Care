@@ -36,10 +36,10 @@ test("Week → Set Defaults: the selected item is at the top of the reopened lis
 test("Home Snap: Close looks like the standard Close (the picker's ✕ Close)", async ({ page }) => {
   await openApp(page);
   const css = (loc) => loc.evaluate((e) => { const s = getComputedStyle(e); return [s.borderTopColor, s.color, s.backgroundColor, s.fontSize, s.fontWeight, s.borderRadius, s.minHeight].join("|"); });
-  await page.getByTestId("home-snap-tile").click();
-  const snap = await css(page.getByTestId("home-snap-close"));
-  await expect(page.getByTestId("home-snap-close")).toHaveText("✕ Close");
-  await page.getByTestId("home-snap-close").click();
+  await page.getByTestId("home-snap-tile").click();   // v2.65.0: the overlay's Close (first step)
+  const snap = await css(page.getByTestId("wit-cancel"));
+  await expect(page.getByTestId("wit-cancel")).toHaveText("✕ Close");
+  await page.getByTestId("wit-cancel").click();
   await tab(page, "My Eating"); await page.getByRole("button", { name: /^Sun( \d+)?$/ }).first().click();
   await page.getByTestId("picker-trigger").first().click();
   expect(snap).toBe(await css(sheet(page).getByRole("button", { name: "Close the list" })));

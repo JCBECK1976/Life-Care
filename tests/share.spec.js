@@ -34,7 +34,7 @@ test("service worker: the share POST is stored on the device and redirects to th
   expect(errors).toEqual([]);
 });
 
-test("picker: 'What is this?' → Food hands the image to the Food Checker, then the stored copy is deleted", async ({ page }) => {
+test("picker: 'What is this?' → Food is checked inside the box, then the stored copy is deleted", async ({ page }) => {
   const { errors } = await openApp(page);
   const sent = [];
   await page.route("https://api.anthropic.com/**", (r) => { const t = r.request().postData() || ""; if (!/Identify this food or product/.test(t)) return r.fallback(); sent.push(JSON.parse(t)); return r.fulfill(aiJson({ name: "Shared Snack Bar", assumed: "40g bar", kcal: 180, protein: 4, fat: 8, satFat: 3, rating: "AMBER", itemType: "packaged" })); });
@@ -43,8 +43,10 @@ test("picker: 'What is this?' → Food hands the image to the Food Checker, then
   await expect(page.getByTestId("share-picker")).toBeVisible({ timeout: 20000 });
   await expect(page.getByTestId("share-picker")).toContainText("1 image shared with Lifecare Companion");
   await page.getByRole("button", { name: /🍽 Food/ }).click();
-  await expect(page.getByTestId("checker-assumed")).toHaveText("Assumed: 40g bar — 180 kcal");
+  await page.getByTestId("wit-food-check").click();                                 // v2.70.0: checked INSIDE the box
+  await expect(page.getByTestId("wit-food-result")).toContainText("Assumed: 40g bar");
   expect(sent[0].messages[0].content[0]).toMatchObject({ type: "image", source: { media_type: "image/png" } });
+  await page.getByTestId("wit-food-shop").click();
   await expect(page.getByTestId("share-picker")).toHaveCount(0);
   expect(await page.evaluate(async () => (await (await caches.open("lc-share")).keys()).length)).toBe(0);
   expect(new URL(page.url()).search).toBe("");

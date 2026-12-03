@@ -3,6 +3,9 @@ import firebase, { auth, DATA_ROOT } from "../lib/firebase.js";
 import LoadingScreen from "./LoadingScreen.jsx";
 import AppLockGate from "./AppLockGate.jsx";
 import { isNative, nativeGoogleSignIn, nativeSignOut } from "../lib/native.js";
+import LookAroundBar from "./LookAroundBar.jsx";
+import { maskEmail } from "../lib/tracker.js";
+import { lookAroundAvailable, startLookAround, stopLookAround } from "../lib/lookAround.js";
 import { accountsOn, prepareAccount, sendEmailLink, completeEmailLink, appleSignIn } from "../lib/accounts.js";
 
 // v2.6.0: nothing reads or writes the database until a Google account is signed in and has access.
@@ -14,6 +17,12 @@ export function signOut() { nativeSignOut(); return auth.signOut(); }
 export default function AuthGate({ children }) {
   const [s, setS] = useState({ phase: "checking" }); // checking | signedOut | ok | denied | error
   const [msg, setMsg] = useState("");
+
+  useEffect(() => {   // v2.75.0: the header's "Sign in / Sign up" (Look around) does what the bar's button does
+    const on = () => { stopLookAround(); setS({ phase: "signedOut" }); };
+    window.addEventListener("lc-lookaround-signin", on);
+    return () => window.removeEventListener("lc-lookaround-signin", on);
+  }, []);
 
   useEffect(() => {
     auth.getRedirectResult().catch((e) => setMsg("Sign-in didn't work: " + (e.message || e)));
@@ -49,7 +58,8 @@ export default function AuthGate({ children }) {
     }
   };
 
-  if (s.phase === "ok") return <AppLockGate user={s.user}>{children}</AppLockGate>;   // v2.33.0: app lock (flag useAppLock)
+  if (s.phase === "ok") return <AppLockGate user={s.user}>{children}</AppLockGate>;
+  if (s.phase === "look") return (<>{children}<div style={{ height: 56 }} aria-hidden="true" /><LookAroundBar onSignIn={function() { stopLookAround(); setS({ phase: "signedOut" }); }} /></>);   // v2.74.0 (D)   // v2.33.0: app lock (flag useAppLock)
   if (s.phase === "checking") return <LoadingScreen />;
   const logo = <img src={import.meta.env.BASE_URL + "brand/app-logo-640.webp"} alt="Lifecare Companion" width="220" height="220" />;
   if (s.phase === "signedOut") return (
@@ -58,17 +68,23 @@ export default function AuthGate({ children }) {
       <p>Sign in to use Lifecare Companion™</p>
       <button style={btn} onClick={signIn}>{accountsOn() ? "Continue with Google" : "Sign in with Google"}</button>
       {accountsOn() && <MoreSignIn setMsg={setMsg} />}
+      {lookAroundAvailable() && <button type="button" data-testid="look-around" style={{ ...btn, background: "#fff", color: "#1e3a5f", border: "1px solid #1e3a5f", marginTop: 10 }} onClick={function() { startLookAround(); setS({ phase: "look" }); }}>👀 Look around first</button>}
       {msg && <p role="alert" style={{ color: "#b91c1c" }}>{msg}</p>}
     </div>
   );
   return (
     <div className="boot" data-testid={s.phase === "denied" ? "access-denied" : "access-error"}>
       {logo}
+      {/* v2.80.2 (F2): never a dead end — say which account is signed in (masked) and go straight back to the account
+          picker. Personal accounts aren't switched on, so only the household's Google account opens the household data. */}
       <p role="alert" style={{ color: "#b91c1c", fontWeight: 700 }}>
-        {s.phase === "denied" ? (s.individual ? "Your own account is ready, but personal accounts aren't switched on yet. Please try again later." : "This Google account doesn't have access.") : "Couldn't reach your data: " + s.error}
+        {s.phase === "denied" ? "This account isn't your household account." : "Couldn't reach your data: " + s.error}
       </p>
+      {s.phase === "denied" && <p data-testid="denied-account" style={{ fontSize: 13, color: "#334155", margin: "0 0 4px" }}>Signed in as <strong>{maskEmail(s.user && s.user.email) || "another account"}</strong></p>}
+      {s.phase === "denied" && <p style={{ fontSize: 12, color: "#475569", margin: "0 0 10px" }}>{s.individual ? "Personal accounts aren't switched on yet. " : ""}Sign in with the Google account your household uses for Lifecare.</p>}
       {s.phase === "error" && <button style={btn} onClick={() => window.location.reload()}>Try again</button>}
-      <button style={{ ...btn, background: "#64748b" }} onClick={signOut}>Sign out</button>
+      {s.phase === "denied" ? <button data-testid="denied-switch" style={btn} onClick={signOut}>Use a different account</button>
+        : <button style={{ ...btn, background: "#64748b" }} onClick={signOut}>Sign out</button>}
     </div>
   );
 }

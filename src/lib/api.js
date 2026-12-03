@@ -1,5 +1,6 @@
 import { sGet, sSet } from "./storage.js";
 import { withMedicationRule } from "./safety.js";
+import { withAdditiveRule } from "./additives.js";
 import { withCaching } from "./caching.js";
 import { flag, viaProxy, UNAVAILABLE_MSG } from "./platform.js";
 import { planAllows, showGate, gateText } from "./myPlan.js";
@@ -9,6 +10,7 @@ import firebase, { DATA_ROOT } from "./firebase.js";
 import { PRICES, addToLedger, costOf, energyFromLedger, featureOf } from "./aiUsage.js";
 
 window.ensureApiKey = async function() {
+  if (window._lcLookAround) { try { window.dispatchEvent(new CustomEvent("lc-lookaround-blocked")); } catch (e) { /* */ } throw new Error("Sign up to use this"); }   // v2.74.0 (D): no AI in Look around
   if (window._anthropicKey) return window._anthropicKey;
   var ak = await sGet("anthropic_api_key");
   if (ak) { window._anthropicKey = ak; return ak; }
@@ -71,7 +73,7 @@ window.fetch = function() {
     var feature = featureOf(typeof opts.body === "string" ? opts.body : "", { section: window._lcSection, chatOpen: window._lcChatOpen });
     /* v2.15.2 P7: every Messages API request carries the medication safety rule (src/lib/safety.js) */
     var args = Array.prototype.slice.call(arguments);
-    if (url.indexOf("/v1/messages") !== -1 && typeof opts.body === "string") args[1] = Object.assign({}, opts, { body: cached(withMedicationRule(opts.body)) });   /* v2.31.0: + prompt caching */
+    if (url.indexOf("/v1/messages") !== -1 && typeof opts.body === "string") args[1] = Object.assign({}, opts, { body: cached(withMedicationRule(withAdditiveRule(opts.body, planFeature))) });   /* v2.81.0: + the additives fields on nutrition requests */   /* v2.31.0: + prompt caching */
     /* v2.16.3 Step 4: flag "useAiProxy" (default OFF) sends the request to the server proxy instead (EU, energy checked server-side) */
     var _self = this;
     /* v2.16.7 P9: while pilotConsent is on, AI (and photo) requests need the person's consent */

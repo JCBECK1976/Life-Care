@@ -1,3 +1,5 @@
+import PicButtons, { PIC_TILE_H } from "../components/PicButtons.jsx";
+import { bodyHighlightWk } from "../lib/highlight.js";
 import { calcWeek } from "../lib/utils.js";
 import { applyAiAdj, leanMass, r5PromptContext } from "../lib/calories.js";
 import LoadingDots from "../components/LoadingDots.jsx";
@@ -66,42 +68,7 @@ export default function BodySection({ ctx }) {
             <div style={{ marginTop: 10 }}><label style={labelStyle}>My Notes</label><input type="text" aria-label="My Notes" placeholder="e.g. birthday week, after a long flight" value={bodyInputs.note || ""} onChange={e => setBodyInputs(q => ({ ...q, note: e.target.value }))} style={inputStyle} /></div>
             <div style={{ display: "flex", gap: 8, marginTop: 12 }}><button onClick={saveBodyComp} style={{ ...btnP(!!bodyInputs.week), flex: 1 }}>Save</button><button onClick={() => setShowBodyForm(false)} style={btnS}>Cancel</button></div>
           </div>)}
-          <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 10, color: "#0f172a", display: "flex", justifyContent: "space-between", alignItems: "center" }}><span role="heading" aria-level={2}>My Body Stats</span><div style={{ display: "flex", gap: 4 }}><button onClick={() => { setShowBodyForm(true); setBodyInputs({ weight: "", bodyFat: "", muscleMass: "", muscleRate: "", skeletalMuscle: "", visceralFat: "", subcutFat: "", bmr: "", bodyWater: "", boneMass: "", bodyAge: "", bmi: "", week: String(calcWeek(data.config.trainingStart)) }); }} style={btnAction}>📋 Log</button><label style={{...btnAction, display: "inline-flex"}}>📷 Upload<input type="file" data-share="body" accept="image/*" onChange={async function(e) {
-                var file = e.target.files ? e.target.files[0] : null;
-                if (!file) return;
-                setFormMsg("Reading image...");
-                try {
-                  var rawB64 = await new Promise(function(res, rej) { var r = new FileReader(); r.onload = function() { res(r.result); }; r.onerror = function() { rej("fail"); }; r.readAsDataURL(file); });
-                  var b64 = await new Promise(function(resolve) {
-                    var img = new Image();
-                    img.onload = function() {
-                      var maxD = 800, w = img.width, h = img.height;
-                      if (w > maxD || h > maxD) { if (w > h) { h = Math.round(h * maxD / w); w = maxD; } else { w = Math.round(w * maxD / h); h = maxD; } }
-                      var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
-                      cv.getContext("2d").drawImage(img, 0, 0, w, h);
-                      resolve(cv.toDataURL("image/jpeg", 0.7).split(",")[1]);
-                    };
-                    img.src = rawB64;
-                  });
-                  var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "snap", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 1000, messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: b64 } }, { type: "text", text: 'Extract body comp values from this Fitdays screenshot. Return ONLY JSON. WEIGHT: The Fitdays screen shows weight as stones and pounds like 14 6.8 meaning 14st 6.8lb. Return the EXACT raw value as shown combining stones and pounds with a dot: 14st 6.8lb becomes 14.68, 14st 4.9lb becomes 14.49, 15st 0.3lb becomes 15.03. Do NOT convert or calculate - just read the digits and combine them. All other values as numbers exactly as shown on screen: {"weight":"14.579","bodyFat":"25.8","muscleMass":"","muscleRate":"","skeletalMuscle":"","visceralFat":"","subcutFat":"","bmr":"","bodyWater":"","boneMass":"","bodyAge":"","bmi":""}' }] }] }) });
-                  var result = await resp.json();
-                  var apiErr = handleApiError(result);
-                  if (apiErr) { setFormMsg("API: " + apiErr); setTimeout(function() { setFormMsg(""); }, 8000); return; }
-                  var txt = "";
-                  if (result.content) { for (var ci = 0; ci < result.content.length; ci++) { if (result.content[ci].text) txt = txt + result.content[ci].text; } }
-                  if (txt) {
-                    try {
-                      var parsed = JSON.parse(txt.replace(/```json|```/g, "").trim());
-                      parsed.week = String(calcWeek(data.config.trainingStart));
-                      setBodyInputs(function(prev) { var rw = parsed && parsed.weight ? readWeight({ v: String(parsed.weight) }) : null; return Object.assign({}, prev, parsed, { weight: "", weightKg: rw && !rw.ambiguous ? rw.kg : prev.weightKg }); });   /* v2.32.3: the photo fills the st/lb (or kg) boxes */
-                      setShowBodyForm(true);
-                      setFormMsg("✓ Values extracted — review and save");
-                    } catch(pe) { setFormMsg("Parse error: " + txt.substring(0, 80)); setTimeout(function() { setFormMsg(""); }, 8000); }
-                  } else { setFormMsg("No data in response: " + JSON.stringify(result).substring(0, 100)); setTimeout(function() { setFormMsg(""); }, 8000); }
-                } catch(err) { setFormMsg(window.aiErrorMsg(err)); setTimeout(function() { setFormMsg(""); }, 8000); }
-                setTimeout(function() { setFormMsg(""); }, 5000);
-                e.target.value = "";
-              }} style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0,0,0,0)", border: 0 }} /></label></div></div>
+          <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 10, color: "#0f172a", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6 }}><span role="heading" aria-level={2}>My Body Stats</span><div style={{ display: "flex", gap: 4, alignItems: "center" }}><PicButtons testPrefix="body-pic" snapLabel="Snap your scale or scales app" uploadLabel="Upload a scales app screenshot" onFile={function(f) { window.dispatchEvent(new CustomEvent("lc-whatisthis", { detail: { files: [f], source: "page", dest: "body" } })); }} style={{ flexWrap: "nowrap" }} />{/* v2.79.0 (E4) */}<button onClick={() => { setShowBodyForm(true); setBodyInputs({ weight: "", bodyFat: "", muscleMass: "", muscleRate: "", skeletalMuscle: "", visceralFat: "", subcutFat: "", bmr: "", bodyWater: "", boneMass: "", bodyAge: "", bmi: "", week: String(calcWeek(data.config.trainingStart)) }); }} style={Object.assign({}, btnAction, { height: PIC_TILE_H, boxSizing: "border-box", flexShrink: 0 })}>📋 Log</button></div></div>{/* v2.80.5 (F4): the same height as Snap · Upload */}
           <div style={{ background: accentLight, borderRadius: 8, padding: 12, border: "1px solid " + accentBorder }}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10, marginBottom: 10 }}>
             <BodyCard label="Weight" value={wtStr} rating="High" trend={wtDelta ? (wtSign === "-" ? "-" : "+") + wtDelta.replace(/ from baseline$/, "") : ""} onEye={() => { setBodyMetricShowAll(false); setBodyMetricOpen(bodyMetricOpen === "weight" ? null : "weight"); }} eyeOpen={bodyMetricOpen === "weight"} />{wtCheck && <div data-testid="weight-check" role="note" style={{ gridColumn: "1 / -1", fontSize: 12, color: "#92400e", background: "#fffbeb", border: "1px solid #fcd34d", borderRadius: 8, padding: "6px 10px" }}>⚠ <b>Check this weigh-in:</b> the stored number could mean two weights (for example 1.1 lb or 11 lb over the stone). <button type="button" data-testid="weight-check-fix" onClick={function() { setFix({ i: wt.length - 1, entry: wt[wt.length - 1] }); }} style={{ marginLeft: 6, minHeight: 32, padding: "2px 10px", borderRadius: 6, border: "1px solid #92400e", background: "#fff", color: "#92400e", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>Fix it</button></div>}
@@ -123,7 +90,7 @@ export default function BodySection({ ctx }) {
             {mArr.length === 0 && <div style={{ fontSize: 11, color: "#475569", textAlign: "center", padding: 16 }}>No progress data yet</div>}
             {mArr.length > 0 && (<div>
               {/* v2.13.0 F9: rows = week + value + Open; edit / remove inside the Open form */}
-              <HistoryRows testid="body-hist" label={metricLabels[bodyMetricOpen] || bodyMetricOpen} entries={mArr} limit={bodyMetricShowAll ? 999 : 4} fmt={bodyMetricOpen === "weight" ? function(e) { var rw = readWeight(e); return rw ? (rw.ambiguous ? rw.label : fmtWeight(rw.kg, unit)) : String(e.v); } : null} badge={bodyMetricOpen === "weight" ? function(e) { var rw = readWeight(e); return rw && rw.ambiguous ? "check this weigh-in" : null; } : null} onBadge={bodyMetricOpen === "weight" ? function(i, e) { setFix({ i: i, entry: e }); } : null} weight={bodyMetricOpen === "weight" ? { unit: unit, onUnit: saveUnit } : null}
+              <HistoryRows testid="body-hist" highlightWk={bodyHighlightWk(bodyMetricOpen)} label={metricLabels[bodyMetricOpen] || bodyMetricOpen} entries={mArr} limit={bodyMetricShowAll ? 999 : 4} fmt={bodyMetricOpen === "weight" ? function(e) { var rw = readWeight(e); return rw ? (rw.ambiguous ? rw.label : fmtWeight(rw.kg, unit)) : String(e.v); } : null} badge={bodyMetricOpen === "weight" ? function(e) { var rw = readWeight(e); return rw && rw.ambiguous ? "check this weigh-in" : null; } : null} onBadge={bodyMetricOpen === "weight" ? function(i, e) { setFix({ i: i, entry: e }); } : null} weight={bodyMetricOpen === "weight" ? { unit: unit, onUnit: saveUnit } : null}
                 onSave={async function(ei, patch) { var nd = JSON.parse(JSON.stringify(data)); var arr = nd[activeTab].body[bodyMetricOpen]; if (bodyMetricOpen === "weight") { patch = withKg(patch, patch.v); if (!patch.kg) delete arr[ei].kg; } Object.assign(arr[ei], patch);   /* v2.32.2: + canonical kg */ if (!patch.note) delete arr[ei].note; arr.sort(function(x, y) { return x.wk - y.wk; }); await saveData(nd); setFormMsg("✓ Week " + patch.wk + " saved"); setTimeout(function() { setFormMsg(""); }, 2000); }}
                 onRemove={async function(ei) { var nd = JSON.parse(JSON.stringify(data)); nd[activeTab].body[bodyMetricOpen].splice(ei, 1); await saveData(nd); setFormMsg("✓ Removed"); setTimeout(function() { setFormMsg(""); }, 2000); }} />
               {mArr.length > 4 && <button onClick={function() { setBodyMetricShowAll(!bodyMetricShowAll); }} style={{ width: "100%", padding: 6, background: "none", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 11, color: accent, cursor: "pointer", marginTop: 6 }}>{bodyMetricShowAll ? "▲ Show less" : "▼ View more (" + (mArr.length - 4) + " entries)"}</button>}
@@ -247,7 +214,7 @@ export default function BodySection({ ctx }) {
                   {d.length === 0 && <div style={{ fontSize: 10, color: "#475569" }}>No progression data yet</div>}
                   {d.length > 0 && (<div>
                     {/* v2.13.0 F9: rows = week + cm + Open; edit / remove inside the Open form */}
-                    <HistoryRows testid="meas-hist" unit="cm" label={k.replace(/([A-Z])/g, " $1").replace(/^./, function(s){return s.toUpperCase();})} entries={d} limit={measMetricShowAll ? 999 : 4}
+                    <HistoryRows testid="meas-hist" highlightWk={bodyHighlightWk(k)} unit="cm" label={k.replace(/([A-Z])/g, " $1").replace(/^./, function(s){return s.toUpperCase();})} entries={d} limit={measMetricShowAll ? 999 : 4}
                       onSave={async function(ei, patch) { var nd = JSON.parse(JSON.stringify(data)); var arr = nd[activeTab].measurements[k]; Object.assign(arr[ei], patch); arr.sort(function(x, y) { return x.wk - y.wk; }); await saveData(nd); setFormMsg("✓ Week " + patch.wk + " saved"); setTimeout(function() { setFormMsg(""); }, 2000); }}
                       onRemove={async function(ei) { var nd = JSON.parse(JSON.stringify(data)); nd[activeTab].measurements[k].splice(ei, 1); await saveData(nd); setFormMsg("✓ Removed"); setTimeout(function() { setFormMsg(""); }, 2000); }} />
                     {d.length > 4 && <button onClick={function() { setMeasMetricShowAll(!measMetricShowAll); }} style={{ width: "100%", padding: 6, background: "none", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 11, color: accent, cursor: "pointer", marginTop: 6 }}>{measMetricShowAll ? "▲ Show less" : "▼ View more (" + (d.length - 4) + " entries)"}</button>}

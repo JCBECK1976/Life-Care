@@ -1,8 +1,7 @@
+import RecentlyDeleted from "../components/RecentlyDeleted.jsx";
 import { COLOUR_THEMES } from "../constants/themes.js";
-import { forgetToken, ghStatus } from "../lib/googleHealth.js";
-import LoadingDots from "../components/LoadingDots.jsx";
 import { sSet } from "../lib/storage.js";
-import { btnAction, btnClear, btnOpen, btnP, btnStop, inputStyle, labelStyle } from "../constants/styles.js";
+import { btnAction, btnClear, btnOpen, btnP, inputStyle, labelStyle } from "../constants/styles.js";
 import firebase, { DATA_ROOT } from "../lib/firebase.js";
 import { APP_ENV, APP_VERSION } from "../constants/version.js";
 import { saveDebugMode } from "../lib/debugLog.js";
@@ -15,7 +14,7 @@ import Tracker from "../components/Tracker.jsx";
 import ContactEmailCard from "../components/ContactEmailCard.jsx";
 import { DOCS_INDEX, VAULT_DOCS } from "../constants/docsIndex.js";
 import MyPlanCard from "../components/MyPlanCard.jsx";
-import StepsCard from "../components/StepsCard.jsx";
+import ConnectionsCard from "../components/ConnectionsCard.jsx";
 import AccountConsentCard from "../components/AccountConsentCard.jsx";
 import FamilySharingCard from "../components/FamilySharingCard.jsx";
 import PilotInviteCard from "../components/PilotInviteCard.jsx";
@@ -43,9 +42,9 @@ function Links(props) { return <div style={{ display: "flex", flexWrap: "wrap", 
 // (state, setters, handlers) as one `ctx` prop; state management is unchanged.
 export default function SettingsSection({ ctx }) {
   const {
-    data, saveData, accentBtnLight, activeTab, companionEnergy, connectGoogle, customMeasTypes, debugLog, debugMode, googleConnected,
-    isAdmin, isJC, measInputs, setCustomMeasTypes, setSection, setDebugLog, setDebugMode, setFormMsg, setGoogleConnected,
-    setGoogleToken, setMeasInputs, setUserColour, syncGoogleHealth, syncLoading, userColour
+    data, saveData, accentBtnLight, activeTab, companionEnergy, customMeasTypes, debugLog, debugMode,
+    isAdmin, isJC, measInputs, setCustomMeasTypes, setSection, setDebugLog, setDebugMode, setFormMsg,
+    setMeasInputs, setUserColour, userColour
   } = ctx;
   const plan = usePlan();
 
@@ -74,37 +73,10 @@ export default function SettingsSection({ ctx }) {
           {plan.role !== "member" && (<>
           <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>Data Admin</div>
 
-          {/* v2.16.2 R4: Google Health (cloud API), rebuilt — token on this device only, honest status */}
-          {buildFlag("useSteps") && <StepsCard data={data} saveData={saveData} />}
+          {/* v2.95.0 (K4): one Connections section (phone app: Health Connect / Apple Health); the web Google Health card is removed */}
+          {buildFlag("useSteps") && <ConnectionsCard data={data} saveData={saveData} />}
           <GoLiveSwitches />   {/* v2.27.0: the go-live switches (admin) */}
           <PilotInviteCard /><ReviewDemoCard />   {/* v2.31.2: admin — store-review demo account */}   {/* v2.25.0: admin — pilot test users (flag useAccounts) */}   {/* v2.23.0 N6: Health Connect steps (flag; build only) */}
-          {(function() { var gp = data && data[activeTab]; var st = ghStatus(activeTab, gp); return (
-          <div data-testid="gh-card" style={{ background: "#fff", borderRadius: 12, border: "1px solid " + (googleConnected ? "#86efac" : "#e2e8f0"), padding: 14, marginTop: 14, marginBottom: 14 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>📱 Google Health — calories burned</div>
-            <div style={{ fontSize: 11, color: "#475569", lineHeight: 1.5, marginBottom: 8 }}>
-              Reads your <b>daily total calories burned</b> for this week (Sunday–Saturday) from your Google account, so your calorie target can follow what you actually burn. Only the daily totals are saved; the Google sign-in stays on this device.
-            </div>
-            <div data-testid="gh-status" role="status" style={{ padding: 8, background: st.lastSync && st.lastSync.error ? "#fee2e2" : googleConnected ? "#e0f2fe" : "#f1f5f9", borderRadius: 6, fontSize: 11, color: st.lastSync && st.lastSync.error ? "#991b1b" : "#0c4a6e", fontWeight: 600, marginBottom: 8 }}>{st.text}</div>
-            {googleConnected ? (
-              <div>
-                <button onClick={syncGoogleHealth} disabled={syncLoading} style={{ width: "100%", padding: 10, background: syncLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: syncLoading ? "not-allowed" : "pointer" }}>{syncLoading ? <span>Syncing, please wait <LoadingDots /></span> : "🔄 Sync this week's calories"}</button>
-                <button onClick={function() { forgetToken(activeTab); setGoogleConnected(false); setGoogleToken(null); }} style={{...btnStop, width: "100%", marginTop: 4}}>⏹ Disconnect on this device</button>
-              </div>
-            ) : (
-              <button onClick={connectGoogle} style={{ width: "100%", padding: 10, background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>🔗 Connect Google Health</button>
-            )}
-          </div>); })()}
-
-          {/* Apple Health Integration */}
-          <div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>🍎 Apple Health</div>
-            <div style={{ fontSize: 11, color: "#475569", lineHeight: 1.5, marginBottom: 8 }}>
-              <strong>iOS Only</strong> — Syncs body composition, activity, and health data from Apple Health on your iPhone.<br/>
-              <strong>Status:</strong> Integration coming soon. Apple Health will sync steps, weight, body measurements, heart rate, and workout data.
-            </div>
-            <button disabled style={{ width: "100%", padding: 10, background: "#e2e8f0", color: "#475569", border: "none", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: "not-allowed", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>🔗 Connect Apple Health — Coming Soon</button>
-          </div>
-
           {/* v2.15.0 C: admin Settings in clear sections, each with short helper text */}
           {isAdmin && <AdminSection id="app-ai" title="App & AI" help="The Claude key, Companion Energy, what the AI has used, where feedback emails go, and Debug Mode." />}
           {/* API Key — Admin only */}
@@ -181,14 +153,7 @@ export default function SettingsSection({ ctx }) {
             <Links items={[["App", PAGES], ["Beta", PAGES + "beta/"], ["Build", PAGES + "build/"]]} />
           </div>)}
 
-          {isAdmin && <AdminSection id="integrations" title="Integrations" help="Settings for outside services. Each person connects Google Health themselves in the card above." />}
-          {isAdmin && (<div data-testid="integrations" style={card}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>🔗 Google</div>
-            <label style={labelStyle}>Google OAuth Client ID (for Health Connect)</label>
-            <div style={{ fontSize: 10, color: "#475569", marginBottom: 4 }}>From Google Cloud Console → APIs & Services → Credentials → OAuth 2.0 Client ID</div>
-            <input type="text" id="google-client-id-input" defaultValue="" placeholder="xxxx.apps.googleusercontent.com" style={{ width: "100%", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, fontFamily: "monospace", boxSizing: "border-box", marginBottom: 6 }} />
-            <button onClick={async function() { var gid = document.getElementById("google-client-id-input").value.trim(); if (!gid) return; await sSet("google_client_id", gid); setFormMsg("✓ Google Client ID saved"); setTimeout(function() { setFormMsg(""); }, 3000); }} style={{ ...btnP(), width: "100%" }}>Save Google Client ID</button>
-          </div>)}
+          {/* v2.95.0 (K4): the Integrations section (the Google OAuth Client ID for web Google Health) is removed with that connection */}
 
           {isAdmin && <AdminSection id="tracker" title="Tracker" help="Feedback, defects, features and the plan in one list." />}
           {/* v2.14.0 item 10: Feedback, Defect & Feature tracker — Admin only */}
@@ -203,6 +168,7 @@ export default function SettingsSection({ ctx }) {
             <div data-testid="vault-docs" style={{ fontSize: 10, color: "#475569", marginTop: 6, lineHeight: 1.5 }}><b>Private, in the vault (not linked):</b><ul style={{ margin: "2px 0 0", paddingLeft: 16 }}>{VAULT_DOCS.map(function(v) { return <li key={v}>{v}</li>; })}</ul></div>
           </div>)}
 
+          <RecentlyDeleted data={data} who={activeTab} saveData={saveData} />{/* v2.73.0 (A2-S): only shown when something was deleted */}
           <PrivacyDataCard person={activeTab} name={(data && data[activeTab] && data[activeTab].profile && data[activeTab].profile.name) || activeTab} isAdmin={isAdmin} />
           <SetupGuideCard />   {/* v2.38.0 (brief P5c): Settings → Set-up guide */}
           <AccountCard />

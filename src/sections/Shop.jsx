@@ -1,5 +1,15 @@
+import PicButtons from "../components/PicButtons.jsx";
+import { CHECKING } from "../lib/checking.js";   // v2.80.4 (F3)
+import { healthBrief } from "../lib/personHealth.js";   // v2.88.0 (F11)
+import { withAdditives } from "../lib/offMatch.js";   // v2.81.0 (F6)
+import { aiAdd, decideAdditives } from "../lib/additives.js";
+import Additives from "../components/Additives.jsx";
+import NutriKey from "../components/NutriKey.jsx";
+import NutriNum from "../components/NutriNum.jsx";
+import { foodCheckText, previewFrom, listItemFrom } from "../lib/foodCheck.js";
+import { barcodeSupported, readBarcode, lookupBarcode } from "../lib/barcode.js";
 import { companionProfileCtx } from "../lib/profileCtx.js";
-import { NO_FOOD_MSG, NO_FOOD_RULE, noFood } from "../lib/snap.js";
+import { NO_FOOD_MSG, NO_FOOD_RULE, basisLine, noFood } from "../lib/snap.js";
 import LoadingDots from "../components/LoadingDots.jsx";
 import { readImageForAI } from "../lib/image.js";
 import { calcWeek, mealKey } from "../lib/utils.js";
@@ -35,13 +45,13 @@ export default function ShopSection({ ctx }) {
                         var base64 = _img.data; var mediaType = _img.mediaType;
                         var isJC2 = activeTab === "jc";
                         var fcDescHint = foodCheckerText.trim() ? " The user describes this as: \"" + foodCheckerText.trim() + "\". PREFER the user's description over your own size or product guess." : "";
-                        var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "snap", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 500, messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: mediaType, data: base64 } }, { type: "text", text: "Identify this food or product." + fcDescHint + NO_FOOD_RULE + " Read any nutrition label if visible. Classify as 'packaged' if it is a pre-made supermarket product or 'ingredient' if it is a home-made recipe cooked from scratch. If 'ingredient', list the individual ingredients needed. Return ONLY JSON: {\"isFood\":true/false,\"assumed\":\"the size or weight these values are for, e.g. 28g bar\",\"name\":\"product or food name\",\"kcal\":calories_per_serving,\"protein\":grams,\"fat\":total_fat_grams,\"satFat\":saturated_fat_grams,\"addedSugar\":added_sugar_grams_only_not_natural_sugars,\"carbs\":carbs_grams,\"fibre\":fibre_grams,\"salt\":salt_grams,\"rating\":\"GREAT or AMBER or RED based on healthiness\",\"itemType\":\"packaged or ingredient\",\"ingredients\":[\"item1\",\"item2\"] (empty array if packaged),\"suitability\":\"ONE sentence suitability for " + (isJC2 ? "JC, male 49, " + kcalTargetText(data && data[activeTab]) + ", <20g sat fat, thyroid issues" : "Becks, female 48, " + kcalTargetText(data && data[activeTab]) + ", <20g sat fat, LDL 7.2") + "\"}" }] }] }) });
+                        var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "snap", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 500, messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: mediaType, data: base64 } }, { type: "text", text: foodCheckText(fcDescHint, isJC2, data && data[activeTab]) }] }] }) });
                         var result = await resp.json();
                         var apiErr = handleApiError(result); if (apiErr) throw new Error(apiErr);
                         var txt = ""; if (result.content) { for (var ri = 0; ri < result.content.length; ri++) { if (result.content[ri].text) txt += result.content[ri].text; } }
                         var jsonStr = txt.replace(/```json|```/g, "").trim(); var jsonMatch = jsonStr.match(/\{[\s\S]*\}/); if (!jsonMatch) throw new Error("No JSON found"); var info = JSON.parse(jsonMatch[0]);
                         if (noFood(info)) { setFoodCheckerPreview({ noFood: true, name: info.name || "" }); setFoodCheckerLoading(false); return; }   // v2.14.1
-                        setFoodCheckerPreview(withRuleRating({ assumed: info.assumed || "", name: info.name || foodCheckerText.trim() || "Unknown", kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, addedSugar: info.addedSugar || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], suitability: info.suitability || "" }));
+                        setFoodCheckerPreview(await withAdditives(previewFrom(info, foodCheckerText.trim())));   // v2.81.0 (F6)   /* v2.70.0: lib/foodCheck.js (shared with the box) */
                       } catch(ce) { setFormMsg(window.aiErrorMsg(ce)); setTimeout(function(){setFormMsg("");},10000); }
     setFoodCheckerLoading(false);
   };
@@ -51,7 +61,7 @@ export default function ShopSection({ ctx }) {
           {/* Week header — centred like Eating */}
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
             <button onClick={function() { setWeekOff(function(o) { return o - 1; }); }} style={{ background: "#e2e8f0", border: "none", borderRadius: 6, padding: "6px 10px", fontSize: 16, fontWeight: 600, cursor: "pointer" }}>&lsaquo;</button>
-            <div style={{ textAlign: "center" }}><div style={{ fontSize: 16, fontWeight: 800 }}>Week {calcWeek(data.config.trainingStart)}</div><div style={{ fontSize: 10, color: "#475569" }}>{weekLabel}</div><div style={{ fontSize: 10, color: "#475569", marginTop: 2 }}>{planned}/7 dinners · {shopList.length} items</div></div>
+            <div style={{ textAlign: "center" }}><div data-testid="shop-week" style={{ fontSize: 16, fontWeight: 800 }}>Week {Math.floor((weekStart - new Date(2026, 6, 19)) / (7*24*60*60*1000)) + 1}</div>{/* v2.64.1 (30 Nov A5): the week shown, as My Eating (it stayed on the current week) */}<div style={{ fontSize: 10, color: "#475569" }}>{weekLabel}</div><div style={{ fontSize: 10, color: "#475569", marginTop: 2 }}>{planned}/7 dinners · {shopList.length} items</div></div>
             <button onClick={function() { setWeekOff(function(o) { return o + 1; }); }} style={{ background: "#e2e8f0", border: "none", borderRadius: 6, padding: "6px 10px", fontSize: 16, fontWeight: 600, cursor: "pointer" }}>&rsaquo;</button>
           </div>
 
@@ -74,26 +84,24 @@ export default function ShopSection({ ctx }) {
               {!foodCheckerPreview ? (<div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 6 }}>
                   <input value={foodCheckerText} onChange={function(e) { setFoodCheckerText(e.target.value); }} aria-label="Food description" placeholder="Optional: add detail, e.g. '28g bar', 'small bowl', 'half eaten', 'brand'" style={{ flex: "1 1 10em", minWidth: 0, padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11 }} />
-                  <label style={{ padding: "6px 8px", background: "#f0f9ff", border: "1px solid #bae6fd", borderRadius: 6, fontSize: 14, cursor: "pointer", display: "flex", alignItems: "center" }}>
-                    📷
-                    <input type="file" data-share="food" accept="image/*" capture="environment" onChange={async function(e) {
-                      if (!e.target.files || !e.target.files[0]) return;
-                      await runFoodPhoto(e.target.files[0]);
-                      e.target.value = "";
-                    }} style={{ display: "none" }} />
-                  </label>
+                  <PicButtons testPrefix="food" onFile={async function(f) { await runFoodPhoto(f); }} onBarcode={async function(f) {
+                      setFoodCheckerLoading(true);
+                      try { var code = await readBarcode(f); var hit = code ? await lookupBarcode(code) : null;
+                        if (hit) setFoodCheckerPreview(decideAdditives(hit, null)); else {   /* v2.81.0 (F6): the product's own additives ("label") */ setFormMsg(code ? "Barcode " + code + " isn't in Open Food Facts — checking the photo instead" : "No barcode found — checking the photo instead"); setTimeout(function() { setFormMsg(""); }, 6000); await runFoodPhoto(f); }
+                      } catch (be) { setFormMsg("Product lookup isn't available right now — checking the photo instead"); setTimeout(function() { setFormMsg(""); }, 6000); await runFoodPhoto(f); }
+                      setFoodCheckerLoading(false); }} style={{ flexWrap: "nowrap" }} />{/* v2.80.0 (E5): the app-wide Snap · Upload · Bar Code */}
                 </div>
                 <button onClick={async function() {
                     if (!foodCheckerText.trim()) return;
                     setFoodCheckerLoading(true);
                     try {
                       var isJC2 = activeTab === "jc";
-                      var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "snap", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 500, messages: [{ role: "user", content: "Identify this food or product: " + foodCheckerText + ". Classify as 'packaged' if pre-made supermarket product or 'ingredient' if home-made recipe. If 'ingredient', list individual ingredients needed. Return ONLY JSON: {\"assumed\":\"the size or weight these values are for, e.g. 28g bar\",\"name\":\"product name\",\"kcal\":calories_per_serving,\"protein\":grams,\"fat\":total_fat_grams,\"satFat\":saturated_fat_grams,\"addedSugar\":added_sugar_grams_only_not_natural_sugars,\"rating\":\"GREAT or AMBER or RED based on healthiness\",\"itemType\":\"packaged or ingredient\",\"ingredients\":[\"item1\",\"item2\"] (empty array if packaged),\"suitability\":\"ONE sentence suitability for " + (isJC2 ? "JC, male 49, " + kcalTargetText(data && data[activeTab]) + ", <20g sat fat, thyroid issues" : "Becks, female 48, " + kcalTargetText(data && data[activeTab]) + ", <20g sat fat, LDL 7.2") + "\"}" }] }) });
+                      var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "snap", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 500, messages: [{ role: "user", content: "Identify this food or product: " + foodCheckerText + ". Classify as 'packaged' if pre-made supermarket product or 'ingredient' if home-made recipe. If 'ingredient', list individual ingredients needed. Return ONLY JSON: {\"assumed\":\"the size or weight these values are for, e.g. 28g bar\",\"name\":\"product name\",\"kcal\":calories_per_serving,\"protein\":grams,\"fat\":total_fat_grams,\"satFat\":saturated_fat_grams,\"addedSugar\":added_sugar_grams_only_not_natural_sugars,\"rating\":\"GREAT or AMBER or RED based on healthiness\",\"itemType\":\"packaged or ingredient\",\"ingredients\":[\"item1\",\"item2\"] (empty array if packaged),\"suitability\":\"ONE sentence suitability for " + (isJC2 ? "JC, " + kcalTargetText(data && data[activeTab]) + ", <20g sat fat; health: " + healthBrief(data && data[activeTab]) : "Becks, " + kcalTargetText(data && data[activeTab]) + ", <20g sat fat; health: " + healthBrief(data && data[activeTab])) + "\"}" }] }) });
                       var result = await resp.json();
                       var apiErr = handleApiError(result); if (apiErr) throw new Error(apiErr);
                       var txt = ""; if (result.content) { for (var ri = 0; ri < result.content.length; ri++) { if (result.content[ri].text) txt += result.content[ri].text; } }
                       var jsonStr = txt.replace(/```json|```/g, "").trim(); var jsonMatch = jsonStr.match(/\{[\s\S]*\}/); if (!jsonMatch) throw new Error("No JSON found"); var info = JSON.parse(jsonMatch[0]);
-                      setFoodCheckerPreview(withRuleRating({ assumed: info.assumed || "", name: info.name || foodCheckerText, kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, addedSugar: info.addedSugar || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], suitability: info.suitability || "" }));
+                      setFoodCheckerPreview(await withAdditives(Object.assign(withRuleRating({ assumed: info.assumed || "", name: info.name || foodCheckerText, kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, totalGrams: parseFloat(info.totalGrams) || null, addedSugar: info.addedSugar || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], suitability: info.suitability || "" }), aiAdd(info))));
                     } catch(ce) { setFormMsg(window.aiErrorMsg(ce)); setTimeout(function(){setFormMsg("");},10000); }
                     setFoodCheckerLoading(false);
                   }} disabled={foodCheckerLoading || !foodCheckerText.trim()} style={{ width: "100%", padding: "8px 12px", background: foodCheckerLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>{foodCheckerLoading ? <span>Checking <LoadingDots /></span> : "Check"}</button>
@@ -103,24 +111,27 @@ export default function ShopSection({ ctx }) {
                 <input aria-label="Food description" value={foodCheckerText} onChange={function(e) { setFoodCheckerText(e.target.value); }} placeholder="Optional: add detail, e.g. '28g bar', 'brand'" style={{ width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, marginBottom: 6 }} />
                 <div style={{ display: "flex", gap: 6 }}>
                   <button disabled style={{ flex: 1, padding: 8, background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 600, opacity: 0.45, cursor: "not-allowed" }}>Confirm</button>
-                  <button disabled={foodCheckerLoading} onClick={function() { if (window._lcFoodPhoto) runFoodPhoto(window._lcFoodPhoto); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>{foodCheckerLoading ? "⏳…" : "Re-check"}</button>
+                  <button disabled={foodCheckerLoading} onClick={function() { if (window._lcFoodPhoto) runFoodPhoto(window._lcFoodPhoto); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>{foodCheckerLoading ? CHECKING : "Re-check"}</button>
                   <button onClick={function() { setFoodCheckerPreview(null); setFoodCheckerText(""); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Cancel</button>
                 </div>
               </div>) : (<div>
                 <div style={{ background: "#f0fdf4", borderRadius: 8, padding: 10, border: "1px solid #86efac", marginBottom: 6 }}>
                   <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>📷 {foodCheckerPreview.name}</div>
+                  {basisLine(foodCheckerPreview) && <div data-testid="snap-basis" style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f", marginBottom: 4 }}>{basisLine(foodCheckerPreview)}</div>}{/* v2.80.6 (F5) */}
                   {foodCheckerPreview.assumed && <div data-testid="checker-assumed" style={{ fontSize: 11, fontWeight: 600, color: "#0f172a", marginBottom: 4 }}>Assumed: {foodCheckerPreview.assumed} — {foodCheckerPreview.kcal} kcal</div>}
                   <div style={{ display: "flex", gap: 10, marginBottom: 6, fontSize: 11 }}>
                     <span><b>{foodCheckerPreview.kcal}</b> kcal</span>
-                    <span><b>{foodCheckerPreview.protein}g</b> prot</span>
-                    <span><b>{foodCheckerPreview.fat}g</b> fat</span>
-                    {foodCheckerPreview.satFat > 0 && <span><b>{foodCheckerPreview.satFat}g</b> s/fat</span>}
+                    <span><NutriNum k="protein" info={foodCheckerPreview}>{foodCheckerPreview.protein}g</NutriNum> prot</span>
+                    <span><NutriNum k="fat" info={foodCheckerPreview}>{foodCheckerPreview.fat}g</NutriNum> fat</span>
+                    {foodCheckerPreview.satFat > 0 && <span><NutriNum k="satFat" info={foodCheckerPreview}>{foodCheckerPreview.satFat}g</NutriNum> s/fat</span>}
                     {foodCheckerPreview.carbs > 0 && <span><b>{foodCheckerPreview.carbs}g</b> carbs</span>}
-                    {foodCheckerPreview.fibre > 0 && <span><b>{foodCheckerPreview.fibre}g</b> fib</span>}
-                    {foodCheckerPreview.salt > 0 && <span><b>{foodCheckerPreview.salt}g</b> salt</span>}
+                    {foodCheckerPreview.fibre > 0 && <span><NutriNum k="fibre" info={foodCheckerPreview}>{foodCheckerPreview.fibre}g</NutriNum> fib</span>}
+                    {foodCheckerPreview.salt > 0 && <span><NutriNum k="salt" info={foodCheckerPreview}>{foodCheckerPreview.salt}g</NutriNum> salt</span>}
                   </div>
+                  <div data-testid="additives-row" style={{ fontSize: 11, marginBottom: 6 }}><Additives info={foodCheckerPreview} fontSize={11} /></div>{/* v2.76.0 (E1): full width */}
                   <div style={{ display: "inline-block", padding: "2px 8px", borderRadius: 4, fontSize: 10, fontWeight: 600, marginBottom: 6, background: ratingBg(foodCheckerPreview.rating), color: ratingColor(foodCheckerPreview.rating), border: "1px solid " + (ratingBorder(foodCheckerPreview.rating)) }}>{ratingLabel(foodCheckerPreview.rating)}</div>
                   {foodCheckerPreview.suitability && <div style={{ fontSize: 11, color: "#475569", fontStyle: "italic", lineHeight: 1.4 }}>{foodCheckerPreview.suitability}</div>}
+                  <NutriKey shown={["kcal", "prot", "fat"].concat(foodCheckerPreview.satFat > 0 ? ["s/fat"] : [], foodCheckerPreview.carbs > 0 ? ["carbs"] : [], foodCheckerPreview.fibre > 0 ? ["fib"] : [], ["Add."])} />
                 </div>
                 {!foodCheckerCategory ? (<div>
                   <div style={{ fontSize: 10, fontWeight: 600, color: "#475569", marginBottom: 4 }}>Add to which list?</div>
@@ -149,10 +160,10 @@ export default function ShopSection({ ctx }) {
                 </div>) : (<div style={{ display: "flex", gap: 6 }}>
                   <button onClick={async function() {
                     var cp = foodCheckerPreview; var cat = foodCheckerCategory;
-                    var newItem = withRuleRating({ id: "custom_" + Date.now(), name: cp.name, jcKcal: cp.kcal, beckKcal: cp.kcal, protein: cp.protein || 0, fat: cp.fat || 0, satFat: cp.satFat || 0, addedSugar: cp.addedSugar || 0, carbs: cp.carbs || 0, fibre: cp.fibre || 0, salt: cp.salt || 0, rating: cp.rating, itemType: cp.itemType || "packaged", ingredients: cp.ingredients || [], freq: "Daily", isCustom: true }); /* D11: rule rating */
+                    var newItem = listItemFrom(cp, cat);   /* v2.70.0: lib/foodCheck.js */
                     if (cat === "breakfast") { var u = [].concat(customBreakfasts, [newItem]); setCustomBreakfasts(u); await sSet("custom_breakfasts", JSON.stringify(u)); }
                     else if (cat === "lunch") { var u = [].concat(customLunches, [newItem]); setCustomLunches(u); await sSet("custom_lunches", JSON.stringify(u)); }
-                    else if (cat === "dinner") { newItem.jcProt = cp.protein; newItem.beckProt = cp.protein; newItem.jcFat = cp.fat; newItem.beckFat = cp.fat; newItem.time = 30; newItem.shop = (cp.itemType === "ingredient" && cp.ingredients && cp.ingredients.length > 0) ? cp.ingredients : [cp.name]; var u = [].concat(customMeals, [newItem]); setCustomMeals(u); await sSet("custom_meals", JSON.stringify(u)); }
+                    else if (cat === "dinner") { var u = [].concat(customMeals, [newItem]); setCustomMeals(u); await sSet("custom_meals", JSON.stringify(u)); }
                     else { var u = [].concat(customSnacks, [newItem]); setCustomSnacks(u); await sSet("custom_snacks", JSON.stringify(u)); }
                     setFormMsg("Added " + cp.name + " to " + cat + " list");
                     setFoodCheckerPreview(null); setFoodCheckerCategory(""); setFoodCheckerText("");
@@ -177,9 +188,10 @@ export default function ShopSection({ ctx }) {
                 var pn = allPeople[pi];
                 var pName = (data[pn].profile && data[pn].profile.name) || pn;
                 var pMeals = viewFromDoc(await loadWeekDoc(pn, weekStart, { write: false }), { parentIds: true }); /* v2.6.5: children */
-                var pDays = MEAL_DAYS.map(function(d) { var dk = DAY_MAP[d.key] || d.key; var entry = pMeals[dk]; if (!entry || typeof entry !== "object") return null; var parts = []; if (entry.b) parts.push("B:" + lookupName(entry.b)); if (entry.l) parts.push("L:" + lookupName(entry.l)); if (entry.d) parts.push("D:" + lookupName(entry.d)); for (var di2 = 2; di2 <= 5; di2++) { if (entry["d" + di2]) parts.push("D:" + lookupName(entry["d" + di2])); } for (var sideKey of ["dp","dv","dp2","dv2","dp3","dv3","dp4","dv4"]) { if (entry[sideKey] && entry[sideKey] !== "__empty__") { var sShop = lookupShop(entry[sideKey]); if (sShop.length > 0) parts.push("Side:" + sShop.join(", ")); else parts.push("Side:" + lookupName(entry[sideKey])); } } for (var oi = 1; oi <= 7; oi++) { if (entry["o" + oi] && entry["o" + oi] !== "__placeholder__" && entry["o" + oi] !== "__empty__") parts.push("S:" + lookupName(entry["o" + oi])); } return parts.length > 0 ? d.label + ": " + parts.join(", ") : null; }).filter(Boolean).join("; ");
+                var pDays = MEAL_DAYS.map(function(d) { var dk = DAY_MAP[d.key] || d.key; var entry = pMeals[dk]; if (!entry || typeof entry !== "object") return null; var parts = []; if (entry.b) parts.push("B:" + lookupName(entry.b)); if (entry.l) parts.push("L:" + lookupName(entry.l)); if (entry.d) parts.push("D:" + lookupName(entry.d)); for (var di2 = 2; di2 <= 5; di2++) { if (entry["d" + di2]) parts.push("D:" + lookupName(entry["d" + di2])); } for (var sideKey of ["dp","dv","dp2","dv2","dp3","dv3","dp4","dv4"]) { if (entry[sideKey] && entry[sideKey] !== "__empty__") { var sShop = lookupShop(entry[sideKey]); if (sShop.length > 0) parts.push("Side:" + sShop.join(", ")); else parts.push("Side:" + lookupName(entry[sideKey])); } } var isReal = function(v) { return !!v && v !== "__placeholder__" && v !== "__empty__"; }; for (var xi = 2; xi <= 10; xi++) { if (isReal(entry["b" + xi])) parts.push("B:" + lookupName(entry["b" + xi])); if (isReal(entry["l" + xi])) parts.push("L:" + lookupName(entry["l" + xi])); } for (var xj = 1; xj <= 5; xj++) { if (isReal(entry["ds" + xj])) parts.push("Dessert:" + lookupName(entry["ds" + xj])); if (isReal(entry["dr" + xj])) parts.push("Drink:" + lookupName(entry["dr" + xj])); } /* v2.64.1 (30 Nov A6): every planned row counts */ for (var oi = 1; oi <= 20; oi++) { if (entry["o" + oi] && entry["o" + oi] !== "__placeholder__" && entry["o" + oi] !== "__empty__") parts.push("S:" + lookupName(entry["o" + oi])); } return parts.length > 0 ? d.label + ": " + parts.join(", ") : null; }).filter(Boolean).join("; ");
                 if (pDays) mealNames += pName + ": " + pDays + ". ";
               }
+              if (!mealNames.trim()) { setShopLoading(false); setFormMsg("Plan at least one food this week in 'My Eating' to get your shopping list suggestions"); setTimeout(() => setFormMsg(""), 10000); return; }   /* v2.64.1 (A6): one item is enough; none → say so */
               var defaultItems = shopDefaults.length > 0 ? " Always include these default items: " + shopDefaults.join(", ") + "." : "";
               let prompt = "Generate a shopping list containing ONLY the ingredients needed to make these specific meals at " + supermarket + " (UK). Meals: " + mealNames + "." + defaultItems + " ONLY include ingredients required for the meals listed above. Do NOT add weekly staples, household items, or anything not directly needed for these meals. Group items by supermarket aisle zone. Return ONLY a JSON array of objects: [{\"zone\":\"Fruit & Veg\",\"items\":[\"2x bananas\",\"1x broccoli\"]},{\"zone\":\"Meat & Poultry\",\"items\":[\"2x chicken breast\"]}]. Use these zones in order: Fruit & Veg, Bakery & Bread, Meat & Poultry, Fish, Dairy & Eggs, Chilled, Frozen, Tinned & Packets, Rice Pasta & Noodles, Cooking Oils & Sauces, Cereals & Porridge, Snacks & Bars, Drinks, Health & Free From, Household. Only include zones that have items.";
               prompt += "\n\n" + companionProfileCtx(data && data[activeTab]);   /* v2.48.0 (brief 24 Nov P3) */

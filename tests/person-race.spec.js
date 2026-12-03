@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import fs from "node:fs";
+import { makeFixture } from "../scripts/make-fixture.mjs";
 import { mockAnthropic } from "./mock-ai.js";
 import { gotoSignedIn } from "./helpers.js";
 
@@ -11,7 +12,7 @@ const DB = "http://127.0.0.1:9000/data.json?ns=life-care-app-64d04-default-rtdb"
 const today = new Date().toISOString().split("T")[0];
 
 async function seed() {
-  const d = JSON.parse(fs.readFileSync(FILE, "utf8"));
+  const d = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : makeFixture();   // v2.74.1: synthetic when no local backup (the 3 Nov copy was deleted, Architect 1 Dec)
   d.anthropic_api_key = "dev-placeholder-not-a-real-key";
   d.user_colour_jc = "blue"; d.user_colour_becks = "purple";
   d.daily_mood_jc = JSON.stringify({ date: today, mood: 4 });

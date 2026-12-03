@@ -6,7 +6,7 @@
 import { offProduct } from "./portion.js";
 
 export var OFF_HOST = "https://world.openfoodfacts.org";
-export var OFF_FIELDS = "product_name,brands,code,nutriments,serving_size,serving_quantity,product_quantity,quantity,categories_tags,ingredients_text,image_front_small_url";
+export var OFF_FIELDS = "product_name,brands,code,nutriments,serving_size,serving_quantity,product_quantity,quantity,categories_tags,ingredients_text,image_front_small_url,additives_tags";   // v2.81.0 (F6): + additives for the name match
 export function offSearchUrl(term, pageSize) {
   return OFF_HOST + "/cgi/search.pl?search_terms=" + encodeURIComponent(term) + "&search_simple=1&action=process&json=1&page_size=" + (pageSize || 10) + "&fields=" + OFF_FIELDS;
 }

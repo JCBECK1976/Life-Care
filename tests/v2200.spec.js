@@ -234,8 +234,8 @@ test("5 chain (UI): an app-worked target is ignored — the card says 'Set my ne
   await expect(page.locator("body")).not.toContainText("Next increment up from");
   await expect(page.getByTestId("ex-set-next")).toContainText("Set my next session");
   await page.getByRole("button", { name: "📋 Log", exact: true }).nth(0).click();
-  await expect(page.getByTestId("log-previous")).toContainText("Previous: 42kg");
-  await expect(page.getByTestId("log-progression")).toHaveCount(0);
+  await expect(page.getByTestId("log-last-line")).toContainText("): 42kg");   // v2.80.3 (F8)
+  await expect(page.getByTestId("log-set-line")).toHaveText("Nothing set for this session");
   await expect(page.locator('input[placeholder="Weight"]').first()).toHaveValue("42");
   expect(errors).toEqual([]);
 });
@@ -251,7 +251,7 @@ test("5 chain (UI): accepting 'Next increment up from 42kg' stores no invented w
   await page.locator('[id^="user-note-"]').first().fill("I'll do 45kg x 12");
   await page.getByRole("button", { name: "Accept", exact: true }).click();
   await expect.poll(async () => (await get("dashboard:data")).jc.exercises[d][0].next).toMatchObject({ m1: "45", m2: "12", source: "set by you" });
-  await expect(page.getByTestId("ex-headline").first()).toHaveText("45kg · 12×3");
+  await expect(page.getByTestId("ex-headline").first()).toContainText("Set for this session: 45kg × 12 × 3");   // v2.80.3 (F8)
   await page.getByRole("button", { name: "📋 Log", exact: true }).first().click();
   await expect(page.locator('input[placeholder="Weight"]').first()).toHaveValue("45");
   await expect(page.locator('input[placeholder="Reps"]').first()).toHaveValue("12");

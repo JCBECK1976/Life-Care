@@ -1,6 +1,7 @@
 import firebase, { DATA_ROOT } from "./firebase.js";
 import { locate, cleanKey, splitDash, joinDash, DASH, DASH_CONFIG, AREAS } from "./areas.js";
 import { newAccountData } from "../constants/defaultData.js";
+import { lookingAround, snapGet, snapScan, blocked } from "./lookAround.js";
 
 // ═══════════════════════════════════════════════════
 // STORAGE HELPERS (bulletproof)
@@ -36,6 +37,7 @@ function pathOf(key) {
 }
 
 export async function sGet(key) {
+  if (lookingAround()) return snapGet(key);   // v2.74.0 (D): Look around reads the bundled snapshot only
   try {
     if (!individual()) { var snap0 = await db().ref(DATA_ROOT + "/" + clean(key)).once("value"); return snap0.exists() ? snap0.val() : null; }
     if (key === "dashboard:data") return await getDash();
@@ -45,6 +47,7 @@ export async function sGet(key) {
 }
 
 export async function sSet(key, val) {
+  if (lookingAround()) { blocked(); return; }   // v2.74.0 (D): read-only
   try {
     if (!individual()) { await db().ref(DATA_ROOT + "/" + clean(key)).set(val); return; }
     if (key === "dashboard:data") { await setDash(val); return; }
@@ -56,6 +59,7 @@ export async function sSet(key, val) {
 
 /** v2.28.0: the keys between two keys (the app's prefix scans: comments, meal plans) → { key: value }. */
 export async function sScan(start, end) {
+  if (lookingAround()) return snapScan(start, end);
   var out = {};
   try {
     if (!individual()) { var s0 = await db().ref(DATA_ROOT).orderByKey().startAt(start).endAt(end).once("value"); return s0.val() || {}; }

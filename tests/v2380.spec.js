@@ -101,7 +101,7 @@ test("quick set-up (from Settings → Set-up guide): the guide once → colour �
   const colour = page.getByTestId("setup-colour");
   await expect(colour).toContainText("Set-up · step 2 of 3");
   await colour.getByTestId("setup-colour-teal").click();
-  await expect(page.getByTestId("setup-health")).toContainText("Settings → Connect my health data");
+  await expect(page.getByTestId("setup-health")).toContainText("Settings → 🔗 Connections")   // v2.103.0 (L2): the real place;
   await expect.poll(async () => (await getKey("setup_guide_jc")).step).toBe(2);                    // saved per step
   await page.reload(); await expect(page.getByText("Week ", { exact: false }).first()).toBeVisible({ timeout: 20000 });
   await expect(page.getByTestId("setup-health")).toBeVisible();                                    // resumed here
