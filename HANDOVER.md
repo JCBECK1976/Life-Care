@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.94.0** (`0fc33d3`, 3 Dec: I1–I4; before that v2.90.1 `bbd88fc`).
+- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.95.0** (`3187c90`, 3 Dec: K4; before that v2.94.0 `0fc33d3`, I1–I4).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -3856,3 +3856,29 @@ Re-check on a list pick changes ONLY this meal's entry; the list item is unchang
 - Tests: bridge stand-in for granted / denied / not installed; the web shows no controls.
 
 Order: K4 → K2 → K1 → K3. Stop for JC.
+
+### (Coder) 3 Dec 2026 — K4 on build (v2.95.0 `3187c90`); container reset; new WIP rule
+**Container reset:** the container was replaced during the first K4 gate run; the uncommitted K4 work was lost (nothing half-done reached build). JC approved redoing it. K4 was rebuilt, and its new test was shown FAILING on v2.94.0 again before the fix.
+
+| Item | Version · commit | Root cause → fix | Test |
+|---|---|---|---|
+| **K4** | v2.95.0 · `3187c90` | JC's "Access blocked … not approved by Advanced Protection (policy_enforced)" came from the web **Google Health** card: it signed in to Google Fit in the browser, which Advanced Protection blocks (and Google is retiring Fit). **Removed entirely:** the card, its sign-in/sync code (`lib/googleHealth.js`), the Google sign-in script in `index.html`, the admin **Integrations** box (its Client ID served only that card) and the "🍎 Apple Health — coming soon" placeholder. Stored `googleDaily` totals are still read. **New Settings → 🔗 Connections** (`components/ConnectionsCard.jsx`) replaces the steps card's Connect button, the calories tick, the weigh-ins tick and the separate step-by-step button. Phone app: ticks **Steps · Active calories · Weigh-ins** → one **Apply** (one permission request for what's ticked) → per item **✓ Connected** / **✗ Not allowed** + "Open Health Connect → Lifecare Companion → allow …" + **Open Health Connect** / **Health Connect not installed** + Play Store link; **Whose data is on this phone**; **Last synced**; Sync now; untick + Apply stops (optionally deleting imports). Web: only "📱 Connections are made in the Lifecare phone app (Android)." | `v2950` (bridge stand-in: granted, denied, not installed, iPhone; web has no controls). Moved to the new controls: v2230, v2240, v2270, v2290, v2320, v2600, v2870, v2150; v2162's Google tests removed with the feature; v2940 folded into v2950 |
+
+Screenshots (synthetic data): `docs/screens/k-batch-3dec/k4-web.png`, `k4-phone-connected.png`, `k4-phone-denied.png`, `k4-phone-not-installed.png`.
+
+**Decisions**
+- **(JC, 3 Dec) WIP rule:** before every full check run, push the work in progress to `wip/<item>` (never build or main); delete it once the gate has shipped it. Reason: a container reset can't lose work again.
+- **(JC, 3 Dec) Keep the iPhone / HealthKit bridge:** Connections must cover the iPhone app later. On an iPhone the same section speaks Apple Health (tested with the bridge in v2950 and v2290).
+- **(Coder) The guided "step by step" check stays, as a small link inside Connections** ("Data not arriving? Check it step by step"), so the Samsung/no-data fixes aren't lost. Onboarding still uses it. Rejected: dropping it (loses the per-phone fixes).
+- **(Coder) The Apple Health "coming soon" card and the admin Integrations box were removed with the Google card:** the first is now covered by Connections, the second only served the web Google sign-in.
+- **(Coder) Visual baseline:** only `tests/visual-baseline/settings.png` changed (the removed cards, as the Architect asked in K4). Connections itself isn't in the 360 px Settings shot (the steps switch is off there).
+
+**Notes**
+- **Container fonts:** in the new container, every 360 px screenshot was 2 px taller on the unchanged v2.94.0 (the My Notes box's default monospace font is DejaVu Sans Mono here). With `~/.config/fontconfig/fonts.conf` preferring **Liberation Mono** for monospace, v2.94.0 matches its baselines again. This is a container setting, not in the repo; needed after any container reset.
+- **`wip/K4` couldn't be deleted:** branch deletion is refused from the Coder session (the git proxy drops the connection). **JC or the Architect: please delete `wip/K4`.**
+- One gate run hit the known flaky "sign out everywhere / two tabs" test (v2330, 3/3 on its own); re-run unchanged. An earlier run caught v2240 and v2270 still using the old steps card; both were moved to Connections.
+- Release: production has no steps switch yet, so on prod Settings simply loses the Google Health card; Connections appears on /build/ (and on prod once the steps go-live switch is on).
+
+**JC to test on /build/** (close the tab, reopen, footer **v2.95.0**): Settings on the website → **🔗 Connections** says to use the phone app; there's no Google Health card. The phone part needs the Android app after release.
+
+**Resume point:** branch `build` at `3187c90` (v2.95.0). Done: K4. Next: K2 (one complete confirm card) → K1 → K3; stop for JC.
