@@ -3835,3 +3835,24 @@ Same evidence rules: each item had a test that FAILED on the build before the ch
 
 ### (Architect) 3 Dec 2026 07:10 — I1–I4 review: accepted for JC's testing. Queued (do NOT start until JC says):
 - **J1 Web "Google Health" option:** it uses the Google Fit REST API, which Google has deprecated and is retiring. Hide it behind a flag (off), with a note in Settings that steps and weigh-ins come from the phone app. Remove the code after the Android Health Connect route is proven on JC's phone. JC to confirm.
+
+### (Architect) 3 Dec 2026 10:45 — K1–K4 (JC test of v2.94.0). Same evidence rules. Build only.
+**K1 Editing an existing meal row uses the old separate "EDITING" page** (Change dinner → jacket potato from Snap: no list visible, so it can't be swapped). Editing must use the SAME shared confirm card in the SAME slot above the list (I1), pre-filled with the row's current values. Save / Remove / Cancel stay. Tapping a list item swaps the row to that item.
+**K2 One complete confirm card everywhere.** The list-pick card (e.g. Porridge) has no Portions box and no Re-check. EVERY confirm card (list pick, edit row, Snap, Upload, Home overlay) must have:
+- Portions (½ 1 1½ 2 3 + typed) with = kcal;
+- the Additives box (H2);
+- a box labelled **"Enter any differences in weight or information"**;
+- **↻ Re-check**, which re-checks nutrition AND additives for this single item using that box (F5 rules);
+- Confirm/Save · Re-check · Back to the list / Cancel;
+- under the buttons, small text: **"Updated information only applies to this selection. Update your lists for permanent changes."**
+
+Re-check on a list pick changes ONLY this meal's entry; the list item is unchanged. (Drop the B6 "Also update in your list?" prompt for list picks; keep it for Snap matches.)
+**K3 Leaving My Eating resets its panels.** Switching to another tab closes Update Lists, the Nutrition Overview / day breakdown and any open picker. Returning shows My Eating in its default collapsed state.
+**K4 One "Connections" section in Settings** (replaces the scattered ticks and the separate Connect button). JC's error: "Access blocked: jcbeck1976.github.io is not approved by Advanced Protection (policy_enforced)". That's the web Google Fit sign-in, which his Google Advanced Protection blocks, and the Google Fit API is being retired anyway.
+- **Remove the web Google Health/Fit connection entirely** (J1, now approved).
+- New section **"Connections"**:
+  - In the **phone app**: a list of what can be connected (Steps · Active calories · Weigh-ins: weight and body fat), each with a tick, and one **Apply** button that requests the Health Connect permissions for the ticked items. Then a result per item: **✓ Connected** / **✗ Not allowed** + "Open Health Connect → Lifecare Companion → allow …" / **Health Connect not installed** + a Play Store link. Plus a "Whose data is on this phone" choice (JC/Becks) and "Last synced" time.
+  - On the **web**: the same section shows only "Connections are made in the Lifecare phone app (Android)", with no ticks.
+- Tests: bridge stand-in for granted / denied / not installed; the web shows no controls.
+
+Order: K4 → K2 → K1 → K3. Stop for JC.
