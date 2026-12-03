@@ -352,6 +352,7 @@ Generate after logging a session. It includes:
 
 ### Layout
 - **Update Eating Lists** manages your food lists (see below).
+- **Leaving My Eating tidies it up:** when you go to another tab, Update Eating Lists, the **👁 Full Breakdown** (Nutrition Overview), Copy Day / Copy Week and any open list close. When you come back, My Eating is collapsed on the day you were on (v2.98.0).
 - **🔄 Re-rate all lists** re-rates every list item using the portion bands below. Items whose rating changes get a 🔄 and a **Check me** badge.
 - **🔎 Re-check nutrition** checks every list item **per portion**. Anything whose saved calories look like a **whole recipe**, a **per-100 g** value, or far from one portion is marked **Check me — confirm portions** (e.g. "the saved 2,400 kcal looks like the whole recipe (about 4 portions); one portion is about 600 kcal"). It changes nothing itself: open the item, **Edit**, and press **✓ Confirm**; your Companion works out the values per portion with you.
 - **Clear Week** removes all meal selections for the week (asks first).

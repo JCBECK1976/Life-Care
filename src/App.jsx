@@ -300,6 +300,14 @@ function Dashboard() {
   const [addingCategory, setAddingCategory] = useState("other");
   const [newItemName, setNewItemName] = useState("");
   const [newItemLoading, setNewItemLoading] = useState(false);
+  /* v2.98.0 (K3, Architect 3 Dec 10:45): leaving My Eating resets its panels. Their open/closed state lives here (it outlives
+     the section), so another tab — however it is reached — closes Update Eating Lists, the Day / Week Full Breakdown
+     (Nutrition Overview), Copy Day / Week and a Snap result; the picker is the section's own and closes with it. */
+  useEffect(function() {
+    if (section === "meals") return;
+    setManageListsOpen(false); setEatDayEyeOpen(false); setEatDayChartOpen(false); setEatWeekEyeOpen(false);
+    setCopyDayOpen(false); setCopyWeekOpen(false); setPortionSlot(""); setPortionResult(null);
+  }, [section]);
   const [customMeasTypes, setCustomMeasTypes] = useState([]);
   const [bodyFbLoading, setBodyFbLoading] = useState(false);
   const [bodyFeedback, setBodyFeedback] = useState(null);
