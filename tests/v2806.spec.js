@@ -45,7 +45,7 @@ test("unit: a shareable item → ONE portion = whole ÷ N for every value; label
   expect(finishSnap(FIX.label).kcal).toBe(206); expect(basisLine(finishSnap(FIX.label))).toBe("Label: per 1/4 pizza bread");
   expect(finishSnap({ isFood: true, kJ: 862 }).kcal).toBe(206);
   const again = settleRecheck(g, finishSnap(FIX.garlicDrift));                                    // the same photo, no stated change
-  expect(again.kcal).toBe(210); expect(recheckLine(again)).toBe("Re-check: no clear error found — values unchanged");
+  expect(again.kcal).toBe(210); expect(recheckLine(again)).toBe("Couldn't improve this, so I kept the previous values. Please help by providing a bit more information to help your companion analysis.");
   const changed = settleRecheck(g, Object.assign(finishSnap(FIX.garlicDrift), { change: "You said it was the large one (380 g)" }));
   expect(changed.kcal).toBe(280); expect(recheckLine(changed)).toBe("Re-check: You said it was the large one (380 g)");
 });
@@ -78,7 +78,7 @@ test("whole garlic bread → one portion (840 ÷ 4 = 210 kcal), '1 of ~4 portion
   await expect(f.getByTestId("snap-basis")).toHaveText("1 of ~4 portions");
   await expect(f.getByTestId("snap-qty")).toHaveValue("1");
   await f.getByTestId("wit-eat-recheck").click();
-  await expect(f.getByTestId("snap-change")).toHaveText("Re-check: no clear error found — values unchanged");
+  await expect(f.getByTestId("snap-change")).toHaveText("Couldn't improve this, so I kept the previous values. Please help by providing a bit more information to help your companion analysis.");
   await expect(f.getByTestId("wit-eat-values")).toContainText("210 kcal");                        // not 280 (the 620 → 820 jump)
   expect(bodies[1].temperature).toBe(0);
   expect(bodies[1].messages[0].content[1].text).toContain('"portionsOf":4');                      // the previous (whole) result was sent

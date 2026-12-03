@@ -2,7 +2,7 @@ import React from "react";
 import NutriNum from "./NutriNum.jsx";
 import Additives, { AdditivesBox } from "./Additives.jsx";
 import NutriKey from "./NutriKey.jsx";
-import { NO_FOOD_MSG, basisLine, gramsLine, noFood, recheckLine } from "../lib/snap.js";
+import { NO_FOOD_MSG, basisLine, gramsLine, noFood, recheckLine, recheckQuestion } from "../lib/snap.js";
 import { rateByPortion } from "../lib/rag.js";
 import { ratingColor, ratingLabel } from "../lib/rating.js";
 import { CHECKING } from "../lib/checking.js";
@@ -32,6 +32,7 @@ export default function FoodConfirmCard(props) {
       <b style={{ display: "block", fontSize: 13, color: "#0f172a", marginBottom: 4 }}>{none ? "📷 No food found" : props.title || ((info._deep ? "🔎 " : props.icon || "📷 ") + (info.name || "Food"))}</b>
       {basisLine(info) && <div data-testid="snap-basis" style={{ fontSize: 12, fontWeight: 700, color: "#1e3a5f", marginBottom: 4 }}>{basisLine(info)}</div>}
       {recheckLine(info) && <div data-testid="snap-change" style={{ fontSize: 11, fontWeight: 600, color: "#334155", marginBottom: 4 }}>{recheckLine(info)}</div>}
+      {recheckQuestion(info) && <div role="status" style={{ display: "flex", fontSize: 12, fontWeight: 700, color: "#1e3a8a", background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 6, padding: "4px 8px", marginBottom: 6 }}><span aria-hidden="true" style={{ marginRight: 4 }}>💬</span><span data-testid="recheck-question">{recheckQuestion(info)}</span></div>}{/* v2.99.0 (K5): the AI's one question */}
       {none ? <div data-testid="snap-no-food" role="alert" style={{ fontSize: 12, fontWeight: 600, color: "#92400e", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 6, padding: 8, marginBottom: 6 }}>{NO_FOOD_MSG}</div>
         : planned ? (<div data-testid="snap-planned" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 4, fontSize: 11, marginBottom: 6 }}>
             <div></div><div style={{ fontWeight: 600, color: "#475569", textAlign: "center" }}>Planned</div><div style={{ fontWeight: 600, color: "#475569", textAlign: "center" }}>Actual</div>

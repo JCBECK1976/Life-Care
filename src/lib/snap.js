@@ -49,18 +49,27 @@ export function basisLine(info) {
   if (info.basis === "share" && parseFloat(info.portionsOf) > 1) return "1 of ~" + Math.round(parseFloat(info.portionsOf)) + " portions";
   return "";
 }
-/** Re-check consistency: with no change stated, the previous values stay (the same photo must not jump 620 → 820 kcal). */
+/* v2.99.0 (K5, Architect 3 Dec 15:05): Re-check when unsure — the AI can't identify the food or can't improve the values →
+   the PREVIOUS values stay, this message is shown, and the AI may add ONE short specific question (shown under it). The
+   person answers in the "Enter any differences…" box and taps Re-check again. */
+export var UNSURE_MSG = "Couldn't improve this, so I kept the previous values. Please help by providing a bit more information to help your companion analysis.";
+export var UNSURE_RULE = " If you can't identify the food, or can't improve the previous values, return the previous values exactly, set \"change\" to \"\", and you may add ONE short specific question for the person in \"question\" (e.g. \"Which brand?\" or \"Roughly what weight?\"); otherwise set \"question\" to \"\".";
+var question = function(next) { return String((next && next.question) || "").trim().substring(0, 140); };
+/** Re-check consistency: with no change stated, the previous values stay (the same photo must not jump 620 → 820 kcal).
+ *  v2.99.0 (K5): a Re-check that can't identify the food (no food) keeps the previous values too, with its question. */
 export function settleRecheck(prev, next) {
-  if (!prev || noFood(prev) || !next || noFood(next)) return next;
-  var why = String(next.change || "").trim();
-  if (!why) return Object.assign({}, prev, { _deep: true, change: "", _unchanged: true });
-  return Object.assign({}, next, { _deep: true, change: why });
+  if (!prev || noFood(prev) || !next) return next;
+  var why = noFood(next) ? "" : String(next.change || "").trim();
+  if (!why) return Object.assign({}, prev, { _deep: true, change: "", _unchanged: true, _question: question(next) });
+  return Object.assign({}, next, { _deep: true, change: why, _question: "" });
 }
-/** The Re-check line: what changed, or that nothing did. */
+/** The Re-check line: what changed, or (K5) that it couldn't improve it. */
 export function recheckLine(info) {
   if (!info || !info._deep || noFood(info)) return "";
-  return info._unchanged ? "Re-check: no clear error found — values unchanged" : "Re-check: " + info.change;
+  return info._unchanged ? UNSURE_MSG : "Re-check: " + info.change;
 }
+/** v2.99.0 (K5): the AI's one question when it couldn't improve the values, else "". */
+export function recheckQuestion(info) { return info && info._deep && info._unchanged ? String(info._question || "") : ""; }
 
 // v2.14.1: every food photo prompt must say whether there is food at all. With no food the app shows NO_FOOD_MSG,
 // no rating and no nutrition, and Confirm is disabled (only Re-check and Cancel).
@@ -72,7 +81,7 @@ export function snapPrompt(o) {
   var planned = o.plannedName ? "The planned meal was: " + o.plannedName + "." : "Nothing was planned for this slot: identify the food (one combined meal if several foods are on the plate).";
   var desc = o.desc ? " The user describes it as: \"" + o.desc + "\". PREFER the user's description over your own size or product guess." : "";
   if (o.deep) {   // v2.80.6 (F5): Re-check STARTS FROM the previous result (consistency), temperature 0
-    var prev = o.prev ? " The previous result was: " + JSON.stringify(o.prev) + ". START FROM IT. Only change a value if the user's description adds information or you find a CLEAR error in the previous result; if you change anything, say what and why in \"change\". If nothing needs changing, return the previous values exactly and set \"change\" to \"\"." : "";
+    var prev = o.prev ? " The previous result was: " + JSON.stringify(o.prev) + ". START FROM IT. Only change a value if the user's description adds information or you find a CLEAR error in the previous result; if you change anything, say what and why in \"change\". If nothing needs changing, return the previous values exactly and set \"change\" to \"\"." + UNSURE_RULE : "";
     return "Re-check: a careful second look at this food photo. " + planned + desc + prev
       + " Work component by component (grams each, using plate size, cutlery and packaging cues)."
       + NO_FOOD_RULE + CLUSTER_RULE + PORTION_RULES + " Return ONLY JSON: " + JSON_SHAPE;
@@ -85,7 +94,7 @@ export function snapPrompt(o) {
 export function itemRecheckPrompt(item, desc, prev) {
   return "Re-check: a careful second look at the nutrition of ONE portion of this food from the person's list (no photo): \"" + (item.name || "Food") + "\"" + (item.assumed ? " — portion: " + item.assumed : "") + "."
     + (desc ? " The user adds: \"" + desc + "\". PREFER the user's description." : "")
-    + " The previous result was: " + JSON.stringify(prev) + ". START FROM IT. Only change a value if the user's description adds information or you find a CLEAR error in the previous result; if you change anything, say what and why in \"change\". If nothing needs changing, return the previous values exactly and set \"change\" to \"\"."
+    + " The previous result was: " + JSON.stringify(prev) + ". START FROM IT. Only change a value if the user's description adds information or you find a CLEAR error in the previous result; if you change anything, say what and why in \"change\". If nothing needs changing, return the previous values exactly and set \"change\" to \"\"." + UNSURE_RULE
     + PORTION_RULES + " Return ONLY JSON: " + JSON_SHAPE;
 }
 export function requestBody(o, image) {
