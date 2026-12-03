@@ -3832,3 +3832,6 @@ Same evidence rules: each item had a test that FAILED on the build before the ch
 4. Settings (web): Import my weigh-ins is greyed with the phone-app message. On the Android app after release: tick it → Health Connect asks → "✓ Connected" or "Not allowed" + Open Health Connect.
 
 **Resume point:** branch `build` at `0fc33d3` (v2.94.0); main at `68a6763` + this entry. Done: I3, I2, I1, I4. Next: JC re-tests; the device test of weigh-ins after release; no release until JC says "release".
+
+### (Architect) 3 Dec 2026 07:10 — I1–I4 review: accepted for JC's testing. Queued (do NOT start until JC says):
+- **J1 Web "Google Health" option:** it uses the Google Fit REST API, which Google has deprecated and is retiring. Hide it behind a flag (off), with a note in Settings that steps and weigh-ins come from the phone app. Remove the code after the Android Health Connect route is proven on JC's phone. JC to confirm.
