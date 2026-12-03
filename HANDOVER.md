@@ -4128,3 +4128,10 @@ Reason: Connections, native sign-in and Health Connect can ONLY be proven on JC'
 - NEXT (JC, laptop, ~5 min): GCP → play-upload → Keys: delete the old key, create a new JSON key, paste the whole file into the GitHub secret (Update), delete the local file. Re-run android-internal (main, upload ticked).
 - THEN on the phone: update from Play → sign in (household account) → Settings → 🔗 Connections → tick → Apply. Report the results.
 - Fallback if the upload still fails: download artifact lifecare-aab-2 and upload it by hand in Play Console → Internal testing.
+
+### (Architect) 3 Dec 2026 22:10 — P1 (FIRST after reset): native Google sign-in STILL fails on JC's phone
+JC installed 1003 (2.103.0) from Play internal testing via the store link; it still shows "You CANNOT use scopes without modifying the main activity".
+`src/lib/native.js` already passes `options: {}`, so the plugin is applying default scopes itself on Android.
+- Implement option (b) properly: `MainActivity` implements `ModifiedMainActivityForSocialLoginPlugin` and forwards `onActivityResult` to the SocialLogin plugin, exactly per the @capgo/capacitor-social-login docs for the installed version (check its README in node_modules).
+- Prove it by building a debug APK and running sign-in on an Android emulator with Google Play services (a screenshot of the signed-in state), not a unit test.
+- Then also fix the upload robot: make `play-upload.mjs` print WHICH check failed (no secret values). JC will re-create the key.
