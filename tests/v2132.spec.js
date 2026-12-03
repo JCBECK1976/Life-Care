@@ -72,9 +72,9 @@ test("Eating: meal-slot Open and Update Lists Open scroll into view at 360px; ne
   await page.waitForTimeout(300); await fetch(url(childKey), { method: "DELETE", headers: { Authorization: "Bearer owner" } });
   await page.reload(); await tab(page, "My Eating");
   await page.locator('[data-testid=picker-trigger]:has([data-testid=row-icon]:text-is("✎"))').first().click();   // v2.50.0: the box → Edit Item
-  await opensIntoView(page, page.getByTestId("act-edit"), page.getByTestId("slot-open-form"));
-  const form = page.getByTestId("slot-open-form");
-  await form.getByRole("button", { name: "2×", exact: true }).click();                              // v2.57.0: opens already editing
+  await opensIntoView(page, page.getByTestId("act-edit"), page.getByTestId("pick-edit-form"));   // v2.97.0 (K1): the shared card
+  const form = page.getByTestId("pick-edit-form");
+  await form.getByTestId("snap-portions").getByRole("button", { name: "2", exact: true }).click();
   await form.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByTestId("pick-toast")).toContainText("✓ Saved for this meal only");         // back to the picker list
   await page.getByTestId("picker-sheet").getByRole("button", { name: "Close the list" }).click();

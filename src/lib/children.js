@@ -15,6 +15,9 @@ var LIST_KEYS = ["custom_breakfasts", "custom_lunches", "custom_meals", "custom_
 
 export function ymd(d) { var x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); }
 export function weekKey(person, weekStart) { return "eat_children:" + person + ":" + ymd(weekStart); }
+/* v2.80.1 (F1): the Sunday that starts the week holding `now`, counted in CALENDAR days from base (19 Jul, summer time).
+   Adding 7 × 86 400 000 ms instead landed on Saturday 23:00 after the clocks went back (UK, 25 Oct) → the wrong week. */
+export function currentWeekStart(base, now) { now = now || new Date(); var ws = new Date(base); ws.setDate(ws.getDate() + Math.floor((now - base) / (7 * 864e5)) * 7); return ws; }
 export function dateOf(weekStart, weekday) { var d = new Date(weekStart); d.setDate(d.getDate() + WEEKDAYS.indexOf(weekday)); return ymd(d); }
 export function childId(date, slot) { return "c_" + date + "_" + slot; }
 export function emptyDoc() { return { v: 1, children: {}, empty: [], notes: {} }; }
@@ -43,6 +46,7 @@ export function recalcChild(c, limits) {
 export function snapshotOf(item, isJC) {
   var s = { name: item.name, kcal: (isJC ? item.jcKcal : item.beckKcal) || item.kcal || 0, rating: item.rating || "", ragFreq: item.ragFreq || "" };
   NUTRIENTS.forEach(function(k) { if (item[k] != null) s[k] = item[k]; });
+  ["additives", "additivesSource", "additivesMatch", "additives_tags", "additivesCount"].forEach(function(k) { if (item[k] != null) s[k] = item[k]; });   // v2.81.0 (F6)
   return s;
 }
 
@@ -93,11 +97,13 @@ export function reconcile(doc, view, lookup, o) {
 
 // List-item-shaped stand-ins for children, so every existing lookup (totals, warnings, feedback) reads the CHILD.
 // v2.18.2: with limitsFor (date → that person's limits) each child is rated live against the person's goal.
+/** v2.81.0 (F6): an ad-hoc child (no list item) carries its own additives in its snapshot. */
+function addOfSnapshot(sn) { var o = {}; ["additives", "additivesSource", "additivesMatch", "additives_tags", "additivesCount"].forEach(function(k) { if (sn && sn[k] != null) o[k] = sn[k]; }); return o; }
 export function childItems(doc, lookup, limitsFor) {
   return Object.keys((doc && doc.children) || {}).map(function(id) {
     var c = doc.children[id]; var p = c.parentId && lookup ? lookup[c.parentId] : null; var n = c.nutrition || childNutrition(c);
     if (limitsFor) { var rr = rateChild(c, limitsFor(c.date)); c = Object.assign({}, c, { rating: rr.rating, ragFreq: rr.ragFreq, ragReason: rr.reason, band: rr.band }); }
-    var it = Object.assign({}, p || {}, { id: id, name: c.snapshot.name, kcal: n.kcal, jcKcal: n.kcal, beckKcal: n.kcal, jcProt: n.protein, beckProt: n.protein, jcFat: n.fat, beckFat: n.fat,
+    var it = Object.assign({}, p ? {} : addOfSnapshot(c.snapshot), p || {}, { id: id, name: c.snapshot.name, kcal: n.kcal, jcKcal: n.kcal, beckKcal: n.kcal, jcProt: n.protein, beckProt: n.protein, jcFat: n.fat, beckFat: n.fat,
       rating: c.rating, ragFreq: c.ragFreq, ragReason: c.ragReason, parentId: c.parentId, parentBand: c.parentBand || "", _child: c, _status: c.tracked || "", _isCustom: true });
     NUTRIENTS.forEach(function(k) { it[k] = n[k]; });
     delete it.checkMe; delete it._ragChanged;

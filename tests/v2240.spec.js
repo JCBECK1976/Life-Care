@@ -78,6 +78,7 @@ test("AI declined: every AI feature is off whatever the plan (calm note + 'Priva
 });
 
 test("withdraw and give consent in Settings: AI on → sent; photos off → Snap off; health off → steps off; body balance needs photos", async ({ page }) => {
+  await page.addInitScript(() => { window.__lcHealth = { platform: "android" }; });   // v2.95.0 (K4): the phone app (on the web, Connections only says "use the phone app")
   const { aiCalls } = await go(page, "member", { ...ALL, ai: false, photos: false, bodyBalance: false });
   await page.locator('button[title="Settings"]').first().click();
   const card = page.getByTestId("account-consent");
@@ -94,7 +95,7 @@ test("withdraw and give consent in Settings: AI on → sent; photos off → Snap
   expect(Object.values(got).every((v) => v === "sent")).toBe(true);
   await page.keyboard.press("Escape");
   await card.getByTestId("withdraw-health").uncheck();
-  await expect(page.getByTestId("steps-card").getByTestId("plan-gate-healthSync")).toContainText("Health sync is off in your privacy choices");
+  await expect(page.getByTestId("connections").getByTestId("plan-gate-healthSync")).toContainText("Health sync is off in your privacy choices");
   await card.getByTestId("withdraw-ai").uncheck();                                     // withdrawing AI also turns photos + body balance off
   const c = await get("apps/lifecare/users/" + ME + "/consent");
   expect([c.ai, c.photos, c.bodyBalance, c.health]).toEqual([false, false, false, false]);

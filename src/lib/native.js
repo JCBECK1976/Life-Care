@@ -18,7 +18,11 @@ async function social() {
 }
 export async function nativeGoogleSignIn(firebase, auth) {
   const SocialLogin = await social();
-  const r = await SocialLogin.login({ provider: "google", options: { scopes: ["email", "profile"] } });
+  /* v2.72.1 (Architect 30 Nov 22:50, P1): NO custom scopes. The plugin always asks for email, profile and openid (the ID
+     token Firebase needs); any `scopes` on Android requires the plugin's modified MainActivity and otherwise fails with
+     "You CANNOT use scopes without modifying the main activity". Health Connect permissions don't go through Google sign-in.
+     Guarded by tests/v2721.spec.js. */
+  const r = await SocialLogin.login({ provider: "google", options: {} });
   const idToken = r && r.result && (r.result.idToken || (r.result.credential && r.result.credential.idToken));
   if (!idToken) throw new Error("Google didn't return a sign-in token");
   return auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(idToken));

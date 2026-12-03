@@ -76,7 +76,8 @@ test("F5: a list item opens read-only; Delete from list exists ONLY there (with 
   expect(errors).toEqual([]);
 });
 
-test("F5: a meal selection opens as the CHILD — variations recalculate the child's nutrition and RAG; the list item is untouched; Remove from this meal", async ({ page }) => {
+test("F5: a meal selection opens as the CHILD — changes (Re-check) recalculate the child's nutrition and RAG; the list item is untouched; Remove from this meal", async ({ page }) => {
+  // v2.97.0 (K1): Edit Item is the shared confirm card above the list; "Changes to this meal" is now its differences box + ↻ Re-check
   const { errors } = await openApp(page);
   const { key, today } = thisWeek();
   await tab(page, "My Eating"); await page.waitForTimeout(500);
@@ -84,32 +85,32 @@ test("F5: a meal selection opens as the CHILD — variations recalculate the chi
   await setKey("custom_meals", [dinner, ...((await getKey("custom_meals")) || [])]);
   await setKey(key, { [today]: { d: dinner.id } });
   const prompts = [];
-  await page.route("https://api.anthropic.com/**", (r) => { const t = r.request().postData() || ""; if (!/CLARIFY_MEAL_CHANGE/.test(t)) return r.fallback(); prompts.push(JSON.parse(t)); return r.fulfill(aiText({ type: "item", name: "Test Fish & Chips", servings: 1, perPortion: { kcal: 760, protein: 30, fat: 38, satFat: 14, carbs: 70, sugar: 2, addedSugar: 1, fibre: 6, salt: 2 }, change: "Chips add about 260 kcal and 10g sat fat." })); });   // v2.37.1: the clarifying conversation
+  await page.route("https://api.anthropic.com/**", (r) => { const t = r.request().postData() || ""; if (!/from the person's list \(no photo\)/.test(t)) return r.fallback(); prompts.push(JSON.parse(t)); return r.fulfill(aiText({ isFood: true, name: "Test Fish & Chips", kcal: 760, protein: 30, fat: 38, satFat: 14, carbs: 70, addedSugar: 0, fibre: 5, salt: 1.5, change: "Chips instead of potato", additives: [], additivesSource: "n/a" })); });
   await freshReload(page); await tab(page, "My Eating");
   await page.locator('[data-testid=picker-trigger]:has([data-testid=row-icon]:text-is("✎"))').first().click(); await page.getByTestId("act-edit").click();   // v2.50.0: Edit Item in the picker
-  const form = page.getByTestId("slot-open-form");
+  const form = page.getByTestId("pick-edit-form");
   await expect(form).toContainText("Test Fish & Potato");
-  await expect(form.getByTestId("slot-rating")).toContainText("GREAT");                    // 4g sat fat = 20%, protein credit
+  await expect(form.getByTestId("snap-rating")).toContainText("GREAT");                    // 4g sat fat = 20%, protein credit
   await page.setViewportSize({ width: 360, height: 800 });                                // v2.13.0: buttons fit at 360px, never truncated
-  for (const b of ["Save", "Remove", "Cancel"]) await expect(form.getByRole("button", { name: b, exact: true })).toBeVisible();   // v2.57.0: opens already editing, inside the picker
+  for (const b of ["Save", "Cancel"]) await expect(form.getByRole("button", { name: b, exact: true })).toBeVisible();
+  await expect(form.getByTestId("edit-remove")).toBeVisible();
   expect(await form.locator("button").evaluateAll((bs) => bs.filter((b) => b.scrollWidth > b.clientWidth + 1).length)).toBe(0);
-  await form.getByLabel("Changes to this meal").fill("chips instead of potato");
-  await form.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(form.getByTestId("slot-review-values")).toContainText("760 kcal");              // v2.37.1: reviewed before it is saved
+  await form.getByLabel("Enter any differences in weight or information").fill("chips instead of potato");
+  await form.getByRole("button", { name: "↻ Re-check" }).click();
+  await expect(form.getByTestId("edit-values")).toContainText("760 kcal");                 // reviewed before it is saved
   expect(await childOf(today, "d")).toMatchObject({ nutrition: { kcal: 500 } });
   await form.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.getByTestId("pick-toast")).toContainText("✓ Saved for this meal only");      // v2.57.0: Save → back to the picker list
+  await expect(page.getByTestId("pick-toast")).toContainText("✓ Saved for this meal only");      // Save → back to the picker list
   await expect(page.getByTestId("picker-results")).toBeVisible();
-  expect(prompts[0].temperature).toBe(0);
-  expect(prompts[0].messages[0].content).toContain('with these changes: "chips instead of potato"');
+  expect(JSON.stringify(prompts[0])).toContain("chips instead of potato");
+  await expect.poll(async () => (await childOf(today, "d"))?.nutrition?.kcal).toBe(760);
   const c = await childOf(today, "d");
-  expect(c).toMatchObject({ variations: { text: "chips instead of potato" }, nutrition: { kcal: 760, satFat: 14 }, rating: "AMBER", ragFreq: "", parentId: dinner.id });   // v2.18.2: against JC's own limits (1,966 kcal, sat fat 19.7 g; protein credit)
+  expect(c).toMatchObject({ nutrition: { kcal: 760, satFat: 14 }, rating: "AMBER", ragFreq: "", parentId: dinner.id });   // v2.18.2: against JC's own limits
   expect((await getKey("custom_meals")).find((x) => x.id === dinner.id)).toMatchObject(dinner);          // parent untouched
   await page.getByTestId("act-edit").click();                                                     // Edit Item again, from the same picker
-  await expect(form.getByTestId("slot-rag-diff")).toHaveText("Differs today: AMBER today — with changes");
+  await expect(form.getByTestId("edit-values")).toContainText("760 kcal");                        // pre-filled with this meal's own values
   page.on("dialog", (dg) => dg.accept());
-  await expect(form.getByRole("button", { name: "Remove", exact: true })).toHaveAttribute("data-kind", "remove");   // D18
-  await form.getByRole("button", { name: "Remove", exact: true }).click();
+  await form.getByTestId("edit-remove").click();
   await expect.poll(async () => await childOf(today, "d")).toBeNull();
   expect((await getKey("custom_meals")).some((x) => x.id === dinner.id)).toBe(true);
   expect(errors).toEqual([]);
@@ -134,13 +135,13 @@ test("v2.11.1: changing the portion of a photo-checked meal scales the PHOTO val
   await freshReload(page); await tab(page, "My Eating");
   await expect.poll(async () => (await childOf(today, "d"))?.portion?.values?.kcal).toBe(600);
   await page.locator('[data-testid=picker-trigger]:has([data-testid=row-icon]:text-is("✎"))').first().click(); await page.getByTestId("act-edit").click();   // v2.50.0: Edit Item in the picker
-  const form = page.getByTestId("slot-open-form");
-  await form.getByRole("button", { name: "1½×", exact: true }).click();
+  const form = page.getByTestId("pick-edit-form");                                             // v2.97.0 (K1): the shared card
+  await form.getByTestId("snap-portions").getByRole("button", { name: "1½", exact: true }).click();
   await form.getByRole("button", { name: "Save", exact: true }).click();
   await expect.poll(async () => (await childOf(today, "d"))?.nutrition?.kcal).toBe(900);               // 600 × 1.5, not 500 × 1.5
   expect((await childOf(today, "d")).portion).toMatchObject({ source: "photo", factor: 1.5, photoValues: { kcal: 600 }, values: { kcal: 900, satFat: 9 } });
   await page.getByTestId("act-edit").click();                                                     // v2.57.0: Edit Item again (Save went back to the picker)
-  await form.getByRole("button", { name: "½×", exact: true }).click();
+  await form.getByTestId("snap-portions").getByRole("button", { name: "½", exact: true }).click();
   await form.getByRole("button", { name: "Save", exact: true }).click();
   await expect.poll(async () => (await childOf(today, "d"))?.nutrition?.kcal).toBe(300);               // always from the photo, not from 900
   expect((await getKey("custom_meals")).find((x) => x.id === dinner.id)).toMatchObject(dinner);

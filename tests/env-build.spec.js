@@ -21,7 +21,11 @@ test("build environment: the badge sits under the Help and Settings buttons", as
   const badge = await page.getByTestId("env-badge").boundingBox();
   expect(badge.y).toBeGreaterThan(help.y + help.height - 1);
   const gear = await page.locator("button").nth(1).boundingBox(); // Settings gear, right of Help
-  expect(Math.abs(badge.x + badge.width - (gear.x + gear.width))).toBeLessThan(2); // right-aligned under the buttons
+  // v2.75.0 (Architect 1 Dec 09:05, approved): the first name sits next to the BUILD pill (below it when tight), right-aligned under the buttons
+  const name = await page.getByTestId("header-name").boundingBox();
+  expect(name.y).toBeGreaterThan(help.y + help.height - 1);
+  expect(Math.abs(name.x + name.width - (gear.x + gear.width))).toBeLessThan(2);
+  expect(badge.x + badge.width <= name.x + 1 || badge.y + badge.height <= name.y + 1).toBe(true);   // left of it, or above it
 });
 
 test("build environment: its own installable app (name, scope, tinted icons)", async ({ request }) => {

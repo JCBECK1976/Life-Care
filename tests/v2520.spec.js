@@ -8,20 +8,20 @@ import { openApp, tab } from "./helpers.js";
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
 const day = async (page) => { await tab(page, "My Eating"); await page.getByRole("button", { name: /^Sun( \d+)?$/ }).first().click(); };
 const ADD = "Additional Information – for improved accuracy, you may provide any known weight, calories or portion sizes to help your companion analysis";
-const RE = "Re-check – for improved accuracy, you may provide any known weight, calories or portion sizes to help your companion analysis";
+const RE = "Enter any differences in weight or information";   // v2.96.0 (K2): the result card's box is labelled this (was the Re-check tip)
 
 async function snapInPicker(page) {
   await page.getByTestId("picker-trigger").first().click();
   await page.getByTestId("act-snap").click();
   const sheet = page.getByTestId("picker-sheet"), box = sheet.getByTestId("picker-snap");
   await expect(box.getByTestId("snap-pre")).toBeVisible();                                            // still in the picker
-  const hint = box.getByTestId("snap-pre-hint"), take = box.locator("label", { hasText: "📷 Take photo" });
+  const hint = box.getByTestId("snap-pre-hint"), take = box.getByTestId("snap-take");
   await expect(hint).toContainText(ADD);                                                              // v2.56.2: the tip on the first step
   await expect(hint).toHaveCSS("border-top-color", "rgb(245, 158, 11)");
   await expect(hint.getByRole("textbox", { name: "Photo description" })).toHaveCSS("border-top-color", "rgb(245, 158, 11)");   // the details box, yellow
   const [hb, tb] = [await hint.boundingBox(), await take.boundingBox()]; expect(hb.y + hb.height).toBeLessThanOrEqual(tb.y + 1);   // above Take photo
   await box.getByTestId("snap-pre").screenshot({ path: "test-results/v2562-shots/snap-first-step-360.png" });
-  await box.locator("label", { hasText: "📷 Take photo" }).locator("input[type=file]").setInputFiles({ name: "p.png", mimeType: "image/png", buffer: PNG });
+  await box.getByTestId("snap-take").locator("input[type=file]").setInputFiles({ name: "p.png", mimeType: "image/png", buffer: PNG });
   await expect(box.getByTestId("snap-values")).toBeVisible();
   return { sheet, box };
 }

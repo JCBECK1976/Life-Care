@@ -56,8 +56,11 @@ test("share picker: a person toggle (defaults to the current person); choosing B
   await expect(tabs.first()).toHaveAttribute("aria-pressed", "true");
   await tabs.nth(1).click();
   await expect(tabs.nth(1)).toHaveAttribute("aria-pressed", "true");
-  await picker.getByRole("button", { name: /Body measurements/ }).click();
+  await picker.getByRole("button", { name: /Body stats/ }).click();                   // v2.78.0 (E3): read inside the box, for the chosen person
+  await picker.locator("#wit-body-weightKg").fill("70.2");
+  await picker.getByTestId("wit-body-confirm").click();
   await expect(page.getByTestId("share-picker")).toHaveCount(0);
+  await expect.poll(async () => ((await readData()).becks.body.weight || []).some((e) => e.kg === 70.2)).toBe(true);
   await expect.poll(() => page.evaluate(() => window.__lcPerson && window.__lcPerson.activeTab)).toBe("becks");
   expect(errors).toEqual([]);
 });

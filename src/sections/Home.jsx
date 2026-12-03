@@ -503,8 +503,8 @@ export default function HomeSection({ ctx }) {
                   <div style={{ fontSize: 10, color: "#475569", marginBottom: 10 }}>Medical history and current health status. This helps your Companion understand your starting point.</div>
                   {rf([
                     ["conditions", "Medical conditions", "ta", "e.g. Thyroid, high cholesterol, diabetes, PCOS, heart conditions..."],
-                    ["medications", "Current medications and supplements", "ta", "e.g. Atorvastatin 20mg, Levothyroxine 200mcg, Vitamin D..."],
-                    ["bloods", "Recent blood results (if known)", "ta", "e.g. LDL 3.4, TSH 14.2, HbA1c 43..."],
+                    ["medications", "Current medications and supplements", "ta", "e.g. a tablet 10mg, Vitamin D..."],
+                    ["bloods", "Recent blood results (if known)", "ta", "e.g. cholesterol, HbA1c, thyroid (TSH)..."],
                     ["injuries", "Previous health issues or past injuries", "ta", "e.g. RSI in wrists, bad knee, lower back pain..."],
                     ["painAreas", "Current health or injuries", "ta", "e.g. Lower back pain, recovering from cold, current niggles..."],
                     ["weightHighest", "Highest adult weight", "text", "e.g. 15st 2lb, 96kg..."],

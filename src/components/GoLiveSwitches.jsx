@@ -10,7 +10,7 @@ var INFO = {
   useAccounts: ["Individual accounts", "Google / Apple / Email link sign-in; each person their own data; family invites; pilot testers."],
   useTiers: ["Plans", "Bronze / Silver / Gold / Platinum Family, gating and Settings → My Plan."],
   useOnboarding: ["Onboarding + consent", "18+, Terms/Privacy and the separate choices for new accounts."],
-  useSteps: ["Steps from Health Connect", "Settings → Connect my steps in the Android app."],
+  useSteps: ["Steps from Health Connect", "Settings → 🔗 Connections in the Android app."],
   showBuyEnergy: ["Buying", "Upgrade and the £5 top-up through Google Play."],
 };
 export default function GoLiveSwitches() {

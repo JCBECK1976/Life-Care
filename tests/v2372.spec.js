@@ -11,7 +11,7 @@ const put = (path, v) => fetch("http://127.0.0.1:9000/" + path + ".json" + NS, {
 test("hidden by default: no measurement Snap, no Full Body row, no Body Balance card; the weigh-in scales photo stays", async ({ page }) => {
   const { errors } = await openApp(page);
   await tab(page, "My Body");
-  await expect(page.locator('input[type="file"][data-share="body"]')).toHaveCount(1);             // scales photo kept
+  await expect(page.getByTestId("body-pic-choose")).toHaveCount(1);             // scales photo kept (v2.79.0: the shared Upload)
   await expect(page.getByTestId("body-balance")).toHaveCount(0);
   await page.getByRole("button", { name: "Measurements", exact: true }).click();
   await expect(page.getByText(/^Bicep/).first()).toBeVisible();

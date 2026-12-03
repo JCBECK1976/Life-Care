@@ -1,3 +1,21 @@
+import PicButtons from "../components/PicButtons.jsx";
+import { CHECKING } from "../lib/checking.js";   // v2.80.4 (F3)
+import FoodConfirmCard, { SAVE_NOTE } from "../components/FoodConfirmCard.jsx";   // v2.89.0 (H1)
+import { listWithCount, listWithRecheck, recheckChanged } from "../lib/listSave.js";
+import { applyPf, pfEntry, pfStart, withPf } from "../lib/defaultPortions.js";   // v2.96.0 (K2)
+import { recheckItem } from "../lib/snapCheck.js";
+import { editPatch, editStart } from "../lib/editChild.js";
+import { healthBrief } from "../lib/personHealth.js";   // v2.88.0 (F11)
+import RefreshAdditives, { autoRefreshAdditives } from "../components/RefreshAdditives.jsx";
+import { needsRefresh } from "../lib/refreshAdditives.js";   // v2.82.0 (F7)
+import { withAdditives } from "../lib/offMatch.js";   // v2.81.0 (F6)
+import { addFields, aiAdd, decideAdditives, setUserAdditives, userCanEdit } from "../lib/additives.js";
+import Additives, { AddCell, AddTotal, AdditivesBox, AdditivesLine } from "../components/Additives.jsx";
+import NutriKey from "../components/NutriKey.jsx";
+import { helpEatPrompt } from "../lib/helpEat.js";
+import { barcodeSupported, readBarcode, lookupBarcode } from "../lib/barcode.js";
+import NutriNum from "../components/NutriNum.jsx";
+import PhotoPick from "../components/PhotoPick.jsx";
 import { WeekSummary, DaySummary } from "../components/EatSummary.jsx";
 import { useFavs, isFav, setFav, setFavPerson } from "../lib/favourites.js";
 import { companionProfileCtx } from "../lib/profileCtx.js";
@@ -28,9 +46,9 @@ import { GatePrompt } from "../components/PlanGate.jsx";
 import { askItem, askItemsBatch, recheckBatch, recheckFlag, CLARIFY_SYSTEM, clarifyMealChange, mealChangeRequest } from "../lib/clarify.js";
 import { applyDefaultsTo, generatorSummary, mergeGenerated, selectionName } from "../lib/meals.js";
 import { fuzzyFind } from "../lib/foodSearch.js";
-import { NO_FOOD_MSG, NO_FOOD_RULE, compareLine, gramsLine, noFood, requestBody } from "../lib/snap.js";
+import { listDiff, diffLines, withSnapValues, NO_FOOD_MSG, NO_FOOD_RULE, compareLine, gramsLine, noFood, requestBody, scaleSnap, finishSnap, settleRecheck, basisLine, recheckLine } from "../lib/snap.js";
 import { PHASE_LABEL } from "../lib/eatPhase.js";
-import { dateOf, foodKey, loadWeekDoc, makeChild, occurrences, ragNote, reconcile, saveWeekDoc, viewFromDoc } from "../lib/children.js";
+import { dateOf, foodKey, loadWeekDoc, makeChild, occurrences, ragNote, recalcChild, reconcile, saveWeekDoc, viewFromDoc } from "../lib/children.js";
 
 // Moved verbatim from Dashboard in App.jsx. It receives the Dashboard values it uses
 // (state, setters, handlers) as one `ctx` prop; state management is unchanged.
@@ -58,7 +76,7 @@ export default function EatingSection({ ctx }) {
     setHelpEatCat, setHelpEatLoading, setHelpEatResult, setHelpEatText, setManageListsOpen, setMealDefaults, setMealTracking, setMeals,
     setNewItemLoading, setNewItemName, setOffResults, setOffSearchTerm, setPortionLoading, setPortionOverrides, setPortionPlanned, setPortionResult,
     setPortionSlot, setQuickPrepMins, setRagRecalcMsg, setReviewCategories, setReviewSideType, setSaving, setWeekOff, updateEatDayFb,
-    updateEatWeekFb, weekLabel, weekOff, weekStart, saveData, mealLoading, setFactorNow
+    updateEatWeekFb, weekLabel, weekOff, weekStart, saveData, mealLoading, setFactorNow, patchChildrenNow
   } = ctx;
   /* v2.6.2 D10/F7: Undo for a replaced item, and the optional photo description */
   const [portionUndo, setPortionUndo] = React.useState(null);
@@ -69,6 +87,8 @@ export default function EatingSection({ ctx }) {
   useFavs();   // re-render when a favourite changes (the ♥ boxes and the picker)   // v2.20.0: { name, undo } — "Added: …" with Undo for ~5 s
   const [pickFlash, setPickFlash] = React.useState(null);   // the picked item's id, highlighted briefly
   React.useEffect(function() { if (!pickToast) return; var t = setTimeout(function() { setPickToast(null); }, 5000); return function() { clearTimeout(t); }; }, [pickToast]);
+  /* v2.62.0 (30 Nov B2): arriving from the "What is this?" overlay → highlight (and scroll to) the row just added, once this person's day is loaded */
+  React.useEffect(function() { var f = window._lcFlashRow; if (!f || f.who !== activeTab || mealLoading) return; window._lcFlashRow = null; setPickFlash(f.id); }, [activeTab, mealLoading]);
   React.useEffect(function() { if (!pickFlash) return; var s1 = setTimeout(function() { var el = document.querySelector('[data-testid="picker-trigger"][data-flash="true"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: "center" }); }, 250); var t = setTimeout(function() { setPickFlash(null); }, 4000); return function() { clearTimeout(s1); clearTimeout(t); }; }, [pickFlash]);
   const [portionDesc, setPortionDesc] = React.useState("");
   /* v2.6.3 bulk upload: own category (D4), batch progress/retry (D3), real cancel (D5), OK message (F4) */
@@ -89,6 +109,7 @@ export default function EatingSection({ ctx }) {
   const [bulkHelp, setBulkHelp] = React.useState([]);   // [{ line, question }] bulk lines that need the person
   const [slotOpen, setSlotOpen] = React.useState(null);  // v2.8.0 F5: meal selection open { day, slot, editing, draft, msg }
   const [snapPre, setSnapPre] = React.useState("");
+  const [snapQty, setSnapQty] = React.useState("1");   // v2.61.0 (B5): Portions on the Snap result (default 1; never set from the photo count)
   const [portionFirst, setPortionFirst] = React.useState(null); // D15: the first check, for the deep-dive comparison     // v2.6.5 Snap: slot whose description bar is open (before the photo)     // v2.6.5: "rerate" | "recheck" while running
  try {
           var allBfast = [].concat(BREAKFASTS, customBreakfasts, DEFAULT_BREAKFASTS);
@@ -247,7 +268,7 @@ export default function EatingSection({ ctx }) {
                 <button type="button" data-testid="slot-review-save" onClick={save} style={{ ...btnMuted, marginTop: 4 }}>Save these values</button>
               </div>); })()}
               {c.portion && c.portion.change && !o.editing && <Field label="What changed">{c.portion.change}</Field>}
-              {nutritionRows(n, n.kcal)}
+              {nutritionRows(n, n.kcal, parent || c.snapshot)}
               {ratingsShown() && <Field label="Rating today" testid="slot-rating"><span style={{ fontWeight: 700, color: ratingColor(c.rating) }}>{ragText(c)}</span>{c.ragReason ? <div style={{ fontSize: 10, color: "#475569" }}>{c.ragReason}</div> : null}</Field>}
               {parent && <Field label="Your list item" testid="slot-parent-rating">{ragText(parent)}{note ? <div data-testid="slot-rag-diff" style={{ fontSize: 10, color: "#475569" }}>Differs today: {note}</div> : null}</Field>}
             </OpenForm>);
@@ -297,7 +318,7 @@ export default function EatingSection({ ctx }) {
             setPortionUndo(null);
             setPortionSlot(slotKey);
             setPortionLoading(true);
-            setPortionResult(null);
+            if (!deep) setPortionResult(null);   // v2.80.4 (F3): a Re-check keeps the result on screen while its button says Checking…
             var val = getMeal(eatDay, slotKey);
             var planned = (val && val !== "__empty__") ? itemsList.find(function(it) { return it.id === val; }) : null;
             setSnapPre("");
@@ -312,7 +333,7 @@ export default function EatingSection({ ctx }) {
               var apiKey = await window.ensureApiKey();
               var isJC3 = activeTab === "jc";
               var plannedName = planned ? planned.name : "unknown food";
-              var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "snap", "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify(requestBody({ plannedName: planned ? plannedName : "", desc: desc, deep: !!deep }, { type: "image", source: { type: "base64", media_type: mediaType, data: base64 } })) });
+              var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "snap", "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify(requestBody({ plannedName: planned ? plannedName : "", desc: desc, deep: !!deep, prev: deep && window._lcPortionPrev ? (window._lcPortionPrev._raw || window._lcPortionPrev) : null }, { type: "image", source: { type: "base64", media_type: mediaType, data: base64 } })) });
               var result = await resp.json();
               var apiErr = handleApiError(result);
               if (apiErr) throw new Error(apiErr);
@@ -321,8 +342,11 @@ export default function EatingSection({ ctx }) {
               var jsonStr = txt.replace(/```json|```/g, "").trim();
               var jm = jsonStr.match(/{[\s\S]*}/);
               if (!jm) throw new Error("No JSON");
-              var info = JSON.parse(jm[0]);
-              if (deep) info._deep = true; else setPortionFirst(info);
+              var info = finishSnap(JSON.parse(jm[0]));   // v2.80.6 (F5): one portion (label / share ÷ N), kcal
+              if (deep) info = settleRecheck(window._lcPortionPrev, info);
+              if (!info._unchanged) info = await withAdditives(info);   // v2.81.0 (F6)
+              if (!deep) { setPortionFirst(info); setSnapQty("1"); }
+              window._lcPortionPrev = info;
               setPortionResult(info);
             } catch(ce) { setFormMsg(window.aiErrorMsg(ce)); setTimeout(function(){setFormMsg("");},10000); setPortionSlot(""); }
             setPortionLoading(false);
@@ -333,7 +357,7 @@ export default function EatingSection({ ctx }) {
              "Save … to your … list?", and only when the food is not already in the list. */
           var confirmPortion = async function() {
             if (!portionResult || !portionSlot || noFood(portionResult)) return;   // v2.14.1: nothing is saved when there's no food
-            var pr = portionResult; var slot = portionSlot; var day = eatDay; var cat = slotCategory(slot);
+            var pr = scaleSnap(portionResult, snapQty); var slot = portionSlot; var day = eatDay; var cat = slotCategory(slot);   /* v2.61.0 (B5): per-portion × Portions */
             var vals = { kcal: pr.kcal || 0, protein: pr.protein || 0, fat: pr.fat || 0, satFat: pr.satFat || 0, addedSugar: pr.addedSugar || 0, carbs: pr.carbs || 0, fibre: pr.fibre || 0, salt: pr.salt || 0 };
             var portion = { source: "photo", values: vals, assumed: gramsLine(pr) || pr.assumed || "", grams: parseFloat(pr.totalGrams) || null, check: pr._deep ? "deep dive" : "first check" };
             var cur = childAt(day, slot);
@@ -346,12 +370,18 @@ export default function EatingSection({ ctx }) {
               var nm = function(x) { return stripKcalName(x || "").toLowerCase().trim(); };
               var match = bulkListFor(cat).find(function(x) { return nm(x.name) === nm(pr.name); });
               var parent = match || null;
+              /* v2.67.0 (B6): a matched item whose values differ → "Also update it in your list?" (per-portion values, same save) */
+              var _diff = match ? listDiff(match, portionResult, isJC) : [];
+              if (_diff.length && confirm("Also update \u201c" + match.name + "\u201d in your list for next time?\n\n" + diffLines(_diff))) {
+                var _cat = CATS.find(function(c0) { return c0.k === cat; });
+                if (_cat) { var _upd = withRuleRating(withSnapValues(match, portionResult)); var _ul = _cat.customs.map(function(x) { return x.id === match.id ? _upd : x; }); _cat.setCustoms(_ul); await sSet(_cat.storageKey, JSON.stringify(_ul)); parent = _upd; }
+              }
               if (!match && confirm("Save \u201c" + (pr.name || "this food") + "\u201d to your " + catLabel(cat) + " list for future selection?")) {
-                var cpS = { name: pr.name || "Photo item", kcal: vals.kcal, protein: vals.protein, fat: vals.fat, satFat: vals.satFat, addedSugar: vals.addedSugar, carbs: vals.carbs, fibre: vals.fibre, salt: vals.salt, rating: pr.rating || "AMBER", itemType: "packaged", ingredients: [], source: "photo", servingSize: pr.assumed || "" };
+                var cpS = Object.assign(addFields(pr), { name: pr.name || "Photo item", kcal: vals.kcal, protein: vals.protein, fat: vals.fat, satFat: vals.satFat, addedSugar: vals.addedSugar, carbs: vals.carbs, fibre: vals.fibre, salt: vals.salt, rating: pr.rating || "AMBER", itemType: "packaged", ingredients: [], source: "photo", servingSize: pr.assumed || "" });
                 var resS = await addReviewedItem(cpS, [cat], null, null, cat, "");
                 parent = resS.itemId ? (_listLookup[resS.itemId] || null) : null;
               }
-              child = makeChild(parent || Object.assign({ name: pr.name || "Food", jcKcal: vals.kcal, beckKcal: vals.kcal }, vals), { date: "", weekday: day, slot: slot, source: parent ? "snap" : "adhoc", isJC: isJC, parentId: parent ? parent.id : null, portion: portion, notes: portionDesc || "" });
+              child = makeChild(parent || Object.assign({ name: pr.name || "Food", jcKcal: vals.kcal, beckKcal: vals.kcal }, vals, addFields(pr)), { date: "", weekday: day, slot: slot, source: parent ? "snap" : "adhoc", isJC: isJC, parentId: parent ? parent.id : null, portion: portion, notes: portionDesc || "" });
               msg = parent ? "✓ " + child.snapshot.name + (match ? " (from your list)" : " saved to your list") + " logged" : "✓ " + child.snapshot.name + " logged for this meal only";
             }
             var prev = await setChildAt(day, slot, child);
@@ -445,7 +475,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
               if (pr.type === "question") { setNewItemLoading(false); setFormMsg(""); toOwnItem("", [{ role: "user", text: "A photo of a food" + (descText ? ": " + descText : "") + "." }, { role: "assistant", text: pr.question }]); return; }
               var pit = itemFromReply(pr.reply);
               var info = pit;   /* for the suitability line below (per portion) */
-              setCameraPreview(withRuleRating(Object.assign({}, pit, { kcal: pit.kcal, itemType: pit.servings > 1 ? "ingredient" : (pr.reply.itemType === "ingredient" ? "ingredient" : "packaged"), originalIngredients: (pit.ingredients || []).join(", "), source: "photo", category: addingCategory })));
+              setCameraPreview(withRuleRating(Object.assign({}, aiAdd(pr.reply), pit, {   /* v2.84.0 (G2): the additives from the same reply */ kcal: pit.kcal, itemType: pit.servings > 1 ? "ingredient" : (pr.reply.itemType === "ingredient" ? "ingredient" : "packaged"), originalIngredients: (pit.ingredients || []).join(", "), source: "photo", category: addingCategory })));
               setReviewCategories([addingCategory]);
               setReviewSideType("");
               setFormMsg("");
@@ -454,7 +484,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
               try {
                 var p = data[activeTab] || {};
                 var profile = p.profile || {};
-                var suitPrompt = "Food: " + (info.name||"") + " (" + (info.kcal||0) + " kcal, " + (info.protein||0) + "g protein, " + (info.fat||0) + "g fat, " + (info.satFat||0) + "g sat fat, rating: " + (info.rating||"") + "). Person: " + (profile.name||activeTab) + ", targets: " + (isJC ? "" + kcalTargetText(data && data[activeTab]) + ", 110-130g protein, <20g sat fat" : "" + kcalTargetText(data && data[activeTab]) + ", 90-110g protein, <20g sat fat, LDL 7.2 high cholesterol") + ". Give ONE sentence on suitability for this person. Be specific to their health profile.";
+                var suitPrompt = "Food: " + (info.name||"") + " (" + (info.kcal||0) + " kcal, " + (info.protein||0) + "g protein, " + (info.fat||0) + "g fat, " + (info.satFat||0) + "g sat fat, rating: " + (info.rating||"") + "). Person: " + (profile.name||activeTab) + ", targets: " + (isJC ? "" + kcalTargetText(data && data[activeTab]) + ", 110-130g protein, <20g sat fat" : "" + kcalTargetText(data && data[activeTab]) + ", 90-110g protein, <20g sat fat") + "; health: " + healthBrief(data && data[activeTab]) + ". Give ONE sentence on suitability for this person. Be specific to their health profile.";
                 var sResp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "foodRatings", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 100, messages: [{ role: "user", content: suitPrompt }] }) });
                 var sResult = await sResp.json();
                 var sTxt = ""; if (sResult.content) { for (var si=0;si<sResult.content.length;si++) { if(sResult.content[si].text) sTxt+=sResult.content[si].text; } }
@@ -474,16 +504,14 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                           var _img = await readImageForAI(file);   /* v2.14.0: shrunk before sending */
                           var base64 = _img.data; var mediaType = _img.mediaType;
                           var isJC2 = activeTab === "jc";
-                          var personCtx = isJC2 ? "JC, male 49, " + kcalTargetText(data && data[activeTab]) + ", 110-130g protein, under 20g sat fat, under 25g added sugar, 30-35g fibre. Thyroid issues (TSH 14.2), statin 20mg, HbA1c 43." : "Becks, female 48, " + kcalTargetText(data && data[activeTab]) + ", 90-110g protein, under 20g sat fat (critical — LDL 7.2, Total Cholesterol 9.6, suspected FH), under 25g added sugar, 25-30g fibre. Perimenopausal, citalopram, atorvastatin.";
-                          var locationHint = helpEatText.trim() ? " The user is at or considering: " + helpEatText.trim() + "." : "";
                           var catLabel = helpEatCat;
-                          var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "snap", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 800, messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: mediaType, data: base64 } }, { type: "text", text: "This person needs help choosing a " + catLabel + " option." + locationHint + " Person profile: " + personCtx + " Analyse the image (menu, buffet, shelf, food options). FIRST decide whether the photo shows any food, drink, menu or food options at all. If it does NOT (for example a person, a room, a blank, dark or blurred photo), set \"isFood\": false, every value 0, and say briefly what you see in \"name\"; otherwise set \"isFood\": true. Recommend the BEST suitable option and explain why. Include portion advice if relevant (e.g. 'have half portion', 'skip the side'). Return ONLY JSON: {\"isFood\":true/false,\"name\":\"recommended food/meal name\",\"kcal\":estimated_calories,\"protein\":grams,\"fat\":total_fat_grams,\"satFat\":saturated_fat_grams,\"addedSugar\":added_sugar_grams_only_not_natural_sugars,\"carbs\":carbs_grams,\"fibre\":fibre_grams,\"salt\":salt_grams,\"rating\":\"GREAT or AMBER or RED\",\"recommendation\":\"2-3 sentences explaining why this is the best choice and any portion/modification advice\",\"alternatives\":\"1 sentence naming one alternative if available\"}" }] }] }) });
+                          var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "snap", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 800, messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: mediaType, data: base64 } }, { type: "text", text: helpEatPrompt(catLabel, helpEatText, isJC2, data && data[activeTab]) }] }] }) });
                           var result = await resp.json();
                           var apiErr = handleApiError(result); if (apiErr) throw new Error(apiErr);
                           var txt = ""; if (result.content) { for (var ri = 0; ri < result.content.length; ri++) { if (result.content[ri].text) txt += result.content[ri].text; } }
                           var jsonStr = txt.replace(/```json|```/g, "").trim(); var jsonMatch = jsonStr.match(/\{[\s\S]*\}/); if (!jsonMatch) throw new Error("No JSON found"); var info = JSON.parse(jsonMatch[0]);
                           if (noFood(info)) { setHelpEatResult({ noFood: true, name: info.name || "" }); setHelpEatLoading(false); return; }   // v2.14.1
-                          setHelpEatResult(withRuleRating({ name: info.name || "Unknown", kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, addedSugar: info.addedSugar || 0, carbs: info.carbs || 0, fibre: info.fibre || 0, salt: info.salt || 0, rating: info.rating || "AMBER", recommendation: info.recommendation || "", alternatives: info.alternatives || "", category: helpEatCat }));
+                          setHelpEatResult(await withAdditives(Object.assign(withRuleRating({ name: info.name || "Unknown", kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, addedSugar: info.addedSugar || 0, carbs: info.carbs || 0, fibre: info.fibre || 0, salt: info.salt || 0, rating: info.rating || "AMBER", recommendation: info.recommendation || "", alternatives: info.alternatives || "", category: helpEatCat }), aiAdd(info))));
                         } catch(ce) { setFormMsg(window.aiErrorMsg(ce)); setTimeout(function(){setFormMsg("");},10000); }
             setHelpEatLoading(false);
           };
@@ -498,12 +526,14 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
              by the portion photo when it shows a different food (v2.6.2 D10). */
           var addReviewedItem = async function(cp, cats, slotDay, slotKey, slotCategory, sideType) {
               var addedTo = []; var dupeFound = [];
+              cp = await withAdditives(cp);   // v2.82.0 / v2.84.0 (G2): the AI's label/estimate, an OFF match overriding it, or "–"
               for (var ci = 0; ci < cats.length; ci++) {
                 var cat = cats[ci];
                 var listItems = cat === "breakfast" ? customBreakfasts : cat === "lunch" ? customLunches : cat === "dinner" ? customMeals : cat === "drink" ? customDrinks : cat === "dessert" ? customDesserts : customSnacks;
                 var dupeName = cp.name.toLowerCase().trim();
                 if (listItems.some(function(x) { return x.name.toLowerCase().trim() === dupeName; })) { dupeFound.push(cat); continue; }
                 var newItem = withRuleRating({ id: "custom_" + Date.now() + "_" + ci, name: cp.name, jcKcal: cp.kcal, beckKcal: cp.kcal, protein: cp.protein || 0, fat: cp.fat || 0, satFat: cp.satFat || 0, addedSugar: cp.addedSugar || 0, carbs: cp.carbs || 0, fibre: cp.fibre || 0, salt: cp.salt || 0, rating: cp.rating, itemType: cp.itemType || "packaged", ingredients: cp.ingredients || [], freq: "Daily", isCustom: true, source: cp.source || "manual", barcode: cp.barcode || "", servingSize: cp.servingSize || "", suitability: cp.suitability || "" }); /* D11: rule rating */
+                Object.assign(newItem, addFields(cp));   // v2.82.0 (23:40)
                 if (cat === "dinner" && !sideType) { newItem.jcProt = cp.protein; newItem.beckProt = cp.protein; newItem.jcFat = cp.fat; newItem.beckFat = cp.fat; newItem.time = 30; newItem.shop = cp.itemType === "ingredient" ? (cp.ingredients || []) : [cp.name]; }
                 if (cat === "dinner" && sideType) { newItem.sideType = sideType; }
                 var setList = cat === "breakfast" ? setCustomBreakfasts : cat === "lunch" ? setCustomLunches : cat === "dinner" ? setCustomMeals : cat === "drink" ? setCustomDrinks : cat === "dessert" ? setCustomDesserts : setCustomSnacks;
@@ -600,7 +630,8 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             setNewItemLoading(true);
             var batches = []; for (var bs = 0; bs < lines.length; bs += BULK_BATCH) batches.push(lines.slice(bs, bs + BULK_BATCH));
             var isJC2 = activeTab === "jc";
-            var targetsStr = isJC2 ? "Daily targets: " + kcalTargetText(data && data[activeTab]) + ", 110-130g protein, <20g sat fat, <25g added sugar, 30-35g fibre, <6g salt" : "Daily targets: " + kcalTargetText(data && data[activeTab]) + ", 90-110g protein, <20g sat fat (critical - LDL 7.2 high cholesterol/suspected FH), <25g added sugar, 25-30g fibre, <6g salt";
+            var targetsStr = isJC2 ? "Daily targets: " + kcalTargetText(data && data[activeTab]) + ", 110-130g protein, <20g sat fat, <25g added sugar, 30-35g fibre, <6g salt" : "Daily targets: " + kcalTargetText(data && data[activeTab]) + ", 90-110g protein, <20g sat fat (critical), <25g added sugar, 25-30g fibre, <6g salt";
+            targetsStr += ". Health: " + healthBrief(data && data[activeTab]);   // v2.88.0 (F11): from the person's own record
             var listItems = bulkListFor(bulkCatArg); var setList = bulkSetterFor(bulkCatArg); var storageKey2 = bulkKeyFor(bulkCatArg);
             var addedCount = 0; var skippedCount = 0; var failed = []; var lastErr = ""; var helpLines = [];   /* v2.19.1: lines that need the person */
             setBulkHelp([]);
@@ -623,7 +654,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                 got.help.forEach(function(h) { helpLines.push(h); });
                 var batchNew = [];
                 for (var bi = 0; bi < got.items.length; bi++) {
-                  var it = itemFromReply(got.items[bi].reply);
+                  var it = Object.assign(itemFromReply(got.items[bi].reply), addFields(decideAdditives(Object.assign({ name: got.items[bi].reply.name }, aiAdd(got.items[bi].reply)), null)));   // v2.84.0 (G2): bulk items keep the additives from the same reply (no OFF search per line)
                   var dupeName2 = (it.name || "").toLowerCase().trim();
                   if (listItems.concat(batchNew).some(function(x) { return x.name.toLowerCase().trim() === dupeName2; })) { skippedCount++; continue; }
                   var newItem = withRuleRating(Object.assign({}, it, { id: "custom_" + Date.now() + "_" + bn + "_" + bi, source: "bulk", checkMe: true, checkReason: "Added by bulk upload: check the portion (" + portionLabel(it) + "), weight and ingredients match what you have, then save." }));
@@ -702,6 +733,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                   if (was !== r.band) { changed++; y.prevRating = was; y._ragChanged = true; y._ragChangedSeen = false; y.checkMe = true; y.checkReason = "Rating changed from " + was + " to " + r.band + ": " + r.reason; }
                   return y;
                 });
+                setRagRecalcMsg("Refreshing additives for " + catLabel(c) + "…"); out = await autoRefreshAdditives(out);   // v2.82.0 (23:40)
                 bulkSetterFor(c)(out); await sSet(bulkKeyFor(c), JSON.stringify(out));
               }
               setRagRecalcMsg("✅ Re-rated " + total + " items by portion: " + changed + " changed (marked Check me).");
@@ -726,10 +758,12 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                 var touched = false;
                 var out = list.map(function(x) {
                   var v = verdict[x.id]; if (!v) return x; checked++;
+                  if (needsRefresh(x) && v.additivesSource) { var _d = decideAdditives(Object.assign({ name: x.name }, aiAdd(v)), null); if (_d.additivesSource !== "unknown") { x = Object.assign({}, x, addFields(_d)); touched = true; } }   // v2.84.0 (G2): additives from the same reply
                   var why = recheckFlag(parseFloat(x.jcKcal || x.kcal) || 0, v);
                   if (why) { flagged++; touched = true; return Object.assign({}, x, { checkMe: true, portionCheck: true, checkReason: why }); }
                   return x;
                 });
+                var _before = out; out = await autoRefreshAdditives(out); if (out !== _before) touched = true;   // v2.82.0 (23:40): additives refreshed too
                 if (touched) { bulkSetterFor(c)(out); await sSet(bulkKeyFor(c), JSON.stringify(out)); }
               }
               setRagRecalcMsg("✅ Re-checked " + checked + " items per portion: " + flagged + " marked \"Check me — confirm portions\". Nothing else was changed." + (unchecked ? " " + unchecked + " couldn't be checked this time — run it again later." : ""));
@@ -753,16 +787,24 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
           };
 
           /* v2.6.5: write another person's or another week's selections as CHILDREN (never the old plan keys) */
-          var editWeekChildren = async function(person, ws, editView, source, otherChildren) {
+          var editWeekChildren = async function(person, ws, editView, source, otherChildren, after) {   // v2.96.0 (K2): after(doc) before the save
             var doc = await loadWeekDoc(person, ws, { write: true, lookup: _listLookup });
             var view = viewFromDoc(doc); editView(view);
             var nd = reconcile(doc, view, _listLookup, { weekStart: ws, isJC: person === "jc", source: source, otherChildren: otherChildren, limitsFor: function() { return personalLimits(data && data[person]); } });
+            if (after) after(nd);
             await saveWeekDoc(person, ws, nd);
           };
           var applyDefaults = async function() {
             var planned = applyDefaultsTo(meals, mealDefaults[activeTab]); /* D9: keep selections, then defaults */
             var n = planned.meals;
-            setMeals(n); saveMeals(n, "default");
+            setMeals(n); await saveMeals(n, "default");
+            /* v2.96.0 (K2, JC 3 Dec): the slots the defaults just filled start with each default's remembered portion / re-checked values */
+            var myDefs = mealDefaults[activeTab] || {}, myPf = myDefs.__pf || {}, fills = [];
+            DAYS.forEach(function(d) { Object.keys(n[d] || {}).forEach(function(sl) {
+              var fromDef = planned.src[d + ":" + sl] === "default" || (/^o\d$/.test(sl) && !(meals[d] && meals[d][sl]) && myDefs[sl] === n[d][sl]);
+              var e = fromDef && myPf[n[d][sl]]; if (e) fills.push({ weekday: d, slot: sl, patch: function(c) { return applyPf(c, e); } });
+            }); });
+            if (fills.length && patchChildrenNow) await patchChildrenNow(fills);
             var otherPeople = Object.keys(data).filter(function(k) { return k !== "config" && k !== activeTab; });
             for (var opi = 0; opi < otherPeople.length; opi++) {
               var op = otherPeople[opi];
@@ -776,7 +818,10 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                   if (opDefs.d && !opM[d].d) opM[d].d = opDefs.d;
                   for (var i = 1; i <= 7; i++) { if (opDefs["o" + i] && !opM[d]["o" + i]) opM[d]["o" + i] = opDefs["o" + i]; }
                 });
-              }, "default");
+              }, "default", undefined, function(nd) {   // v2.96.0 (K2): their defaults' remembered portions too
+                var opPf = opDefs.__pf || {}; if (!Object.keys(opPf).length) return;
+                Object.keys(nd.children || {}).forEach(function(id) { var c = nd.children[id]; var e = c.source === "default" && c.parentId && opPf[c.parentId]; if (e) nd.children[id] = recalcChild(applyPf(c, e), personalLimits(data && data[op])); });
+              });
             }
             setFormMsg("Defaults applied (all people)"); setTimeout(function() { setFormMsg(""); }, 2000);
             return planned;
@@ -813,9 +858,10 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
           var otherSlots = shownRows("o", "day", dayV);
 
           /* v2.8.0 F5: a list item opened read-only. Edit = the Update Item editor; Delete from list lives ONLY here. */
-          var nutritionRows = function(n, kcal) { return (<>
+          var nutritionRows = function(n, kcal, addInfo, onAdd) { return (<>
             <Field label="Calories" testid="view-kcal">{kcal} kcal per portion</Field>
             <Field label="Nutrition (per portion)">{(n.protein || 0) + "g protein · " + (n.fat || 0) + "g fat · " + (n.satFat || 0) + "g sat fat · " + (n.addedSugar || 0) + "g added sugar · " + (n.carbs || 0) + "g carbs · " + (n.fibre || 0) + "g fibre · " + (n.salt || 0) + "g salt"}</Field>
+            <Field label="Additives" testid="view-additives"><AdditivesLine info={addInfo || n} />{onAdd && userCanEdit(addInfo || n) && <div style={{ marginTop: 4 }}><AdditivesBox info={addInfo || n} id="view-add-box" onChange={onAdd} /></div>}</Field>{/* v2.85.0 (G5) / v2.90.0 (H2): editable only when ? / – / own count */}
           </>); };
           var ragText = function(it) { var b = bandOf(it); return b ? (b.indexOf("RED") === 0 ? "RED" : b) + (FREQ_LABEL[b] ? " · " + FREQ_LABEL[b] : "") : "—"; };
           var renderItemView = function(item, cat) {
@@ -825,8 +871,8 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
               dangerKind="delete" onDanger={async function() { if (!confirm("Delete " + item.name + " from your " + cat.label + " list? Meals you already logged keep their own copy.")) return; var u = cat.customs.filter(function(x){return x.id !== item.id;}); cat.setCustoms(u); await sSet(cat.storageKey, JSON.stringify(u)); setItemOpen(null); setFormMsg("Deleted " + item.name); setTimeout(function(){setFormMsg("");},2000); }}
               onClose={function() { setItemOpen(null); }}>
               <Field label="Portion" testid="view-portion">{portionLabel(item)}</Field>
-              {nutritionRows(item, kcal)}
-              {item.meal && (<Field label="Meal" testid="view-meal">{"Serves " + item.meal.serves + " · " + item.meal.components.map(function(c) { return c.name + " " + c.amount + (c.unit === "g" ? " g" : " portion" + (Number(c.amount) === 1 ? "" : "s")); }).join(", ")}<div><button type="button" onClick={function() { setItemOpen(null); setMealEdit(item.id); }} style={btnOpen}>Edit meal</button></div></Field>)}
+              {nutritionRows(item, kcal, null, async function(v) { var u = cat.customs.map(function(x) { return x.id === item.id ? (function() { var y = setUserAdditives(x, v); delete y._addBefore; return y; })() : x; }); cat.setCustoms(u); await sSet(cat.storageKey, JSON.stringify(u)); })}
+              {item.meal && (<Field label="Meal" testid="view-meal">{"Serves " + item.meal.serves + " · " + item.meal.components.map(function(c) { return c.unit === "g" ? c.name + " " + c.amount + " g" : c.name + " × " + c.amount; }).join(", ")}<div><button type="button" onClick={function() { setItemOpen(null); setMealEdit(item.id); }} style={btnOpen}>Edit meal</button></div></Field>)}
               {ratingsShown() && <Field label="Rating" testid="view-rating"><span style={{ fontWeight: 700, color: ratingColor(item.rating) }}>{ragText(item)}</span>{item.ragReason ? <div style={{ fontSize: 10, color: "#475569" }}>{item.ragReason}</div> : null}</Field>}
               <Field label="Type">{item.itemType === "ingredient" ? "🍳 Ingredient prepared" : "📦 Packaged"}{item.servingSize ? " · " + item.servingSize : ""}</Field>
               {(item.ingredients || []).length > 0 && <Field label="Ingredients">{item.ingredients.join(", ")}</Field>}
@@ -843,31 +889,20 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                   <div data-testid="snap-pre-hint" style={{ marginBottom: 6, padding: 6, border: "2px solid #f59e0b", background: "#fffbeb", borderRadius: 8 }}><div style={{ fontSize: 10, color: "#78350f", fontWeight: 600, marginBottom: 4 }}>💡 Additional Information – for improved accuracy, you may provide any known weight, calories or portion sizes to help your companion analysis</div>
                   <input aria-label="Photo description" value={portionDesc} onChange={function(e){ setPortionDesc(e.target.value); }} placeholder="Optional: size and detail, e.g. 'large plate', '2 sausages', '28g bar', 'half eaten'" style={{ width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #f59e0b", borderRadius: 8, fontSize: 11 }} /></div>
                   <div style={{ display: "flex", gap: 6 }}>
-                    <label style={{ flex: 1, padding: 8, background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer", textAlign: "center" }}>📷 Take photo<input type="file" accept="image/*" capture="environment" onChange={function(e) { if (e.target.files && e.target.files[0]) portionAnalyze(portionSlot, e.target.files[0], listForSlot(portionSlot), portionDesc); e.target.value=""; }} style={{ display: "none" }} /></label>
+                    <PhotoPick onFile={function(f) { portionAnalyze(portionSlot, f, listForSlot(portionSlot), portionDesc); }} />{/* v2.63.0 B4 / v2.65.0: shared with the "What is this?" overlay */}
                     <button onClick={function() { cancelPortion(); if (picker && picker.snap) setPicker(Object.assign({}, picker, { snap: false })); }} style={{ padding: "8px 16px", background: accentBtnLight, color: "#475569", border: "1px solid " + accentBtnBorder, borderRadius: 6, fontSize: 11, cursor: "pointer" }}>Cancel</button>
                   </div>
                 </div>)}
-                {portionResult && (<div>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>{noFood(portionResult) ? "📷 No food found" : portionResult._deep ? "🔎 Re-check deep dive — re-assessed outcome" : !portionPlanned ? "📷 " + (portionResult.name || "Food") : portionResult.matchesPlanned === false ? "⚠️ Looks like " + (portionResult.name || "a different food") + ", not " + portionPlanned.name : "📷 Portion Analysis"}</div>
-                  {noFood(portionResult) ? <div data-testid="snap-no-food" role="alert" style={{ fontSize: 11, fontWeight: 600, color: "#92400e", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 6, padding: 8, marginBottom: 6 }}>{NO_FOOD_MSG}</div> : portionPlanned ? (<div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 4, fontSize: 10, marginBottom: 6 }}>
-                    <div style={{ fontWeight: 600, color: "#475569" }}></div><div style={{ fontWeight: 600, color: "#475569", textAlign: "center" }}>Planned</div><div style={{ fontWeight: 600, color: "#475569", textAlign: "center" }}>Actual</div>
-                    <div style={{ color: "#475569" }}>kcal</div><div style={{ textAlign: "center" }}>{portionPlanned.kcal}</div><div style={{ textAlign: "center", color: portionResult.kcal > portionPlanned.kcal * 1.1 ? "#b91c1c" : portionResult.kcal < portionPlanned.kcal * 0.9 ? "#1d4ed8" : "#0c4a6e", fontWeight: 600 }}>{portionResult.kcal}</div>
-                    <div style={{ color: "#475569" }}>Protein</div><div style={{ textAlign: "center" }}>{portionPlanned.protein}g</div><div style={{ textAlign: "center", fontWeight: 600 }}>{portionResult.protein}g</div>
-                    <div style={{ color: "#475569" }}>Sat fat</div><div style={{ textAlign: "center" }}>{portionPlanned.satFat}g</div><div style={{ textAlign: "center", color: portionResult.satFat > portionPlanned.satFat * 1.1 ? "#b91c1c" : "#0c4a6e", fontWeight: 600 }}>{portionResult.satFat}g</div>
-                  </div>) : (<div data-testid="snap-values" style={{ display: "flex", gap: 8, flexWrap: "wrap", fontSize: 10, marginBottom: 6 }}><span><b>{portionResult.kcal}</b> kcal</span><span><b>{portionResult.protein || 0}g</b> prot</span><span><b>{portionResult.satFat || 0}g</b> s/fat</span><span><b>{portionResult.addedSugar || 0}g</b> added sugar</span></div>)}
-                  {!noFood(portionResult) && portionResult.portionNote && <div style={{ fontSize: 10, color: "#6b21a8", fontStyle: "italic", marginBottom: 6 }}>{portionResult.portionNote}</div>}
-                  {!noFood(portionResult) && (function() { var rr = rateByPortion(portionResult, personalLimits(data && data[activeTab]));   /* v2.18.2: a selection → this person's limits */ return <div data-testid="snap-rating" style={{ fontSize: 10, fontWeight: 700, marginBottom: 4, color: ratingColor(rr.rating) }}>{ratingLabel(rr.rating + " · " + rr.freqLabel)}</div>; })()}
-                  {!noFood(portionResult) && portionResult._deep && portionFirst && <div data-testid="deep-compare" style={{ fontSize: 10, color: "#475569", marginBottom: 4 }}>{compareLine(portionFirst, portionResult)}</div>}
-                  {portionResult._deep && <div style={{ fontSize: 11, fontWeight: 600, color: "#0f172a", marginBottom: 4 }}>{portionResult.name}</div>}
-                  {!noFood(portionResult) && gramsLine(portionResult) && <div data-testid="portion-assumed" style={{ fontSize: 10, color: "#0f172a", fontWeight: 600, marginBottom: 6 }}>Assumed: {gramsLine(portionResult)} — {portionResult.kcal} kcal</div>}
-                  <div data-testid="snap-recheck-hint" style={{ marginBottom: 8, padding: 6, border: "2px solid #f59e0b", background: "#fffbeb", borderRadius: 8 }}><div style={{ fontSize: 10, color: "#78350f", fontWeight: 600, marginBottom: 4 }}>{"💡 Re-check – for improved accuracy, you may provide any known weight, calories or portion sizes to help your companion analysis"}{/* v2.56.2: the result shows only the Re-check tip */}</div><input aria-label="Photo description" value={portionDesc} onChange={function(e){ setPortionDesc(e.target.value); }} placeholder="Optional: add detail, e.g. '28g bar', 'small bowl', 'half eaten', 'brand'" style={{ width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #f59e0b", borderRadius: 8, fontSize: 10 }} /></div>
+                {portionResult && <FoodConfirmCard info={portionResult} onAddCount={function(v) { setPortionResult(setUserAdditives(portionResult, v)); }} title={noFood(portionResult) ? null : (portionResult._deep ? "🔎 Re-check deep dive — re-assessed outcome" : !portionPlanned ? "📷 " + (portionResult.name || "Food") : portionResult.matchesPlanned === false ? "⚠️ Looks like " + (portionResult.name || "a different food") + ", not " + portionPlanned.name : "📷 Portion Analysis")}
+                  planned={portionPlanned || null} qty={snapQty} setQty={setSnapQty} drink={slotCategory(portionSlot) === "drink"} limits={personalLimits(data && data[activeTab])}
+                  matchedName={(function() { if (noFood(portionResult) || !portionResult.name) return ""; var nm = function(x) { return stripKcalName(x || "").toLowerCase().trim(); }; var m = bulkListFor(slotCategory(portionSlot)).find(function(x) { return nm(x.name) === nm(portionResult.name); }); return m ? m.name : ""; })()}
+                  compareText={portionResult._deep && portionFirst ? compareLine(portionFirst, portionResult) : ""}
+                  desc={portionDesc} setDesc={setPortionDesc} busy={portionLoading}
+                  onConfirm={async function() { await confirmPortion(); if (picker && picker.snap) setPicker(null); }} onRecheck={recheckPortion}
+                  onCancel={function() { cancelPortion(); if (picker && picker.snap) setPicker(Object.assign({}, picker, { snap: false })); }}
+                  ids={{ card: "snap-card", result: "snap-result", values: "snap-values", confirm: "snap-confirm", recheck: "snap-recheck", qty: "snap-qty" }}>
                   {!noFood(portionResult) && portionResult.matchesPlanned === false && portionPlanned && <div data-testid="snap-update-to" style={{ fontSize: 11, color: "#0f172a", fontWeight: 600, marginBottom: 6 }}>Update to {portionResult.name || "this food"}</div>}
-                  <div data-testid="snap-actions" style={{ display: "flex", gap: 6, alignItems: "stretch" }}>
-                    <button onClick={async function() { await confirmPortion(); if (picker && picker.snap) setPicker(null); }} disabled={noFood(portionResult)} style={Object.assign({}, btnActionLg, snapBtn, noFood(portionResult) ? { opacity: 0.45, cursor: "not-allowed" } : {})}>Confirm</button>
-                    <button onClick={recheckPortion} style={Object.assign({}, btnMuted, snapBtn)}>↻ Re-check</button>
-                    <button onClick={function() { cancelPortion(); if (picker && picker.snap) setPicker(Object.assign({}, picker, { snap: false })); }} style={Object.assign({ background: accentBtnLight, color: "#475569", border: "1px solid " + accentBtnBorder, borderRadius: 6, cursor: "pointer" }, snapBtn)}>Cancel</button>
-                  </div>
-                </div>)}
+                </FoodConfirmCard>}{/* v2.89.0 (H1): the shared confirm card (Snap and Upload) */}
               </div>); };
           /* ═══ v2.50.0 (Architect night batch 24 Nov, PART 2): ONE wide box per row (✎ filled / + empty) that opens the picker;
              the picker has a sticky action bar — Snap · ♥ Favourites · Add New · Edit Item · Remove; picking an item asks to
@@ -901,9 +936,16 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             Object.keys(patch).forEach(function(k) { if (patch[k] === "") delete nd[activeTab][k]; else nd[activeTab][k] = patch[k]; });
             setMealDefaults(nd); sSet("meal_defaults", JSON.stringify(nd));
           };
+          /* v2.100.0 (K6): write one list item (by id) through its category; returns the updated item, or null (not a list item). */
+          var saveListItem = async function(id, fn) {
+            var cat = CATS.find(function(c0) { return c0.customs.some(function(x) { return x.id === id; }); }); if (!cat) return null;
+            var up = null, ul = cat.customs.map(function(x) { if (x.id !== id) return x; up = withRuleRating(fn(x)); return up; });
+            cat.setCustoms(ul); await sSet(cat.storageKey, JSON.stringify(ul)); return up;
+          };
+          var isListItem = function(id) { return !!id && CATS.some(function(c0) { return c0.customs.some(function(x) { return x.id === id; }); }); };
           /* Confirm a pick: it fills (or replaces) the row; on the category's last row ONE blank row follows. */
-          var confirmPick = async function(row, item, qty) {
-            var keys = rowKeys(rowPrefix(row.slot), row.mode), i = keys.indexOf(row.slot), patch = {};
+          var confirmPick = async function(row, item, qty, extra) {   // v2.96.0 (K2): extra = more defaults keys in the same save (__pf)
+            var keys = rowKeys(rowPrefix(row.slot), row.mode), i = keys.indexOf(row.slot), patch = Object.assign({}, row.mode === "defaults" ? extra || {} : {});
             patch[row.slot] = item.id;
             var later = keys.slice(i + 1).some(function(k) { return !!rowVal(row, k); });
             if (!later && i >= 0 && i + 1 < keys.length) patch[keys[i + 1]] = blankVal(row);
@@ -951,7 +993,22 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             var upd = function(patch) { setPicker(function(cur) { return cur && cur.key === pk ? Object.assign({}, cur, patch) : cur; }); };
             var search = ps ? ps.search : "", favOnly = !!(ps && ps.favOnly), pending = ps ? ps.pending : null, qty = ps ? ps.qty : "1";
             var setSearch = function(v) { upd({ search: v }); }, setFavOnly = function(v) { upd({ favOnly: v }); }, setPending = function(v) { upd({ pending: v }); }, setQty = function(v) { upd({ qty: v }); };
+            var kcalOf = function(it) { return Number((isJC ? it.jcKcal : it.beckKcal) || it.kcal || 0); };
+            /* v2.89.0 (H1): the SAME confirm card as Snap / Upload / the Home overlay (values, Add., Portions = kcal, rating, key,
+               Re-check with the detail box); Re-check re-checks the list item's nutrition with the same F5 rules */
+            var itemInfo = function(it) { return Object.assign({}, it, { name: it.name, kcal: kcalOf(it), protein: it.protein != null ? it.protein : (isJC ? it.jcProt : it.beckProt) || 0, fat: it.fat != null ? it.fat : (isJC ? it.jcFat : it.beckFat) || 0, assumed: it.servingDesc || portionLabel(it) }); };
             var setOpen = function(on) { setPicker(on ? { key: pk, search: "", favOnly: false, pending: null, qty: "1" } : null); };
+            /* v2.102.0 (L1, Architect 3 Dec 18:05): a FILLED row opens straight into the card for its CURRENT item (between the
+               buttons / search and the list) — a day row as Edit Item (its own values), Set Defaults as the default's pick card
+               (its remembered portion). Empty rows open with no card. Tapping another item swaps it, as before. */
+            var openRow = function() {
+              var base = { key: pk, search: "", favOnly: false, pending: null, qty: "1" };
+              if (row && value && value !== "__empty__" && value !== "__placeholder__") {
+                if (row.mode !== "defaults") { var c0 = childAt(row.day, row.slot); if (c0) { setPicker(Object.assign(base, { edit: { qty: editStart(c0).qty, res: null, desc: "", busy: false } })); return; } }
+                else { var d0 = items.find(function(it) { return it.id === value; }); if (d0) { var st0 = pfStart((defs.__pf || {})[d0.id], itemInfo(d0)); setPicker(Object.assign(base, { pending: d0, qty: st0.qty, pickRes: st0.res, pickDesc: "" })); return; } }
+              }
+              setPicker(base);
+            };
             var sorted = items.slice().sort(function(a,b) { return a.name.localeCompare(b.name); });
             var pool = favOnly ? sorted.filter(function(it) { return isFav(it.id); }) : sorted;
             var filtered = search ? fuzzyFind(search, pool, function(it) { return it.name || ""; }, 200) : pool;   /* v2.20.0: forgiving search, as in Update Lists */
@@ -960,18 +1017,51 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             var flash = !!value && !!pickFlash && (pickFlash === value || !!(allItemsLookup[value] && allItemsLookup[value].parentId === pickFlash));
             var close = function() { setOpen(false); if (slotOpen && slotOpen.inPicker) setSlotOpen(null); };
             var choose = function(item) {
-              if (row) { upd({ pending: item, qty: "1" }); return; }   // v2.50.0: confirm first
+              if (row) { var _st = row.mode === "defaults" ? pfStart((defs.__pf || {})[item.id], itemInfo(item)) : { qty: "1", res: null };   // v2.96.0 (K2): a default remembers its portion
+                upd({ pending: item, qty: _st.qty, pickRes: _st.res, pickDesc: "", snap: false, edit: null, saveList: false }); setTimeout(function() { if (bodyRef.current) bodyRef.current.scrollTop = 0; }, 0); return; }   // v2.50.0: confirm first; v2.93.0 (I1): another item swaps the card (typed values dropped) and shows it
               var prev = value; onChange({ target: { value: item.id } }); close(); setPickFlash(item.id); setPickToast({ text: "Added: " + item.name, undo: function() { onChange({ target: { value: prev || "" } }); } }); try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) { /* no haptics */ }
             };
             var confirm = async function() {
-              var item = pending; close();
-              var u = await confirmPick(row, item, row.mode === "defaults" ? 1 : qty);
-              setPickFlash(item.id); setPickToast({ text: "Added: " + item.name, undo: function() { if (row.mode === "defaults") putDefs(u); else putMeals(row.day, u); } }); try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) { /* no haptics */ }
+              var item = pending, res = ps && ps.pickRes;
+              /* v2.100.0 (K6, Architect 3 Dec 15:05): a list pick can save back to the list item, always PER 1 PORTION (the card's
+                 values; the meal is Portions × them): (a) an Additives count the person typed is saved to the list item; (b) after a
+                 Re-check, the tick "Also save to my list (per 1 portion)" (unticked by default) saves the re-checked nutrition and
+                 additives. Days already planned keep their own values (each meal is its own copy). */
+              var changed = recheckChanged(res), toList = changed && !!(ps && ps.saveList) && isListItem(item.id);
+              var ownCount = !changed && res && res.additivesSource === "user" && isListItem(item.id);
+              /* v2.96.0 (K2, JC 3 Dec): Set Defaults has the full card; the default remembers its portion and any re-checked values */
+              if (row.mode === "defaults") {
+                close();
+                if (toList) await saveListItem(item.id, function(x) { return listWithRecheck(x, res); });
+                else if (ownCount) await saveListItem(item.id, function(x) { return listWithCount(x, res); });
+                var ud = await confirmPick(row, item, 1, { __pf: withPf(defs.__pf, item.id, pfEntry(qty, toList ? Object.assign({}, res, { _unchanged: true }) : res)) });
+                setPickFlash(item.id); setPickToast({ text: "Added: " + item.name + (toList ? " (saved to your list)" : ""), undo: function() { putDefs(ud); } }); return;
+              }
+              if (changed) {
+                var pr = scaleSnap(res, qty); close();
+                if (toList) {   // K6 (b): the list item now holds the re-checked values (one portion); this meal = Portions × it, still from the list
+                  var up = await saveListItem(item.id, function(x) { return listWithRecheck(x, res); });
+                  var lc = makeChild(up, { date: "", weekday: row.day, slot: row.slot, source: "manual", isJC: isJC, portion: { factor: parseFloat(qty) > 0 ? parseFloat(qty) : 1 }, notes: (ps && ps.pickDesc) || "", limits: personalLimits(data && data[activeTab]) });
+                  await setChildAt(row.day, row.slot, lc);
+                  setPickFlash(item.id); setPickToast({ text: "Added, and saved to your list (per 1 portion): " + up.name }); return;
+                }
+                /* v2.96.0 (K2): no tick → a Re-check on a list pick changes ONLY this meal; the list item is never changed here */
+                var vals = { kcal: pr.kcal || 0, protein: pr.protein || 0, fat: pr.fat || 0, satFat: pr.satFat || 0, addedSugar: pr.addedSugar || 0, carbs: pr.carbs || 0, fibre: pr.fibre || 0, salt: pr.salt || 0 };
+                var child = makeChild(Object.assign({ name: res.name || item.name, jcKcal: vals.kcal, beckKcal: vals.kcal }, vals, addFields(res)), { date: "", weekday: row.day, slot: row.slot, source: "adhoc", isJC: isJC, parentId: null, portion: { source: "recheck", values: vals, assumed: gramsLine(pr) || pr.assumed || "", check: "re-check" }, notes: (ps && ps.pickDesc) || "", limits: personalLimits(data && data[activeTab]) });
+                await setChildAt(row.day, row.slot, child);
+                setPickToast({ text: "Added for this meal only: " + child.snapshot.name }); return;
+              }
+              close();
+              if (ownCount) await saveListItem(item.id, function(x) { return listWithCount(x, res); });   // K6 (a): reverses K2 for additives only
+              var u = await confirmPick(row, item, qty);
+              if (res && res.additivesSource === "user" && patchChildrenNow) await patchChildrenNow([{ weekday: row.day, slot: row.slot, patch: function(c) { return Object.assign({}, c, { snapshot: Object.assign({}, c.snapshot || {}, addFields(res)) }); } }]);
+              setPickFlash(item.id); setPickToast({ text: "Added: " + item.name + (ownCount ? " (your additives count saved to your list)" : ""), undo: function() { putMeals(row.day, u); } }); try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) { /* no haptics */ }
             };
             var selected = value ? items.find(function(it) { return it.id === value; }) : null;
             var filled = !!value && value !== "__empty__" && value !== "__placeholder__";
             var displayName = filled ? selectionName(value, props.snap, selected || allItemsLookup[value] || allItemsLookup["gb_" + value]) : null; // D6: never the raw id
             var inputRef = React.useRef(null);
+            var bodyRef = React.useRef(null);   // v2.93.0 (I1): the card + list scroll area
             var readVV = function() { var v = typeof window !== "undefined" && window.visualViewport; return v ? { top: v.offsetTop, height: v.height } : { top: 0, height: typeof window !== "undefined" ? window.innerHeight : 600 }; };
             var _vv = React.useState(readVV); var vv = _vv[0]; var setVV = _vv[1];
             React.useEffect(function() {
@@ -986,7 +1076,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             if (!open) {
               var rc = !displayName ? "#475569" : !it0 || !it0.rating ? "#0f172a" : ratingColor(it0.rating);   /* D14 */
               return (<button type="button" data-testid="picker-trigger" data-flash={flash ? "true" : "false"} aria-label={(displayName || placeholder) + (filled ? " — tap to change" : " — tap to add")}
-                onClick={function(){ setOpen(true); }}
+                onClick={openRow}
                 style={{width:"100%",minHeight:36,padding:"8px 10px",border:"1px solid #cbd5e1",borderRadius:8,fontSize:11,background:flash ? "#dcfce7" : "#fff",transition:"background 0.3s",cursor:"pointer",boxSizing:"border-box",display:"flex",justifyContent:"space-between",alignItems:"center",gap:6,textAlign:"left",color:"#0f172a",margin:0}}>
                 <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>{isFav(value) || (it0 && it0.parentId && isFav(it0.parentId)) ? <span aria-hidden="true" style={{ color: "#dc2626" }}>♥ </span> : null}<span data-testid="selected-item" data-rag={it0 && it0.rating && ratingsShown() ? it0.rating : ""} title={it0 && it0.ragReason ? it0.ragReason : ""} style={{ color: rc, fontWeight: it0 && it0._child ? 600 : 400 }}>{displayName || placeholder}</span>{it0 && it0.rating && displayName ? <RagCue rating={it0.rating} reason={it0.ragReason} /> : null}</span>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
@@ -1001,11 +1091,11 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                 <span aria-hidden="true" style={{ fontSize: 15, lineHeight: 1, color: opts.heart ? "#dc2626" : undefined }}>{icon}</span><span style={{ fontSize: 10, fontWeight: 700, whiteSpace: "nowrap" }}>{label}</span></button>; };
             var catName = row ? ROW_LABEL[rowPrefix(row.slot)] || "item" : "item";
             var bar = row ? (<div data-testid="picker-actions" style={{ display: "flex", gap: 4, padding: "8px 12px", borderBottom: "1px solid #e2e8f0", background: "#f8fafc" }}>
-              {row.mode !== "defaults" && act("📷", "Snap", "act-snap", function() { setPicker(Object.assign({}, ps, { snap: true, pending: null })); openSnap(row.slot); })}
+              {row.mode !== "defaults" && act("📷", "Snap", "act-snap", function() { setPicker(Object.assign({}, ps, { snap: true, pending: null, edit: null })); openSnap(row.slot); })}   {/* v2.102.0 (L1): Snap replaces the card a filled row opens with */}
               {act(favOnly ? "♥" : "♡", "Favourites", "act-fav", function() { setFavOnly(!favOnly); }, { pressed: favOnly, heart: true })}
-              {act("+", "Add New", "act-add", function() { close(); onChange({ target: { value: "__add_new__", searchText: search } }); })}
-              {act("✎", "Edit Item", "act-edit", function() { if (row.mode !== "defaults") { setPicker(Object.assign({}, ps, { edit: true, pending: null, snap: false })); setSlotOpen({ day: row.day, slot: row.slot, first: /^[bld]$/.test(row.slot), editing: true, msg: "", inPicker: true }); return; } close(); editRow(row); }, { disabled: !filled || (row.mode === "defaults" && !(it0 && it0._isCustom !== false)), title: !filled ? "Nothing to edit yet" : "" })}
+              {act("✎", "Edit Item", "act-edit", function() { if (row.mode !== "defaults") { var _c = childAt(row.day, row.slot); if (!_c) return; var _es = editStart(_c); setPicker(Object.assign({}, ps, { edit: { qty: _es.qty, res: null, desc: "", busy: false }, pending: null, snap: false })); setTimeout(function() { if (bodyRef.current) bodyRef.current.scrollTop = 0; }, 0); return; } close(); editRow(row); }, { disabled: !filled || (row.mode === "defaults" && !(it0 && it0._isCustom !== false)), title: !filled ? "Nothing to edit yet" : "" })}
               {act("🗑", "Remove", "act-remove", function() { close(); removeRow(row); }, { danger: true })}
+              {act("+", "Add to List", "act-add", function() { close(); onChange({ target: { value: "__add_new__", searchText: search } }); })}   {/* v2.92.0 (I2): renamed from "Add New", last (far right) */}
             </div>) : null;
             var rowsEl = (<>
                 {filtered.map(function(item) { var kcal = isJC ? item.jcKcal : item.beckKcal; var isAdded = item._isCustom !== false; var color = isAdded ? (ratingColor(item.rating)) : "#94a3b8"; var hasRagChange = item._ragChanged && !item._ragChangedSeen && ratingsShown(); var _cur = value && allItemsLookup[value]; var isCur = item.id === value || !!(_cur && _cur.parentId && _cur.parentId === item.id); return (<div key={item.id} data-testid="picker-row" aria-selected={isCur} role="option" onMouseDown={function(e){e.preventDefault();choose(item);}} style={{boxSizing:"border-box",padding:"6px 14px",minHeight:44,fontSize:14,cursor:"pointer",display:"flex",justifyContent:"space-between",alignItems:"center",borderBottom:"1px solid #f1f5f9",background:isCur ? "#eff6ff" : undefined,borderLeft:isCur ? "4px solid #2563eb" : undefined,color:color}}>
@@ -1014,23 +1104,49 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                 {favOnly && !filtered.length && <div data-testid="fav-none" style={{ padding: "10px 14px", fontSize: 13, color: "#475569" }}>No favourites here yet. Tick ♥ Favourite when you save or edit an item in Update Eating Lists.</div>}
                 <div onMouseDown={function(e){e.preventDefault();close();onChange({target:{value:"__add_new__", searchText: search}});}} style={{padding:"6px 14px",minHeight:44,display:"flex",alignItems:"center",boxSizing:"border-box",fontSize:14,fontWeight:600,color:accent,cursor:"pointer",borderTop:"1px solid #e2e8f0"}}>+ Not in my list?</div>
             </>);
-            var kcalOf = function(it) { return Number((isJC ? it.jcKcal : it.beckKcal) || it.kcal || 0); };
+            var pinfo = pending ? ((ps && ps.pickRes) || itemInfo(pending)) : null;
+            var recheckPick = async function() {
+              upd({ pickBusy: true });
+              try { var r = await recheckItem(itemInfo(pending), (ps && ps.pickDesc) || "", (ps && ps.pickRes) || itemInfo(pending)); upd({ pickRes: r, pickBusy: false }); }
+              catch (e) { setFormMsg(window.aiErrorMsg ? window.aiErrorMsg(e) : "Couldn't re-check just now."); setTimeout(function() { setFormMsg(""); }, 8000); upd({ pickBusy: false }); }
+            };
             var confirmEl = pending ? (<div data-testid="pick-confirm-form" style={{ padding: "12px 14px" }}>
-              <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>{pending.name}</div>
-              <div style={{ fontSize: 12, color: "#475569", margin: "2px 0 10px" }}>{kcalOf(pending)} kcal per portion{pending.servingDesc ? " · " + pending.servingDesc : ""}</div>
-              {row.mode !== "defaults" && (<div>
-                <label htmlFor="pick-qty" style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 4 }}>How many portions? (e.g. 3 biscuits = 3)</label>
-                <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
-                  <input id="pick-qty" type="number" inputMode="decimal" min="0.25" step="0.25" value={qty} onChange={function(e) { setQty(e.target.value); }} style={{ width: 80, padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 16 }} />
-                  {["0.5", "1", "1.5", "2", "3"].map(function(f) { return <button key={f} type="button" aria-pressed={qty === f} onClick={function() { setQty(f); }} style={{ minWidth: 40, minHeight: 36, borderRadius: 8, border: "1px solid " + (qty === f ? "#1e3a5f" : "#cbd5e1"), background: qty === f ? "#eff6ff" : "#fff", fontSize: 13, fontWeight: 600, color: "#1e3a5f", cursor: "pointer" }}>{f === "0.5" ? "½" : f === "1.5" ? "1½" : f}</button>; })}
-                </div>
-                <div data-testid="pick-total" style={{ fontSize: 12, color: "#0f172a", marginTop: 6 }}>Total: {Math.round(kcalOf(pending) * (parseFloat(qty) || 0))} kcal</div>
-              </div>)}
-              <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                <button type="button" data-testid="pick-confirm" onClick={confirm} style={Object.assign({}, btnP(true), { flex: 1 })}>Confirm</button>
-                <button type="button" onClick={function() { setPending(null); }} style={Object.assign({}, btnS, { flex: 1 })}>Back to the list</button>
-              </div>
+              <FoodConfirmCard info={pinfo} onAddCount={function(v) { upd({ pickRes: setUserAdditives(pinfo, v) }); }} title={(pinfo._deep ? "🔎 " : "") + pinfo.name} qty={qty} setQty={setQty}
+                drink={/^dr/.test(row.slot)} limits={personalLimits(data && data[activeTab])} desc={(ps && ps.pickDesc) || ""} setDesc={function(v) { upd({ pickDesc: v }); }} busy={!!(ps && ps.pickBusy)}
+                onConfirm={confirm} onRecheck={recheckPick} onCancel={function() { upd({ pending: null, pickRes: null, pickDesc: "", saveList: false }); }} cancelLabel="Back to the list"
+                saveList={!!(ps && ps.saveList)} setSaveList={isListItem(pending.id) ? function(v) { upd({ saveList: v }); } : null} note={isListItem(pending.id) ? SAVE_NOTE : null}
+                ids={{ card: "pick-card", result: "pick-result", values: "pick-values", confirm: "pick-confirm", recheck: "pick-recheck", qty: "pick-qty" }} />
             </div>) : null;
+            /* v2.97.0 (K1, Architect 3 Dec 10:45): Edit Item = the SAME card in the SAME slot above the list, pre-filled with the
+               row's current values (its portion and its own checked values). Save (this meal only) / Re-check / Cancel, and Remove.
+               The search and the list stay, so tapping another item swaps the card (and then the row) to that item. */
+            var ed = ps && ps.edit && row && row.mode !== "defaults" ? ps.edit : null, ec = ed ? childAt(row.day, row.slot) : null;
+            var updEdit = function(patch) { setPicker(function(cur) { return cur && cur.key === pk && cur.edit ? Object.assign({}, cur, { edit: Object.assign({}, cur.edit, patch) }) : cur; }); };
+            var editEl = null;
+            if (ed && ec) {
+              var est = editStart(ec), einfo = ed.res || est.info;
+              var editList = isListItem(ec.parentId) ? ec.parentId : null;   // v2.100.0 (K6): a row from a list item can save back to it
+              var saveEdit = async function() {
+                var q = ed.qty, r = ed.res;
+                if (editList && recheckChanged(r) && ed.saveList) await saveListItem(editList, function(x) { return listWithRecheck(x, r); });
+                else if (editList && !recheckChanged(r) && r && r.additivesSource === "user") await saveListItem(editList, function(x) { return listWithCount(x, r); });
+                if (patchChildrenNow) await patchChildrenNow([{ weekday: row.day, slot: row.slot, patch: function(c) { return editPatch(c, q, r); } }]);
+                upd({ edit: null }); setPickToast({ text: "✓ Saved for this meal only", undo: null });
+              };
+              var recheckEdit = async function() {
+                updEdit({ busy: true });
+                try { var r = await recheckItem(est.info, ed.desc || "", ed.res || est.info); updEdit({ res: r, busy: false }); }
+                catch (e) { setFormMsg(window.aiErrorMsg ? window.aiErrorMsg(e) : "Couldn't re-check just now."); setTimeout(function() { setFormMsg(""); }, 8000); updEdit({ busy: false }); }
+              };
+              var removeEdit = function() { if (!window.confirm("Remove " + ((ec.snapshot && ec.snapshot.name) || "this item") + " from this meal? Your list is not changed.")) return; upd({ edit: null }); setMeal(row.day, row.slot, "__empty__"); };
+              editEl = (<div data-testid="pick-edit-form" style={{ padding: "12px 14px" }}>
+                <FoodConfirmCard info={einfo} onAddCount={function(v) { updEdit({ res: setUserAdditives(einfo, v) }); }} title={(einfo._deep ? "🔎 " : "✎ ") + einfo.name} qty={ed.qty} setQty={function(v) { updEdit({ qty: v }); }}
+                  drink={/^dr/.test(row.slot)} limits={personalLimits(data && data[activeTab])} desc={ed.desc || ""} setDesc={function(v) { updEdit({ desc: v }); }} busy={!!ed.busy}
+                  onConfirm={saveEdit} confirmLabel="Save" onRecheck={recheckEdit} onCancel={function() { upd({ edit: null }); }} cancelLabel="Cancel" onDanger={removeEdit}
+                  saveList={!!ed.saveList} setSaveList={editList ? function(v) { updEdit({ saveList: v }); } : null} note={editList ? SAVE_NOTE : null}
+                  ids={{ card: "edit-card", result: "edit-result", values: "edit-values", confirm: "edit-save", recheck: "edit-recheck", qty: "edit-qty", danger: "edit-remove" }} />
+              </div>);
+            }
             /* D16 + v2.50.0: a sheet sized to the VISIBLE viewport (the keyboard never covers the list), on every screen size */
             return (<div role="dialog" aria-label={row ? "Choose a " + catName : "Choose an item"} data-testid="picker-sheet" style={{position:"fixed",left:0,right:0,top:vv.top,height:vv.height,zIndex:95,background:"rgba(15,23,42,0.35)",display:"flex",justifyContent:"center"}}>
               <div style={{ width: "100%", maxWidth: 560, background: "#fff", display: "flex", flexDirection: "column", boxShadow: "0 -4px 24px rgba(0,0,0,0.2)" }}>
@@ -1040,9 +1156,12 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                     <button aria-label="Close the list" onClick={close} style={{minWidth:44,minHeight:40,padding:"8px 12px",background:"#fff",border:"1px solid #2563eb",borderRadius:8,fontSize:13,fontWeight:700,color:"#1e3a8a",cursor:"pointer"}}>✕ Close</button>
                   </div>
                   {bar}
-                  {!pending && !(ps && ps.snap) && !(ps && ps.edit) && <div style={{ padding: "8px 12px", borderBottom: "1px solid #e2e8f0" }}><input ref={inputRef} autoFocus={!(window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches)} value={search} onChange={function(e){setSearch(e.target.value);}} placeholder="Type to search..." aria-label="Search items" style={{width:"100%",padding:"10px 12px",border:"1px solid "+accent,borderRadius:8,fontSize:16,background:"#fff",boxSizing:"border-box"}} /></div>}
+                  <div style={{ padding: "8px 12px", borderBottom: "1px solid #e2e8f0" }}><input ref={inputRef} autoFocus={!(window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches)} value={search} onChange={function(e){setSearch(e.target.value);}} placeholder="Type to search..." aria-label="Search items" style={{width:"100%",padding:"10px 12px",border:"1px solid "+accent,borderRadius:8,fontSize:16,background:"#fff",boxSizing:"border-box"}} /></div>
                 </div>
-                {ps && ps.edit && slotOpen && slotOpen.inPicker && slotOpen.day === row.day && slotOpen.slot === row.slot ? <div data-testid="picker-edit" style={{ flex: 1, overflowY: "auto", padding: "6px 12px" }}>{renderSlotForm()}</div> : ps && ps.snap && portionSlot === row.slot ? <div data-testid="picker-snap" style={{ flex: 1, overflowY: "auto", padding: "10px 12px" }}>{renderSnapPanel()}</div> : pending ? confirmEl : <div data-testid="picker-results" role="listbox" aria-label="Items" style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch"}}>{rowsEl}</div>}
+                {<div ref={bodyRef} data-testid="picker-body" style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch"}}>{/* v2.93.0 (I1): the confirm card (or the Snap / Upload result) sits BETWEEN the search box and the list; the list stays below */}
+                  {editEl ? <div style={{ borderBottom: "2px solid #cbd5e1", background: "#f8fafc" }}>{editEl}</div> : ps && ps.snap && portionSlot === row.slot ? <div data-testid="picker-snap" style={{ padding: "10px 12px", borderBottom: "2px solid #cbd5e1", background: "#f8fafc" }}>{renderSnapPanel()}</div> : pending ? <div style={{ borderBottom: "2px solid #cbd5e1", background: "#f8fafc" }}>{confirmEl}</div> : null}
+                  <div data-testid="picker-results" role="listbox" aria-label="Items">{rowsEl}</div>
+                </div>}
               </div>
             </div>);
           };
@@ -1143,6 +1262,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
 
               {/* Single add item section for manage lists */}
               <button onClick={function(){ openAddForm("", "manage"); }} style={{...btnMuted, marginTop: 4}}>📷 Photo or bulk paste</button>
+              <RefreshAdditives cats={CATS} save={async function(c, list) { c.setCustoms(list); await sSet(c.storageKey, JSON.stringify(list)); }} />{/* v2.82.0 (F7) */}
               {addingNew && (addingSource === "top" || addingSource === "manage") && (<div id="add-item-form-manage" style={{ background: "#eff6ff", borderRadius: 8, padding: 10, marginTop: 6, marginBottom: 8, border: "1px solid #bfdbfe", overflow: "hidden" }}>
                 <div style={{ marginBottom: 4 }}><span style={{ fontSize: 11, fontWeight: 600, color: "#1e3a5f" }}>Add New Item</span></div>
                 <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
@@ -1371,7 +1491,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                 var catSections = cats.map(function(cat) {
                   var catWeekKcal = 0; var catWeekProt = 0; var catWeekSfat = 0; var catWeekCarbs = 0; var catWeekFib = 0; var catWeekSalt = 0;
                   var dayRows = DAYS.map(function(day) {
-                    var dayKcal = 0; var dayProt = 0; var daySfat = 0; var dayCarbs = 0; var dayFib = 0; var daySalt = 0;
+                    var dayKcal = 0; var dayProt = 0; var daySfat = 0; var dayCarbs = 0; var dayFib = 0; var daySalt = 0; var dayTags = [];
                     for (var si = 1; si <= 10; si++) {
                       var sk = cat.multi ? (si === 1 ? cat.prefix : cat.prefix + si) : cat.prefix + si;
                       var val = getMeal(day, sk);
@@ -1384,18 +1504,18 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                       var carbs = found.carbs || 0;
                       var fibre = found.fibre || 0;
                       var salt = found.salt || 0;
-                      dayKcal += kcal; dayProt += prot; daySfat += sfat; dayCarbs += carbs; dayFib += fibre; daySalt += salt;
+                      dayKcal += kcal; dayProt += prot; daySfat += sfat; dayCarbs += carbs; dayFib += fibre; daySalt += salt; dayTags.push(found);   // v2.81.0 (F6): the item (its additives + source), not just the tags
                     }
                     catWeekKcal += dayKcal; catWeekProt += dayProt; catWeekSfat += daySfat; catWeekCarbs += dayCarbs; catWeekFib += dayFib; catWeekSalt += daySalt;
-                    return { day: day, kcal: dayKcal, prot: dayProt, sfat: daySfat, carbs: dayCarbs, fib: dayFib, salt: daySalt };
+                    return { day: day, kcal: dayKcal, prot: dayProt, sfat: daySfat, carbs: dayCarbs, fib: dayFib, salt: daySalt, tags: dayTags };
                   });
                   return { label: cat.label, dayRows: dayRows, weekKcal: catWeekKcal, weekProt: catWeekProt, weekSfat: catWeekSfat, weekCarbs: catWeekCarbs, weekFib: catWeekFib, weekSalt: catWeekSalt };
                 });
                 var dayGrandTotals = DAYS.map(function(day, di) {
-                  var tKcal = 0; var tProt = 0; var tSfat = 0; var tCarbs = 0; var tFib = 0; var tSalt = 0;
+                  var tKcal = 0; var tProt = 0; var tSfat = 0; var tCarbs = 0; var tFib = 0; var tSalt = 0; var tTags = [];
                   catSections.forEach(function(cs) {
                     var dr = cs.dayRows[di];
-                    tKcal += dr.kcal; tProt += dr.prot; tSfat += dr.sfat; tCarbs += dr.carbs; tFib += dr.fib; tSalt += dr.salt;
+                    tKcal += dr.kcal; tProt += dr.prot; tSfat += dr.sfat; tCarbs += dr.carbs; tFib += dr.fib; tSalt += dr.salt; tTags = tTags.concat(dr.tags);
                   });
                   weekTotalConsumed += tKcal; weekProtConsumed += tProt; weekSfatConsumed += tSfat; weekCarbsConsumed += tCarbs; weekFibConsumed += tFib; weekSaltConsumed += tSalt;
                   var inRange = 0;
@@ -1406,11 +1526,11 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                   if (tFib >= (isJC ? 30 : 25)) inRange++;
                   if (tSalt <= 6) inRange++;
                   var ragColor = inRange >= 5 ? "#15803d" : inRange >= 3 ? "#b45309" : "#b91c1c";
-                  return { day: day, kcal: tKcal, prot: tProt, sfat: tSfat, carbs: tCarbs, fib: tFib, salt: tSalt, conKcal: tKcal, conProt: tProt, conSfat: tSfat, conCarbs: tCarbs, conFib: tFib, conSalt: tSalt, ragColor: ragColor, inRange: inRange };
+                  return { day: day, kcal: tKcal, prot: tProt, sfat: tSfat, carbs: tCarbs, fib: tFib, salt: tSalt, conKcal: tKcal, conProt: tProt, conSfat: tSfat, conCarbs: tCarbs, conFib: tFib, conSalt: tSalt, ragColor: ragColor, inRange: inRange, tags: tTags };
                 });
                 return (<div>
                   <div style={{ overflowX: "auto", width: "100%", boxSizing: "border-box" }}><table data-testid="nutrition-table" style={{ width: "100%", fontSize: 10, borderCollapse: "collapse", tableLayout: "auto", whiteSpace: "nowrap" }}>
-                    <colgroup><col style={{ width: "30%" }} /><col style={{ width: "10%" }} /><col style={{ width: "10%" }} /><col style={{ width: "10%" }} /><col style={{ width: "10%" }} /><col style={{ width: "8%" }} /><col style={{ width: "8%" }} /><col style={{ width: "14%" }} /></colgroup>
+                    <colgroup><col style={{ width: "24%" }} /><col style={{ width: "10%" }} /><col style={{ width: "10%" }} /><col style={{ width: "10%" }} /><col style={{ width: "10%" }} /><col style={{ width: "8%" }} /><col style={{ width: "8%" }} /><col style={{ width: "8%" }} /><col style={{ width: "12%" }} /></colgroup>
                     <thead>
                       <tr style={{ borderBottom: "2px solid #e2e8f0", textAlign: "left" }}>
                         <th style={{ padding: "4px 2px", color: "#475569", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Day</th>
@@ -1420,6 +1540,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                         <th style={{ padding: "4px 2px", color: "#475569", textAlign: "right" }}>carbs</th>
                         <th style={{ padding: "4px 2px", color: "#475569", textAlign: "right" }}>fib</th>
                         <th style={{ padding: "4px 2px", color: "#475569", textAlign: "right" }}>salt</th>
+                        <th style={{ padding: "4px 2px", color: "#475569", textAlign: "right" }}>Add.</th>
                         <th style={{ padding: "4px 2px", color: "#475569", textAlign: "center" }}>Rating</th>
                       </tr>
                     </thead>
@@ -1428,7 +1549,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                         var hasData = cs.dayRows.some(function(dr) { return dr.kcal > 0; });
                         if (!hasData) return null;
                         return (<React.Fragment key={cs.label}>
-                          <tr><td colSpan={8} style={{ padding: "6px 2px 2px", fontWeight: 700, color: "#0f172a", fontSize: 11 }}>{cs.label}</td></tr>
+                          <tr><td colSpan={9} style={{ padding: "6px 2px 2px", fontWeight: 700, color: "#0f172a", fontSize: 11 }}>{cs.label}</td></tr>
                           {cs.dayRows.map(function(dr) {
                             if (dr.kcal === 0 && dr.prot === 0) return null;
                             return (<tr key={dr.day} style={{ borderBottom: "1px solid #f1f5f9" }}>
@@ -1439,13 +1560,14 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                               <td style={{ padding: "3px 2px", textAlign: "right" }}>{f1(dr.carbs) || "-"}</td>
                               <td style={{ padding: "3px 2px", textAlign: "right" }}>{f1(dr.fib) || "-"}</td>
                               <td style={{ padding: "3px 2px", textAlign: "right" }}>{f1(dr.salt) || "-"}</td>
+                              <td style={{ padding: "3px 2px", textAlign: "right" }}><AddTotal lists={dr.tags} /></td>
                               <td></td>
                             </tr>);
                           })}
-                          <tr style={{ borderBottom: "1px solid #cbd5e1" }}><td style={{ padding: "3px 2px", fontWeight: 600, fontSize: 9, color: "#475569" }}>{cs.label} total</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{fk(cs.weekKcal)}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(cs.weekProt) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(cs.weekSfat) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(cs.weekCarbs) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(cs.weekFib) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(cs.weekSalt) || "-"}</td><td></td></tr>
+                          <tr style={{ borderBottom: "1px solid #cbd5e1" }}><td style={{ padding: "3px 2px", fontWeight: 600, fontSize: 9, color: "#475569" }}>{cs.label} total</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{fk(cs.weekKcal)}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(cs.weekProt) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(cs.weekSfat) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(cs.weekCarbs) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(cs.weekFib) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(cs.weekSalt) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}><AddTotal lists={[].concat.apply([], cs.dayRows.map(function(d) { return d.tags; }))} /></td><td></td></tr>
                         </React.Fragment>);
                       })}
-                      <tr><td colSpan={8} style={{ padding: "8px 2px 2px", fontWeight: 700, color: "#0f172a", fontSize: 11 }}>Daily Totals</td></tr>
+                      <tr><td colSpan={9} style={{ padding: "8px 2px 2px", fontWeight: 700, color: "#0f172a", fontSize: 11 }}>Daily Totals</td></tr>
                       {dayGrandTotals.map(function(dg) {
                         if (dg.kcal === 0 && dg.conKcal === 0) return null;
                         return (<tr key={dg.day} style={{ borderBottom: "1px solid #f1f5f9" }}>
@@ -1456,6 +1578,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                           <td style={{ padding: "3px 2px", textAlign: "right" }}>{f1(dg.carbs) || "-"}</td>
                           <td style={{ padding: "3px 2px", textAlign: "right" }}>{f1(dg.fib) || "-"}</td>
                           <td style={{ padding: "3px 2px", textAlign: "right" }}>{f1(dg.salt) || "-"}</td>
+                          <td style={{ padding: "3px 2px", textAlign: "right" }}><AddTotal lists={dg.tags} /></td>
                           <td style={{ padding: "3px 2px", textAlign: "center", fontSize: 9 }}>{dg.inRange}/6</td>
                         </tr>);
                       })}
@@ -1469,6 +1592,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                         <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 11, color: weekCarbsConsumed > limCarbs * 7 ? "#b91c1c" : "#0c4a6e" }}>{f1(weekCarbsConsumed) || "-"}</td>
                         <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 11, color: weekFibConsumed < (isJC ? 30 : 25) * 7 ? "#b91c1c" : "#0c4a6e" }}>{f1(weekFibConsumed) || "-"}</td>
                         <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 11, color: weekSaltConsumed > 6 * 7 ? "#b91c1c" : "#0c4a6e" }}>{f1(weekSaltConsumed) || "-"}</td>
+                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 11 }}><AddTotal lists={[].concat.apply([], dayGrandTotals.map(function(d) { return d.tags; }))} /></td>
                         <td></td>
                       </tr>
                       <tr style={{ background: "#f1f5f9" }}>
@@ -1479,6 +1603,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                         <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>{f1(limCarbs * 7)}</td>
                         <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>{f1(limFib * 7)}</td>
                         <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>{f1(limSalt * 7)}</td>
+                        <td style={{ padding: "4px 2px", textAlign: "right", fontSize: 10, color: "#475569" }}>—</td>
                         <td></td>
                       </tr>
                       {(function() {
@@ -1497,11 +1622,13 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                           <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 10, color: dCarbs > 0 ? "#b91c1c" : "#0c4a6e" }}>{sgn(dCarbs, 1)}</td>
                           <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 10, color: dFib < 0 ? "#b91c1c" : "#0c4a6e" }}>{sgn(dFib, 1)}</td>
                           <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 10, color: dSalt > 0 ? "#b91c1c" : "#0c4a6e" }}>{sgn(dSalt, 1)}</td>
+                          <td style={{ padding: "4px 2px", textAlign: "right", fontSize: 10, color: "#475569" }}>—</td>
                           <td></td>
                         </tr>);
                       })()}
                     </tfoot>
                   </table></div>
+                  <NutriKey shown={["kcal", "prot", "s/fat", "carbs", "fib", "Add."]} />
 
                   {/* Weekly diverging bar chart */}
                   <div style={{ marginTop: 24, background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "10px 8px" }}>
@@ -1872,22 +1999,23 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                     var fibre = found.fibre || 0;
                     var salt = found.salt || 0;
                     dayTotalConsumed += kcal; dayProtConsumed += prot; daySfatConsumed += sfat; dayCarbsConsumed += carbs; dayFibConsumed += fibre; daySaltConsumed += salt;
-                    catItems.push({ name: found.name, kcal: kcal, prot: prot, fat: fat, sfat: sfat, carbs: carbs, fibre: fibre, salt: salt, rating: found.rating || '' });
+                    catItems.push({ name: found.name, kcal: kcal, prot: prot, fat: fat, sfat: sfat, carbs: carbs, fibre: fibre, salt: salt, rating: found.rating || '', tags: found, drink: cat.label === "Drinks", info: { kcal: kcal, protein: prot, satFat: sfat, fibre: fibre, salt: salt, grams: found.totalGrams != null ? found.totalGrams : found.grams } });   /* v2.77.0 (E2): additives + C1 colours */
                   }
                   return { label: cat.label, items: catItems };
                 });
                 return (<div>
                   <div style={{ overflowX: "auto", width: "100%", boxSizing: "border-box" }}><table data-testid="nutrition-table" data-day="1" style={{ width: "100%", fontSize: 10, borderCollapse: "collapse", tableLayout: "fixed" }}>
-                    <colgroup><col style={{ width: "28%" }} /><col style={{ width: "13%" }} /><col style={{ width: "12%" }} /><col style={{ width: "12%" }} /><col style={{ width: "13%" }} /><col style={{ width: "11%" }} /><col style={{ width: "11%" }} /></colgroup>
+                    <colgroup><col style={{ width: "28%" }} /><col style={{ width: "11%" }} /><col style={{ width: "12%" }} /><col style={{ width: "10%" }} /><col style={{ width: "12%" }} /><col style={{ width: "10%" }} /><col style={{ width: "9%" }} /><col style={{ width: "8%" }} /></colgroup>{/* v2.77.0 (E2): + Add.; 1px side padding so 8 columns fit at 360 px */}
                     <thead>
                       <tr style={{ borderBottom: "2px solid #e2e8f0", textAlign: "left" }}>
-                        <th style={{ padding: "4px 2px", color: "#475569", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Item</th>
-                        <th style={{ padding: "4px 2px", color: "#475569", textAlign: "right" }}>kcal</th>
-                        <th style={{ padding: "4px 2px", color: "#475569", textAlign: "right" }}>prot</th>
-                        <th style={{ padding: "4px 2px", color: "#475569", textAlign: "right" }}>s/fat</th>
-                        <th style={{ padding: "4px 2px", color: "#475569", textAlign: "right" }}>carbs</th>
-                        <th style={{ padding: "4px 2px", color: "#475569", textAlign: "right" }}>fib</th>
-                        <th style={{ padding: "4px 2px", color: "#475569", textAlign: "right" }}>salt</th>
+                        <th style={{ padding: "4px 1px", color: "#475569", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Item</th>
+                        <th style={{ padding: "4px 1px", color: "#475569", textAlign: "right" }}>kcal</th>
+                        <th style={{ padding: "4px 1px", color: "#475569", textAlign: "right" }}>prot</th>
+                        <th style={{ padding: "4px 1px", color: "#475569", textAlign: "right" }}>s/fat</th>
+                        <th style={{ padding: "4px 1px", color: "#475569", textAlign: "right" }}>carbs</th>
+                        <th style={{ padding: "4px 1px", color: "#475569", textAlign: "right" }}>fib</th>
+                        <th style={{ padding: "4px 1px", color: "#475569", textAlign: "right" }}>salt</th>
+                        <th style={{ padding: "4px 1px", color: "#475569", textAlign: "right", fontSize: 9 }}>Add.</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1898,37 +2026,40 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                         return (<React.Fragment key={cat.label}>
                           {cat.items.map(function(it, ii) {
                             return (<tr key={ii} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                              <td style={{ padding: "3px 2px", maxWidth: 140, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><span style={{ display: "inline-block", width: 7, height: 7, borderRadius: "50%", marginRight: 4, background: ratingDot(it.rating), verticalAlign: "middle" }}></span>{it.name}</td>
-                              <td style={{ padding: "3px 2px", textAlign: "right" }}>{fk(it.kcal)}</td>
-                              <td style={{ padding: "3px 2px", textAlign: "right" }}>{f1(it.prot) || "-"}</td>
-                              <td style={{ padding: "3px 2px", textAlign: "right" }}>{f1(it.sfat) || "-"}</td>
-                              <td style={{ padding: "3px 2px", textAlign: "right" }}>{f1(it.carbs) || "-"}</td>
-                              <td style={{ padding: "3px 2px", textAlign: "right" }}>{f1(it.fibre) || "-"}</td>
-                              <td style={{ padding: "3px 2px", textAlign: "right" }}>{f1(it.salt) || "-"}</td>
+                              <td style={{ padding: "3px 1px", maxWidth: 140, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><span style={{ display: "inline-block", width: 7, height: 7, borderRadius: "50%", marginRight: 4, background: ratingDot(it.rating), verticalAlign: "middle" }}></span>{it.name}</td>
+                              <td style={{ padding: "3px 1px", textAlign: "right" }}>{fk(it.kcal)}</td>
+                              <td style={{ padding: "3px 1px", textAlign: "right" }}>{f1(it.prot) ? <NutriNum plain k="protein" info={it.info}>{f1(it.prot)}</NutriNum> : "-"}</td>
+                              <td style={{ padding: "3px 1px", textAlign: "right" }}>{f1(it.sfat) ? <NutriNum plain k="satFat" info={it.info} drink={it.drink}>{f1(it.sfat)}</NutriNum> : "-"}</td>
+                              <td style={{ padding: "3px 1px", textAlign: "right" }}>{f1(it.carbs) || "-"}</td>
+                              <td style={{ padding: "3px 1px", textAlign: "right" }}>{f1(it.fibre) ? <NutriNum plain k="fibre" info={it.info}>{f1(it.fibre)}</NutriNum> : "-"}</td>
+                              <td style={{ padding: "3px 1px", textAlign: "right" }}>{f1(it.salt) ? <NutriNum plain k="salt" info={it.info} drink={it.drink}>{f1(it.salt)}</NutriNum> : "-"}</td>
+                              <td style={{ padding: "3px 1px", textAlign: "right" }}><AddCell tags={it.tags} /></td>
                             </tr>);
                           })}
-                          <tr style={{ borderBottom: "1px solid #cbd5e1" }}><td style={{ padding: "3px 2px", fontWeight: 600, fontSize: 9, color: "#475569" }}>{cat.label} total</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{fk(catKcal)}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(catProt) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(catSfat) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(catCarbs) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(catFib) || "-"}</td><td style={{ padding: "3px 2px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(catSalt) || "-"}</td></tr>
+                          <tr style={{ borderBottom: "1px solid #cbd5e1" }}><td style={{ padding: "3px 1px", fontWeight: 600, fontSize: 9, color: "#475569" }}>{cat.label} total</td><td style={{ padding: "3px 1px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{fk(catKcal)}</td><td style={{ padding: "3px 1px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(catProt) || "-"}</td><td style={{ padding: "3px 1px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(catSfat) || "-"}</td><td style={{ padding: "3px 1px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(catCarbs) || "-"}</td><td style={{ padding: "3px 1px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(catFib) || "-"}</td><td style={{ padding: "3px 1px", textAlign: "right", fontWeight: 600, fontSize: 9 }}>{f1(catSalt) || "-"}</td><td style={{ padding: "3px 1px", textAlign: "right", fontWeight: 600, fontSize: 9 }}><AddTotal wrap lists={cat.items.map(function(x) { return x.tags; })} /></td></tr>
                         </React.Fragment>);
                       })}
                     </tbody>
                     <tfoot>
                       <tr style={{ background: "#e0f2fe", borderTop: "2px solid #0f172a" }}>
-                        <td style={{ padding: "4px 2px", fontWeight: 700, fontSize: 11, color: "#0c4a6e", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Total</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 11, color: dayTotalConsumed > dayGoalK ? "#b91c1c" : "#0c4a6e" }}>{fk(dayTotalConsumed)}</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 11, color: dayProtConsumed < (isJC ? 110 : 90) ? "#b91c1c" : "#0c4a6e" }}>{f1(dayProtConsumed) || "-"}</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 11, color: daySfatConsumed > 20 ? "#b91c1c" : "#0c4a6e" }}>{f1(daySfatConsumed) || "-"}</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 11, color: dayCarbsConsumed > (isJC ? 300 : 260) ? "#b91c1c" : "#0c4a6e" }}>{f1(dayCarbsConsumed) || "-"}</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 11, color: dayFibConsumed < (isJC ? 30 : 25) ? "#b91c1c" : "#0c4a6e" }}>{f1(dayFibConsumed) || "-"}</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 11, color: daySaltConsumed > 6 ? "#b91c1c" : "#0c4a6e" }}>{f1(daySaltConsumed) || "-"}</td>
+                        <td style={{ padding: "4px 1px", fontWeight: 700, fontSize: 11, color: "#0c4a6e", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Total</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 11, color: dayTotalConsumed > dayGoalK ? "#b91c1c" : "#0c4a6e" }}>{fk(dayTotalConsumed)}</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 11, color: dayProtConsumed < (isJC ? 110 : 90) ? "#b91c1c" : "#0c4a6e" }}>{f1(dayProtConsumed) || "-"}</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 11, color: daySfatConsumed > 20 ? "#b91c1c" : "#0c4a6e" }}>{f1(daySfatConsumed) || "-"}</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 11, color: dayCarbsConsumed > (isJC ? 300 : 260) ? "#b91c1c" : "#0c4a6e" }}>{f1(dayCarbsConsumed) || "-"}</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 11, color: dayFibConsumed < (isJC ? 30 : 25) ? "#b91c1c" : "#0c4a6e" }}>{f1(dayFibConsumed) || "-"}</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 11, color: daySaltConsumed > 6 ? "#b91c1c" : "#0c4a6e" }}>{f1(daySaltConsumed) || "-"}</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 11 }}><AddTotal wrap lists={[].concat.apply([], rows.map(function(r) { return r.items.map(function(x) { return x.tags; }); }))} /></td>
                       </tr>
                     <tr style={{ background: "#f1f5f9" }}>
-                        <td style={{ padding: "4px 2px", fontWeight: 700, fontSize: 10, color: "#475569", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Recommended</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>{dayGoalK === Infinity ? "—" : fk(dayGoalK)}</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>{isJC ? "130" : "110"}</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>20</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>{isJC ? "300" : "260"}</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>{isJC ? "35" : "30"}</td>
-                        <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>6</td>
+                        <td style={{ padding: "4px 1px", fontWeight: 700, fontSize: 10, color: "#475569", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Recommended</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>{dayGoalK === Infinity ? "—" : fk(dayGoalK)}</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>{isJC ? "130" : "110"}</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>20</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>{isJC ? "300" : "260"}</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>{isJC ? "35" : "30"}</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 600, fontSize: 10, color: "#475569" }}>6</td>
+                        <td style={{ padding: "4px 1px", textAlign: "right", fontSize: 10, color: "#475569" }}>—</td>{/* E2: no official daily guideline for total additives */}
                       </tr>
                       {(function() {
                         var limKcal = dayGoalK === Infinity ? dayTotalConsumed : dayGoalK;
@@ -1950,17 +2081,19 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                         var fibColor = dFib < 0 ? "#dc2626" : "#0c4a6e";
                         var saltColor = dSalt > 0 ? "#dc2626" : "#0c4a6e";
                         return (<tr style={{ background: "#fafafa" }}>
-                          <td style={{ padding: "4px 2px", fontWeight: 700, fontSize: 10, color: "#475569" }}>+/−</td>
-                          <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 10, color: kcalColor }}>{sgn(dKcal, 0)}</td>
-                          <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 10, color: protColor }}>{sgn(dProt, 1)}</td>
-                          <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 10, color: sfatColor }}>{sgn(dSfat, 1)}</td>
-                          <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 10, color: carbsColor }}>{sgn(dCarbs, 1)}</td>
-                          <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 10, color: fibColor }}>{sgn(dFib, 1)}</td>
-                          <td style={{ padding: "4px 2px", textAlign: "right", fontWeight: 700, fontSize: 10, color: saltColor }}>{sgn(dSalt, 1)}</td>
+                          <td style={{ padding: "4px 1px", fontWeight: 700, fontSize: 10, color: "#475569" }}>+/−</td>
+                          <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 10, color: kcalColor }}>{sgn(dKcal, 0)}</td>
+                          <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 10, color: protColor }}>{sgn(dProt, 1)}</td>
+                          <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 10, color: sfatColor }}>{sgn(dSfat, 1)}</td>
+                          <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 10, color: carbsColor }}>{sgn(dCarbs, 1)}</td>
+                          <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 10, color: fibColor }}>{sgn(dFib, 1)}</td>
+                          <td style={{ padding: "4px 1px", textAlign: "right", fontWeight: 700, fontSize: 10, color: saltColor }}>{sgn(dSalt, 1)}</td>
+                          <td style={{ padding: "4px 1px", textAlign: "right", fontSize: 10, color: "#475569" }}>—</td>
                         </tr>);
                       })()}
                     </tfoot>
                   </table></div>
+                  <NutriKey shown={["kcal", "prot", "s/fat", "carbs", "fib", "Add."]} />
 
                   {/* Nutrition diverging bar chart */}
                   <div style={{ marginTop: 24, background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "10px 8px" }}>
@@ -2273,28 +2406,26 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                   </div>
                   <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
                     <input value={helpEatText} onChange={function(e) { setHelpEatText(e.target.value); }} placeholder="e.g. M&S services, hotel buffet, Pizza Express..." style={{ flex: 1, padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11 }} />
-                    <label style={{ padding: "6px 8px", background: "#f0f9ff", border: "1px solid #bae6fd", borderRadius: 6, fontSize: 14, cursor: helpEatLoading ? "wait" : "pointer", display: "flex", alignItems: "center" }}>
-                      📷
-                      <input type="file" accept="image/*" capture="environment" onChange={async function(e) {
-                        if (!e.target.files || !e.target.files[0]) return;
-                        await window._lcHelpEatPhoto(e.target.files[0]);
-                        e.target.value = "";
-                      }} style={{ display: "none" }} />
-                    </label>
+                    <PicButtons testPrefix="help" onFile={async function(f) { await window._lcHelpEatPhoto(f); }} onBarcode={async function(f) {
+                        setHelpEatLoading(true);
+                        try { var code = await readBarcode(f); var hit = code ? await lookupBarcode(code) : null;
+                          if (hit) setHelpEatResult(Object.assign({}, hit, { category: helpEatCat, recommendation: "" })); else { setFormMsg(code ? "Barcode " + code + " isn't in Open Food Facts — checking the photo instead" : "No barcode found — checking the photo instead"); setTimeout(function() { setFormMsg(""); }, 6000); setHelpEatLoading(false); await window._lcHelpEatPhoto(f); return; }
+                        } catch (be) { setFormMsg("Product lookup isn't available right now"); setTimeout(function() { setFormMsg(""); }, 6000); }
+                        setHelpEatLoading(false); }} style={{ flexWrap: "nowrap" }} />{/* v2.80.0 (E5): the app-wide Snap · Upload · Bar Code */}
                   </div>
                   <button onClick={async function() {
                       if (!helpEatText.trim()) return;
                       setHelpEatLoading(true);
                       try {
                         var isJC2 = activeTab === "jc";
-                        var personCtx = isJC2 ? "JC, male 49, " + kcalTargetText(data && data[activeTab]) + ", 110-130g protein, under 20g sat fat, under 25g added sugar, 30-35g fibre. Thyroid issues (TSH 14.2), statin 20mg, HbA1c 43." : "Becks, female 48, " + kcalTargetText(data && data[activeTab]) + ", 90-110g protein, under 20g sat fat (critical — LDL 7.2, Total Cholesterol 9.6, suspected FH), under 25g added sugar, 25-30g fibre. Perimenopausal, citalopram, atorvastatin.";
+                        var personCtx = isJC2 ? "JC, " + kcalTargetText(data && data[activeTab]) + ", 110-130g protein, under 20g sat fat, under 25g added sugar, 30-35g fibre. Health: " + healthBrief(data && data[activeTab]) + "." : "Becks, " + kcalTargetText(data && data[activeTab]) + ", 90-110g protein, under 20g sat fat (critical), under 25g added sugar, 25-30g fibre. Health: " + healthBrief(data && data[activeTab]) + ".";
                         var catLabel = helpEatCat;
                         var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "snap", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 800, messages: [{ role: "user", content: "This person needs help choosing a " + catLabel + " option. They are at or considering: " + helpEatText.trim() + ". Person profile: " + personCtx + " Research what food options this place/situation typically offers and recommend the BEST suitable " + catLabel + " option. Include portion advice if relevant (e.g. 'have half portion', 'skip the side'). Classify as 'packaged' if it is a pre-made supermarket product or 'ingredient' if it is home-made/cooked from scratch. If 'ingredient', list individual ingredients needed. Return ONLY JSON: {\"name\":\"recommended food/meal name\",\"kcal\":estimated_calories,\"protein\":grams,\"fat\":total_fat_grams,\"satFat\":saturated_fat_grams,\"addedSugar\":added_sugar_grams_only_not_natural_sugars,\"carbs\":carbs_grams,\"fibre\":fibre_grams,\"salt\":salt_grams,\"rating\":\"GREAT or AMBER or RED\",\"itemType\":\"packaged or ingredient\",\"ingredients\":[\"item1\",\"item2\"] (empty array if packaged),\"recommendation\":\"2-3 sentences explaining why this is the best choice and any portion/modification advice\",\"alternatives\":\"1 sentence naming one alternative if available\"}" }] }) });
                         var result = await resp.json();
                         var apiErr = handleApiError(result); if (apiErr) throw new Error(apiErr);
                         var txt = ""; if (result.content) { for (var ri = 0; ri < result.content.length; ri++) { if (result.content[ri].text) txt += result.content[ri].text; } }
                         var jsonStr = txt.replace(/```json|```/g, "").trim(); var jsonMatch = jsonStr.match(/\{[\s\S]*\}/); if (!jsonMatch) throw new Error("No JSON found"); var info = JSON.parse(jsonMatch[0]);
-                        setHelpEatResult(withRuleRating({ name: info.name || helpEatText, kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, addedSugar: info.addedSugar || 0, carbs: info.carbs || 0, fibre: info.fibre || 0, salt: info.salt || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], recommendation: info.recommendation || "", alternatives: info.alternatives || "", category: helpEatCat }));
+                        setHelpEatResult(await withAdditives(Object.assign(withRuleRating({ name: info.name || helpEatText, kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, addedSugar: info.addedSugar || 0, carbs: info.carbs || 0, fibre: info.fibre || 0, salt: info.salt || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], recommendation: info.recommendation || "", alternatives: info.alternatives || "", category: helpEatCat }), aiAdd(info))));
                       } catch(ce) { setFormMsg(window.aiErrorMsg(ce)); setTimeout(function(){setFormMsg("");},10000); }
                       setHelpEatLoading(false);
                     }} disabled={helpEatLoading || !helpEatText.trim()} style={{ width: "100%", padding: "8px 12px", background: helpEatLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>{helpEatLoading ? <span>Finding best options <LoadingDots /></span> : "Find Best Option"}</button>
@@ -2304,7 +2435,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                 <input aria-label="Help me eat description" value={helpEatText} onChange={function(e) { setHelpEatText(e.target.value); }} placeholder="e.g. M&S services, hotel buffet, Pizza Express..." style={{ width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, marginBottom: 6 }} />
                 <div style={{ display: "flex", gap: 6 }}>
                   <button disabled style={{ flex: 1, padding: 8, background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 600, opacity: 0.45, cursor: "not-allowed" }}>Confirm</button>
-                  <button disabled={helpEatLoading} onClick={function() { if (window._lcHelpEatFile) window._lcHelpEatPhoto(window._lcHelpEatFile); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>{helpEatLoading ? "⏳…" : "Re-check"}</button>
+                  <button disabled={helpEatLoading} onClick={function() { if (window._lcHelpEatFile) window._lcHelpEatPhoto(window._lcHelpEatFile); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>{helpEatLoading ? CHECKING : "Re-check"}</button>
                   <button onClick={function() { setHelpEatResult(null); setHelpEatCat(""); setHelpEatText(""); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Cancel</button>
                 </div>
               </div>) : (<div>
@@ -2312,16 +2443,18 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                   <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>🍽 {helpEatResult.name}</div>
                   <div style={{ display: "flex", gap: 10, marginBottom: 6, fontSize: 11, flexWrap: "wrap" }}>
                     <span><b>{helpEatResult.kcal}</b> kcal</span>
-                    <span><b>{helpEatResult.protein}g</b> prot</span>
-                    <span><b>{helpEatResult.fat}g</b> fat</span>
-                    {helpEatResult.satFat > 0 && <span><b>{helpEatResult.satFat}g</b> s/fat</span>}
+                    <span><NutriNum k="protein" info={helpEatResult}>{helpEatResult.protein}g</NutriNum> prot</span>
+                    <span><NutriNum k="fat" info={helpEatResult} drink={helpEatCat === "drink"}>{helpEatResult.fat}g</NutriNum> fat</span>
+                    {helpEatResult.satFat > 0 && <span><NutriNum k="satFat" info={helpEatResult} drink={helpEatCat === "drink"}>{helpEatResult.satFat}g</NutriNum> s/fat</span>}
                     {helpEatResult.carbs > 0 && <span><b>{helpEatResult.carbs}g</b> carbs</span>}
-                    {helpEatResult.fibre > 0 && <span><b>{helpEatResult.fibre}g</b> fib</span>}
-                    {helpEatResult.salt > 0 && <span><b>{helpEatResult.salt}g</b> salt</span>}
+                    {helpEatResult.fibre > 0 && <span><NutriNum k="fibre" info={helpEatResult}>{helpEatResult.fibre}g</NutriNum> fib</span>}
+                    {helpEatResult.salt > 0 && <span><NutriNum k="salt" info={helpEatResult} drink={helpEatCat === "drink"}>{helpEatResult.salt}g</NutriNum> salt</span>}
                   </div>
+                  <div data-testid="help-additives" style={{ fontSize: 11, marginBottom: 6 }}><Additives info={helpEatResult} fontSize={11} /></div>{/* v2.76.0 (E1): full width */}
                   <div style={{ display: "inline-block", padding: "2px 8px", borderRadius: 4, fontSize: 10, fontWeight: 600, marginBottom: 6, background: ratingBg(helpEatResult.rating), color: ratingColor(helpEatResult.rating), border: "1px solid " + (ratingBorder(helpEatResult.rating)) }}>{ratingLabel(helpEatResult.rating)}</div>
                   {helpEatResult.recommendation && <div style={{ fontSize: 11, color: "#475569", lineHeight: 1.4, marginBottom: 4 }}>{helpEatResult.recommendation}</div>}
                   {helpEatResult.alternatives && <div style={{ fontSize: 10, color: "#475569", fontStyle: "italic", lineHeight: 1.4 }}>Also consider: {helpEatResult.alternatives}</div>}
+                  <NutriKey shown={["kcal", "prot", "fat"].concat(helpEatResult.satFat > 0 ? ["s/fat"] : [], helpEatResult.carbs > 0 ? ["carbs"] : [], helpEatResult.fibre > 0 ? ["fib"] : [], ["Add."])} />
                 </div>
                 <div style={{ display: "flex", gap: 6 }}>
                   <button onClick={async function() {

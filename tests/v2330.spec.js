@@ -158,7 +158,7 @@ test("Sign out everywhere: asks the server to end every sign-in, signs this copy
   await expect(page.getByTestId("sign-in")).toBeVisible();
   expect(calls).toEqual([{ appId: "lifecare" }]);
   expect(Number(await raw("security:signedOutAt"))).toBeGreaterThan(Date.now() - 60000);
-  await expect(other.getByTestId("sign-in")).toBeVisible({ timeout: 10000 });                 // the other copy too
+  await expect(other.getByTestId("sign-in")).toBeVisible({ timeout: 25000 });                 // the other copy too (30 Nov: 10 s was too short under the full suite's load; passes alone)
   await page.evaluate(([e, pw]) => window.__lcTestSignIn(e, pw), [USERS.jc.email, USERS.jc.password]);
   await expect(page.getByText("Week ", { exact: false }).first()).toBeVisible({ timeout: 20000 });   // signing in again works
 });

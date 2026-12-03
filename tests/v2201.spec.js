@@ -35,11 +35,11 @@ test("1 adding is obvious: search cleared, 'Added: …' announced, the new card 
   await dup.scrollIntoViewIfNeeded(); await page.screenshot({ path: SHOTS + "/360-duplicate-prompt.png" });
   await dup.getByRole("button", { name: "No" }).click();
   await expect(mb.getByTestId("meal-comp")).toHaveCount(1);
-  await expect(mb.getByLabel("Amount of Fusilli pasta (dried)")).toHaveValue("1");
+  await expect(mb.getByLabel("Quantity of Fusilli pasta (dried)")).toHaveValue("1");
   await search.fill("fusilli"); await mb.getByTestId("avail-generic").first().click();
   await mb.getByTestId("dup-prompt").getByRole("button", { name: "Yes" }).click();
   await expect(mb.getByTestId("meal-comp")).toHaveCount(1);
-  await expect(mb.getByLabel("Amount of Fusilli pasta (dried)")).toHaveValue("2");
+  await expect(mb.getByLabel("Quantity of Fusilli pasta (dried)")).toHaveValue("2");
   await expect(page.getByTestId("meal-added")).toContainText("Added another portion: Fusilli pasta (dried)");
   expect(errors).toEqual([]);
 });
@@ -182,7 +182,7 @@ test("5b product type labels: ready meals are 'ready meal'; 'dried pasta' only f
   expect(t(SAUCE)).toBe("sauce / jar");
 });
 
-test("5a Serves is required with no default; bakes / big totals get the 'whole dish?' hint. 5c a sauce without a pack size starts at 125 g", async ({ page }) => {
+test("5a Serves starts at 1 (K7, JC 3 Dec: every list item is 1 portion; still changeable) and is still required if cleared; bakes / big totals get the 'whole dish?' hint. 5c a sauce without a pack size starts at 125 g", async ({ page }) => {
   const { errors } = await openApp(page);
   const { mb } = await openMeal(page);
   const search = mb.getByLabel("Search available items");
@@ -191,7 +191,9 @@ test("5a Serves is required with no default; bakes / big totals get the 'whole d
   await expect(mb.getByLabel("Amount of Pasta Bake, Tomato & Herb (Aldi)")).toHaveValue("125");
   await expect(mb.getByTestId("meal-comp").last()).toContainText("¼ of a typical 500 g jar: adjust");
   const serves = mb.getByLabel(/How many portions does this make/);
-  await expect(serves).toHaveValue("");
+  await expect(serves).toHaveValue("1");                                                                   // v2.101.0 (K7): starts at 1
+  await expect(mb.getByTestId("meal-per-portion")).toContainText("400 kcal");
+  await serves.fill("");                                                                                   // cleared → still required
   await expect(mb.getByTestId("meal-whole")).toContainText("Whole dish: 400 kcal");
   await mb.getByLabel("Meal name").fill("Tomato Pasta Bake");
   await expect(mb.getByTestId("serves-hint")).toHaveText("Is this the whole dish? Most bakes serve 3–4.");

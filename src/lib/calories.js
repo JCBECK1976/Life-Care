@@ -172,7 +172,7 @@ export function r5PromptContext(p, now) {
   var s = settingsOf(p); var h = s.adjHistory;
   var lastDecline = h.slice().reverse().find(function(e) { return e.kind === "suggestion" && e.decision === "declined"; });
   var lastManual = h.slice().reverse().find(function(e) { return e.kind === "manual"; });
-  var out = "\nACTIVITY CALORIE ADJUSTMENT (R5): the activity credit from Google Health is applied at " + s.adjPct + "%.";
+  var out = "\nACTIVITY CALORIE ADJUSTMENT (R5): the activity credit from measured activity is applied at " + s.adjPct + "%.";
   if (lastManual && !lastManual.acknowledged) out += " The user changed it themselves to " + lastManual.value + "% on " + lastManual.date + ": acknowledge this ONCE, explain the effect in one sentence, and offer your recommended value with the reason (field adjSuggestion).";
   else if (lastDecline && daysSince(lastDecline.date, now) < 28) out += " They declined your suggestion of " + lastDecline.value + "% on " + lastDecline.date + ": respect it, do NOT suggest again yet; quietly allow for the known accuracy gap in your advice.";
   else out += " After 3–4 weeks of data, compare the predicted weight change (from the calorie targets) with the actual trend; only if they differ meaningfully, suggest a new % with a one-sentence reason (field adjSuggestion). Otherwise omit adjSuggestion.";

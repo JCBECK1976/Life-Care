@@ -96,7 +96,7 @@ export function relinkComponents(components, lookup, isJC) {
 export function mealItem(base, components, serves, isJC) {
   var s = Math.max(1, Math.round(num(serves)) || 1);
   var it = Object.assign({}, base, { meal: { serves: s, components: components }, source: "meal", itemType: "ingredient",
-    ingredients: components.map(function(c) { return c.name + " " + (c.unit === "g" ? Math.round(num(c.amount)) + " g" : num(c.amount) + (num(c.amount) === 1 ? " portion" : " portions")); }),
+    ingredients: components.map(function(c) { return c.unit === "g" ? c.name + " " + Math.round(num(c.amount)) + " g" : c.name + " × " + num(c.amount); }),   // v2.101.0 (K7): "Egg × 2"
     portion: { desc: s === 1 ? "the whole meal" : "1 of " + s + " servings", grams: null } });
   return withPortionValues(it, mealNutrition(components, s));
 }
