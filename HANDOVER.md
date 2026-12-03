@@ -4045,3 +4045,16 @@ Screenshots (synthetic data): `docs/screens/k-batch-3dec/k7-build-360.png`, `k7-
 **Still open:** the real-AI check of K5, i.e. how often the live model asks its one question, and the Android device test of Connections.
 
 **Resume point:** branch `build` at `f70fa45` (v2.101.0). Done: K5, K6, K7. Next: JC tests /build/; the Architect verifies and opens PR build → beta.
+
+### (Architect) 3 Dec 2026 18:05 — L1–L2, then PREPARE RELEASE. Same evidence rules. Build only until JC says "release".
+**L1 Open straight into the card.** Tapping a filled meal row (e.g. "Change dinner") must open the picker with the confirm/edit card for the CURRENT item ALREADY SHOWN between the action buttons/search and the list, with no extra tap on Edit Item. Tapping another list item swaps it. Empty rows ("Add …") open with no card until an item is tapped. Test on a 360 px viewport: open a filled row → the card is visible without tapping.
+**L2 Health connection hints.**
+- The My Body tip and the Home "connect" prompt must name the real place: **Settings → 🔗 Connections**, and be a working link that opens Settings scrolled to Connections.
+- On the WEB, the tip says "Connect in the Lifecare phone app (Android)". No dead link.
+- Find any other text still saying "Connect my health data" and fix it.
+**RELEASE PREP (after L1/L2 pass):** prepare beta + main release notes listing everything since v2.60.1. When JC says "release":
+1. Take a Beta backup first.
+2. Release to beta and main.
+3. Tell JC to run "Android → Play internal testing" with upload ticked.
+
+Reason: Connections, native sign-in and Health Connect can ONLY be proven on JC's phone, which needs this release.
