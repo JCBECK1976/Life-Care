@@ -4120,3 +4120,4 @@ Reason: Connections, native sign-in and Health Connect can ONLY be proven on JC'
 - **3. After #39 is merged:** JC runs Actions → **"Android → Play internal testing"** (ref `main`) with **upload ticked**. Then, on the phone: Connections (steps, weigh-ins), native Google sign-in, and the "Settings → 🔗 Connections" links.
 - Branches to delete (JC or the Architect): `wip/K1`–`wip/K7`, `wip/L1`, `wip/L2`.
 - **Resume point:** build = beta = v2.103.0 (`dc1335a` / `b4b983c`). Main = v2.60.1 until PR #39 is merged. Next: merge #39, check the deploy and smoke run, then JC runs Play internal testing.
+- **Beta deploy check:** Pages deploy 47190951437 succeeded. Smoke run 47191337773 is green: prod v2.60.1, beta **v2.103.0**, build v2.103.0. The earlier smoke run 47190862492 failed only because it checked beta before beta had redeployed.
