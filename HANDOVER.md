@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.95.0** (`3187c90`, 3 Dec: K4; before that v2.94.0 `0fc33d3`, I1–I4).
+- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.96.0** (`f07e2e0`, 3 Dec: K2; before that v2.95.0 `3187c90`, K4).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -3882,3 +3882,26 @@ Screenshots (synthetic data): `docs/screens/k-batch-3dec/k4-web.png`, `k4-phone-
 **JC to test on /build/** (close the tab, reopen, footer **v2.95.0**): Settings on the website → **🔗 Connections** says to use the phone app; there's no Google Health card. The phone part needs the Android app after release.
 
 **Resume point:** branch `build` at `3187c90` (v2.95.0). Done: K4. Next: K2 (one complete confirm card) → K1 → K3; stop for JC.
+
+### (Coder) 3 Dec 2026 — K2 on build (v2.96.0 `f07e2e0`)
+| Item | Version · commit | Root cause → fix | Test |
+|---|---|---|---|
+| **K2** | v2.96.0 · `f07e2e0` | JC's Porridge card had no Portions and no Re-check because the list-pick card hid both on **Week → Set Defaults**, and a default meal stored only *which* item, never how much. **Now every confirm card** (list pick, Set Defaults, Snap, Upload, Home overlay) has: Portions (½ 1 1½ 2 3 + typed) with = kcal; the Additives box; a box labelled **"Enter any differences in weight or information"**; **↻ Re-check** (nutrition and additives in one call, using that box); Confirm · Re-check · Back/Cancel; and under the buttons **"Updated information only applies to this selection. Update your lists for permanent changes."** A Re-check on a list pick changes only this meal; the B6 "Also update in your list?" prompt is gone for list picks (kept for Snap matches). Set Defaults remembers the portion and re-checked values (`meal_defaults[person].__pf`, `lib/defaultPortions.js`), and each week planned from the defaults starts with them. The list item is never changed. | `v2960` (4 tests, all failed on v2.95.0). v2520 and v2891 updated to the new label and the dropped prompt. No visual baseline changed. |
+
+Screenshots (synthetic data): `docs/screens/k-batch-3dec/k2-set-defaults-card.png`, `k2-day-pick-card.png`, `k2-home-overlay-card.png`.
+
+**Decisions**
+- **(JC, 3 Dec) Full card in Set Defaults:** a default meal remembers its portion and re-checked values, and each new week starts with them. They're stored beside the defaults by item (`__pf`), so the list item stays unchanged. Rejected: a cut-down card without Portions or Re-check in Set Defaults.
+- **(Coder) Additives count:** a typed additives count on a list pick is now for this meal only. Before (H2), it was written onto the list item. Reason: K2's note says updated information only applies to this selection.
+- **(Coder) The differences box replaces the old Re-check tip and the "Photo description" label.** It's the same box with one label everywhere.
+
+**Notes**
+- The gate passed first time. The known flaky v2330 "sign out everywhere" test passed on retry.
+- **`wip/K2` couldn't be deleted** (the proxy refused it, as with wip/K4). **JC or the Architect: please delete `wip/K2`** (and `wip/K4`).
+
+**JC to test on /build/** (close the tab, reopen, footer **v2.96.0**):
+1. Week → Set Defaults → pick Porridge. The card shows Portions, Additives, the differences box, Re-check and the note.
+2. Pick 2 and Confirm. The next planned week starts with 2 × Porridge.
+3. In a day row, pick an item, type a difference and press Re-check. Confirm: there's no "Also update" question, and the list item is unchanged.
+
+**Resume point:** branch `build` at `f07e2e0` (v2.96.0). Done: K4, K2. Next: K1 (edit row uses the same card above the list) → K3; stop for JC.
