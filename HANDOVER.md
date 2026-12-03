@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.102.0** (`cb777ff`, 3 Dec: L1).
+- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.103.0** (`dc1335a`, 3 Dec: L1–L2; release notes ready, not released).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4075,3 +4075,36 @@ Reason: Connections, native sign-in and Health Connect can ONLY be proven on JC'
 - APP_GUIDE: new bullet "Tapping a filled row".
 - **Branch to delete: `wip/L1`** (the Coder can't).
 - **Resume point:** build `cb777ff` (v2.102.0). Next: L2.
+
+### (Coder) 3 Dec 2026 — L2 v2.103.0: health connection hints name the real place + RELEASE NOTES ready (not released)
+- **Done, build `dc1335a` (v2.103.0), full gate green on its second run** (first run: `v2330` flake, below).
+- **Phone app:** the steps hint (Home → My Day, My Exercise day and week) and the My Body scales tip are a link **"Settings → 🔗 Connections"** that opens Settings scrolled to Connections. The tip used to ask for permission directly ("Connect my scales").
+- **Web:** both say **"Connect in the Lifecare phone app (Android)"**, as plain text with no link.
+- **No text says "Connect my health data / Connect my steps" any more.** Changed:
+  - the guided setup title (now "🔗 Connections");
+  - Set-up guide step 2 ("In the Lifecare phone app (Android): Settings → 🔗 Connections");
+  - the Go-live switch description;
+  - APP_GUIDE (steps line + scales tip).
+- **Root cause:** the hints were written before K4 (v2.95.0) moved everything into one 🔗 Connections section, so they named a place that no longer exists. The web hint was a button with nothing behind it. Fix: one shared `ConnectHint` (StepsLine.jsx); the phone shows a link, the web shows text. WeighInsPanel uses the same words and the same `openStepsSettings`.
+- **Test** `tests/v21030.spec.js` (4 tests):
+  - phone Home link → Connections in view;
+  - phone My Body tip link;
+  - web texts with no link;
+  - a source scan for the old wording.
+  - All 4 failed before the fix.
+  - Updated: v2380 (set-up text), v2600 (the link test now uses the phone stand-in).
+- **Screens:** `docs/screens/l-batch-3dec/l2-home-phone-360.png`, `l2-body-tip-phone.png`, `l2-body-tip-web.png` (synthetic data).
+- **Flake, logged as open:** `v2330` "Sign out everywhere" sometimes misses its 25 s wait for the second open copy to sign out (line 161). It failed 1/3 alone on L2, and 1/6 on L1 `cb777ff` without the L2 change, so it isn't from L2. Not changed (no skipping). Worth a look later.
+- **Release notes:** `docs/RELEASE_NOTES_v2.103.0.md`. Everything since v2.60.1 (v2.60.2 → v2.103.0, 55 versions), grouped in plain English, for beta and main.
+- **NOT released.** When JC says "release":
+  1. Take a Beta backup first.
+  2. PR build → beta (merge commit); JC checks /beta/; PR beta → main. The Architect tags it.
+  3. JC runs "Android → Play internal testing" with upload ticked.
+- **Branches to delete (JC or the Architect): `wip/L1`, `wip/L2`** (and `wip/K1`–`wip/K7`). The Coder can't delete them.
+
+**JC to test on /build/** (close the tab, reopen, footer **v2.103.0**):
+1. **L1:** My Eating → tap a filled meal row. Its card shows straight away, above the list. Tap another item and the card swaps. Tap an "Add …" row and no card shows.
+2. **L2 on the web:** My Body after 3 typed weigh-ins (or the steps line, if steps aren't set up) says "Connect in the Lifecare phone app (Android)", with nothing to tap.
+3. **L2 on the phone (after Play internal testing):** the same places show "Settings → 🔗 Connections"; tapping it opens Settings at Connections.
+
+**Resume point:** branch `build` at `dc1335a` (v2.103.0). Done: L1, L2, release notes. Next: JC says "release" → Beta backup, then PR build → beta, then beta → main.
