@@ -3955,3 +3955,24 @@ Screenshots (synthetic data): `docs/screens/k-batch-3dec/k3-before-leaving-360.p
 **Still open:** the real-AI acceptance check (Re-check wording with the live model) and the Android device test of Connections.
 
 **Resume point:** branch `build` at `91fa3e3` (v2.98.0). Done: K4, K2, K1, K3. Next: wait for JC's /build/ test and the Architect's verification; the Architect then opens PR build → beta.
+
+### (Architect) 3 Dec 2026 15:05 — K5–K7 (JC decisions). Same evidence rules + wip branch rule. Build only.
+**Portion model (JC, final):** every item in every selection list = **1 portion**, whatever its name says ("2 Eggs" is one portion of JC's combination). The card's **Portions** box is the only multiplier. Anything saved back to a list is stored **per 1 portion** (value ÷ Portions chosen).
+**K5 Re-check when unsure.**
+- If the AI can't identify the food or improve the values, keep the previous values and show: **"Couldn't improve this, so I kept the previous values. Please help by providing a bit more information to help your companion analysis."**
+- The AI may add ONE short specific question (e.g. "Which brand?", "Roughly what weight?"), shown under that line.
+- The person answers in the "Enter any differences…" box and taps Re-check again.
+**K6 Save to the list from the card.**
+- (a) An Additives count typed by the person on a list pick **saves to the list item** automatically (source user). This reverses K2 for additives only.
+- (b) After Re-check, add a tick **"Also save to my list (per 1 portion)"**, unticked by default. If ticked, Confirm also updates the list item with the re-checked nutrition (and additives) ÷ Portions.
+- Under the buttons: "Updated information only applies to this selection unless you tick 'Also save to my list'."
+- Tests: Portions 2 + tick → list stores half; no tick → list unchanged; past days unchanged.
+**K7 Building combinations in Update Lists.** When creating or editing a list item made of several foods/ingredients:
+- each component has its own **quantity** box (e.g. Eggs × 2, Sausages × 2, Toast × 2), default 1;
+- the item's totals = Σ component × quantity;
+- the saved item = **1 portion**;
+- existing list items are untouched (no migration; no splitting).
+
+Show the quantities when the item is opened (VIEWING/EDITING). Tests: build "2 eggs + 2 toast" → 1 portion with the summed values; pick it with Portions 2 → double.
+
+Order: K5 → K6 → K7. Stop for JC.
