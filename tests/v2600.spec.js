@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { openApp, tab } from "./helpers.js";
 
 // v2.60.0 (Architect, 26 Nov "Show steps in the day"): with the steps feature (useSteps), steps the sync already stored
-// show on My Exercise (each day: "👣 Steps 6,240 steps · +N kcal", "—" when none, "Connect my steps" when never set up;
+// show on My Exercise (each day: "👣 Steps 6,240 steps · +N kcal", "—" when none, the connection hint when never set up;
 // the week strip with each day, the total and the daily average), Home → My Day (today), the Summary's Exercise Benefit
 // breakdown ("Steps +N · Workouts +N"), and every Companion's context. Read-only; no new permissions.
 const KEY = (k) => "http://127.0.0.1:9000/data/" + encodeURIComponent(k) + ".json?ns=life-care-app-64d04-default-rtdb";
@@ -50,7 +50,8 @@ test("active calories on: the line adds 'active … kcal'; Home → My Day shows
   await expect(page.getByTestId("steps-day").getByTestId("steps-value")).toHaveText("6,240 steps · active 320 kcal");
 });
 
-test("never set up: '—' with 'Connect my steps', which opens Settings at the steps card", async ({ page }) => {
+test("never set up: '—' with the connection link (phone app: 'Settings → 🔗 Connections'), which opens Settings at Connections", async ({ page }) => {
+  await page.addInitScript(() => { window.__lcHealth = { platform: "android" }; });   // v2.103.0 (L2): the link is in the phone app; the web says "use the phone app"
   await start(page, null);
   await tab(page, "My Exercise"); await dayTab(page).click();
   await expect(page.getByTestId("steps-day").getByTestId("steps-value")).toHaveText("—");
