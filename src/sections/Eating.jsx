@@ -993,7 +993,22 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             var upd = function(patch) { setPicker(function(cur) { return cur && cur.key === pk ? Object.assign({}, cur, patch) : cur; }); };
             var search = ps ? ps.search : "", favOnly = !!(ps && ps.favOnly), pending = ps ? ps.pending : null, qty = ps ? ps.qty : "1";
             var setSearch = function(v) { upd({ search: v }); }, setFavOnly = function(v) { upd({ favOnly: v }); }, setPending = function(v) { upd({ pending: v }); }, setQty = function(v) { upd({ qty: v }); };
+            var kcalOf = function(it) { return Number((isJC ? it.jcKcal : it.beckKcal) || it.kcal || 0); };
+            /* v2.89.0 (H1): the SAME confirm card as Snap / Upload / the Home overlay (values, Add., Portions = kcal, rating, key,
+               Re-check with the detail box); Re-check re-checks the list item's nutrition with the same F5 rules */
+            var itemInfo = function(it) { return Object.assign({}, it, { name: it.name, kcal: kcalOf(it), protein: it.protein != null ? it.protein : (isJC ? it.jcProt : it.beckProt) || 0, fat: it.fat != null ? it.fat : (isJC ? it.jcFat : it.beckFat) || 0, assumed: it.servingDesc || portionLabel(it) }); };
             var setOpen = function(on) { setPicker(on ? { key: pk, search: "", favOnly: false, pending: null, qty: "1" } : null); };
+            /* v2.102.0 (L1, Architect 3 Dec 18:05): a FILLED row opens straight into the card for its CURRENT item (between the
+               buttons / search and the list) — a day row as Edit Item (its own values), Set Defaults as the default's pick card
+               (its remembered portion). Empty rows open with no card. Tapping another item swaps it, as before. */
+            var openRow = function() {
+              var base = { key: pk, search: "", favOnly: false, pending: null, qty: "1" };
+              if (row && value && value !== "__empty__" && value !== "__placeholder__") {
+                if (row.mode !== "defaults") { var c0 = childAt(row.day, row.slot); if (c0) { setPicker(Object.assign(base, { edit: { qty: editStart(c0).qty, res: null, desc: "", busy: false } })); return; } }
+                else { var d0 = items.find(function(it) { return it.id === value; }); if (d0) { var st0 = pfStart((defs.__pf || {})[d0.id], itemInfo(d0)); setPicker(Object.assign(base, { pending: d0, qty: st0.qty, pickRes: st0.res, pickDesc: "" })); return; } }
+              }
+              setPicker(base);
+            };
             var sorted = items.slice().sort(function(a,b) { return a.name.localeCompare(b.name); });
             var pool = favOnly ? sorted.filter(function(it) { return isFav(it.id); }) : sorted;
             var filtered = search ? fuzzyFind(search, pool, function(it) { return it.name || ""; }, 200) : pool;   /* v2.20.0: forgiving search, as in Update Lists */
@@ -1061,7 +1076,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             if (!open) {
               var rc = !displayName ? "#475569" : !it0 || !it0.rating ? "#0f172a" : ratingColor(it0.rating);   /* D14 */
               return (<button type="button" data-testid="picker-trigger" data-flash={flash ? "true" : "false"} aria-label={(displayName || placeholder) + (filled ? " — tap to change" : " — tap to add")}
-                onClick={function(){ setOpen(true); }}
+                onClick={openRow}
                 style={{width:"100%",minHeight:36,padding:"8px 10px",border:"1px solid #cbd5e1",borderRadius:8,fontSize:11,background:flash ? "#dcfce7" : "#fff",transition:"background 0.3s",cursor:"pointer",boxSizing:"border-box",display:"flex",justifyContent:"space-between",alignItems:"center",gap:6,textAlign:"left",color:"#0f172a",margin:0}}>
                 <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>{isFav(value) || (it0 && it0.parentId && isFav(it0.parentId)) ? <span aria-hidden="true" style={{ color: "#dc2626" }}>♥ </span> : null}<span data-testid="selected-item" data-rag={it0 && it0.rating && ratingsShown() ? it0.rating : ""} title={it0 && it0.ragReason ? it0.ragReason : ""} style={{ color: rc, fontWeight: it0 && it0._child ? 600 : 400 }}>{displayName || placeholder}</span>{it0 && it0.rating && displayName ? <RagCue rating={it0.rating} reason={it0.ragReason} /> : null}</span>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
@@ -1076,7 +1091,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                 <span aria-hidden="true" style={{ fontSize: 15, lineHeight: 1, color: opts.heart ? "#dc2626" : undefined }}>{icon}</span><span style={{ fontSize: 10, fontWeight: 700, whiteSpace: "nowrap" }}>{label}</span></button>; };
             var catName = row ? ROW_LABEL[rowPrefix(row.slot)] || "item" : "item";
             var bar = row ? (<div data-testid="picker-actions" style={{ display: "flex", gap: 4, padding: "8px 12px", borderBottom: "1px solid #e2e8f0", background: "#f8fafc" }}>
-              {row.mode !== "defaults" && act("📷", "Snap", "act-snap", function() { setPicker(Object.assign({}, ps, { snap: true, pending: null })); openSnap(row.slot); })}
+              {row.mode !== "defaults" && act("📷", "Snap", "act-snap", function() { setPicker(Object.assign({}, ps, { snap: true, pending: null, edit: null })); openSnap(row.slot); })}   {/* v2.102.0 (L1): Snap replaces the card a filled row opens with */}
               {act(favOnly ? "♥" : "♡", "Favourites", "act-fav", function() { setFavOnly(!favOnly); }, { pressed: favOnly, heart: true })}
               {act("✎", "Edit Item", "act-edit", function() { if (row.mode !== "defaults") { var _c = childAt(row.day, row.slot); if (!_c) return; var _es = editStart(_c); setPicker(Object.assign({}, ps, { edit: { qty: _es.qty, res: null, desc: "", busy: false }, pending: null, snap: false })); setTimeout(function() { if (bodyRef.current) bodyRef.current.scrollTop = 0; }, 0); return; } close(); editRow(row); }, { disabled: !filled || (row.mode === "defaults" && !(it0 && it0._isCustom !== false)), title: !filled ? "Nothing to edit yet" : "" })}
               {act("🗑", "Remove", "act-remove", function() { close(); removeRow(row); }, { danger: true })}
@@ -1089,10 +1104,6 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                 {favOnly && !filtered.length && <div data-testid="fav-none" style={{ padding: "10px 14px", fontSize: 13, color: "#475569" }}>No favourites here yet. Tick ♥ Favourite when you save or edit an item in Update Eating Lists.</div>}
                 <div onMouseDown={function(e){e.preventDefault();close();onChange({target:{value:"__add_new__", searchText: search}});}} style={{padding:"6px 14px",minHeight:44,display:"flex",alignItems:"center",boxSizing:"border-box",fontSize:14,fontWeight:600,color:accent,cursor:"pointer",borderTop:"1px solid #e2e8f0"}}>+ Not in my list?</div>
             </>);
-            var kcalOf = function(it) { return Number((isJC ? it.jcKcal : it.beckKcal) || it.kcal || 0); };
-            /* v2.89.0 (H1): the SAME confirm card as Snap / Upload / the Home overlay (values, Add., Portions = kcal, rating, key,
-               Re-check with the detail box); Re-check re-checks the list item's nutrition with the same F5 rules */
-            var itemInfo = function(it) { return Object.assign({}, it, { name: it.name, kcal: kcalOf(it), protein: it.protein != null ? it.protein : (isJC ? it.jcProt : it.beckProt) || 0, fat: it.fat != null ? it.fat : (isJC ? it.jcFat : it.beckFat) || 0, assumed: it.servingDesc || portionLabel(it) }); };
             var pinfo = pending ? ((ps && ps.pickRes) || itemInfo(pending)) : null;
             var recheckPick = async function() {
               upd({ pickBusy: true });
