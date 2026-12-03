@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.101.0** (`f70fa45`, 3 Dec: K7; K5–K7 = v2.99.0–v2.101.0).
+- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.102.0** (`cb777ff`, 3 Dec: L1).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4058,3 +4058,20 @@ Screenshots (synthetic data): `docs/screens/k-batch-3dec/k7-build-360.png`, `k7-
 3. Tell JC to run "Android → Play internal testing" with upload ticked.
 
 Reason: Connections, native sign-in and Health Connect can ONLY be proven on JC's phone, which needs this release.
+
+### (Coder) 3 Dec 2026 — L1 v2.102.0: open a filled row straight into its card
+- **Done, build `cb777ff` (v2.102.0), full gate green.** Tapping a filled meal row (e.g. "Change dinner") opens the picker with the card for the current item already shown, between the buttons/search and the list. No Edit Item tap. Tapping another list item swaps it. Empty rows ("Add …") open with no card. Week → Set Defaults: a filled row opens with the current default's pick card.
+- **Root cause:** the trigger only opened the sheet; the card appeared only after Edit Item (day rows) or a list tap (Set Defaults). Fix: `openRow` in `useMealSelectView` (Eating.jsx) opens with `edit` (day rows) or `pending` (Set Defaults) already set. `kcalOf`/`itemInfo` moved above the closed-picker early return; they were undefined there.
+- **The gate caught a regression on the first run:** 📷 Snap on a row opened into its card showed the card again, not the camera (5 food.spec tests). Snap now clears the card. There's a regression test for it.
+- **Test** `tests/v21020.spec.js` (5 tests, 360 px):
+  - filled row → card visible, between search and list;
+  - swap;
+  - empty row → no card;
+  - Set Defaults;
+  - Snap swaps the card for the camera.
+  - Before the fix, it failed.
+- **Screens:** `docs/screens/l-batch-3dec/l1-filled-row-360.png`, `l1-empty-row-360.png` (synthetic data).
+- **Flake:** v2192 failed once in one run and passed 3/3 alone, unchanged.
+- APP_GUIDE: new bullet "Tapping a filled row".
+- **Branch to delete: `wip/L1`** (the Coder can't).
+- **Resume point:** build `cb777ff` (v2.102.0). Next: L2.
