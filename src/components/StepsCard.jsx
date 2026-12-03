@@ -15,7 +15,7 @@ var small = { fontSize: 12, color: "#475569", lineHeight: 1.5 };
 /** Plain-English help when Health Connect isn't there or isn't sharing. */
 function Guide(props) {
   return (<div data-testid="steps-guide" style={{ marginTop: 10, padding: 10, borderRadius: 8, background: "#eff6ff", border: "1px solid #bfdbfe", fontSize: 12, color: "#0f172a", lineHeight: 1.55 }}>
-    {props.reason === "web" && <div>Steps come from your phone. Open <b>Lifecare Companion on your Android phone</b> (from Google Play) and connect there. On the web, use Google Health below.</div>}
+    {props.reason === "web" && <div>Steps come from your phone. Open <b>Lifecare Companion on your Android phone</b> (from Google Play) and connect there.</div>}
     {!props.ios && (props.reason === "not-installed" || props.reason === "update") && <div>
       <div><b>Health Connect {props.reason === "update" ? "needs an update" : "isn't on this phone yet"}.</b> On Android 14 and later it's built in (Settings → Security and privacy → Privacy → Health Connect). On Android 13 and earlier, install it from Google Play:</div>
       <a data-testid="hc-play-link" href={HC_PLAY_URL} target="_blank" rel="noopener noreferrer" style={Object.assign({}, btn, { display: "inline-flex", alignItems: "center", textDecoration: "none", marginTop: 6 })}>Get Health Connect on Google Play</a>
@@ -40,6 +40,7 @@ export default function StepsCard(props) {
   var [del, setDel] = useState(false);
   var [setup, setSetup] = useState(false);     // v2.32.0: the guided health setup
   var [wDel, setWDel] = useState(false);        // v2.32.0: delete imported weigh-ins when switching off
+  var [wDenied, setWDenied] = useState(false);  // v2.94.0 (I4): Health Connect said no to weight
   var people = peopleOf(data);
   var connected = st.source !== "none" && st.source !== "manual" && !!st.person;
   var who = people.find(function(x) { return x.key === st.person; });
@@ -81,8 +82,8 @@ export default function StepsCard(props) {
       if (!a.ok) { setGuide(a.reason); return; }
       if (!st.person && people.length === 1) update({ person: people[0].key });
       var r = await connectWeighIns(health);
-      if (!r.ok) { setMsg("Weight wasn't allowed. Allow it in " + (nativeSource() === "healthKit" ? "the Health app → Apps → Lifecare Companion." : "Health Connect → App permissions → Lifecare Companion.")); return; }
-      update({ weighIns: true });
+      if (!r.ok) { setWDenied(true); setMsg("Weight wasn't allowed. Allow it in " + (nativeSource() === "healthKit" ? "the Health app → Apps → Lifecare Companion." : "Health Connect → App permissions → Lifecare Companion.")); return; }
+      setWDenied(false); update({ weighIns: true });
       var w = await syncWeighIns(window._lcData || data, window._lcSaveData || props.saveData, { health: health });
       setMsg(w.ok && w.latest ? "✓ Weigh-ins on: found " + w.readings + " from " + w.latest.source + "." : "✓ Weigh-ins on. None yet: turn on " + (nativeSource() === "healthKit" ? "Apple Health" : "Health Connect") + " sync in your scales app.");
     } else {
@@ -130,8 +131,12 @@ export default function StepsCard(props) {
     {!guide && !connected && nativeSource() !== "none" && <button type="button" style={{ background: "none", border: "none", color: "#1d4ed8", fontSize: 12, padding: "6px 0", cursor: "pointer" }} onClick={function() { setGuide(nativeSource() === "none" ? "web" : "not-installed"); }}>Steps not showing? How to fix it</button>}
     {weighInsOn() && <div data-testid="weighins-settings" style={{ marginTop: 12, paddingTop: 10, borderTop: "1px solid #e2e8f0" }}>
       <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44, fontSize: 13, fontWeight: 700 }}>
-        <input type="checkbox" data-testid="weighins-toggle" checked={!!st.weighIns} onChange={function(e) { weighOn(e.target.checked).catch(function(er) { setMsg(String((er && er.message) || er)); }); }} style={{ width: 20, height: 20 }} />
+        <input type="checkbox" data-testid="weighins-toggle" disabled={nativeSource() === "none"} checked={!!st.weighIns} onChange={function(e) { weighOn(e.target.checked).catch(function(er) { setMsg(String((er && er.message) || er)); }); }} style={{ width: 20, height: 20 }} />
         ⚖️ Import my weigh-ins</label>
+      {/* v2.94.0 (I4): the web has no Health Connect — never pretend; in the app, show what Health Connect said */}
+      {nativeSource() === "none" ? <div data-testid="weighins-web" style={{ fontSize: 13, color: "#0f172a", padding: 8, borderRadius: 8, background: "#f8fafc", border: "1px solid #e2e8f0", marginBottom: 6 }}>📱 Available in the Lifecare phone app (Android). Weigh-ins come from Health Connect on your phone, so switch them on there.</div>
+        : <div data-testid="weighins-status" style={{ fontSize: 12, color: "#0f172a", marginBottom: 6 }}>{st.weighIns ? <span>✓ Connected: weigh-ins from Health Connect</span>
+          : wDenied ? <span>Not allowed. <button type="button" onClick={openSettings} style={{ marginLeft: 6, minHeight: 32, padding: "4px 10px", borderRadius: 8, border: "1px solid #1e3a5f", background: "#fff", color: "#1e3a5f", fontWeight: 700, cursor: "pointer" }}>Open Health Connect</button></span> : <span style={{ color: "#475569" }}>Not connected</span>}</div>}
       <div style={small}>Reads only <b>weight and body fat</b> from your smart scales or weight app (through {nativeSource() === "healthKit" ? "Apple Health" : "Health Connect"}): one reading per day, the earliest. Weigh-ins you type always win.</div>
       {st.weighIns && <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4, fontSize: 12 }}><input type="checkbox" data-testid="weighins-delete" checked={wDel} onChange={function(e) { setWDel(e.target.checked); }} /> When switching off, also delete the imported readings (typed ones are never touched)</label>}
       {!setup && nativeSource() !== "none" && <button type="button" data-testid="health-setup-open" style={Object.assign({}, btn, { marginTop: 8 })} onClick={function() { setSetup(true); }}>Connect my health data (step by step)</button>}
