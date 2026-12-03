@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.103.0** (PR #38, `b4b983c`, 3 Dec; prod release PR #39 open); build = **v2.103.0** (`dc1335a`, 3 Dec: L1–L2; release notes ready, not released).
+- **Version**: **v2.103.0 in prod** (released 3 Dec 2026, PR #39, merge `9b96821`, merged by the Architect); beta = **v2.103.0** (PR #38, `b4b983c`); build = **v2.103.2** (`6b244bd`, 3 Dec: P1 sign-in Details + upload robot; AAB 1004 built from build).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4145,3 +4145,43 @@ Checked and correct: package; Android OAuth clients with SHA-1 BB:F3… (Play) a
 4. If those all match, try `filterByAuthorizedAccounts:false` + `autoSelectEnabled:false` explicitly, and the plugin's "bottom" style vs the button flow.
 - PLAY_SERVICE_ACCOUNT_JSON still needs a fresh key (JC). Make play-upload.mjs print which check failed.
 - Also: a WORKFLOW edit (adding an APK artifact) needs JC or the Coder; the Architect's token can't edit workflows.
+
+### (Coder) 3 Dec 2026 — P1 [16] native sign-in: diagnostics build v2.103.1 + upload robot v2.103.2
+**Step 1, Details (v2.103.1, build `ccf8c28`, full gate green on its second run):**
+- After a native Google sign-in failure, the sign-in screen shows a **Details** expander with:
+  - Package, Signing SHA-1, App version (code) and Android API of the RUNNING app, from the new native plugin `LcAppInfo` (`android/.../LcAppInfoPlugin.java`, registered in MainActivity). It's the same SHA-1 the plugin logs under GoogleProvider.
+  - **Web client ID**, as this build passes it (masked `464885753789-ptot….apps.googleusercontent.com`).
+  - **Google flow**, plus **Error** and **Error code**.
+- Public identifiers only.
+- Test `tests/v21031.spec.js` (4 tests; failed 3/4 before the fix, and the web check passes on both). It uses the native stand-in `window.__lcNativeSignIn`.
+- Screen: `docs/screens/p1-signin-3dec/p1-details-360.png` (made-up values).
+
+**Step 2, the client ID in the AAB:** matches. Run #3 and the new run #4 both built with `VITE_GOOGLE_WEB_CLIENT_ID` = `464885753789-ptot…` ("ok: native release Google sign-in client ID set").
+
+**Step 3, Google Fit scopes in GCP: NOT done; it needs JC.** The Coder has no Google Cloud access. The app's code requests no Google Fit scope (checked), so removing them is safe. JC: GCP → Google Auth Platform → **Data access** → remove every `…/auth/fitness.*` scope → Save.
+
+**Step 4, flows:**
+- Both flows now pass `filterByAuthorizedAccounts:false` + `autoSelectEnabled:false` explicitly. Note: these were already the plugin's defaults, and the plugin already retries once after "Account reauth failed" with those settings.
+- Details has a **Try the other Google sign-in** button. It uses the plugin's **bottom** sheet (Credential Manager `GetGoogleIdOption`) instead of the standard Sign in with Google button flow (`GetSignInWithGoogleOption`). JC can compare both on one build.
+
+**Upload robot (v2.103.2, build `6b244bd`, gate green first time):**
+- **Root cause of runs #2 and #3 "exit 2":** it was NOT the key. The upload step's `run:` was a plain YAML line, and ` #${{ github.run_number }}` started a YAML comment. That cut the command at `(main`, so bash failed (`unexpected EOF while looking for matching "`) before `play-upload.mjs` even ran.
+- **Fix:** the run is a block scalar. `play-upload.mjs` now prints which check failed: set / JSON / service account / client_email / private_key readable / Google token. It never prints a value.
+- Test `tests/v21032.spec.js` (2 tests; both failed before the fix). It only works from **main** (workflow_dispatch uses main's workflow file), so it arrives with the next release. The key may well be fine.
+
+**The diagnostics build for the phone:**
+- android-internal run **#4** (47226005548) was dispatched from main with ref **build** and upload **off**, because main still has the broken upload line.
+- Result: success. AAB **v2.103.1, versionCode 1004**, artifact **lifecare-aab-4**: https://github.com/JCBECK1976/Life-Care/actions/runs/47226005548/artifacts/15782809473
+- It's built with the release setup (prod config, live data), the same as the released app plus only the sign-in Details.
+
+**JC:**
+1. Download the artifact, unzip it, then Play Console → Lifecare Companion → Testing → **Internal testing** → Create new release → upload `app-release.aab` (1004) → Save → Review → **Start rollout**.
+2. On the phone: update from Play (it shows 2.103.1) → Sign in with Google → when it fails, tap **Details** → screenshot.
+3. Tap **Try the other Google sign-in** → screenshot Details again (Google flow: bottom).
+4. Optional: GCP step 3 above.
+
+**Flakes:** v2192 (layout at 360 px) failed once in the first P1 run and passed 3/3 alone, unchanged; the re-run was green.
+
+**Branches to delete:** `wip/P1`, `wip/P1b` (plus the earlier `wip/K1`–`K7`, `wip/L1`, `wip/L2`).
+
+**Resume point:** build `6b244bd` (v2.103.2); beta and main at v2.103.0. Done: steps 1, 2 and 4, the upload fix, AAB 1004. Next: JC's Details screenshots → compare the package and SHA-1 with the GCP Android OAuth clients (BB:F3… Play, A4:69… upload) and the web client → decide the fix.
