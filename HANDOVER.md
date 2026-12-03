@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.98.0** (`91fa3e3`, 3 Dec: K3; K-batch v2.95.0–v2.98.0).
+- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.99.0** (`b963b10`, 3 Dec: K5; before that v2.98.0 `91fa3e3`, K3).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -3976,3 +3976,22 @@ Screenshots (synthetic data): `docs/screens/k-batch-3dec/k3-before-leaving-360.p
 Show the quantities when the item is opened (VIEWING/EDITING). Tests: build "2 eggs + 2 toast" → 1 portion with the summed values; pick it with Portions 2 → double.
 
 Order: K5 → K6 → K7. Stop for JC.
+
+### (Coder) 3 Dec 2026 — K5 on build (v2.99.0 `b963b10`)
+| Item | Version · commit | Root cause → fix | Test |
+|---|---|---|---|
+| **K5** | v2.99.0 · `b963b10` | **Two causes.** (1) When a Re-check couldn't improve the values, it only said "Re-check: no clear error found — values unchanged", with no way to help it. (2) When a photo Re-check couldn't identify the food, it **wiped** the earlier values to "No food found", because `settleRecheck` passed a no-food reply straight through. **Now**, when the AI can't identify the food or improve the values, the **previous values stay** and the card says **"Couldn't improve this, so I kept the previous values. Please help by providing a bit more information to help your companion analysis."** The AI may add **one short question** under it (💬 e.g. "Which brand?"). You answer in the differences box and tap Re-check again. Both Re-check prompts (photo and list item) ask for this (`UNSURE_RULE` in `lib/snap.js`). | `v2990` (3 tests, all failed on v2.98.0). v2806 follows the new wording. |
+
+Screenshots (synthetic data): `docs/screens/k-batch-3dec/k5-unsure-question.png`, `k5-photo-unsure.png`.
+
+**Decisions**
+- **(Coder) "No clear error found" uses the K5 message too.** That's the case where the AI found nothing to improve, so it now asks for more information instead.
+- **(Coder) The question is capped at 140 characters.** It's only shown when the values were kept.
+
+**Notes**
+- I restarted the emulator before this gate, so it couldn't hit its 2-hour limit mid-run. The gate passed first time.
+- `wip/K5` is on GitHub, with wip/K1–K4. **JC or the Architect: please delete them.**
+
+**JC to test on /build/** (close the tab, reopen, footer **v2.99.0**): pick a food and tap ↻ Re-check with nothing typed. Expect the "Couldn't improve this…" line, sometimes with a question. Answer it in the yellow box and Re-check again. (The real AI decides when it asks a question.)
+
+**Resume point:** branch `build` at `b963b10` (v2.99.0). Done: K5. Next: K6 (save to the list from the card) → K7; stop for JC.
