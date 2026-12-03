@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.90.1** (`bbd88fc`, 2 Dec: H1–H3 + neutral seed; before that v2.88.0 `d938fd9`).
+- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.94.0** (`0fc33d3`, 3 Dec: I1–I4; before that v2.90.1 `bbd88fc`).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -3806,3 +3806,29 @@ Same evidence rules: each item had a test that FAILED on the build before the fi
 - In the Android app: ticking must start the Health Connect permission request for weight/body fat and then show its status (Connected / Not allowed + "Open Health Connect"). Verify it in code and with a test of the bridge; the device test follows after release.
 
 Order: I3 → I2 → I1 → I4. Stop for JC.
+
+### (Coder) 3 Dec 2026 — I3, I2, I1, I4 (Architect 2 Dec 22:45), build only
+Same evidence rules: each item had a test that FAILED on the build before the change; every commit through `scripts/ship.sh`. Screenshots use synthetic data, in `docs/screens/i-batch-3dec/`.
+
+| Item | Version · commit | Root cause / what was there | What changed | Test | Screenshot |
+|---|---|---|---|---|---|
+| **I3** | v2.91.0 · `16f3a4e`; main `68a6763` | Look around showed the bundled synthetic "Alex" data; the real snapshot is abandoned (JC). | Look around reads an EMPTY household built in code (one person "Name", the shape of a new account). Every tab shows its empty state, every action says "🔒 Sign up to use this", no AI, no DB writes; the goal setup no longer pops up there. **Deleted** on build: `src/data/lookAround.json`, `src/lib/demoWeek.js`, `scripts/make-lookaround.mjs`, `.github/workflows/demo-snapshot.yml`, and tests v2741/v2860/v2890. **Deleted** on main: the workflow, the script and `demoWeek.js`. | `v2910` (+ v2740 follows) | i3-look-around-empty.png |
+| **I2** | v2.92.0 · `f2189eb` | Order was Snap · Favourites · Add New · Edit Item · Remove. | Snap · Favourites · Edit Item · Remove · **Add to List** (renamed, far right); same icons and sizes. The 360 px baselines don't include the open picker, so no baseline changed (checked). | `v2920` (+ v2500) | i2-action-bar.png |
+| **I1** | v2.93.0 · `d8f0916` | The card (or the Snap panel) replaced the list AND the search box. | The H1 card and the Snap / Upload result sit BETWEEN the search box and the list, which stays visible and scrollable. Tapping another item swaps the card (typed values dropped) and scrolls to it; "Back to the list" collapses it. | `v2930` | i1-card-above-list.png |
+| **I4** | v2.94.0 · `0fc33d3` | On the web there's no Health Connect: the tick set a hidden guide reason and never stayed on, and the guide said "On the web, use Google Health below", although that card never reads weight. | Web: the tick is disabled, with "📱 Available in the Lifecare phone app (Android)…"; the contradictory text is removed. Android: ticking asks Health Connect for weight + body fat only, then shows "✓ Connected", or "Not allowed" + **Open Health Connect**. | `v2940` (the phone health stand-in = the bridge; + v2320 green) | i4-web-weighins.png |
+
+**What the "Google Health" web option does today (I4 report):** the Settings card "📱 Google Health — calories burned" signs in with Google in the browser (Google Identity, scope `googlehealth.activity_and_fitness.readonly`). The token is kept on that device only. **Sync** then reads this week's daily calories burned (and steps) into the person's record. It never reads weight. Whether it works on /build/ depends on the OAuth client allowing the /build/ address and on Google's API access for that client; I can't verify that from here without a Google sign-in. Steps and weigh-ins on the web now say they're phone-only.
+
+**Decisions**
+- I3: Look around uses the app's own new-account shape (`newAccountData("Name")`), so it always matches what a new user sees. Alternative rejected: a hand-written empty JSON file (it would drift).
+- I1: on a list pick, tapping another item while a Snap result is open switches to the list card, and the Snap result closes.
+
+**Flake noted:** one check run stopped on `v2420` "precedence" (exercise pills), which passed 3 out of 3 alone; it was re-run unchanged. A container restart also interrupted one run.
+
+**JC to test on /build/** (close the tab, reopen, footer **v2.94.0**):
+1. Sign out → 👀 Look around: every tab empty, the person is "Name"; any action says "🔒 Sign up to use this".
+2. My Eating → a row: the bar reads Snap · Favourites · Edit Item · Remove · Add to List.
+3. Tap a food: the card appears above the list; tap another food (the card swaps); Back to the list.
+4. Settings (web): Import my weigh-ins is greyed with the phone-app message. On the Android app after release: tick it → Health Connect asks → "✓ Connected" or "Not allowed" + Open Health Connect.
+
+**Resume point:** branch `build` at `0fc33d3` (v2.94.0); main at `68a6763` + this entry. Done: I3, I2, I1, I4. Next: JC re-tests; the device test of weigh-ins after release; no release until JC says "release".
