@@ -104,5 +104,8 @@ test("G5: the item card shows an Additives row after Nutrition (N: E-numbers / â
   await setKeyO(key, { [today]: { d: "m1" } });
   await freshReload(page); await expect(page.getByText("Week ", { exact: false }).first()).toBeVisible({ timeout: 20000 }); await tab(page, "My Eating");
   await page.locator('[data-testid=picker-trigger]:has([data-testid=row-icon]:text-is("âœŽ"))').first().click(); await page.getByTestId("act-edit").click();
-  await expect(page.getByTestId("slot-open-form").getByTestId("view-additives")).toContainText("2: E322");
+  const ar = page.getByTestId("pick-edit-form").getByTestId("additives-row");                     // v2.97.0 (K1): the shared card
+  await expect(ar).toContainText("Add. 2 (est.)");
+  await ar.getByTestId("additives-chip").click();
+  await expect(ar.getByTestId("additives-list")).toContainText("E322");
 });

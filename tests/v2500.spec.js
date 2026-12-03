@@ -71,7 +71,7 @@ test("pick → confirm (3 portions) fills the row; ONE blank row follows; pickin
   await page.setViewportSize({ width: 360, height: 800 });
   await page.screenshot({ path: "test-results/v2500-shots/picker-filled-360.png" });
   await page.getByTestId("act-edit").click();
-  await expect(page.getByTestId("slot-open-form")).toBeVisible();
+  await expect(page.getByTestId("pick-edit-form")).toBeVisible();                                  // v2.97.0 (K1): the shared card
   expect(errors).toEqual([]);
 });
 

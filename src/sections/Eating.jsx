@@ -3,6 +3,7 @@ import { CHECKING } from "../lib/checking.js";   // v2.80.4 (F3)
 import FoodConfirmCard from "../components/FoodConfirmCard.jsx";   // v2.89.0 (H1)
 import { applyPf, pfEntry, pfStart, withPf } from "../lib/defaultPortions.js";   // v2.96.0 (K2)
 import { recheckItem } from "../lib/snapCheck.js";
+import { editPatch, editStart } from "../lib/editChild.js";
 import { healthBrief } from "../lib/personHealth.js";   // v2.88.0 (F11)
 import RefreshAdditives, { autoRefreshAdditives } from "../components/RefreshAdditives.jsx";
 import { needsRefresh } from "../lib/refreshAdditives.js";   // v2.82.0 (F7)
@@ -994,7 +995,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             var close = function() { setOpen(false); if (slotOpen && slotOpen.inPicker) setSlotOpen(null); };
             var choose = function(item) {
               if (row) { var _st = row.mode === "defaults" ? pfStart((defs.__pf || {})[item.id], itemInfo(item)) : { qty: "1", res: null };   // v2.96.0 (K2): a default remembers its portion
-                upd({ pending: item, qty: _st.qty, pickRes: _st.res, pickDesc: "", snap: false }); setTimeout(function() { if (bodyRef.current) bodyRef.current.scrollTop = 0; }, 0); return; }   // v2.50.0: confirm first; v2.93.0 (I1): another item swaps the card (typed values dropped) and shows it
+                upd({ pending: item, qty: _st.qty, pickRes: _st.res, pickDesc: "", snap: false, edit: null }); setTimeout(function() { if (bodyRef.current) bodyRef.current.scrollTop = 0; }, 0); return; }   // v2.50.0: confirm first; v2.93.0 (I1): another item swaps the card (typed values dropped) and shows it
               var prev = value; onChange({ target: { value: item.id } }); close(); setPickFlash(item.id); setPickToast({ text: "Added: " + item.name, undo: function() { onChange({ target: { value: prev || "" } }); } }); try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) { /* no haptics */ }
             };
             var confirm = async function() {
@@ -1056,7 +1057,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             var bar = row ? (<div data-testid="picker-actions" style={{ display: "flex", gap: 4, padding: "8px 12px", borderBottom: "1px solid #e2e8f0", background: "#f8fafc" }}>
               {row.mode !== "defaults" && act("📷", "Snap", "act-snap", function() { setPicker(Object.assign({}, ps, { snap: true, pending: null })); openSnap(row.slot); })}
               {act(favOnly ? "♥" : "♡", "Favourites", "act-fav", function() { setFavOnly(!favOnly); }, { pressed: favOnly, heart: true })}
-              {act("✎", "Edit Item", "act-edit", function() { if (row.mode !== "defaults") { setPicker(Object.assign({}, ps, { edit: true, pending: null, snap: false })); setSlotOpen({ day: row.day, slot: row.slot, first: /^[bld]$/.test(row.slot), editing: true, msg: "", inPicker: true }); return; } close(); editRow(row); }, { disabled: !filled || (row.mode === "defaults" && !(it0 && it0._isCustom !== false)), title: !filled ? "Nothing to edit yet" : "" })}
+              {act("✎", "Edit Item", "act-edit", function() { if (row.mode !== "defaults") { var _c = childAt(row.day, row.slot); if (!_c) return; var _es = editStart(_c); setPicker(Object.assign({}, ps, { edit: { qty: _es.qty, res: null, desc: "", busy: false }, pending: null, snap: false })); setTimeout(function() { if (bodyRef.current) bodyRef.current.scrollTop = 0; }, 0); return; } close(); editRow(row); }, { disabled: !filled || (row.mode === "defaults" && !(it0 && it0._isCustom !== false)), title: !filled ? "Nothing to edit yet" : "" })}
               {act("🗑", "Remove", "act-remove", function() { close(); removeRow(row); }, { danger: true })}
               {act("+", "Add to List", "act-add", function() { close(); onChange({ target: { value: "__add_new__", searchText: search } }); })}   {/* v2.92.0 (I2): renamed from "Add New", last (far right) */}
             </div>) : null;
@@ -1083,6 +1084,32 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                 onConfirm={confirm} onRecheck={recheckPick} onCancel={function() { upd({ pending: null, pickRes: null, pickDesc: "" }); }} cancelLabel="Back to the list"
                 ids={{ card: "pick-card", result: "pick-result", values: "pick-values", confirm: "pick-confirm", recheck: "pick-recheck", qty: "pick-qty" }} />
             </div>) : null;
+            /* v2.97.0 (K1, Architect 3 Dec 10:45): Edit Item = the SAME card in the SAME slot above the list, pre-filled with the
+               row's current values (its portion and its own checked values). Save (this meal only) / Re-check / Cancel, and Remove.
+               The search and the list stay, so tapping another item swaps the card (and then the row) to that item. */
+            var ed = ps && ps.edit && row && row.mode !== "defaults" ? ps.edit : null, ec = ed ? childAt(row.day, row.slot) : null;
+            var updEdit = function(patch) { setPicker(function(cur) { return cur && cur.key === pk && cur.edit ? Object.assign({}, cur, { edit: Object.assign({}, cur.edit, patch) }) : cur; }); };
+            var editEl = null;
+            if (ed && ec) {
+              var est = editStart(ec), einfo = ed.res || est.info;
+              var saveEdit = async function() {
+                var q = ed.qty, r = ed.res;
+                if (patchChildrenNow) await patchChildrenNow([{ weekday: row.day, slot: row.slot, patch: function(c) { return editPatch(c, q, r); } }]);
+                upd({ edit: null }); setPickToast({ text: "✓ Saved for this meal only", undo: null });
+              };
+              var recheckEdit = async function() {
+                updEdit({ busy: true });
+                try { var r = await recheckItem(est.info, ed.desc || "", ed.res || est.info); updEdit({ res: r, busy: false }); }
+                catch (e) { setFormMsg(window.aiErrorMsg ? window.aiErrorMsg(e) : "Couldn't re-check just now."); setTimeout(function() { setFormMsg(""); }, 8000); updEdit({ busy: false }); }
+              };
+              var removeEdit = function() { if (!window.confirm("Remove " + ((ec.snapshot && ec.snapshot.name) || "this item") + " from this meal? Your list is not changed.")) return; upd({ edit: null }); setMeal(row.day, row.slot, "__empty__"); };
+              editEl = (<div data-testid="pick-edit-form" style={{ padding: "12px 14px" }}>
+                <FoodConfirmCard info={einfo} onAddCount={function(v) { updEdit({ res: setUserAdditives(einfo, v) }); }} title={(einfo._deep ? "🔎 " : "✎ ") + einfo.name} qty={ed.qty} setQty={function(v) { updEdit({ qty: v }); }}
+                  drink={/^dr/.test(row.slot)} limits={personalLimits(data && data[activeTab])} desc={ed.desc || ""} setDesc={function(v) { updEdit({ desc: v }); }} busy={!!ed.busy}
+                  onConfirm={saveEdit} confirmLabel="Save" onRecheck={recheckEdit} onCancel={function() { upd({ edit: null }); }} cancelLabel="Cancel" onDanger={removeEdit}
+                  ids={{ card: "edit-card", result: "edit-result", values: "edit-values", confirm: "edit-save", recheck: "edit-recheck", qty: "edit-qty", danger: "edit-remove" }} />
+              </div>);
+            }
             /* D16 + v2.50.0: a sheet sized to the VISIBLE viewport (the keyboard never covers the list), on every screen size */
             return (<div role="dialog" aria-label={row ? "Choose a " + catName : "Choose an item"} data-testid="picker-sheet" style={{position:"fixed",left:0,right:0,top:vv.top,height:vv.height,zIndex:95,background:"rgba(15,23,42,0.35)",display:"flex",justifyContent:"center"}}>
               <div style={{ width: "100%", maxWidth: 560, background: "#fff", display: "flex", flexDirection: "column", boxShadow: "0 -4px 24px rgba(0,0,0,0.2)" }}>
@@ -1092,10 +1119,10 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                     <button aria-label="Close the list" onClick={close} style={{minWidth:44,minHeight:40,padding:"8px 12px",background:"#fff",border:"1px solid #2563eb",borderRadius:8,fontSize:13,fontWeight:700,color:"#1e3a8a",cursor:"pointer"}}>✕ Close</button>
                   </div>
                   {bar}
-                  {!(ps && ps.edit) && <div style={{ padding: "8px 12px", borderBottom: "1px solid #e2e8f0" }}><input ref={inputRef} autoFocus={!(window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches)} value={search} onChange={function(e){setSearch(e.target.value);}} placeholder="Type to search..." aria-label="Search items" style={{width:"100%",padding:"10px 12px",border:"1px solid "+accent,borderRadius:8,fontSize:16,background:"#fff",boxSizing:"border-box"}} /></div>}
+                  <div style={{ padding: "8px 12px", borderBottom: "1px solid #e2e8f0" }}><input ref={inputRef} autoFocus={!(window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches)} value={search} onChange={function(e){setSearch(e.target.value);}} placeholder="Type to search..." aria-label="Search items" style={{width:"100%",padding:"10px 12px",border:"1px solid "+accent,borderRadius:8,fontSize:16,background:"#fff",boxSizing:"border-box"}} /></div>
                 </div>
-                {ps && ps.edit && slotOpen && slotOpen.inPicker && slotOpen.day === row.day && slotOpen.slot === row.slot ? <div data-testid="picker-edit" style={{ flex: 1, overflowY: "auto", padding: "6px 12px" }}>{renderSlotForm()}</div> : <div ref={bodyRef} data-testid="picker-body" style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch"}}>{/* v2.93.0 (I1): the confirm card (or the Snap / Upload result) sits BETWEEN the search box and the list; the list stays below */}
-                  {ps && ps.snap && portionSlot === row.slot ? <div data-testid="picker-snap" style={{ padding: "10px 12px", borderBottom: "2px solid #cbd5e1", background: "#f8fafc" }}>{renderSnapPanel()}</div> : pending ? <div style={{ borderBottom: "2px solid #cbd5e1", background: "#f8fafc" }}>{confirmEl}</div> : null}
+                {<div ref={bodyRef} data-testid="picker-body" style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch"}}>{/* v2.93.0 (I1): the confirm card (or the Snap / Upload result) sits BETWEEN the search box and the list; the list stays below */}
+                  {editEl ? <div style={{ borderBottom: "2px solid #cbd5e1", background: "#f8fafc" }}>{editEl}</div> : ps && ps.snap && portionSlot === row.slot ? <div data-testid="picker-snap" style={{ padding: "10px 12px", borderBottom: "2px solid #cbd5e1", background: "#f8fafc" }}>{renderSnapPanel()}</div> : pending ? <div style={{ borderBottom: "2px solid #cbd5e1", background: "#f8fafc" }}>{confirmEl}</div> : null}
                   <div data-testid="picker-results" role="listbox" aria-label="Items">{rowsEl}</div>
                 </div>}
               </div>
