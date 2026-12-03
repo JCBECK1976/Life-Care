@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.103.0** (`dc1335a`, 3 Dec: L1–L2; release notes ready, not released).
+- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.103.0** (PR #38, `b4b983c`, 3 Dec; prod release PR #39 open); build = **v2.103.0** (`dc1335a`, 3 Dec: L1–L2; release notes ready, not released).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4108,3 +4108,15 @@ Reason: Connections, native sign-in and Health Connect can ONLY be proven on JC'
 3. **L2 on the phone (after Play internal testing):** the same places show "Settings → 🔗 Connections"; tapping it opens Settings at Connections.
 
 **Resume point:** branch `build` at `dc1335a` (v2.103.0). Done: L1, L2, release notes. Next: JC says "release" → Beta backup, then PR build → beta, then beta → main.
+
+### (Coder) 3 Dec 2026 — RELEASE v2.103.0: Beta backup ✓, beta ✓, main waiting on a PR merge
+- **JC said "release".**
+- **1. Beta backup:** taken first with `backup.yml` (workflow_dispatch, run 47190590661, success). The log says "Snapshot taken: 129 keys" and "Encrypted backup 2026-12-03 pushed to the vault". Beta and prod share `data`, so this covers both. Counts only; nothing else was printed.
+- **2. Beta:** PR #38 build → beta merged with a merge commit (`b4b983c`). /beta/ shows v2.103.0 after the next Pages deploy; this docs push triggers it.
+- **Main:** PR #39 beta → main is **open, not merged**. The session's permission check refused the Coder's merge into main (prod), and I didn't work around it.
+  - **JC or the Architect: merge #39 with a merge commit.** It merges cleanly (merge base `bf50d60`).
+  - After the merge, auto-tag creates **v2.103.0**.
+- **Not run:** release-compat. The real-shaped local backup isn't in this session's container, so the test skips itself. Every version passed the full gate on synthetic data.
+- **3. After #39 is merged:** JC runs Actions → **"Android → Play internal testing"** (ref `main`) with **upload ticked**. Then, on the phone: Connections (steps, weigh-ins), native Google sign-in, and the "Settings → 🔗 Connections" links.
+- Branches to delete (JC or the Architect): `wip/K1`–`wip/K7`, `wip/L1`, `wip/L2`.
+- **Resume point:** build = beta = v2.103.0 (`dc1335a` / `b4b983c`). Main = v2.60.1 until PR #39 is merged. Next: merge #39, check the deploy and smoke run, then JC runs Play internal testing.
