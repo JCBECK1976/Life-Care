@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.99.0** (`b963b10`, 3 Dec: K5; before that v2.98.0 `91fa3e3`, K3).
+- **Version**: **v2.60.1 in prod** (released 26 Nov 2026, PR #31, merge `0305355`, tag v2.60.1 by auto-tag); beta = **v2.60.1** (PR #30, `bf50d60`); build = **v2.100.0** (`a3816ff`, 3 Dec: K6; before that v2.99.0 `b963b10`, K5).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -3995,3 +3995,26 @@ Screenshots (synthetic data): `docs/screens/k-batch-3dec/k5-unsure-question.png`
 **JC to test on /build/** (close the tab, reopen, footer **v2.99.0**): pick a food and tap ↻ Re-check with nothing typed. Expect the "Couldn't improve this…" line, sometimes with a question. Answer it in the yellow box and Re-check again. (The real AI decides when it asks a question.)
 
 **Resume point:** branch `build` at `b963b10` (v2.99.0). Done: K5. Next: K6 (save to the list from the card) → K7; stop for JC.
+
+### (Coder) 3 Dec 2026 — K6 on build (v2.100.0 `a3816ff`)
+| Item | Version · commit | Root cause → fix | Test |
+|---|---|---|---|
+| **K6** | v2.100.0 · `a3816ff` | Since K2, a list pick could never change the list item: an Additives count and a Re-check stayed with that meal only, so JC had to enter the same correction again in Update Lists. **Now:** **(a)** an Additives count typed on a list pick is saved to the list item (source "user") as well as to the meal. This reverses K2 for additives only. **(b)** After a Re-check that changed the values, a tick **"Also save to my list (per 1 portion)"** appears, unticked. When ticked, Confirm (or Save on Edit Item) also updates the list item with the re-checked nutrition and additives **for one portion** (the meal's total ÷ Portions), and the meal stays linked to the list item. No tick = this meal only. Days already planned keep their own values. List cards now say "Updated information only applies to this selection unless you tick 'Also save to my list'."; Snap and Home keep the K2 note. New file: `lib/listSave.js`. | `v21000` (5 tests: four failed on v2.99.0; "no tick → list unchanged" already held). v2960 and v2970 follow the new note. |
+
+Screenshot (synthetic data): `docs/screens/k-batch-3dec/k6-tick-360.png`.
+
+**Decisions**
+- **(Coder) What "÷ Portions" means here.** The card's values are already one portion (it shows "= N kcal" for Portions × them), so the list item gets the card's values. Example: Portions 2 and a re-check of 360 kcal → the meal is 720 kcal and the list stores 360.
+- **(Coder) The tick only shows for your own list items.** It appears on a list pick and on Edit Item of a row that came from one. Built-in catalogue foods aren't stored lists, so they get no tick.
+- **(Coder) Edit Item on a list row behaves the same way:** an Additives count you type there also goes to the list item.
+- **(Coder) Set Defaults:** a ticked Re-check updates the list item. The default then needs no separate re-checked values of its own.
+
+**Notes**
+- The first gate run went red on one old test (v214). It only allowed versions up to two digits, so it rejected "v2.100.0". I widened that check, and confirmed the app only ever compares versions for equality (footer, smoke check, auto-tag), never for order. The re-run was green.
+- `wip/K6` is on GitHub with the others. **JC or the Architect: please delete wip/K1–K6.**
+
+**JC to test on /build/** (close the tab, reopen, footer **v2.100.0**):
+1. Pick a food, tap ↻ Re-check, set Portions to 2, tick **Also save to my list**, then Confirm. Open the item in Update Lists: it shows one portion's values.
+2. Type an Additives count on a food whose count is "?". The list item now shows it as yours.
+
+**Resume point:** branch `build` at `a3816ff` (v2.100.0). Done: K5, K6. Next: K7 (combination quantities); stop for JC.
