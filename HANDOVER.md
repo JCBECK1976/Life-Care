@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.103.0 in prod** (released 3 Dec 2026, PR #39, merge `9b96821`, merged by the Architect); beta = **v2.103.0** (PR #38, `b4b983c`); build = **v2.103.2** (`6b244bd`, 3 Dec: P1 sign-in Details + upload robot; AAB 1004 built from build).
+- **Version**: **v2.103.0 in prod** (released 3 Dec 2026, PR #39, merge `9b96821`, merged by the Architect); beta = **v2.103.2** (PR #40, `b6109b6`, 4 Dec); build = **v2.103.2** (`6b244bd`, 3 Dec: P1 sign-in Details + upload robot; AAB 1004 built from build).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4185,3 +4185,7 @@ Checked and correct: package; Android OAuth clients with SHA-1 BB:F3… (Play) a
 **Branches to delete:** `wip/P1`, `wip/P1b` (plus the earlier `wip/K1`–`K7`, `wip/L1`, `wip/L2`).
 
 **Resume point:** build `6b244bd` (v2.103.2); beta and main at v2.103.0. Done: steps 1, 2 and 4, the upload fix, AAB 1004. Next: JC's Details screenshots → compare the package and SHA-1 with the GCP Android OAuth clients (BB:F3… Play, A4:69… upload) and the web client → decide the fix.
+
+### (Coder) 4 Dec 2026 — RELEASE v2.103.2: Beta backup ✓, beta ✓, PR beta → main for the Architect
+- **Beta backup:** `backup.yml` run 47412313443 succeeded. "Snapshot taken: 129 keys"; encrypted backup **2026-12-04** pushed to the vault.
+- **Beta:** PR #40 build → beta merged with a merge commit (`b6109b6`). It contains v2.103.1 (native sign-in Details) and v2.103.2 (upload robot).
