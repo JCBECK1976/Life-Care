@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import firebase, { auth, DATA_ROOT } from "../lib/firebase.js";
 import LoadingScreen from "./LoadingScreen.jsx";
 import AppLockGate from "./AppLockGate.jsx";
-import { isNative, nativeGoogleSignIn, nativeSignOut } from "../lib/native.js";
+import { isNative, nativeGoogleSignIn, nativeSignIn, nativeSignOut, signInDetails } from "../lib/native.js";
 import LookAroundBar from "./LookAroundBar.jsx";
 import { maskEmail } from "../lib/tracker.js";
 import { lookAroundAvailable, startLookAround, stopLookAround } from "../lib/lookAround.js";
@@ -17,6 +17,7 @@ export function signOut() { nativeSignOut(); return auth.signOut(); }
 export default function AuthGate({ children }) {
   const [s, setS] = useState({ phase: "checking" }); // checking | signedOut | ok | denied | error
   const [msg, setMsg] = useState("");
+  const [details, setDetails] = useState(null);   // v2.103.1 (P1 [16]): the native sign-in Details
 
   useEffect(() => {   // v2.75.0: the header's "Sign in / Sign up" (Look around) does what the bar's button does
     const on = () => { stopLookAround(); setS({ phase: "signedOut" }); };
@@ -42,12 +43,16 @@ export default function AuthGate({ children }) {
     });
   }, []);
 
-  const signIn = async () => {
-    setMsg("");
+  const signIn = async (style) => {
+    setMsg(""); setDetails(null);
     const provider = new firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
     try {
-      if (isNative()) { await nativeGoogleSignIn(firebase, auth); return; }   // v2.21.0: Android app — native Google account picker
+      if (nativeSignIn()) {   // v2.21.0: Android app — native Google account picker
+        try { await nativeGoogleSignIn(firebase, auth, style); }
+        catch (ne) { setMsg("Sign-in didn't work: " + (ne.message || ne)); setDetails(await signInDetails(ne)); }
+        return;
+      }
       await auth.signInWithPopup(provider);
     } catch (e) {
       if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment", "auth/web-storage-unsupported"].includes(e.code)) {
@@ -66,10 +71,11 @@ export default function AuthGate({ children }) {
     <div className="boot" data-testid="sign-in">
       {logo}
       <p>Sign in to use Lifecare Companion™</p>
-      <button style={btn} onClick={signIn}>{accountsOn() ? "Continue with Google" : "Sign in with Google"}</button>
+      <button style={btn} onClick={function() { signIn(); }}>{accountsOn() ? "Continue with Google" : "Sign in with Google"}</button>
       {accountsOn() && <MoreSignIn setMsg={setMsg} />}
       {lookAroundAvailable() && <button type="button" data-testid="look-around" style={{ ...btn, background: "#fff", color: "#1e3a5f", border: "1px solid #1e3a5f", marginTop: 10 }} onClick={function() { startLookAround(); setS({ phase: "look" }); }}>👀 Look around first</button>}
       {msg && <p role="alert" style={{ color: "#b91c1c" }}>{msg}</p>}
+      {details && <SignInDetails rows={details} onTryOther={function() { signIn("bottom"); }} />}
     </div>
   );
   return (
@@ -105,4 +111,18 @@ function MoreSignIn({ setMsg }) {
     </form>}
     <p style={{ fontSize: 12, color: "#475569", marginTop: 8 }}>On a computer? If Google asks for your phone, choose <b>Try another way</b>.</p>
   </div>);
+}
+
+/* v2.103.1 (P1 [16] "Account reauth failed", Architect 3 Dec 22:50): after a native sign-in failure, a "Details" expander
+   with what Google checks — the running app's package and signing SHA-1, the web client ID this build uses (masked), the
+   flow tried and the error — so JC can screenshot it. Step 4: a button tries the plugin's other Google flow (the bottom
+   sheet), with the account options explicit. Public identifiers only. */
+function SignInDetails(props) {
+  return (<details data-testid="signin-details" style={{ maxWidth: 340, width: "100%", textAlign: "left", fontSize: 12, color: "#334155", marginTop: 8 }}>
+    <summary style={{ cursor: "pointer", fontWeight: 700, minHeight: 32 }}>Details</summary>
+    <dl style={{ margin: "6px 0", display: "grid", gridTemplateColumns: "auto 1fr", columnGap: 8, rowGap: 4 }}>
+      {props.rows.map(function(r) { return [<dt key={r[0] + "t"} style={{ fontWeight: 700 }}>{r[0]}</dt>, <dd key={r[0] + "d"} data-testid={"signin-detail-" + r[0].toLowerCase().replace(/[^a-z0-9]+/g, "-")} style={{ margin: 0, wordBreak: "break-all" }}>{r[1]}</dd>]; })}
+    </dl>
+    <button type="button" data-testid="signin-try-bottom" onClick={props.onTryOther} style={{ minHeight: 44, padding: "8px 12px", borderRadius: 8, border: "1px solid #1e3a5f", background: "#fff", color: "#1e3a5f", fontWeight: 700, cursor: "pointer" }}>Try the other Google sign-in</button>
+  </details>);
 }

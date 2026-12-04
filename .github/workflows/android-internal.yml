@@ -90,7 +90,9 @@ jobs:
         if: ${{ inputs.upload }}
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-        run: node scripts/play-upload.mjs "$PACKAGE" android/app/build/outputs/bundle/release/app-release.aab internal "${{ inputs.status }}" "v$(node -e 'const s=require("fs").readFileSync("src/constants/version.js","utf8");console.log(/APP_VERSION_BASE = "v([^"]+)"/.exec(s)[1])') (${{ inputs.ref }} #${{ github.run_number }})"
+        # v2.103.2: a block scalar — as a plain line, " #${{ github.run_number }}" started a YAML comment and cut the command.
+        run: |
+          node scripts/play-upload.mjs "$PACKAGE" android/app/build/outputs/bundle/release/app-release.aab internal "${{ inputs.status }}" "v$(node -e 'const s=require("fs").readFileSync("src/constants/version.js","utf8");console.log(/APP_VERSION_BASE = "v([^"]+)"/.exec(s)[1])') (${{ inputs.ref }} #${{ github.run_number }})"
       - name: Remove the key
         if: always()
         run: rm -f "$RUNNER_TEMP/upload.jks"
