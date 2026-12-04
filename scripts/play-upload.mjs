@@ -9,8 +9,23 @@ const [pkg, aab, track = "internal", status = "completed", name] = process.argv.
 if (!pkg || !aab) { console.error("usage: play-upload.mjs <package> <aab> [track] [status] [name]"); process.exit(2); }
 if (!["internal", "alpha", "beta", "production"].includes(track)) { console.error("unknown track " + track); process.exit(2); }
 if (track === "production") { console.error("refusing to upload to production from CI — promote in Play Console after review"); process.exit(2); }
-const sa = JSON.parse(process.env.PLAY_SERVICE_ACCOUNT_JSON || "{}");
-if (!sa.client_email || !sa.private_key) { console.error("PLAY_SERVICE_ACCOUNT_JSON is missing or not a service-account key"); process.exit(2); }
+// v2.103.2 (Architect 3 Dec 22:50): say WHICH check failed (never a value): set? valid JSON? a service-account key?
+// client_email? private_key that Node can read? Then the token and each Play API call say where they stopped.
+function checkKey(raw) {
+  if (!raw || !String(raw).trim()) return "PLAY_SERVICE_ACCOUNT_JSON is not set (empty secret)";
+  var sa; try { sa = JSON.parse(raw); } catch (e) { return "PLAY_SERVICE_ACCOUNT_JSON is not valid JSON (" + String(raw).length + " characters; was the whole key file pasted?)"; }
+  if (!sa || typeof sa !== "object") return "PLAY_SERVICE_ACCOUNT_JSON is not a JSON object";
+  if (sa.type && sa.type !== "service_account") return "PLAY_SERVICE_ACCOUNT_JSON is not a service-account key (type is " + (sa.type ? "\"" + sa.type + "\"" : "missing") + ")";
+  if (!sa.client_email) return "PLAY_SERVICE_ACCOUNT_JSON has no client_email";
+  if (!sa.private_key) return "PLAY_SERVICE_ACCOUNT_JSON has no private_key";
+  if (!/-----BEGIN PRIVATE KEY-----/.test(sa.private_key)) return "PLAY_SERVICE_ACCOUNT_JSON private_key doesn't start with BEGIN PRIVATE KEY";
+  try { crypto.createPrivateKey(sa.private_key); } catch (e) { return "PLAY_SERVICE_ACCOUNT_JSON private_key can't be read (" + (e.code || "invalid key") + ")"; }
+  return null;
+}
+const bad = checkKey(process.env.PLAY_SERVICE_ACCOUNT_JSON);
+if (bad) { console.error("✗ check failed: " + bad); process.exit(2); }
+console.log("✓ key checks passed: JSON, service account, client_email, private_key");
+const sa = JSON.parse(process.env.PLAY_SERVICE_ACCOUNT_JSON);
 
 // Test hooks only (a local stand-in server): PLAY_TOKEN_URL, PLAY_API_ROOT. Unset in CI.
 const TOKEN_URL = process.env.PLAY_TOKEN_URL || "https://oauth2.googleapis.com/token";
@@ -23,7 +38,7 @@ async function token() {
   const sig = crypto.createSign("RSA-SHA256").update(head + "." + claim).sign(sa.private_key, "base64url");
   const r = await fetch(TOKEN_URL, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: head + "." + claim + "." + sig }) });
-  const j = await r.json(); if (!j.access_token) throw new Error("token: " + (j.error_description || j.error || r.status));
+  const j = await r.json().catch(() => ({})); if (!j.access_token) throw new Error("✗ check failed: Google token (" + r.status + "): " + (j.error_description || j.error || "no access token") + " — is the key current (not deleted in GCP)?");
   return j.access_token;
 }
 const API = ROOT + "/androidpublisher/v3/applications/" + encodeURIComponent(pkg);
@@ -34,6 +49,7 @@ async function call(t, method, url, body, type) {
   return j;
 }
 const t = await token();
+console.log("✓ Google token");
 const edit = await call(t, "POST", API + "/edits", {});
 console.log("edit " + edit.id);
 const up = await call(t, "POST", ROOT + "/upload/androidpublisher/v3/applications/" + encodeURIComponent(pkg) + "/edits/" + edit.id + "/bundles?uploadType=media", fs.readFileSync(aab), "application/octet-stream");
