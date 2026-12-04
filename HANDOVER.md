@@ -4192,3 +4192,9 @@ Checked and correct: package; Android OAuth clients with SHA-1 BB:F3… (Play) a
 - **/beta/ checked:** deploy 47412488102 succeeded. Smoke run 47412948346 is green: prod v2.103.0, beta **v2.103.2**, build v2.103.2. The earlier smoke run 47412486803 failed only because it checked beta before the queued deploy had finished.
 - **PR #41 beta → main is OPEN, for the Architect to merge** (merge commit; it merges cleanly). After the merge, auto-tag creates v2.103.2, and the fixed upload step is live: android-internal from `main` with upload ticked should then reach Play by itself, or print exactly which key check failed.
 - **Resume point:** build = beta = v2.103.2 (`6b244bd` / `b6109b6`); main = v2.103.0 until #41 is merged. Next: the Architect merges #41, then checks the deploy and the smoke run.
+
+### (Architect) 4 Dec 2026 21:05 — RESUME POINT (JC at 95% tokens)
+- v2.103.2 LIVE (PR #41 merged). **The upload robot WORKS:** android-internal run #5 "Upload to Play" succeeded (versionCode 1005). Phone delivery is pending on Google's side.
+- **Sign-in root cause FOUND:** the running app's signing SHA-1 is **1B:4A:66:36:2A:8F:C9:BD:EE:58:0E:21:F5:22:81:71:E9:25:4E:31**, which matches neither registered SHA (BB:F3…, A4:69…). JC created a GCP Android OAuth client with 1B:4A… on 4 Dec ~19:40 (+ Firebase fingerprint). Still [16] at 20:59 (propagation?).
+- Household account = **jcbeck.zaluski@gmail.com** (UID 3iEIfsbZ…).
+- NEXT: (1) JC retries sign-in tomorrow with jcbeck.zaluski. (2) If still [16]: Coder checks why Play serves a key with SHA-1 1B:4A (Play Console → App signing: which key is "In use"; any upgraded key), confirm the GCP client saved correctly, and check no OTHER GCP project holds package+SHA 1B:4A.
