@@ -4189,3 +4189,6 @@ Checked and correct: package; Android OAuth clients with SHA-1 BB:F3… (Play) a
 ### (Coder) 4 Dec 2026 — RELEASE v2.103.2: Beta backup ✓, beta ✓, PR beta → main for the Architect
 - **Beta backup:** `backup.yml` run 47412313443 succeeded. "Snapshot taken: 129 keys"; encrypted backup **2026-12-04** pushed to the vault.
 - **Beta:** PR #40 build → beta merged with a merge commit (`b6109b6`). It contains v2.103.1 (native sign-in Details) and v2.103.2 (upload robot).
+- **/beta/ checked:** deploy 47412488102 succeeded. Smoke run 47412948346 is green: prod v2.103.0, beta **v2.103.2**, build v2.103.2. The earlier smoke run 47412486803 failed only because it checked beta before the queued deploy had finished.
+- **PR #41 beta → main is OPEN, for the Architect to merge** (merge commit; it merges cleanly). After the merge, auto-tag creates v2.103.2, and the fixed upload step is live: android-internal from `main` with upload ticked should then reach Play by itself, or print exactly which key check failed.
+- **Resume point:** build = beta = v2.103.2 (`6b244bd` / `b6109b6`); main = v2.103.0 until #41 is merged. Next: the Architect merges #41, then checks the deploy and the smoke run.
