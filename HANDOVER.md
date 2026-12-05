@@ -4203,3 +4203,5 @@ Checked and correct: package; Android OAuth clients with SHA-1 BB:F3… (Play) a
 - The running app SHA-1 is 1B:4A… on BOTH 1004 (manual) and 1005 (robot), so it's Play's signing. Play App Signing is "Quantum-ready (beta)", with a classical key (BB:F3…, registered) + a post-quantum key. Hypothesis: Android 17 (API 37) reports the PQC cert (1B:4A), which Google Sign-In may not support. No opt-out toggle in the UI.
 - JC to confirm: (a) the Play "Post-quantum cryptography key" SHA-1 = 1B:4A…; (b) a GCP Android OAuth client with 1B:4A… exists.
 - **Next (Coder, after reset):** research whether Credential Manager / Google Sign-In supports PQC-signed (APK Signature Scheme v4/PQC) apps; check whether Play App Signing allows opting out of quantum-ready, or "Change key" to a classical-only key while the install base is 0%. **Plan B, ready to build:** native email-link sign-in (Firebase) linked to the household account jcbeck.zaluski@gmail.com (UID 3iEIfsbZ…), so the phone app doesn't depend on Google Sign-In.
+
+- **5 Dec 08:24 CONFIRMED by JC:** the Play post-quantum key SHA-1 = 1B:4A:66:36… So the phone verifies the PQC key, and that is the root cause of [16].
