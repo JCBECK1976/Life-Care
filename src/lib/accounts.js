@@ -116,16 +116,43 @@ export var NATIVE_EMAIL_LINK = true;
 export function nativeEmailLinkOn() { return NATIVE_EMAIL_LINK && nativeSignIn(); }
 /** Where the email's link would open if tapped (the web app; an authorised domain). Pasting it into the app is the way. */
 export var EMAIL_LINK_CONTINUE = "https://jcbeck1976.github.io/Life-Care/";
+/* v2.108.1 (P1, Architect 7 Dec 22:50): "Sign in" did nothing visible on JC's phone. Each send is remembered (email, time,
+   how many) so the paste step survives Android restarting the app while the person is in the mail app, and the Details
+   can say which email is the newest (each send makes the earlier links stop working). */
+var SENT = "lc_link_sent";
+export function linkSent() { try { return JSON.parse(localStorage.getItem(SENT) || "null"); } catch (e) { return null; } }
 export async function sendNativeEmailLink(email) {
   await auth.sendSignInLinkToEmail(email, { url: EMAIL_LINK_CONTINUE, handleCodeInApp: true });
-  try { localStorage.setItem(EMAIL, email); } catch (e) { /* ignore */ }
+  try { localStorage.setItem(EMAIL, email); var p = linkSent(); localStorage.setItem(SENT, JSON.stringify({ email: email, at: Date.now(), count: (p && p.email === email ? p.count : 0) + 1 })); } catch (e) { /* ignore */ }
 }
-/** Finish signing in with a pasted link. Throws a plain message when the paste isn't a sign-in link. */
+/** The facts shown in the Details box when a pasted link fails (no secrets: never the link's code or key). */
+export function linkFacts(email, pasted, err) {
+  var link = findSignInLink(pasted), ok = false, host = "—";
+  try { ok = !!link && auth.isSignInWithEmailLink(link); } catch (e) { ok = false; }
+  try { host = link ? new URL(link).host : (String(pasted || "").trim() ? new URL(String(pasted).trim()).host : "—"); } catch (e) { host = "not a web address"; }
+  var sent = linkSent(), when = sent ? new Date(sent.at) : null;
+  return [
+    ["Error code", String((err && err.code) || "—")],
+    ["Error", String((err && err.message) || err || "")],
+    ["Sign-in link", ok ? "yes" : "no"],
+    ["Link host", host],
+    ["Email used", email || "—"],
+    ["Link sent to", sent ? sent.email : "— (not sent from this phone)"],
+    ["Links sent", sent ? sent.count + " (newest at " + when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + "; only the newest works)" : "0"],
+    ["Auth domain", (firebase.app().options && firebase.app().options.authDomain) || "—"],
+    ["Signed in now", auth.currentUser ? "yes" : "no"],
+  ];
+}
+/** Finish signing in with a pasted link. Throws a plain message when the paste isn't a sign-in link, and an error with
+ *  code "timeout" when Firebase doesn't answer in time (never a silent wait). */
 export async function completePastedLink(email, pasted) {
-  var link = findSignInLink(pasted);
-  if (!link || !auth.isSignInWithEmailLink(link)) throw new Error("That isn't a sign-in link. Copy the whole link from the email and paste it here.");
-  await auth.signInWithEmailLink(email, link);
-  try { localStorage.removeItem(EMAIL); } catch (e) { /* ignore */ }
+  var link = findSignInLink(pasted), ok = false;
+  try { ok = !!link && auth.isSignInWithEmailLink(link); } catch (e) { ok = false; }
+  if (!ok) { var ne = new Error("That isn't a sign-in link. Copy the whole link from the email and paste it here."); ne.code = "not-a-sign-in-link"; throw ne; }
+  var ms = (typeof window !== "undefined" && window.__lcLinkTimeoutMs) || 20000, timer;
+  var late = new Promise(function(_, rej) { timer = setTimeout(function() { var te = new Error("No answer from Firebase after " + Math.round(ms / 1000) + " seconds. Check the phone is online and try again."); te.code = "timeout"; rej(te); }, ms); });
+  try { await Promise.race([auth.signInWithEmailLink(email, link), late]); } finally { clearTimeout(timer); }
+  try { localStorage.removeItem(EMAIL); localStorage.removeItem(SENT); } catch (e) { /* ignore */ }
 }
 export function savedLinkEmail() { try { return localStorage.getItem(EMAIL) || ""; } catch (e) { return ""; } }
 /** Apple: web popup; in the native app, the system Apple sign-in (iOS) via the social-login plugin. */
