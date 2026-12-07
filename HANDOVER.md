@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.103.2 in prod** (released 4 Dec 2026, PR #41, merge `62b2f1e`, merged by the Architect); beta = **v2.108.0** (PR #44, `e34bd17`, 7 Dec: batches 1 + 2: S2, E1, E2/E3, E4, X1–X4); build = **v2.108.0** (`b7cb577`). Release PR #43 (beta → main) open for the Architect.
+- **Version**: **v2.108.0 in prod** (released 7 Dec 2026, PR #43, merge `d78adba`, merged by the Architect); beta = **v2.108.1** (PR #45, `d5c56dd`, 7 Dec: P1 phone email-link errors); build = **v2.108.1** (`206f5c1`). Release PR #46 (beta → main) open for the Architect.
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4454,3 +4454,36 @@ The Email/Password + Email link provider was enabled by JC at 22:38. The email a
 - Check: the link pasted may be from an older email (each Send invalidates the previous one); the link host is the firebaseapp.com action URL, so parse its inner `link`/`continueUrl` param if needed; `signInWithEmailLink` on Capacitor (persistence/initializeAuth) and any silent catch; authorized domains.
 - Then the household routing for the uid that signs in (must be 3iEIfsbZ… for jcbeck.zaluski@gmail.com, since it's the same account as Google). Report it.
 - Prove it on an Android emulator with a real Firebase email link before handing to JC. Release the same way (robot upload).
+
+### (Coder) 7 Dec 2026 — v2.108.1 P1: phone email-link sign-in shows every failure + release prep
+Architect 7 Dec 22:50; JC: "only this item". Build `206f5c1`, gate green first time. Test file `tests/v21081.spec.js` (4 tests; all failed before the fix); `v21040` still passes. Screen: `docs/screens/p1-email-link-7dec/`.
+- **What I found (code trace):**
+  - **(a) The error was not where JC was looking.** Every failure WAS caught, but it was shown in the page's message line ABOVE the whole email-link panel. With the keyboard up and the paste box focused, that is ~250 px above the paste box, likely off-screen. Measured at 393×480: the alert sits at 300–368 px, the paste box below the fold.
+  - **(b) The paste step was lost on an app restart.** It lived only in memory. Android often restarts the app while you're in Gmail; coming back, the step 2 box is gone, and the natural move is to tap "Email me a link" again. That makes the link already copied stale (`auth/invalid-action-code`), so the error from (a) follows.
+  - **(c) No time limit:** a Firebase call that never answered left "Sign in" doing nothing forever.
+  - **Ruled out:**
+    - App Check: the android-internal log says "App Check: not configured yet (J23)", so it's off.
+    - Link format: the firebaseapp.com action URL carries `mode=signIn` + `oobCode` itself; `findSignInLink` already takes it and unwraps Gmail redirects.
+    - Capacitor persistence: the compat SDK's default (IndexedDB), the same as for the Google path.
+    - No other silent catch in this path.
+  - **Most likely cause: (b) then (a).** Not proven on the device.
+- **Fix:**
+  - The error now shows right under Sign in (scrolled into view), with a **Details** box: error code, error, sign-in link yes/no, link host, email used, link sent to, links sent (count, newest time, "only the newest works"), auth domain, signed in now. The link's code and key are never shown.
+  - An old or used link says to use the newest email.
+  - A 20 s time limit gives an error with code `timeout`.
+  - The send is remembered (email, time, count), so step 2 is still there after a restart.
+  - The button says "Signing in…", and on success "Signed in. Opening your data…".
+  - Files: `src/lib/accounts.js` (`linkSent`, `linkFacts`, `completePastedLink`), `src/components/AuthGate.jsx` (`NativeEmailLink`). APP_GUIDE updated.
+- **NOT done: step 3, proof on an Android emulator with a real Firebase link as the household account.** Blocked on three counts:
+  - This container has no KVM, so an Android emulator can't run.
+  - The Coder rule: no live Firebase from the Coder.
+  - The household inbox isn't reachable from this session.
+  - The same flow is proven end to end on the Firebase emulator: same-account sign-in (uid = the household test uid), plus every failure path.
+- **Household routing (not checkable from here):** Firebase's default "one account per email address" gives the household address the SAME uid as Google, so it lands in the household data. If the project were set to "multiple accounts per email", a new uid would get the visible "This account isn't your household account" screen, not silence. JC can confirm in Firebase console → Authentication → Users: the household row should list both Google and Email link as providers.
+- **Note for the Architect:** the 22:50 entry put the household account's email address in this public repo (the standing rule says not to). I haven't changed it: removing it from the file is easy, but it stays in git history. JC/the Architect to decide.
+- **Release prep:** Beta backup run 47941467943 ✓ → PR #45 build → beta merged (`d5c56dd`) → deploy run 47941689499 ✓ (beta from `d5c56dd`, all beta checks ok) → **PR #46 beta → main** open, not merged.
+- **JC to test, after the Architect merges #46, tags v2.108.1 and android-internal runs (upload ticked):**
+  - On the phone: Email me a link, and use the link from the NEWEST email (press and hold → Copy link → paste → Sign in).
+  - If it fails, the red message and **Details** are right under the button: screenshot them.
+- **Wip branches to delete:** `wip/P1-link`.
+- **Resume point:** `build` @ `206f5c1`, `beta` @ `d5c56dd` (v2.108.1). Done: P1 diagnostics + fix + release prep. Next: the Architect merges #46 and tags v2.108.1; android-internal; JC tests on the phone and sends the Details screenshot if it still fails.
