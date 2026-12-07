@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.103.0 in prod** (released 3 Dec 2026, PR #39, merge `9b96821`, merged by the Architect); beta = **v2.103.2** (PR #40, `b6109b6`, 4 Dec); build = **v2.103.2** (`6b244bd`, 3 Dec: P1 sign-in Details + upload robot; AAB 1004 built from build).
+- **Version**: **v2.103.2 in prod** (released 4 Dec 2026, PR #41, merge `62b2f1e`, merged by the Architect); beta = **v2.103.2** (PR #40, `b6109b6`, 4 Dec); build = **v2.104.0** (`5a26464`, 7 Dec: S2 phone email-link sign-in).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4234,3 +4234,47 @@ Checked and correct: package; Android OAuth clients with SHA-1 BB:F3… (Play) a
 Tests: the comment reaches the prompt; cleared after; one shared component.
 
 Order: S1 → S2 → E1 → E2/E3 → E4. Then release prep (backup, beta, PR to main). Stop for JC.
+
+### (Coder) 7 Dec 2026 — Batch 7 Dec: S1 research + S2 native email-link sign-in (v2.104.0)
+**S1: can Play sign without the quantum-ready key, and does Google Sign-In accept PQC-signed apps? (research only)**
+- **No opt-out found.** Since 2026, Play enrols new apps in **quantum-ready (hybrid) signing** by default. The Play Console offers only **Upgrade key** (an annual upgrade for Android 17+). I found no documented way to opt out or to "Change key" back to classical-only, even with 0% installs. Source: support.google.com/googleplay/android-developer/answer/9842756 (quoted via search; the page itself is blocked from Coder sessions).
+- **How Android 17 APKs are signed:** APK Signature Scheme v3.2, with signer 1 = **K1, the new classical key** (Play shows it as "Classical key, in use") and signer 2 = the **ML-DSA-65 PQC key**. Android ≤16 still sees **K0**, the previous classical key. The phone is API 37 (Android 17), so it presents **K1**. The 1B:4A:66… SHA-1 in the Details screen is the fingerprint the running app reports.
+- **Google's own help says to register the fingerprints of the new classical key AND the PQC key** wherever the old key's SHA-1 was registered (for example, Google Sign-In / OAuth clients). Third-party write-ups say to register all three (K0, K1, PQC). Sources: Play help 9842756; github.com/meta/meta-wearables-dat-android/issues/243 (same [16] / reauth symptom after Play's hybrid signing; fixed by registering the new key's SHA-1); privacyguides.org/news/2026/03/26/android-17-is-getting-a-post-quantum-cryptography-upgrade/; dev.to (hybrid APK signing on Android 17) and vmobify.com (Play App Signing SHA-1 for Google Sign-In), both read via search snippets only.
+- **Does Credential Manager / Google Sign-In support PQC-signed apps?** I found **no official source saying it does, or that it doesn't.** The likely cause of [16] is simply that **K1's SHA-1 isn't registered** on an Android OAuth client.
+- **JC: the untried fix (about 5 minutes):**
+  1. Play Console → the app → **Test and release → App integrity → App signing**. Under **"Classical key (in use)"**, copy its **SHA-1** (and SHA-256).
+  2. Google Cloud console (project life-care-app-64d04) → **APIs & Services → Credentials → + Create credentials → OAuth client ID → Android**. Package `com.companionappsstudio.lifecare`, paste that SHA-1, then **Create**. Keep the existing clients.
+  3. Firebase console → Project settings → the Android app → **Add fingerprint**. Add the same SHA-1 and SHA-256.
+  4. Wait about 10 minutes. Then, on the phone, open the app and try Google sign-in again. If it still shows [16], also add the **PQC key's** SHA-1 the same way (if Play shows one).
+
+**S2: Plan B, email-link sign-in in the phone app (v2.104.0, build `5a26464`)**
+- **What JC sees (phone app only):** under the Google button there's a new panel, **"Can't use Google here? Sign in with an email link"**:
+  1. Type your email, tap **Email me a link**.
+  2. In the email, **press and hold** the sign-in link, choose **Copy link** (tapping it would open the website instead), and paste it into the app.
+  3. Tap **Sign in**.
+- The paste box accepts the raw link, a Gmail redirect (`google.com/url?q=…`), or the whole copied text; it picks out the real link.
+- **The website is unchanged** (no panel).
+- **Same household data:** Firebase keeps **one account per email** (the default). An email-link sign-in to the same address as the Google account **gives the same UID** (3iEIfsbZ…), so JC lands in the household data. I proved it on the auth emulator: the same email via Google and via email link gave the same UID.
+- **Switch:** `NATIVE_EMAIL_LINK` in `src/lib/accounts.js` (**ON**, because S1 found no Play opt-out). Set it to `false` to hide the panel.
+- **Why paste instead of a tap-to-open link:** the app has no link domain or App Links. Opening the link straight into the app would need `assetlinks.json` at the user-site root (outside this repo) plus a Hosting domain.
+- **Files:** `src/lib/signInLink.js` (new, pure: finds the sign-in link in pasted text); `src/lib/accounts.js` (`sendNativeEmailLink`, `completePastedLink`, the switch); `src/components/AuthGate.jsx` (`NativeEmailLink` panel). APP_GUIDE updated.
+- **Test:** `tests/v21040.spec.js` (4 tests):
+  - full native flow on the auth emulator: send the link, read it from the emulator, paste it wrapped in a Gmail redirect, signed in;
+  - a bad paste gives a plain error;
+  - web shows no panel;
+  - link-finder unit cases.
+  - It failed before the fix (module missing).
+- **Screen:** `docs/screens/s2-email-link-7dec/s2-step2-360.png` (synthetic).
+- **JC, Firebase console, before testing (read-only checks, the Coder can't do these):**
+  1. Authentication → Sign-in method → **Email/Password** → **"Email link (passwordless sign-in)" enabled**.
+  2. Authentication → Settings → User account linking: **"Link accounts that use the same email"** (the default).
+  3. Authentication → Settings → **Authorized domains** includes `jcbeck1976.github.io` (it should already be there, for the website).
+- **Also, tests only:** `tests/chat-week.spec.js` C1 was failing on base too. Root cause: the synthetic seed plans the Sunday 28 days before today, which in the week of 7 Dec is the test's pinned week (8 Nov). Opening the app migrated the seed plan into that week's children, hiding the test's plan. The test now clears that week's children first.
+- **Flakes:** the gate went green on its fourth run. The earlier reds were load flakes: they pass alone and on base, e.g. `food.spec:171` (fails 1 in 3 on base), `v2192:170`.
+
+**Decisions**
+- S2 switch is **ON for the phone app only** (S1: no Play opt-out). Web unchanged. Rejected: App Links / Dynamic Links deep link (needs a domain and assetlinks outside the repo; Dynamic Links is retired).
+- Email link signs in to the **existing** account (same email = same UID) rather than linking credentials, so no data move or rules change is needed.
+
+**Branches for JC/the Architect to delete:** `wip/S2`.
+- **Resume point:** branch `build` @ `5a26464` (v2.104.0). Done: S1, S2. Next: E1 (v2.105.0). Its test `tests/v21050.spec.js` and patch are drafted: show the test failing, apply, gate.

@@ -1,6 +1,6 @@
 {
  "about": "Single source of the plan. Published with every main deploy as /Life-Care/plan.json and loaded into Settings → 📝 Tracker. Update it whenever an item starts or finishes (Coder and Architect). tokenPct = estimated % of a weekly allowance. Statuses: New, Planned, In progress, Blocked, Done, Won't do.",
- "updated": "2026-11-18",
+ "updated": "2026-12-07",
  "phases": ["Release", "JC actions", "House in order", "Efficiency (deferred)", "Before pilot users", "Go-live", "Native polish (during pilot)", "Pilot features (40+/perimenopause)", "Ideas", "Delivered"],
  "items": [
   {"id": "D1", "title": "Switching person while Log Exercise was open mixed people's entries", "category": "Defect", "phase": "Delivered", "status": "Done", "priority": "", "tokenPct": null, "version": "v2.6.1", "notes": ""},
@@ -183,6 +183,7 @@
   {"id": "VIS-FREEZE", "title": "Visual freeze vs beta v2.20.2 + regression test; sizes back to beta (AA 2.5.8)", "category": "Task", "phase": "Release", "status": "In testing", "priority": "High", "tokenPct": null, "version": "v2.36.0", "notes": "Architect brief 23 Nov P0–P1. tests/visual-freeze.spec.js (project visual) + tests/v2360.spec.js."},
   {"id": "EX-WHY", "title": "Exercise: range + why, a status on every exercise, last week's feedback, Your Companion said, Skip", "category": "Feature", "phase": "Release", "status": "In testing", "priority": "High", "tokenPct": null, "version": "v2.38.1", "notes": "Architect brief 23 Nov P2. Progression rules unchanged — revisit at the week reset (Architect + JC)."},
   {"id": "EAT-CHANGE", "title": "Meal change as a clarifying conversation; Add to List pre-fill", "category": "Defect", "phase": "Release", "status": "In testing", "priority": "High", "tokenPct": null, "version": "v2.37.1", "notes": "Architect brief 23 Nov P3."},
-  {"id": "HOW-ONB", "title": "How Lifecare works (Help), Record → Log, onboarding choice (explore / quick / full)", "category": "Feature", "phase": "Before pilot users", "status": "In testing", "priority": "High", "tokenPct": null, "version": "v2.38.0", "notes": "Architect brief 23 Nov P5. Onboarding choice behind useOnboarding; the Help guide for everyone."}
+  {"id": "HOW-ONB", "title": "How Lifecare works (Help), Record → Log, onboarding choice (explore / quick / full)", "category": "Feature", "phase": "Before pilot users", "status": "In testing", "priority": "High", "tokenPct": null, "version": "v2.38.0", "notes": "Architect brief 23 Nov P5. Onboarding choice behind useOnboarding; the Help guide for everyone."},
+  {"id": "B7DEC", "title": "7 Dec batch: S1 PQC signing research, S2 phone email-link sign-in, E1 targets reach the Log pre-fill, E2/E3 card text + Log header, E4 My comments before Companion feedback", "category": "Feature", "phase": "Before pilot users", "status": "In progress", "priority": "High", "tokenPct": null, "version": "v2.104.0", "notes": "Architect 7 Dec 14:50. S1 done (no Play opt-out found); S2 v2.104.0 on build 5a26464. Next E1."}
  ]
 }
