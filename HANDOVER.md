@@ -4350,3 +4350,34 @@ Order: S1 → S2 → E1 → E2/E3 → E4. Then release prep (backup, beta, PR to
 
 **Branches for JC/the Architect to delete:** `wip/E2E3`.
 - **Resume point:** branch `build` @ `b1aa9c8` (v2.106.0). Done: S1, S2, E1, E2/E3. Next: E4 (v2.107.0). The patch and test `v21070` are drafted in scratch.
+
+### (Coder) 7 Dec 2026 — Batch 7 Dec: E4 "My comments (optional)" (v2.107.0): built and tested, NOT on build yet (blocked on the visual baselines)
+- **What:** one shared component, `src/components/MyComments.jsx`, with its text and rules in `src/lib/myComments.js`. It's a 3-line "My comments (optional)" box (placeholder "e.g. work events this week, ate badly") directly above every **"My Companion …"** button. That's 8 buttons:
+  - Home feedback and Recommendations;
+  - Body and Measurements;
+  - Health;
+  - the exercise session;
+  - the eating day and week.
+- **Behaviour:**
+  - `withMyComment` adds the comment to that button's prompt as the person's **final note**.
+  - `keepMyComment` stores it on that feedback entry (`myComment`) and clears the box once the feedback is generated. On an error the box keeps the text.
+  - **Medication guardrail:** the rule is still added to every request's system prompt (safety.js via api.js). The comment also can't switch it off: safety.js skips a body that already contains the rule's marker text, so that marker is taken out of the comment.
+- **Test:** `tests/v21070.spec.js` (11 tests; all 11 failed before, all pass now). It covers:
+  - pure rules;
+  - all 8 buttons have the shared box directly above;
+  - for each button: the comment reaches its prompt as the final note, the box clears after, and it's stored (checked on 4 stores);
+  - the medication guardrail.
+  - The existing feedback tests pass (the failures under 2 workers pass alone: shared seed data).
+- **Screen:** `docs/screens/e4-my-comments-7dec/e4-body-360.png` (synthetic).
+- **BLOCKED:** the new boxes change 6 visual-freeze screens: home, my-body, my-eating-day, my-eating-update-lists (the day feedback button is at its bottom), my-exercise-session, my-health. In each, the only difference is the new box (checked by pixel diff on update-lists). Updating the baselines (`--update-snapshots`) was **refused by the Coder's permission check**, so E4 can't pass the gate. Not worked around. **Needs JC's OK** to update those 6 baselines as an asked-for change (rule 13, E4 of the 14:50 brief), or the Architect does it.
+- **For the Architect:**
+  - The eating day already has a "My Notes" box just above the new one ("e.g. Ate out, exam stress…"). Keep both, or have the day's "My comments" reuse "My Notes"?
+  - I left out the plain "Generate" buttons (warm-up/cool-down, meals, shopping list, exercise guides), reading "Companion feedback/generate" as the "My Companion …" buttons. Say if those should get the box too.
+- **Also:** `v2192:170` (meal-card layout) fails in the gate about 1 run in 2 with identical numbers (650 vs 628) and passes alone. That looks like test-order dependence, not timing. Worth a look in a later batch.
+
+**Decisions**
+- The comment is stored per feedback entry as `myComment`; it isn't shown back on the feedback card (not asked).
+- The box keeps its text when generation fails, so nothing typed is lost.
+
+**Branches for JC/the Architect to delete:** `wip/S2`, `wip/E1`, `wip/E2E3`, `wip/E4` (plus older ones listed in earlier entries).
+- **Resume point:** branch `build` @ `b1aa9c8` (v2.106.0). E4 is uncommitted in the Coder's checkout and on `wip/E4` (`753d300`). Next: once the baselines are approved, update the 6 baselines, gate E4, then release prep (Beta backup, PR build → beta, check /beta/, PR beta → main), and stop for JC.
