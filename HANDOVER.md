@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.103.2 in prod** (released 4 Dec 2026, PR #41, merge `62b2f1e`, merged by the Architect); beta = **v2.103.2** (PR #40, `b6109b6`, 4 Dec); build = **v2.106.0** (`b1aa9c8`, 7 Dec: S2 phone email-link sign-in, E1 targets reach the Log pre-fill, E2/E3 card text + Log header).
+- **Version**: **v2.103.2 in prod** (released 4 Dec 2026, PR #41, merge `62b2f1e`, merged by the Architect); beta = **v2.107.0** (PR #42, `05327f2`, 7 Dec: the 7 Dec batch S2, E1, E2/E3, E4); build = **v2.107.0** (`765887b`).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4388,3 +4388,27 @@ Order: S1 → S2 → E1 → E2/E3 → E4. Then release prep (backup, beta, PR to
 - **Plain "Generate" buttons** (warm-up, meals, shopping): no box.
 - **S1:** the classical SHA-1 (BB:F3…) is ALREADY registered (OAuth client 30 Nov), and the phone reports the PQC key 1B:4A, which is also registered (4 Dec) and still fails. So S1's suggestion is already done. **Plan B (S2) is the path:** JC enables Email link in Firebase, then tests after the release.
 - Then: release prep (Beta backup, build → beta, beta → main PR) and stop.
+
+### (Coder) 7 Dec 2026 — E4 on build (v2.107.0) per the Architect's 18:50 answers + RELEASE PREP: Beta backup ✓, build → beta ✓, PR beta → main for the Architect
+**E4, build `765887b`, gate green on its first run.** As in my earlier E4 entry, plus the 18:50 answers:
+- **Eating day:** no second box. The eating-day feedback sends that day's **My Notes** as the person's final note (`withFinalNote`, the same slot as My comments). It stores it with the feedback (`myComment`) and does **not** clear it. The old mid-prompt "Day notes:" line is gone (no duplicate).
+- **Bug found and fixed while doing it (root cause):** the day's My Notes was **never saved** since the children model (v2.6.5). `reconcile()` in `src/lib/children.js` skipped the `_note` slot. The box still showed the typed text (an uncontrolled field), but a reload lost it, and the feedback never saw it. It's now saved in the week doc's existing `notes` map by weekday, and `viewFromDoc` reads it back. Test: the eating-day test in `v21070` (it failed before the fix: no note in the request; now the note reaches the prompt, stays in the box, is stored, and survives a reload).
+- **No box on the plain Generate buttons** (per 18:50).
+- **Visual baselines updated (approved, Architect 7 Dec 18:50; rule 13):** `home.png`, `my-body.png`, `my-exercise-session.png`, `my-health.png`. The only change is the new box. `my-eating-day.png` and `my-eating-update-lists.png` are **unchanged** (no box there now, so they match the old baselines).
+- **Test:** `tests/v21070.spec.js`, 11 tests: 7 buttons + the eating day + rules + shared box + guardrail.
+- **S1 (per 18:50):** both fingerprints are already registered, so plan B (S2) is the path. **JC:** Firebase console → Authentication → Sign-in method → Email/Password → turn on **Email link (passwordless sign-in)**, then test on the phone after the release.
+
+**Release prep:**
+- **Beta backup:** run 47894833234 ✓, "Encrypted backup 2026-12-07 pushed to the vault."
+- **build → beta:** PR #42, merge commit `05327f2`.
+- **beta → main:** PR opened for the Architect to merge (not merged by the Coder).
+- **JC to test on /beta/ (v2.107.0):**
+  - Exercise: a Companion target with reps only fills last session's weights with the target's reps. Switching person in the Log fills their target. Your own target wins over the Companion's.
+  - The card shows no "(set by …)".
+  - The Log top: Logging for → (editing line) → Log: … → the yellow box.
+  - "My comments" above each My Companion button: type something, generate, and the box clears.
+  - Eating day: write My Notes, reload, the note is still there; the day feedback takes it into account.
+  - Phone (after the release + Email link enabled): "Email me a link", then long-press the link → Copy link → paste → Sign in. You should land in the household data.
+
+**Branches for JC/the Architect to delete:** `wip/S2`, `wip/E1`, `wip/E2E3`, `wip/E4`.
+- **Resume point:** `build` @ `765887b`, `beta` @ `05327f2` (v2.107.0). Done: the whole 7 Dec batch + release prep. Next: JC tests /beta/; the Architect merges the beta → main PR and tags v2.107.0.
