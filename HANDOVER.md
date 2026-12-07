@@ -4424,3 +4424,5 @@ Order: S1 → S2 → E1 → E2/E3 → E4. Then release prep (backup, beta, PR to
 **X4 "Cancel Edit — Log New Instead"** uses the same grey button style as My Eating's Cancel/Re-check buttons (light grey fill, grey border), sized like the exercise card's Log/Progress buttons (not full width).
 
 Update the baselines for the exercise session screens (approved).
+
+- **JC 7 Dec 21:35: "Do those changes and release".** After X1–X4 are green on build: Beta backup → build → beta → update PR #43 (or a new beta → main PR). The Architect merges to main on the Coder's report. Then JC runs android-internal (upload ticked).
