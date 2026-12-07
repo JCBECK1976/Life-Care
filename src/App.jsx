@@ -34,7 +34,7 @@ import { btnAction, btnActionLg, btnClear, btnClose, btnDelete, btnEdit, btnMute
 import { accentVariant, hexToHsl, hslToHex } from "./lib/colour.js";
 import { buildExProfileInfo, getJournalWellbeingCtx, getMoodContext } from "./lib/aiContext.js";
 import { autoStatus, entrySets, fmtEntry, fmtReps, getExerciseType, getExerciseTypeConfig, findWeekIdx, logSetsFrom, parseReps, previousEntry, setsToSave } from "./lib/exercise.js";
-import { prefillFrom, aiExerciseContext, nextTarget } from "./lib/nextTarget.js";
+import { prefillFrom, prefillSets, aiExerciseContext, nextTarget } from "./lib/nextTarget.js";
 import { pillAfterLog } from "./lib/pills.js";
 import { calcWeek, countStatus, fbIcon, fmtDate, getWeekDates, mealKey, sBg, sColor, sLabel } from "./lib/utils.js";
 import { sGet, sSet, sScan } from "./lib/storage.js";
@@ -891,7 +891,7 @@ function Dashboard() {
     var wFor = function(i) { return targetW || (lastSets[i] ? lastSets[i].w : useW); }; // D2: last session's per-set weights
     if (last && Array.isArray(last.sets) && last.sets.length) setLogSets(logSetsFrom(last, 3)); // each set from the previous entry
     else setLogSets([{ w: wFor(0), r: r1 }, { w: wFor(1), r: r2 }, { w: wFor(2), r: r3 }]);
-    if (_tg) setLogSets([0, 1, 2].map(function() { return { w: _tg.w, r: _tg.r }; }));
+    var _ps = prefillSets(ex, last, 3); if (_ps) setLogSets(_ps);   // v2.105.0 (E1): target measures; per-set last values for the rest
     // D23: the Week always defaults to the CURRENT training week (the header week)
     var currentCalcWk2 = calcWeek(data.config.trainingStart);
     setLogWeek(String(currentCalcWk2));

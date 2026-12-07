@@ -18,7 +18,7 @@ var BLANK_TYPE = { hasSets: true, metric1: "none", metric2: "none", metric1Label
 import { companionProfileCtx } from "../lib/profileCtx.js";
 import { isCardioEx, cardioHasForm, EFFORT, effortLabel } from "../lib/cardio.js";
 import SetNextSession from "../components/SetNextSession.jsx";
-import { aiExerciseContext, autoDerivedTarget, isSkippedEntry, makeTarget, nextTarget, prefillFrom, targetHeadline } from "../lib/nextTarget.js";
+import { aiExerciseContext, autoDerivedTarget, isSkippedEntry, makeTarget, nextTarget, prefillFrom, prefillSets, targetHeadline, userTargetPending } from "../lib/nextTarget.js";
 import { lastLine, setLine } from "../lib/sessionLines.js";   // v2.80.3 (F8)
 import OpenForm, { Field, inputStyle as openInput } from "../components/OpenForm.jsx";
 import { btnAction, btnActionLg, btnDelete, btnEdit, btnFilledOn, btnLog, btnMuted, btnOpen, btnP, btnProgress, btnS, inputStyle, labelStyle } from "../constants/styles.js";
@@ -449,7 +449,7 @@ export default function ExerciseSection({ ctx }) {
                             // No current week data — load from last entry as before
                             var otherLast = previousEntry(otherEx.prog, otherCurWk); // D23
                             var oReps = otherLast && otherLast.r ? parseReps(otherLast.r) : [];
-                            var oSets = otherLast ? logSetsFrom(otherLast, 3) : [{ w: "", r: "" }, { w: "", r: "" }, { w: "", r: "" }];
+                            var oSets = prefillSets(otherEx, otherLast, 3) || (otherLast ? logSetsFrom(otherLast, 3) : [{ w: "", r: "" }, { w: "", r: "" }, { w: "", r: "" }]);   // v2.105.0 (E1): the other person's target too
                             setLogSets(oSets);
                             setLogComment("");
                             setLogOverride("standard"); setLogWeek(String(otherCurWk)); // D23: never inherit the other person's week
@@ -1003,7 +1003,9 @@ export default function ExerciseSection({ ctx }) {
                               var _u3 = measureOf(dayExs3[di3]).unit, _w3 = _u3 === "kg" || _u3 === "plate";
                               var _m1 = _w3 ? (isUserOverride && wM ? wM[1] : (_rw || "")) : "";
                               var _m2 = isUserOverride && rM ? rM[1] : (ex.targetReps ? String(parseInt(ex.targetReps, 10) || "") : "");
-                              if (_m1 || _m2) dayExs3[di3].next = makeTarget(_m1, _m2, isUserOverride ? "set by you" : "Companion");
+                              var _cur3 = nextTarget(dayExs3[di3]), _keep3 = !isUserOverride && _cur3 && userTargetPending(dayExs3[di3], _cur3);   /* v2.105.0 (E1): the person's own target wins */
+                              if (_keep3) { if (_cur3.fromNote) { dayExs3[di3].next = makeTarget(_cur3.m1, _cur3.m2, "set by you"); dayExs3[di3].next.setWk = _cur3.setWk; } }
+                              else if (_m1 || _m2) { dayExs3[di3].next = makeTarget(_m1, _m2, isUserOverride ? "set by you" : "Companion"); if (isUserOverride) dayExs3[di3].next.setWk = currentWeek; }
                               dayExs3[di3].current = newW;
                               dayExs3[di3].reps = newR;
                               dayExs3[di3]._userOverride = isUserOverride;
@@ -1034,7 +1036,7 @@ export default function ExerciseSection({ ctx }) {
                                   var nW2 = wM2 ? wM2[1] + "kg" : origW4;
                                   var nR2 = rM2 ? rM2[1] + "x3" : origR4;
                                   dayExs4[di4].target = nW2 + " x " + nR2;
-                                  dayExs4[di4].next = makeTarget(wM2 ? wM2[1] : "", rM2 ? rM2[1] : "", "set by you");   // v2.41.0: their own numbers
+                                  dayExs4[di4].next = makeTarget(wM2 ? wM2[1] : "", rM2 ? rM2[1] : "", "set by you"); dayExs4[di4].next.setWk = currentWeek;   // v2.41.0: their own numbers
                                   dayExs4[di4].current = nW2;
                                   dayExs4[di4].reps = nR2;
                                   isUserOverride4 = true;

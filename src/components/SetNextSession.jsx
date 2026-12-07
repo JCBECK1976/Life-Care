@@ -39,7 +39,7 @@ export default function SetNextSession(props) {
     var nd = JSON.parse(JSON.stringify(data)), l = nd[who].exercises[day], i = l.findIndex(function(e) { return sameExercise(e.name, ex.name); });
     if (i < 0) return;
     var t = l[i];
-    t.next = makeTarget(v.m1, v.m2, "set by you");
+    t.next = makeTarget(v.m1, v.m2, "set by you"); t.next.setWk = wk;   // v2.105.0 (E1): wins over the Companion until a later log
     t.status = pillAfterSet(ex, v.m1, v.m2); t.statusSource = "set by you";
     var head = targetHeadline(t);
     t.notes = setWeekNote(t.notes, wk, "Wk" + wk + ": next session " + head + " (set by you)");
