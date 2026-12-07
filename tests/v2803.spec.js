@@ -30,7 +30,7 @@ const TARGET = {
   legacy: (wk) => ({ progressionValue: "45", progressionSetWk: wk - 1, reps: "12x3" }),
   new: () => ({ next: { m1: "45", m2: "12", source: "Companion", setAt: "2026-11-29" } }),
 };
-const SET_TXT = { legacy: "Set for this session: 45kg × 12 × 3 (set by JC)", new: "Set for this session: 45kg × 12 × 3 (set by Your Companion)" };
+const SET_TXT = { legacy: "Set for this session: 45kg × 12 × 3", new: "Set for this session: 45kg × 12 × 3" };   // v2.108.0 (X2): no "(set by …)" anywhere
 const LAST_TXT = { legacy: (wk) => `Last session (week ${wk - 1}): 42kg × 12 × 3`, new: (wk) => `Last session (week ${wk - 1}): 42kg × 10, 10, 9` };
 const FILL = { target: ["45", "12", "45", "12", "45", "12"], legacy: ["42", "12", "42", "12", "42", "12"], new: ["42", "10", "42", "10", "42", "9"] };
 
@@ -63,7 +63,7 @@ test("cardio: the same two lines in min / km, on the card and in the Log", async
   await expect(page.getByTestId("ex-headline").first()).toHaveText("Set for this session: 25 min · 2 km");   // v2.106.0 (E2): the card has no "(set by …)"
   await expect(page.getByTestId("ex-last").first()).toHaveText(`Last session (week ${wk - 1}): 20 min · 1.5 km`);
   await page.getByRole("button", { name: "📋 Log", exact: true }).first().click();
-  await expect(page.getByTestId("log-set-line")).toHaveText("Set for this session: 25 min · 2 km (set by JC)");
+  await expect(page.getByTestId("log-set-line")).toHaveText("Set for this session: 25 min · 2 km"); // v2.108.0 (X2): no "(set by …)" on the Log form either
   await expect(page.getByTestId("log-last-line")).toHaveText(`Last session (week ${wk - 1}): 20 min · 1.5 km`);
   expect(errors).toEqual([]);
 });
@@ -72,8 +72,8 @@ test("unit: the line texts for every stored shape (pure)", () => {
   const w = { name: "Leg Press", exType: "weights", sets: 3 };
   expect(repsList("12x3")).toEqual([12, 12, 12]); expect(repsList("12×3")).toEqual([12, 12, 12]); expect(repsList("10,10,9")).toEqual([10, 10, 9]); expect(repsList("10/10/9")).toEqual([10, 10, 9]);
   expect(setLine(w, "JC")).toBe("Nothing set for this session");
-  expect(setLine(Object.assign({ next: { m1: "45", m2: "", source: "set by you" } }, w), "JC")).toBe("Set for this session: 45kg (set by JC)");
-  expect(setLine(Object.assign({ next: { m1: "", m2: "12", source: "Companion" } }, w), "JC")).toBe("Set for this session: 12 × 3 (set by Your Companion)");
+  expect(setLine(Object.assign({ next: { m1: "45", m2: "", source: "set by you" } }, w), "JC")).toBe("Set for this session: 45kg");
+  expect(setLine(Object.assign({ next: { m1: "", m2: "12", source: "Companion" } }, w), "JC")).toBe("Set for this session: 12 × 3"); // v2.108.0 (X2): no "(set by …)" on the Log form either
   expect(lastLine(w, null)).toBe("No previous session");
   expect(lastLine(w, { wk: 19, sets: [{ w: "40", r: "10" }, { w: "42", r: "8" }], w: "40kg", r: "10,8" })).toBe("Last session (week 19): 40kg × 10, 42kg × 8");
   expect(entryText({ name: "Plank", exType: "timed_hold", sets: 3 }, { wk: 3, w: "", r: "30x3" })).toBe("30 s × 3");

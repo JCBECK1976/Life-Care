@@ -34,7 +34,7 @@ test("E2: the card shows the target with no '(set by …)'; the Log still says w
   await expect(page.getByTestId("ex-headline").first()).toHaveText("Set for this session: 12 × 3");
   await page.getByTestId("ex-headline").first().locator("xpath=ancestor::*[starts-with(@id,'ex-')][1]").screenshot({ path: "test-results/v21060-shots/e2-card-360.png" });
   await openLog(page);
-  await expect(page.getByTestId("log-set-line")).toHaveText("Set for this session: 12 × 3 (set by Your Companion)");
+  await expect(page.getByTestId("log-set-line")).toHaveText("Set for this session: 12 × 3"); // v2.108.0 (X2): no "(set by …)" on the Log form either
   expect(errors).toEqual([]);
 });
 
@@ -43,7 +43,7 @@ test("E2: a target the person set — card without brackets, Log '(set by JC)'",
   await seed(page, base(wk, { next: { m1: "27.5", m2: "10", source: "set by you", setAt: "2026-12-06", setWk: wk - 1 } }));
   await expect(page.getByTestId("ex-headline").first()).toHaveText("Set for this session: 27.5kg × 10 × 3");
   await openLog(page);
-  await expect(page.getByTestId("log-set-line")).toHaveText("Set for this session: 27.5kg × 10 × 3 (set by JC)");
+  await expect(page.getByTestId("log-set-line")).toHaveText("Set for this session: 27.5kg × 10 × 3"); // v2.108.0 (X2): no "(set by …)" on the Log form either
 });
 
 test("E3: Log header order — Logging for, Log: <exercise>, then the yellow box with the set line and the last line", async ({ page }) => {
@@ -69,7 +69,7 @@ test("E3: Log header order — Logging for, Log: <exercise>, then the yellow box
   await page.getByTestId("log-for").locator("xpath=..").screenshot({ path: "test-results/v21060-shots/e3-log-header-360.png", clip: undefined });
 });
 
-test("E3: when editing this week's log, the amber advisory sits between 'Logging for' and 'Log: <exercise>'", async ({ page }) => {
+test("E3: when editing this week's log, the amber advisory is at the very top (v2.108.0 X3), above 'Logging for'", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   const { errors } = await openApp(page); const wk = await weekNow(page);
   const ex = base(wk, { next: { m1: "", m2: "12", source: "Companion", setAt: "2026-12-06" } });
@@ -78,10 +78,10 @@ test("E3: when editing this week's log, the amber advisory sits between 'Logging
   await openLog(page);
   await expect(page.getByTestId("log-editing")).toHaveText("✏️ Editing this week's log (week " + wk + ")");
   const r = await rects(page);
-  expect(r["log-for"].y).toBeLessThan(r["log-editing"].y);
-  expect(r["log-editing"].y).toBeLessThan(r["log-title"].y);
+  expect(r["log-editing"].y).toBeLessThan(r["log-for"].y);   // v2.108.0 (X3): the editing box moved to the very top
+  expect(r["log-for"].y).toBeLessThan(r["log-title"].y);
   expect(r["log-title"].y).toBeLessThan(r["log-target-box"].y);
-  await page.getByTestId("log-for").scrollIntoViewIfNeeded();
+  await page.getByTestId("log-editing").scrollIntoViewIfNeeded();
   await page.screenshot({ path: "test-results/v21060-shots/e3-log-editing-360.png" });
   expect(errors).toEqual([]);
 });
