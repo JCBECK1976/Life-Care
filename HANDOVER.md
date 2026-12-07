@@ -4412,3 +4412,15 @@ Order: S1 → S2 → E1 → E2/E3 → E4. Then release prep (backup, beta, PR to
 
 **Branches for JC/the Architect to delete:** `wip/S2`, `wip/E1`, `wip/E2E3`, `wip/E4`.
 - **Resume point:** `build` @ `765887b`, `beta` @ `05327f2` (v2.107.0). Done: the whole 7 Dec batch + release prep. Next: JC tests /beta/; the Architect merges the beta → main PR and tags v2.107.0.
+
+### (Architect) 7 Dec 2026 21:35 — 7 Dec batch 2 (JC test of beta v2.107.0). Same rules. Build only; then release prep on top of #43.
+**X1 Accept sets the target.** On a Companion exercise recommendation, pressing **Accept** saves the value currently in the "Set my next session" box as the next-session target (set by Your Companion), with no separate step.
+- The person can edit the box before Accept.
+- If they clear it, Accept saves no target, so the "Nothing set" rule applies (Log pre-fills last session).
+- Undo still reverts both.
+- Tests: Accept with the box untouched, edited and cleared.
+**X2 Remove "(set by …)" from the Log form's yellow box too** (it wraps onto 2 lines). The box shows "Set for this session: 42kg × 11 × 3" or "Nothing set for this session", plus the "Last session …" line. Who set it is no longer shown anywhere on the card or the form.
+**X3 Log form order:** the amber **"✏️ Editing this week's log (week N)"** box goes at the very TOP, above "Logging for <name>", with a small gap → "Logging for <name>" → "Log: <exercise>" → the yellow box.
+**X4 "Cancel Edit — Log New Instead"** uses the same grey button style as My Eating's Cancel/Re-check buttons (light grey fill, grey border), sized like the exercise card's Log/Progress buttons (not full width).
+
+Update the baselines for the exercise session screens (approved).
