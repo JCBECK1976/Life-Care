@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.103.2 in prod** (released 4 Dec 2026, PR #41, merge `62b2f1e`, merged by the Architect); beta = **v2.103.2** (PR #40, `b6109b6`, 4 Dec); build = **v2.105.0** (`a1bb21e`, 7 Dec: S2 phone email-link sign-in + E1 targets reach the Log pre-fill).
+- **Version**: **v2.103.2 in prod** (released 4 Dec 2026, PR #41, merge `62b2f1e`, merged by the Architect); beta = **v2.103.2** (PR #40, `b6109b6`, 4 Dec); build = **v2.106.0** (`b1aa9c8`, 7 Dec: S2 phone email-link sign-in, E1 targets reach the Log pre-fill, E2/E3 card text + Log header).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4323,3 +4323,30 @@ Order: S1 → S2 → E1 → E2/E3 → E4. Then release prep (backup, beta, PR to
 
 **Branches for JC/the Architect to delete:** `wip/E1`.
 - **Resume point:** branch `build` @ `a1bb21e` (v2.105.0). Done: S1, S2, E1. Next: E2/E3 (v2.106.0). The test `v21060` and the patch are drafted in scratch.
+
+### (Coder) 7 Dec 2026 — Batch 7 Dec: E2 card text + E3 Log header (v2.106.0)
+**Build `b1aa9c8`. Gate green on its third run: the first had the two known flakes (v2192:170, v2330:146); the second failed my own new test (it read two positions in different frames while the form scrolled into view; fixed by measuring in one frame, then 20/20 under load).**
+- **E2, the card:** it now reads **"Set for this session: 12 × 3"** with no "(set by …)". `setLine(ex, name, card)` in `src/lib/sessionLines.js`: the card passes `card=true`; the Log form still shows who set it.
+- **E3, the Log form header (`src/sections/Exercise.jsx`), top to bottom:**
+  1. "Logging for JC";
+  2. only when editing this week's log: the amber **"✏️ Editing this week's log (week N)"** (moved up from below the two lines);
+  3. **"Log: <exercise>"** (`log-title`), followed by a 12 px line space;
+  4. a yellow box (`log-target-box`) in the "Notes from last session" style (#fef3c7 fill, #fcd34d border, 8 px corners, amber text) holding "Set for this session: … (set by …)" and "Last session (week N): …", with a 4 px gap between them.
+  - Everything below is unchanged.
+- **Test:** `tests/v21060.spec.js` (4 tests; all 4 failed before the change). It covers:
+  - card text, Companion and user-set;
+  - header order, the box style and the gaps;
+  - the editing advisory between "Logging for" and the title.
+- **Older tests updated to the new card text (requested change, not a weakening):** `v2660` (4 card assertions), `v2803` (2). Their Log-line assertions still check "(set by …)".
+- **Visual freeze:** the baseline is unchanged and still passes; its exercise screen has no target set.
+- **Screens (synthetic):** `docs/screens/e2e3-card-log-7dec/e2-card-360.png`, `e3-log-header-360.png`, `e3-log-editing-360.png`.
+- **JC to test on /build/:**
+  - a card with a target shows no "(set by …)";
+  - open Log: the order above, with the yellow box;
+  - on an exercise already logged this week, the amber editing line sits above "Log: …".
+
+**Decisions**
+- The box text uses the Notes box's amber (#92400e) instead of the old navy, so the whole box reads as one "notes" block. Contrast 6.4:1 on #fef3c7 (passes WCAG AA 4.5:1).
+
+**Branches for JC/the Architect to delete:** `wip/E2E3`.
+- **Resume point:** branch `build` @ `b1aa9c8` (v2.106.0). Done: S1, S2, E1, E2/E3. Next: E4 (v2.107.0). The patch and test `v21070` are drafted in scratch.
