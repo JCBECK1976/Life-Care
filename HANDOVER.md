@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.103.2 in prod** (released 4 Dec 2026, PR #41, merge `62b2f1e`, merged by the Architect); beta = **v2.103.2** (PR #40, `b6109b6`, 4 Dec); build = **v2.104.0** (`5a26464`, 7 Dec: S2 phone email-link sign-in).
+- **Version**: **v2.103.2 in prod** (released 4 Dec 2026, PR #41, merge `62b2f1e`, merged by the Architect); beta = **v2.103.2** (PR #40, `b6109b6`, 4 Dec); build = **v2.105.0** (`a1bb21e`, 7 Dec: S2 phone email-link sign-in + E1 targets reach the Log pre-fill).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4278,3 +4278,48 @@ Order: S1 → S2 → E1 → E2/E3 → E4. Then release prep (backup, beta, PR to
 
 **Branches for JC/the Architect to delete:** `wip/S2`.
 - **Resume point:** branch `build` @ `5a26464` (v2.104.0). Done: S1, S2. Next: E1 (v2.105.0). Its test `tests/v21050.spec.js` and patch are drafted: show the test failing, apply, gate.
+
+### (Coder) 7 Dec 2026 — Batch 7 Dec: E1 the Companion's target reaches the Log pre-fill; a target the person set wins (v2.105.0)
+**Build `a1bb21e`. Gate green on its fourth run.** The reds were unrelated:
+- `v2192:170` meal-card layout, an intermittent timing flake: it failed on 2 of today's gate runs and passes alone;
+- `v2330:146` sign-out across two tabs (passes alone);
+- once, the local emulator hit its 2-hour session limit mid-run, so the run had 30 failures. I restarted it and re-ran.
+
+**Root causes (traced):**
+1. **Becks' Tricep Pushdown (card "10×3", Log pre-filled 25×8):**
+   - Switching person inside the Log form (`Exercise.jsx`, the person-switch branch) filled the other person from their **last entry** and never read their target.
+   - Also, `openLogForm` gave every set the same single weight.
+2. **JC's "Wk21: next session 77kg · 10×3 (set by you)" alongside a card "12×3 (set by Your Companion)":**
+   - Accepting a Companion recommendation (`Exercise.jsx`, the accept handler) overwrote `ex.next` even when the person had set their own target that week. Only their "(set by you)" note was left.
+   - Targets are never cleared on logging, so nothing else would have caught it.
+
+**Fix (`src/lib/nextTarget.js` + the three callers):**
+- **One pre-fill rule, `prefillSets(ex, last, n)`, used by `openLogForm` AND the person switch:**
+  - a target with a weight → that weight and the target's reps on every set;
+  - a **reps-only** target → **each set's weight from last session** × the target's reps (e.g. 25/25/22.5 × 10);
+  - no target → last session as before.
+- **A target the person set wins:**
+  - accepting the Companion no longer overwrites a target the person set that week (`setWk` is now stored with every target);
+  - the person's own "(set by you)" note is read back as the target (`userNoteTarget`) until a later session is logged. This **migrates** JC's existing note on read, with no data rewrite. When JC next accepts, it's also stored properly as `ex.next`.
+
+**Test:** `tests/v21050.spec.js` (6 tests). It failed 5/6 before the fix (the weight+reps case already worked). It covers:
+- Companion reps-only;
+- Companion weight+reps;
+- Becks' person switch;
+- a user-set target overrides the Companion's (card + Log "(set by JC)" + pre-fill 77/10);
+- the legacy note-only user target;
+- the rules unit test.
+
+**Screens (synthetic):** `docs/screens/e1-targets-7dec/e1-user-target-log-360.png` (77 kg × 10 × 3 set by JC, pre-filled 77 × 10) and `e1-reps-only-log-360.png` (25/25/22.5 × 10).
+
+**JC to test on /build/:**
+- open a Companion-set exercise with reps only: the Log shows last session's weights with the target's reps;
+- switch person in the Log: it fills their target;
+- an exercise where you set your own target and then accepted Companion advice: the card and Log show YOUR target.
+
+**Decisions**
+- A note-only "(set by you)" target counts only if its week ≥ the last logged week. Older notes are history, not targets. Rejected: rewriting stored data in a migration (it touches live data; read-time is enough and reversible).
+- Reps-only targets keep per-set weights rather than one weight for all sets (Architect: "per set").
+
+**Branches for JC/the Architect to delete:** `wip/E1`.
+- **Resume point:** branch `build` @ `a1bb21e` (v2.105.0). Done: S1, S2, E1. Next: E2/E3 (v2.106.0). The test `v21060` and the patch are drafted in scratch.
