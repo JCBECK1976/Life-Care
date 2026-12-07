@@ -4401,7 +4401,7 @@ Order: S1 → S2 → E1 → E2/E3 → E4. Then release prep (backup, beta, PR to
 **Release prep:**
 - **Beta backup:** run 47894833234 ✓, "Encrypted backup 2026-12-07 pushed to the vault."
 - **build → beta:** PR #42, merge commit `05327f2`.
-- **beta → main:** PR opened for the Architect to merge (not merged by the Coder).
+- **beta → main:** **PR #43**, open for the Architect to merge and tag (not merged by the Coder). Deploy run 47897835509 built /beta/ from `05327f2`; all beta checks ok.
 - **JC to test on /beta/ (v2.107.0):**
   - Exercise: a Companion target with reps only fills last session's weights with the target's reps. Switching person in the Log fills their target. Your own target wins over the Companion's.
   - The card shows no "(set by …)".
