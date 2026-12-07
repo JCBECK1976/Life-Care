@@ -4205,3 +4205,32 @@ Checked and correct: package; Android OAuth clients with SHA-1 BB:F3… (Play) a
 - **Next (Coder, after reset):** research whether Credential Manager / Google Sign-In supports PQC-signed (APK Signature Scheme v4/PQC) apps; check whether Play App Signing allows opting out of quantum-ready, or "Change key" to a classical-only key while the install base is 0%. **Plan B, ready to build:** native email-link sign-in (Firebase) linked to the household account jcbeck.zaluski@gmail.com (UID 3iEIfsbZ…), so the phone app doesn't depend on Google Sign-In.
 
 - **5 Dec 08:24 CONFIRMED by JC:** the Play post-quantum key SHA-1 = 1B:4A:66:36… So the phone verifies the PQC key, and that is the root cause of [16].
+
+### (Architect) 7 Dec 2026 14:50 — 7 Dec COMBINED BATCH (one run, stop once for JC). Same evidence rules + wip-branch rule. Build only.
+**S1 (P1) Native Google sign-in: PQC key root cause (5 Dec, confirmed).**
+- Research and report whether Play App Signing allows opting out of "Quantum-ready (beta)", or "Change key" to a classical-only key while the install base is 0%. Give JC exact clicks if possible.
+- Check whether Google Credential Manager / Sign-In officially supports PQC-signed apps, and cite the source.
+**S2 (P1, in parallel) Plan B: native email-link sign-in** (Firebase email link) in the phone app, linked to the household account jcbeck.zaluski@gmail.com (UID 3iEIfsbZ…) so JC lands in the household data. Ship it behind a switch, ON for the native app only if S1 can't be done in Play.
+**E1 (bug, repeat) The Companion's target doesn't reach the Log pre-fill.**
+- Becks Tricep Pushdown: "Set for this session 10×3 (Companion)" but Log pre-fills last session 25×8.
+- The Companion's targets often have reps only, no weight. Pre-fill = target reps × last-session weight (per set). If the target has a weight, use it.
+- **Also a precedence bug:** JC's own note "Wk21: next session 77kg · 10×3 (set by you)" coexists with the card showing "12×3 (set by Your Companion)". A user-set target must WIN over the Companion's, on the card AND the pre-fill. Find why the user-set target isn't stored as the target (the legacy note text vs the target field) and migrate it.
+- Tests: Companion reps-only; Companion weight+reps; user-set overrides Companion; legacy note-only user target.
+**E2 Exercise card text:**
+- "Set for this session: 12 × 3" with NO "(set by …)" brackets on the card (it wraps).
+- Keep the card compact as now.
+- Who set it is still shown in the Log form.
+**E3 Log form header layout:**
+- "Logging for JC" → (if editing) the amber **"✏️ Editing this week's log (week N)"** advisory moves HERE, above the exercise header → **"Log: <exercise>"**.
+- Then a normal line space, then a **yellow-styled box** (same style as "Notes from last session") containing two lines with a small gap: "Set for this session: … (set by …)" / "Last session (week N): …".
+- The rest stays as it is.
+**E4 "My comments" before every Companion feedback button.** Above EVERY Companion feedback/generate button (body weight, exercise, eating, health, weekly reviews, etc.):
+- a 3-line text box **"My comments (optional)"**, e.g. "work events this week, ate badly";
+- sent to the AI as the person's final note alongside that button's data points;
+- cleared after the feedback is generated (the reply boxes work as now);
+- stored with that feedback entry for context;
+- the medication guardrail still applies.
+
+Tests: the comment reaches the prompt; cleared after; one shared component.
+
+Order: S1 → S2 → E1 → E2/E3 → E4. Then release prep (backup, beta, PR to main). Stop for JC.
