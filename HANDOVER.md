@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.103.2 in prod** (released 4 Dec 2026, PR #41, merge `62b2f1e`, merged by the Architect); beta = **v2.107.0** (PR #42, `05327f2`, 7 Dec: the 7 Dec batch S2, E1, E2/E3, E4); build = **v2.107.0** (`765887b`).
+- **Version**: **v2.103.2 in prod** (released 4 Dec 2026, PR #41, merge `62b2f1e`, merged by the Architect); beta = **v2.108.0** (PR #44, `e34bd17`, 7 Dec: batches 1 + 2: S2, E1, E2/E3, E4, X1–X4); build = **v2.108.0** (`b7cb577`). Release PR #43 (beta → main) open for the Architect.
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4426,3 +4426,24 @@ Order: S1 → S2 → E1 → E2/E3 → E4. Then release prep (backup, beta, PR to
 Update the baselines for the exercise session screens (approved).
 
 - **JC 7 Dec 21:35: "Do those changes and release".** After X1–X4 are green on build: Beta backup → build → beta → update PR #43 (or a new beta → main PR). The Architect merges to main on the Coder's report. Then JC runs android-internal (upload ticked).
+
+### (Coder) 7 Dec 2026 — v2.108.0 batch 2 (X1–X4) + release prep
+Architect 7 Dec 21:35. Build `b7cb577`, gate green first time (lint 0 errors, full suite, functions). Test file `tests/v21080.spec.js` (6 tests; all 6 failed before the fix). Screens: `docs/screens/x-batch2-7dec/`.
+- **X1 Accept sets the target.** Root cause: the "Set my next session" box kept its numbers in its own state; Accept never read it and only wrote the Companion's `targetWeight`/`targetReps`. Now Accept reads the box (`set-next-m1/m2-<i>-<day>`) and saves it as `next` (source Companion). Cleared → no target: `next`, `progressionValue` removed, and a pending "(set by you)" note for this week is replaced so "Nothing set" really applies. Undo unchanged (restores the whole exercise from `_before`). A number in the note still wins, as before.
+- **X2** `setLine` never adds "(set by …)" (`src/lib/sessionLines.js`); the line fits on one line at 360 px.
+- **X3** `log-editing` moved above `log-for` (8 px gap).
+- **X4** Cancel Edit: `btnLog` size with My Eating's grey (`#f1f5f9` fill, `#cbd5e1` border, `#334155` text). "Edit Previous Entry" left as it was.
+- Older tests updated for X2/X3 (expected "(set by …)" or the old editing position): v21050, v21060, v2470, v2660, v2803. APP_GUIDE updated.
+- **Baselines:** none changed. The visual freeze passes unchanged: the exercise-session screen doesn't show the Log form or the recommendation box. So nothing to update despite the approval.
+
+**Decisions**
+- **The box starts on the Companion's numbers** (its `targetWeight` resolved to a number for kg, `targetReps`), so an untouched Accept saves what the Companion recommended. Before, it started on last session, which would have turned the Companion's target into "last session again". Exception (keeps E1): if the person has their own pending target, the box starts on it, and an untouched Accept keeps it as "set by you". If it's edited, it's saved as the Companion's (Architect's wording "set by Your Companion").
+- X4 applies to the Cancel Edit state only, as asked; the "Edit Previous Entry" state keeps its style.
+
+**Release prep:** Beta backup run 47928889797 ✓ → PR #44 build → beta merged (`e34bd17`) → deploy run 47929084710 ✓ (beta built from `e34bd17`, all beta checks ok) → PR #43 beta → main updated to v2.108.0 (head `e34bd17`, mergeable), not merged.
+
+**JC to test on /beta/** (close the tab, reopen, footer v2.108.0):
+  - My Exercise → Show Feedback → Exercise Feedback & Recommendations: the "Set my next session" box shows the Companion's numbers. Accept as is → the card says "Set for this session: …" with those numbers. Edit them, or empty the box (→ "Nothing set"), and try Undo.
+  - The Log form: no "(set by …)" in the yellow box. When editing this week's log, the amber box is at the very top. Cancel Edit is a small grey button.
+- **Wip branches to delete:** `wip/X1-X4` (plus wip/S2, wip/E1, wip/E2E3, wip/E4).
+- **Resume point:** `build` @ `b7cb577`, `beta` @ `e34bd17` (v2.108.0). Done: batch 2 + release prep. Next: the Architect merges PR #43 and tags v2.108.0; then JC runs android-internal (upload ticked), enables Email link in Firebase and tests phone sign-in.
