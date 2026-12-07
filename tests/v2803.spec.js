@@ -41,7 +41,7 @@ for (const shape of ["legacy", "new"]) for (const target of [true, false]) for (
     const ex = Object.assign({ name: "Seated Cable Row", exType: "weights", status: "consolidating", current: "42kg", reps: "12x3", sets: 3, prog: last ? PROG[shape](wk) : [] }, target ? TARGET[shape](wk) : {});
     await seed(page, ex);
     const setTxt = target ? SET_TXT[shape] : "Nothing set for this session", lastTxt = last ? LAST_TXT[shape](wk) : "No previous session";
-    await expect(page.getByTestId("ex-headline").first()).toHaveText(setTxt);   // the card
+    await expect(page.getByTestId("ex-headline").first()).toHaveText(setTxt.replace(/ \(set by [^)]*\)$/, ""));   // the card; v2.106.0 (E2): the card has no "(set by …)"
     await expect(page.getByTestId("ex-last").first()).toHaveText(lastTxt);
     const tag = `${shape}-${target ? "target" : "notarget"}-${last ? "last" : "nolast"}`;
     await page.getByTestId("ex-headline").first().locator("xpath=ancestor::*[starts-with(@id,'ex-')][1]").screenshot({ path: `test-results/v2803-shots/f8-card-${tag}.png` });
@@ -60,7 +60,7 @@ for (const shape of ["legacy", "new"]) for (const target of [true, false]) for (
 test("cardio: the same two lines in min / km, on the card and in the Log", async ({ page }) => {
   const { errors } = await openApp(page); const wk = await weekNow(page);
   await seed(page, { name: "Treadmill Walk", exType: "cardio", current: "20", reps: "1.5", sets: 1, prog: [{ wk: wk - 1, w: "20", r: "1.5" }], next: { m1: "25", m2: "2", source: "set by you", setAt: "2026-11-29" } });
-  await expect(page.getByTestId("ex-headline").first()).toHaveText("Set for this session: 25 min · 2 km (set by JC)");
+  await expect(page.getByTestId("ex-headline").first()).toHaveText("Set for this session: 25 min · 2 km");   // v2.106.0 (E2): the card has no "(set by …)"
   await expect(page.getByTestId("ex-last").first()).toHaveText(`Last session (week ${wk - 1}): 20 min · 1.5 km`);
   await page.getByRole("button", { name: "📋 Log", exact: true }).first().click();
   await expect(page.getByTestId("log-set-line")).toHaveText("Set for this session: 25 min · 2 km (set by JC)");

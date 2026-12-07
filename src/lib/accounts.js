@@ -9,7 +9,8 @@
 import firebase, { auth, setDataRoot } from "./firebase.js";
 import { buildFlag, APP_ID } from "./platform.js";
 import { isProtectedAccount } from "./accountGuard.js";
-import { isNative } from "./native.js";
+import { isNative, nativeSignIn } from "./native.js";
+import { findSignInLink } from "./signInLink.js";
 
 export function accountsOn() { return buildFlag("useAccounts"); }
 export function storeOf(uid) { return "apps/" + APP_ID + "/users/" + uid + "/data"; }   // v2.28.0: the person's areas
@@ -106,6 +107,27 @@ export async function completeEmailLink(askEmail) {
   try { var u = new URL(location.href); ["apiKey", "oobCode", "mode", "lang"].forEach(function(k) { u.searchParams.delete(k); }); history.replaceState(null, "", u.toString()); } catch (e) { /* ignore */ }
   return true;
 }
+/* v2.104.0 (S2, Architect 7 Dec 14:50; plan B for P1 [16]): EMAIL-LINK sign-in INSIDE the phone app, for when Google
+   sign-in can't work there (the Play post-quantum signing key, S1). The app can't receive the link itself (no link domain
+   of our own), so the person COPIES the link from the email and PASTES it into the app. Firebase keeps one account per
+   email address, so the household's address signs in to the SAME account as Google (same UID; proven on the emulator)
+   and lands in the household data. The switch: ON in the phone app only (S1: Play has no opt-out of quantum-ready). */
+export var NATIVE_EMAIL_LINK = true;
+export function nativeEmailLinkOn() { return NATIVE_EMAIL_LINK && nativeSignIn(); }
+/** Where the email's link would open if tapped (the web app; an authorised domain). Pasting it into the app is the way. */
+export var EMAIL_LINK_CONTINUE = "https://jcbeck1976.github.io/Life-Care/";
+export async function sendNativeEmailLink(email) {
+  await auth.sendSignInLinkToEmail(email, { url: EMAIL_LINK_CONTINUE, handleCodeInApp: true });
+  try { localStorage.setItem(EMAIL, email); } catch (e) { /* ignore */ }
+}
+/** Finish signing in with a pasted link. Throws a plain message when the paste isn't a sign-in link. */
+export async function completePastedLink(email, pasted) {
+  var link = findSignInLink(pasted);
+  if (!link || !auth.isSignInWithEmailLink(link)) throw new Error("That isn't a sign-in link. Copy the whole link from the email and paste it here.");
+  await auth.signInWithEmailLink(email, link);
+  try { localStorage.removeItem(EMAIL); } catch (e) { /* ignore */ }
+}
+export function savedLinkEmail() { try { return localStorage.getItem(EMAIL) || ""; } catch (e) { return ""; } }
 /** Apple: web popup; in the native app, the system Apple sign-in (iOS) via the social-login plugin. */
 export async function appleSignIn() {
   if (isNative()) {   // v2.29.0: the system Apple sign-in on iPhone (required by Apple when Google sign-in is offered)

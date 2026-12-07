@@ -23,10 +23,12 @@ export function targetText(ex, t) {
   var r = has(t.m2) ? (u === "seconds" ? t.m2 + " s" : t.m2) + " × " + sets : "";
   return [w, r].filter(Boolean).join(" × ");
 }
-/** Line 1: what is set for this session, and by whom. */
-export function setLine(ex, name) {
+/** Line 1: what is set for this session, and by whom. v2.106.0 (E2): the CARD passes card=true and leaves out
+ *  "(set by …)" to stay compact; the Log form still shows who set it. */
+export function setLine(ex, name, card) {
   var t = nextTarget(ex), txt = t ? targetText(ex, t) : "";
   if (!txt) return "Nothing set for this session";
+  if (card) return "Set for this session: " + txt;
   return "Set for this session: " + txt + " (set by " + (t.source === "set by you" ? (name || "you") : "Your Companion") + ")";
 }
 /** What was logged in one entry, in the exercise's own units. */

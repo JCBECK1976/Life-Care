@@ -6,7 +6,7 @@ import { isNative, nativeGoogleSignIn, nativeSignIn, nativeSignOut, signInDetail
 import LookAroundBar from "./LookAroundBar.jsx";
 import { maskEmail } from "../lib/tracker.js";
 import { lookAroundAvailable, startLookAround, stopLookAround } from "../lib/lookAround.js";
-import { accountsOn, prepareAccount, sendEmailLink, completeEmailLink, appleSignIn } from "../lib/accounts.js";
+import { accountsOn, prepareAccount, sendEmailLink, completeEmailLink, appleSignIn, nativeEmailLinkOn, sendNativeEmailLink, completePastedLink, savedLinkEmail } from "../lib/accounts.js";
 
 // v2.6.0: nothing reads or writes the database until a Google account is signed in and has access.
 const btn = { marginTop: 16, padding: "12px 20px", border: "none", borderRadius: 10, fontSize: 15, fontWeight: 700, cursor: "pointer", background: "#1e3a5f", color: "#fff" };
@@ -76,6 +76,7 @@ export default function AuthGate({ children }) {
       {lookAroundAvailable() && <button type="button" data-testid="look-around" style={{ ...btn, background: "#fff", color: "#1e3a5f", border: "1px solid #1e3a5f", marginTop: 10 }} onClick={function() { startLookAround(); setS({ phase: "look" }); }}>👀 Look around first</button>}
       {msg && <p role="alert" style={{ color: "#b91c1c" }}>{msg}</p>}
       {details && <SignInDetails rows={details} onTryOther={function() { signIn("bottom"); }} />}
+      {nativeEmailLinkOn() && <NativeEmailLink setMsg={setMsg} />}
     </div>
   );
   return (
@@ -125,4 +126,30 @@ function SignInDetails(props) {
     </dl>
     <button type="button" data-testid="signin-try-bottom" onClick={props.onTryOther} style={{ minHeight: 44, padding: "8px 12px", borderRadius: 8, border: "1px solid #1e3a5f", background: "#fff", color: "#1e3a5f", fontWeight: 700, cursor: "pointer" }}>Try the other Google sign-in</button>
   </details>);
+}
+
+/* v2.104.0 (S2, Architect 7 Dec 14:50): in the phone app, sign in with an emailed link when Google sign-in can't work
+   there. Step 1: email address → "Email me a sign-in link". Step 2: copy the link from the email (press and hold it →
+   Copy link) and paste it here → Sign in. The same address as the Google account opens the same account. */
+function NativeEmailLink({ setMsg }) {
+  const [email, setEmail] = useState(savedLinkEmail());
+  const [sent, setSent] = useState(false);
+  const [link, setLink] = useState("");
+  const [busy, setBusy] = useState(false);
+  const box = { flex: 1, minWidth: 0, padding: "10px 12px", fontSize: 16, borderRadius: 10, border: "1px solid #cbd5e1" };
+  const go = { ...btn, marginTop: 0, padding: "10px 14px" };
+  return (<section data-testid="native-email-link" aria-label="Sign in with an email link" style={{ maxWidth: 340, width: "100%", marginTop: 16, paddingTop: 12, borderTop: "1px solid #cbd5e1", textAlign: "left" }}>
+    <b style={{ display: "block", fontSize: 14, color: "#0f172a", marginBottom: 6 }}>Can't use Google here? Sign in with an email link</b>
+    <form onSubmit={async (e) => { e.preventDefault(); setMsg(""); setBusy(true); try { await sendNativeEmailLink(email.trim()); setSent(true); } catch (er) { setMsg("Couldn't send the link: " + (er.message || er)); } setBusy(false); }} style={{ display: "flex", gap: 6 }}>
+      <input type="email" required aria-label="Your email address" placeholder="Your email address" value={email} onChange={(e) => setEmail(e.target.value)} style={box} />
+      <button type="submit" data-testid="native-link-send" disabled={busy} style={go}>{sent ? "Send again" : "Email me a link"}</button>
+    </form>
+    {sent && <div data-testid="native-link-step2" style={{ marginTop: 10 }}>
+      <p role="status" style={{ fontSize: 13, color: "#334155", margin: "0 0 6px" }}>We sent a link to <b>{email.trim()}</b>. In the email, <b>press and hold</b> the sign-in link, choose <b>Copy link</b>, then paste it here. (Tapping it opens the website instead.)</p>
+      <form onSubmit={async (e) => { e.preventDefault(); setMsg(""); setBusy(true); try { await completePastedLink(email.trim(), link); } catch (er) { setMsg("Sign-in didn't work: " + (er.message || er)); } setBusy(false); }} style={{ display: "flex", gap: 6 }}>
+        <input aria-label="Paste the sign-in link" placeholder="Paste the link here" value={link} onChange={(e) => setLink(e.target.value)} style={box} />
+        <button type="submit" data-testid="native-link-signin" disabled={busy || !link.trim()} style={go}>Sign in</button>
+      </form>
+    </div>}
+  </section>);
 }

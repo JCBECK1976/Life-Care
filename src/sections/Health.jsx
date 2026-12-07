@@ -1,3 +1,5 @@
+import MyComments from "../components/MyComments.jsx";
+import { withMyComment, keepMyComment } from "../lib/myComments.js";
 import PicButtons from "../components/PicButtons.jsx";
 import { isHealthHl, hlStyle } from "../lib/highlight.js";
 import { BLOOD_TESTS, DEFAULT_MEDS, DEFAULT_SUPPS } from "../constants/health.js";
@@ -191,6 +193,7 @@ export default function HealthSection({ ctx }) {
 
 
           {/* GENERATE HEALTH FEEDBACK */}
+          <MyComments id="health" />
           <button onClick={async function() {
             setHealthFbExpanded(true); setHealthFbLoading(true);
             var who = (p.profile && p.profile.name) || activeTab;
@@ -203,7 +206,7 @@ export default function HealthSection({ ctx }) {
             var bdi = ""; if (p.body && p.body.weight && p.body.weight.length > 0) { bdi = "Weight: " + latestLabel(p.body.weight) + (p.body.bodyFat && p.body.bodyFat.length > 0 ? ", BF: " + p.body.bodyFat[p.body.bodyFat.length-1].v + "%" : "") + (p.body.visceralFat && p.body.visceralFat.length > 0 ? ", Visceral: " + p.body.visceralFat[p.body.visceralFat.length-1].v : ""); }
             var prompt = "You are " + who + "'s Lifecare Companion — a trusted, knowledgeable friend reviewing your health data together. Speak directly to " + who + " using 'you' and 'your' throughout — NEVER use their name in the third person. You are their trusted friend, not an assessor writing a report.\n\nCOMMUNICATION STYLE: Be pragmatic, warm, non-judgemental and direct like a mate who happens to have clinical knowledge. NEVER be preachy. Frame concerns as information they can act on, not alarms. " + TONE_RULES + getMoodContext(userMood) + " Reference actual numbers.\n\nHealth profile: " + hp + "\nCurrent health: " + hn + "\nRecent log: " + hl + "\nMedications: " + mi + "\nBloods: " + bi + "\nBody: " + bdi + getOnboardingCtx(activeTab) + getCrossSectionCtx(activeTab, "health") + "\n\nRules: Keep each item under 20 words. Address the user as 'you' throughout — never third person. Check drug interactions. Label sources [OFFICIAL] or [ANECDOTAL]. Never recommend stopping meds.\nReturn ONLY compact JSON: {\"summary\":\"1-2 sentences\",\"concerns\":[\"short item\"],\"positives\":[\"short item\"],\"actions\":[\"short item\"],\"meds\":\"brief interaction notes\"}";
             try {
-              var bodyStr = JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 1000, messages: [{ role: "user", content: prompt }] });
+              var bodyStr = JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 1000, messages: [{ role: "user", content: withMyComment(prompt, "health") }] });
               var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "aiFeedback", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: bodyStr });
               if (!resp.ok) throw new Error("HTTP " + resp.status + ": " + (await resp.text()).substring(0, 100));
               var result = await resp.json();
@@ -211,7 +214,7 @@ export default function HealthSection({ ctx }) {
               var text = (result.content || []).map(function(blk) { return blk.text || ""; }).join("");
               if (!text) throw new Error("Empty response");
               var cleanJson = text.replace(/```json|```/g, "").trim(); cleanJson = cleanJson.replace(/\n/g, " ").replace(/\r/g, " ").replace(/\t/g, " ").replace(/[\x00-\x1F]/g, " "); var fb; try { fb = JSON.parse(cleanJson); } catch(je) { var fixed = cleanJson; if (!fixed.endsWith("}")) { fixed = fixed.replace(/,?\s*"[^"]*$/, ""); fixed = fixed.replace(/,?\s*$/, ""); var opens = (fixed.match(/\[/g) || []).length - (fixed.match(/\]/g) || []).length; for (var bi = 0; bi < opens; bi++) fixed += "]"; var braces = (fixed.match(/\{/g) || []).length - (fixed.match(/\}/g) || []).length; for (var bj = 0; bj < braces; bj++) fixed += "}"; } fb = JSON.parse(fixed); }
-              fb._generatedAt = new Date().toLocaleString("en-GB");
+              fb._generatedAt = new Date().toLocaleString("en-GB"); keepMyComment(fb, "health");
               setHealthFb(fb); sSet("health_feedback", JSON.stringify(Object.assign({}, healthFbAll || {}, { [activeTab]: fb })));
               try { await sSet("health_fb_" + activeTab, JSON.stringify(fb)); } catch(se) {}
             } catch(e) { setFormMsg(window.aiErrorMsg(e)); setTimeout(function() { setFormMsg(""); }, 10000); }

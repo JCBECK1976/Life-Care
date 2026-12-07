@@ -36,7 +36,7 @@ for (const who of ["set by you", "Companion"]) for (const kind of Object.keys(NE
   const { errors } = await openApp(page); const wk = await weekNow(page);
   await seed(page, base(wk, { status: "move up", next: Object.assign({ source: who, setAt: "2026-11-29" }, NEXT[kind]) }));
   const SET = "Set for this session: " + HEAD[kind] + " (set by " + (who === "Companion" ? "Your Companion" : "JC") + ")";
-  await expect(page.getByTestId("ex-headline").first()).toHaveText(SET);
+  await expect(page.getByTestId("ex-headline").first()).toHaveText(SET.replace(/ \(set by [^)]*\)$/, ""));   // v2.106.0 (E2): the card has no "(set by …)"
   await expect(page.getByTestId("ex-status").first()).toHaveText("Ready to Progress");
   await openLog(page);
   await expect(page.getByTestId("log-set-line")).toHaveText(SET);
@@ -61,7 +61,7 @@ for (const kind of ["none", "both"]) test(`already logged this week (target: ${k
   const ex = base(wk, kind === "both" ? { status: "move up", next: { m1: "45", m2: "12", source: "Companion", setAt: "2026-11-29" } } : {});
   ex.prog.push({ wk, sets: [{ w: "44", r: "11" }, { w: "44", r: "11" }, { w: "44", r: "10" }], w: "44kg", r: "11,11,10" });
   await seed(page, ex);
-  await expect(page.getByTestId("ex-headline").first()).toHaveText(kind === "both" ? "Set for this session: 45kg × 12 × 3 (set by Your Companion)" : "Nothing set for this session");
+  await expect(page.getByTestId("ex-headline").first()).toHaveText(kind === "both" ? "Set for this session: 45kg × 12 × 3" : "Nothing set for this session");   // v2.106.0 (E2): the card has no "(set by …)"
   await openLog(page);
   await expect(page.getByTestId("log-editing")).toHaveText("✏️ Editing this week's log (week " + wk + ")");
   expect(await sets(page)).toEqual(["44", "11", "44", "11", "44", "10"]);              // the logged entry, not a pre-fill
@@ -74,7 +74,7 @@ test("mixed legacy + new data: an older typed target still counts; an app-worked
   const { errors } = await openApp(page); const wk = await weekNow(page);
   // older: a target the person typed (_userOverride) next to string entries and a new per-set entry
   await seed(page, base(wk, { target: "46kg x 12x3", _userOverride: true }));
-  await expect(page.getByTestId("ex-headline").first()).toHaveText("Set for this session: 46kg × 12 × 3 (set by JC)");
+  await expect(page.getByTestId("ex-headline").first()).toHaveText("Set for this session: 46kg × 12 × 3");   // v2.106.0 (E2): the card has no "(set by …)"
   await openLog(page);
   await expect(page.getByTestId("log-set-line")).toHaveText("Set for this session: 46kg × 12 × 3 (set by JC)");
   expect((await sets(page)).slice(0, 2)).toEqual(["46", "12"]);
@@ -87,6 +87,6 @@ test("mixed legacy + new data: an older typed target still counts; an app-worked
   expect(await sets(page)).toEqual(["42", "10", "42", "10", "42", "9"]);
   // older: the v2.20 "Set" value (progressionValue + progressionSetWk)
   await seed(page, base(wk, { progressionValue: 44, progressionSetWk: wk - 1 }));
-  await expect(page.getByTestId("ex-headline").first()).toHaveText("Set for this session: 44kg × 12 × 3 (set by JC)");
+  await expect(page.getByTestId("ex-headline").first()).toHaveText("Set for this session: 44kg × 12 × 3");   // v2.106.0 (E2): the card has no "(set by …)"
   expect(errors).toEqual([]);
 });
