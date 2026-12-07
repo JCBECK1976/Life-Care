@@ -1,5 +1,5 @@
 // v2.80.3 (F8, Architect 1 Dec 23:45): the exercise card AND the top of the Log form always show BOTH lines —
-//   1. "Set for this session: <weight × reps × sets> (set by <name>)" / "(set by Your Companion)", or "Nothing set for this session"
+//   1. "Set for this session: <weight × reps × sets>" (v2.108.0: no "(set by …)"), or "Nothing set for this session"
 //   2. "Last session (week N): <what was logged>", or "No previous session"
 // Cardio: the same two lines in min / km. Pure (no React, no data access): the card, the Log form and the tests share it.
 import { isProse, measureOf, setsDiffer } from "./exercise.js";
@@ -23,13 +23,12 @@ export function targetText(ex, t) {
   var r = has(t.m2) ? (u === "seconds" ? t.m2 + " s" : t.m2) + " × " + sets : "";
   return [w, r].filter(Boolean).join(" × ");
 }
-/** Line 1: what is set for this session, and by whom. v2.106.0 (E2): the CARD passes card=true and leaves out
- *  "(set by …)" to stay compact; the Log form still shows who set it. */
+/** Line 1: what is set for this session. v2.106.0 (E2) dropped "(set by …)" on the card; v2.108.0 (X2, Architect 7 Dec 21:35)
+ *  everywhere — who set it is no longer shown. `name` and `card` are kept so callers don't change. */
 export function setLine(ex, name, card) {
   var t = nextTarget(ex), txt = t ? targetText(ex, t) : "";
   if (!txt) return "Nothing set for this session";
-  if (card) return "Set for this session: " + txt;
-  return "Set for this session: " + txt + " (set by " + (t.source === "set by you" ? (name || "you") : "Your Companion") + ")";
+  return "Set for this session: " + txt;   // v2.108.0 (X2): no "(set by …)" on the Log form either (it wrapped onto 2 lines)
 }
 /** What was logged in one entry, in the exercise's own units. */
 export function entryText(ex, e) {

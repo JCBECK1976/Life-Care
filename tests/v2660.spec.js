@@ -39,7 +39,7 @@ for (const who of ["set by you", "Companion"]) for (const kind of Object.keys(NE
   await expect(page.getByTestId("ex-headline").first()).toHaveText(SET.replace(/ \(set by [^)]*\)$/, ""));   // v2.106.0 (E2): the card has no "(set by …)"
   await expect(page.getByTestId("ex-status").first()).toHaveText("Ready to Progress");
   await openLog(page);
-  await expect(page.getByTestId("log-set-line")).toHaveText(SET);
+  await expect(page.getByTestId("log-set-line")).toHaveText(SET.replace(/ \(set by [^)]*\)$/, "")); // v2.108.0 (X2): no "(set by …)" on the Log form either
   expect((await sets(page)).slice(0, 2)).toEqual(FILL[kind]);
   await expect(page.getByTestId("log-editing")).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -76,7 +76,7 @@ test("mixed legacy + new data: an older typed target still counts; an app-worked
   await seed(page, base(wk, { target: "46kg x 12x3", _userOverride: true }));
   await expect(page.getByTestId("ex-headline").first()).toHaveText("Set for this session: 46kg × 12 × 3");   // v2.106.0 (E2): the card has no "(set by …)"
   await openLog(page);
-  await expect(page.getByTestId("log-set-line")).toHaveText("Set for this session: 46kg × 12 × 3 (set by JC)");
+  await expect(page.getByTestId("log-set-line")).toHaveText("Set for this session: 46kg × 12 × 3"); // v2.108.0 (X2): no "(set by …)" on the Log form either
   expect((await sets(page)).slice(0, 2)).toEqual(["46", "12"]);
   // older: an app-worked "next increment" target → no target
   await seed(page, base(wk, { status: "ready to move", target: "Next increment up from 42kg x 12x3", current: "Next increment up from 42kg" }));

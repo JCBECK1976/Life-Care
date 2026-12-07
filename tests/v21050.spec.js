@@ -62,7 +62,7 @@ test("a target the person set wins over the Companion's: card and pre-fill (thei
   await seed(page, base(wk, { next: { m1: "", m2: "12", source: "Companion", setAt: "2026-12-06" }, notes: "Wk" + (wk - 1) + ": next session 77kg · 10×3 (set by you)" }));
   await expect(page.getByTestId("ex-headline").first()).toContainText("77kg × 10 × 3");
   await openLog(page);
-  await expect(page.getByTestId("log-set-line")).toContainText("(set by JC)");
+  await expect(page.getByTestId("log-set-line")).toHaveText("Set for this session: 77kg × 10 × 3"); // v2.108.0 (X2): no "(set by …)" on the Log form either
   expect(await sets(page)).toEqual(["77", "10", "77", "10", "77", "10"]);
   await page.getByTestId("log-for").scrollIntoViewIfNeeded();
   await page.screenshot({ path: "test-results/v21050-shots/e1-user-target-log-360.png" });
