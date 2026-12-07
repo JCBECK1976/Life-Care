@@ -65,6 +65,7 @@ You can pinch to zoom anywhere in the app (since v2.15.2). With a keyboard, the 
 ### Signing in
 - The app asks you to **Sign in with Google** before it shows anything. Use your **joint Google account** (the one JC and Becks share).
 - **In the phone app, if Google sign-in fails** (v2.103.1): under the message, tap **Details**. It shows what Google checks: the app's package, its signing fingerprint (SHA-1), the web client ID it uses (shortened) and the error. Take a screenshot for support. **Try the other Google sign-in** tries Google's other sign-in screen (the bottom sheet).
+- **In the phone app: sign in with an email link** (v2.104.0). Under the Google button: *Can't use Google here? Sign in with an email link*. Type the same email address as your Google account and tap **Email me a link**. In the email, **press and hold** the sign-in link and choose **Copy link** (tapping it opens the website instead). Paste it into the app and tap **Sign in**. It opens the same account and data as Google sign-in.
 - You only sign in **once per phone** (and once per installed app); it remembers you after that.
 - **Fingerprint sign-in:** turn on a **passkey** for the Google account once (on the phone: Google account → Security → Passkeys → Create a passkey). Google then asks for your fingerprint instead of the password.
 - If you see **"This Google account doesn't have access"**, you signed in with a different Google account: tap **Sign out** and choose the joint account.
