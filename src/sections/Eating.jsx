@@ -1,3 +1,4 @@
+import MyComments from "../components/MyComments.jsx";
 import PicButtons from "../components/PicButtons.jsx";
 import { CHECKING } from "../lib/checking.js";   // v2.80.4 (F3)
 import FoodConfirmCard, { SAVE_NOTE } from "../components/FoodConfirmCard.jsx";   // v2.89.0 (H1)
@@ -1891,6 +1892,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
 
             {/* Weekly Eating Feedback */}
             <div style={{ marginTop: 14 }}>
+              <MyComments id="eat-week" />
               <button onClick={function(){ generateWeekEatFeedback(); }} disabled={eatFbLoading} style={{ width: "100%", padding: 12, color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: eatFbLoading ? "not-allowed" : "pointer", opacity: eatFbLoading ? 0.7 : 1, background: eatFbLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", marginBottom: 6 }}>{eatFbLoading ? React.createElement("span", null, "Generating, please wait ", React.createElement(LoadingDots)) : "My Companion Week's Feedback"}</button>
               <div style={{ fontSize: 10, color: "#475569", marginBottom: 6 }}>Reviews all planned and consumed meals across the week for patterns colour coded recommendations and nutritional trends.</div>
               {(eatFbResults[activeTab] || {})["week"] && <button onClick={function(){ setEatFbExpanded(!eatFbExpanded); }} style={{ width: "100%", padding: 6, background: "none", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 11, color: "#475569", cursor: "pointer", marginBottom: 6 }}>{eatFbExpanded ? "▲ Hide Feedback" : "▼ Show Feedback"}</button>}

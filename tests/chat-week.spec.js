@@ -32,6 +32,9 @@ test("C1: the eating week is shown Sunday first, and on a Sunday the app opens t
   const id = "t_sun";
   await setKey("custom_breakfasts", [{ id, name: "Sunday Pancakes", jcKcal: 400, beckKcal: 350, rating: "GOOD" }]);
   await setKey("mealplan:2026-11-08:jc", { sunday: { b: id } });          // stored key: week starting Sun 8 Nov
+  // v2.104.0: the synthetic seed plans the week 4 weeks before TODAY; in the week of 7 Dec that is this same week, and
+  // opening the app above already turned the seed's plan into dated children. Clear them so this test's plan is read.
+  await fetch("http://127.0.0.1:9000/data/" + encodeURIComponent("eat_children:jc:2026-11-08") + ".json" + NS, { method: "DELETE", headers: { Authorization: "Bearer owner" } });
   await page.reload();
   await tab(page, "My Eating");
   await expect(page.getByText("Sunday Pancakes").first()).toBeVisible();     // today's slot = this week's "sunday"

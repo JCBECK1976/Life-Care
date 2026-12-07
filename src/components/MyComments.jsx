@@ -1,0 +1,15 @@
+import React, { useEffect, useState } from "react";
+import { MAX_COMMENT, myComment, onMyComment, setMyComment } from "../lib/myComments.js";
+
+// v2.107.0 (E4): one shared "My comments (optional)" box, 3 lines, placed above every Companion feedback button.
+// The text lives in lib/myComments.js (by button id), so the feedback handler can add it to the prompt and clear it.
+export default function MyComments({ id }) {
+  const [v, setV] = useState(function() { return myComment(id); });
+  useEffect(function() { return onMyComment(id, setV); }, [id]);
+  return (<div data-testid={"my-comments-" + id} style={{ marginBottom: 8 }}>
+    <label htmlFor={"my-comments-" + id + "-box"} style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 3 }}>My comments (optional)</label>
+    <textarea id={"my-comments-" + id + "-box"} rows={3} maxLength={MAX_COMMENT} value={v} onChange={function(e) { setMyComment(id, e.target.value); }}
+      placeholder="e.g. work events this week, ate badly"
+      style={{ width: "100%", boxSizing: "border-box", padding: 8, fontSize: 12, lineHeight: 1.4, border: "1px solid #cbd5e1", borderRadius: 8, resize: "vertical", fontFamily: "inherit" }} />
+  </div>);
+}

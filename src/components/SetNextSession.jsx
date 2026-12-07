@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { latestEntry, measureOf, getExerciseType, getExerciseTypeConfig, sameExercise, setWeekNote } from "../lib/exercise.js";
-import { makeTarget, prefillFrom, targetHeadline } from "../lib/nextTarget.js";
+import { latestEntry, measureOf, getExerciseType, getExerciseTypeConfig, resolveTargetWeight, sameExercise, setWeekNote } from "../lib/exercise.js";
+import { makeTarget, nextTarget, prefillFrom, targetHeadline, userTargetPending } from "../lib/nextTarget.js";
 import { setAdvice, pillAfterSet, styleForEx } from "../lib/trainingStyle.js";
 
 // v2.43.0 (night batch P5e): "Set my next session" under each recommendation in the session feedback, above its note box.
@@ -25,7 +25,17 @@ export default function SetNextSession(props) {
   var data = props.data, who = props.activeTab, day = props.day, wk = props.currentWeek;
   var list = (data && data[who] && data[who].exercises && data[who].exercises[day]) || [];
   var ex = list.find(function(e) { return sameExercise(e.name, props.name); });
-  var init = (function() { if (!ex) return { m1: "", m2: "" }; var last = latestEntry(ex.prog), pf = prefillFrom(ex, last); if (pf) return { m1: pf.w, m2: pf.r }; return { m1: last ? String(last.w || "").replace(/kg$/i, "").replace(/^Plate\s*/i, "") : "", m2: last ? String(parseInt(last.r, 10) || "") : "" }; })();
+  var init0 = (function() { if (!ex) return { m1: "", m2: "" }; var last = latestEntry(ex.prog), pf = prefillFrom(ex, last); if (pf) return { m1: pf.w, m2: pf.r }; return { m1: last ? String(last.w || "").replace(/kg$/i, "").replace(/^Plate\s*/i, "") : "", m2: last ? String(parseInt(last.r, 10) || "") : "" }; })();
+  // v2.108.0 (X1, Architect 7 Dec 21:35): in a recommendation the box starts on the Companion's numbers, so Accept with the box
+  // untouched saves them. The person's own pending target still wins (E1): then the box starts on theirs.
+  var init = (function() {
+    if (!ex || props.recWeight == null && props.recReps == null) return init0;
+    var t = nextTarget(ex); if (t && userTargetPending(ex, t)) return init0;
+    var last = latestEntry(ex.prog), o = Object.assign({}, init0);
+    var rw = measureOf(ex).unit === "kg" ? resolveTargetWeight(props.recWeight, last ? last.w : ex.current, ex) : null, rr = parseInt(props.recReps, 10);
+    if (rw) o.m1 = String(rw); if (rr) o.m2 = String(rr);
+    return o;
+  })();
   var [v, setV] = useState(init);
   var [advice, setAdviceList] = useState(null);
   var [done, setDone] = useState("");
@@ -39,7 +49,7 @@ export default function SetNextSession(props) {
     var nd = JSON.parse(JSON.stringify(data)), l = nd[who].exercises[day], i = l.findIndex(function(e) { return sameExercise(e.name, ex.name); });
     if (i < 0) return;
     var t = l[i];
-    t.next = makeTarget(v.m1, v.m2, "set by you");
+    t.next = makeTarget(v.m1, v.m2, "set by you"); t.next.setWk = wk;   // v2.105.0 (E1): wins over the Companion until a later log
     t.status = pillAfterSet(ex, v.m1, v.m2); t.statusSource = "set by you";
     var head = targetHeadline(t);
     t.notes = setWeekNote(t.notes, wk, "Wk" + wk + ": next session " + head + " (set by you)");

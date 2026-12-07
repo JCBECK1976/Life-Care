@@ -1,3 +1,5 @@
+import MyComments from "../components/MyComments.jsx";
+import { withMyComment, keepMyComment } from "../lib/myComments.js";
 import { deleteExercise } from "../lib/recentlyDeleted.js";
 import FloatingSave from "../components/FloatingSave.jsx";
 import { DEFAULT_EXERCISES, EXERCISE_DATABASE, EXERCISE_TYPES } from "../constants/exercise.js";
@@ -18,7 +20,7 @@ var BLANK_TYPE = { hasSets: true, metric1: "none", metric2: "none", metric1Label
 import { companionProfileCtx } from "../lib/profileCtx.js";
 import { isCardioEx, cardioHasForm, EFFORT, effortLabel } from "../lib/cardio.js";
 import SetNextSession from "../components/SetNextSession.jsx";
-import { aiExerciseContext, autoDerivedTarget, isSkippedEntry, makeTarget, nextTarget, prefillFrom, targetHeadline } from "../lib/nextTarget.js";
+import { aiExerciseContext, autoDerivedTarget, isSkippedEntry, makeTarget, nextTarget, prefillFrom, prefillSets, targetHeadline, userNoteTarget, userTargetPending } from "../lib/nextTarget.js";
 import { lastLine, setLine } from "../lib/sessionLines.js";   // v2.80.3 (F8)
 import OpenForm, { Field, inputStyle as openInput } from "../components/OpenForm.jsx";
 import { btnAction, btnActionLg, btnDelete, btnEdit, btnFilledOn, btnLog, btnMuted, btnOpen, btnP, btnProgress, btnS, inputStyle, labelStyle } from "../constants/styles.js";
@@ -294,7 +296,7 @@ export default function ExerciseSection({ ctx }) {
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontWeight: 600, fontSize: 13, cursor: "pointer", marginBottom: 3, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }} onClick={function() { var curType=ex.exType||getExerciseType(ex.name);var tc=getExerciseTypeConfig(curType);var curM2=(ex.reps||tc.defaultM2).replace(/x\d+$/,"");setSelectedEx({day:day,idx:i});setAddExConfirm({name:ex.name,type:curType,sets:ex.sets||3,m1:ex.current||tc.defaultM1,m2:curM2,progression:ex.progressionNotes||"Double progression: build reps to target then increase weight.",notes:ex.notes||"",exerciseGuide:ex.exerciseGuide||"",prePostGuide:ex.prePostGuide||"",isCustom:false,_editMode:true,_editDay:day,_editIdx:i});setAddExOpen(false); }}>{ex.name} <span style={{ fontSize: 9, color: "#475569" }}>✎</span></div>
-                          <div style={{ color: "#475569", fontSize: 11, fontWeight: 500 }}><span data-testid="ex-headline">{setLine(ex, personName(data, activeTab))}</span>{ex.exType && ex.exType !== "weights" && <span style={{fontSize:9,color:"#475569",marginLeft:6}}>{EXERCISE_TYPES[ex.exType] ? EXERCISE_TYPES[ex.exType].label : ""}</span>}</div>
+                          <div style={{ color: "#475569", fontSize: 11, fontWeight: 500 }}><span data-testid="ex-headline">{setLine(ex, personName(data, activeTab), true)}</span>{ex.exType && ex.exType !== "weights" && <span style={{fontSize:9,color:"#475569",marginLeft:6}}>{EXERCISE_TYPES[ex.exType] ? EXERCISE_TYPES[ex.exType].label : ""}</span>}</div>
                           <div data-testid="ex-last" style={{ color: "#475569", fontSize: 11, fontWeight: 500, marginTop: 1 }}>{lastLine(ex, latestEntry(ex.prog))}</div>{/* v2.80.3 (F8): BOTH lines, always */}
                           {autoDerivedTarget(ex) && !ex.stopped && <div data-testid="ex-set-next" style={{ fontSize: 10, color: "#1e3a5f", marginTop: 2 }}>→ Set my next session (in My Companion Session Feedback)</div>}   {/* v2.41.0 (night batch P4b): an app-worked-out target is ignored */}
                           {!ex.stopped && (function() { var _st = pillOf(ex.status), _pl = PILLS[_st], _wkE = (ex.prog || []).find(function(pp) { return parseInt(pp.wk, 10) === currentWeek; }); /* v2.42.0 (night batch P3): three pills; older statuses shown as one of them; a greyed Skipped marker */
@@ -318,14 +320,17 @@ export default function ExerciseSection({ ctx }) {
             const ex = p.exercises[logEx.day] && p.exercises[logEx.day][logEx.idx]; if (!ex) return null;
             const prev = previousEntry(ex.prog, currentWeek); // D23: latest logged week before the current week
             return (<div ref={logFormRef} style={{ background: "#fff", borderRadius: 12, border: "2px solid " + accent, padding: 14, marginTop: 10, marginBottom: 14 }}>
-              <div data-testid="log-for" style={{ fontSize: 11, fontWeight: 700, color: accent, marginBottom: 2 }}>Logging for {personName(data, activeTab)}</div>
-              <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 2 }}>Log: {ex.name}</div>
-              {/* v2.80.3 (F8): the two lines, always — what is set for this session (and by whom), and the last session */}
-              <div data-testid="log-set-line" style={{ fontSize: 12, fontWeight: 700, color: "#1e3a5f", marginBottom: 2 }}>{setLine(ex, personName(data, activeTab))}</div>
-              <div data-testid="log-last-line" style={{ fontSize: 11, fontWeight: 600, color: "#334155", marginBottom: 6 }}>{lastLine(ex, prev)}</div>
-              {/* v2.66.0 (A3): who sets this session's numbers, or (this week already logged) an unmistakable "editing" line */}
-              {editPrev && window._lcEditWk != null ? <div data-testid="log-editing" role="status" style={{ fontSize: 12, fontWeight: 800, color: "#92400e", background: "#fef3c7", border: "2px solid #f59e0b", borderRadius: 6, padding: "6px 8px", marginBottom: 6 }}>✏️ Editing this week's log (week {window._lcEditWk})</div>
+              {/* v2.66.0 (A3): this week already logged → an unmistakable "editing" line. v2.108.0 (X3, Architect 7 Dec 21:35): at the very top, a small gap, then "Logging for" */}
+              {editPrev && window._lcEditWk != null ? <div data-testid="log-editing" role="status" style={{ fontSize: 12, fontWeight: 800, color: "#92400e", background: "#fef3c7", border: "2px solid #f59e0b", borderRadius: 6, padding: "6px 8px", marginBottom: 8 }}>✏️ Editing this week's log (week {window._lcEditWk})</div>
                 : null}
+              <div data-testid="log-for" style={{ fontSize: 11, fontWeight: 700, color: accent, marginBottom: 2 }}>Logging for {personName(data, activeTab)}</div>
+              <div data-testid="log-title" style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}>Log: {ex.name}</div>
+              {/* v2.80.3 (F8): the two lines, always — what is set for this session (and by whom), and the last session.
+                  v2.106.0 (E3): in a yellow box styled like "Notes from last session", a small gap between the lines */}
+              <div data-testid="log-target-box" style={{ padding: 8, background: "#fef3c7", borderRadius: 8, marginBottom: 8, border: "1px solid #fcd34d" }}>
+                <div data-testid="log-set-line" style={{ fontSize: 12, fontWeight: 700, color: "#92400e", lineHeight: 1.4 }}>{setLine(ex, personName(data, activeTab))}</div>
+                <div data-testid="log-last-line" style={{ fontSize: 11, fontWeight: 600, color: "#92400e", lineHeight: 1.4, marginTop: 4 }}>{lastLine(ex, prev)}</div>
+              </div>
               {prevComment && (<div style={{ padding: 8, background: "#fef3c7", borderRadius: 8, marginBottom: 8, border: "1px solid #fcd34d" }}>
                 <div style={{ fontSize: 10, fontWeight: 700, color: "#92400e", marginBottom: 3 }}>📋 NOTES FROM LAST SESSION</div>
                 <div style={{ fontSize: 11, color: "#92400e", lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{prevComment}</div>
@@ -342,7 +347,7 @@ export default function ExerciseSection({ ctx }) {
                 </details>); })()}
               {/* v2.40.0 (night batch P2c): one small line — range + why */}
               {(function() { var st = displayStatus(ex, autoStatus), why = whyLine(ex, st), rl = rangeLabel(ex); return (why || rl) ? <div data-testid="log-why" style={{ fontSize: 10, color: "#475569", marginBottom: 6, lineHeight: 1.4 }}>{rl && <b style={{ color: "#334155" }}>{rl} · </b>}{why}</div> : null; })()}
-              {prev && <button onClick={() => { setEditPrev(!editPrev); if (!editPrev) { window._lcEditWk = prev.wk; setLogSets(logSetsFrom(prev, 3)); setLogWeek(String(prev.wk)); setLogFullRange(prev.fullRange || ""); setLogGoodForm(prev.goodForm || ""); setLogComment(prev.note || ""); } else { setLogSets(logSetsFrom(prev, 3).map(function(x) { return { w: x.w, r: "" }; })); window._lcEditWk = null; setLogWeek(String(currentWeek)); setLogFullRange(""); setLogGoodForm(""); setLogComment(""); } }} style={{ ...btnST, marginBottom: 8, fontSize: 11, background: editPrev ? "#fef3c7" : "#f1f5f9" }}>{editPrev ? "Cancel Edit — Log New Instead" : "Edit Previous Entry"}</button>}
+              {prev && <button onClick={() => { setEditPrev(!editPrev); if (!editPrev) { window._lcEditWk = prev.wk; setLogSets(logSetsFrom(prev, 3)); setLogWeek(String(prev.wk)); setLogFullRange(prev.fullRange || ""); setLogGoodForm(prev.goodForm || ""); setLogComment(prev.note || ""); } else { setLogSets(logSetsFrom(prev, 3).map(function(x) { return { w: x.w, r: "" }; })); window._lcEditWk = null; setLogWeek(String(currentWeek)); setLogFullRange(""); setLogGoodForm(""); setLogComment(""); } }} style={editPrev ? Object.assign({}, btnLog, { background: "#f1f5f9", color: "#334155", border: "1px solid #cbd5e1", marginBottom: 8 }) : { ...btnST, marginBottom: 8, fontSize: 11, background: "#f1f5f9" }}>{editPrev ? "Cancel Edit — Log New Instead" : "Edit Previous Entry"}</button>}   {/* v2.108.0 (X4): Cancel Edit = My Eating's grey Cancel/Re-check colours at the card's Log button size */}
               <div style={{ marginBottom: 8 }}><label htmlFor="log-week" style={labelStyle}>Week</label><input id="log-week" type="number" inputMode="numeric" value={logWeek} onChange={e => setLogWeek(e.target.value)} style={{ ...inputStyle, width: 80 }} /></div>
               <div data-testid="log-sets" aria-disabled={logSkipped || undefined} style={{ opacity: logSkipped ? 0.45 : 1 }}>
               {(() => { var exTypeName = ex.exType || getExerciseType(ex.name); var etc = getExerciseTypeConfig(exTypeName); var numSets = ex.sets || 3; var showM1 = etc.metric1 !== "none"; var m1ph = etc.metric1Label ? etc.metric1Label.replace(/\s*\(.*\)/,"") : "value"; var m2ph = etc.metric2Label ? etc.metric2Label.replace(/\s*\(.*\)/,"") : "value"; var showM2 = etc.metric2 !== "none"; var setsLabel = etc.hasSets ? "Sets" : "Log"; return (<div><div style={{ fontSize: 11, fontWeight: 600, color: "#475569", marginBottom: 6 }}>{etc.hasSets ? setsLabel + " (" + (showM1 ? m1ph : "") + (showM1 && showM2 ? " × " : "") + (showM2 ? m2ph : "") + ")" : "Log (" + (showM1 ? m1ph : "") + (showM1 && showM2 ? " / " : "") + (showM2 ? m2ph : "") + ")"}</div>
@@ -449,7 +454,7 @@ export default function ExerciseSection({ ctx }) {
                             // No current week data — load from last entry as before
                             var otherLast = previousEntry(otherEx.prog, otherCurWk); // D23
                             var oReps = otherLast && otherLast.r ? parseReps(otherLast.r) : [];
-                            var oSets = otherLast ? logSetsFrom(otherLast, 3) : [{ w: "", r: "" }, { w: "", r: "" }, { w: "", r: "" }];
+                            var oSets = prefillSets(otherEx, otherLast, 3) || (otherLast ? logSetsFrom(otherLast, 3) : [{ w: "", r: "" }, { w: "", r: "" }, { w: "", r: "" }]);   // v2.105.0 (E1): the other person's target too
                             setLogSets(oSets);
                             setLogComment("");
                             setLogOverride("standard"); setLogWeek(String(otherCurWk)); // D23: never inherit the other person's week
@@ -856,6 +861,7 @@ export default function ExerciseSection({ ctx }) {
                 </div>
 
                 <div style={{ padding: 12 }}>
+                  <MyComments id="session" />
                   <button onClick={async function() {
                     setSessionFbLoading(true); setFbExpanded(true); var clearKey = activeTab + "_" + day; var clearFb = Object.assign({}, sessionFeedback); delete clearFb[clearKey]; setSessionFeedback(clearFb);
                     try {
@@ -942,12 +948,12 @@ export default function ExerciseSection({ ctx }) {
                         "7) QUALITY TRACKING: Each exercise has [QUALITY] data — Full Range (or Completed in One for cardio) and Good Form toggles. 'Working Towards' means they are still developing that aspect. CRITICAL: If Full Range is 'Working Towards', do NOT recommend increasing weight — prioritise full range of motion with controlled 3-second eccentric tempo first. If Good Form is 'Working Towards', acknowledge their honesty and encourage form focus. Only recommend weight increases when BOTH quality indicators are 'Good' AND rep targets are met. Praise honesty when someone marks Working Towards — it shows self-awareness.\n\n" +
                         "8) STYLE-AWARE PROGRESSION: use the 4-week [PATTERN] (an observation, never a verdict — you may mention it), the [STYLE], their goal, form/range and notes. Give ONE primary recommendation and at most ONE close alternative (in alternative) with its trade-off. TECHNICAL RANGES ONLY (e.g. add 2.5–5%, one small step, reps back to the bottom of the range) — NEVER an exact equipment weight or stack step. If something is marked [UNSOUND], or they want a jump over 10%, more load while form or range is Working towards, or they keep failing sets, do not simply agree: say so kindly and give the sounder option. They choose their exact numbers with Set my next session.\n9) CARDIO (exercises with a [CARDIO STYLE]): change ONE variable at a time — time first, then speed or level, in line with their cardio focus (Endurance and Fat burn: more time first; Fitness-speed: same time, faster or a higher level; Intervals: the balance of work and recovery); keep weekly increases to 10% or less; technical ranges only (e.g. add 5–10% time); [QUALITY (cardio)] is how hard it felt: suggest progressing only after Easy or About right; ONE primary recommendation + at most ONE alternative; kindly flag unsafe jumps.\n" +
                         "Return ONLY valid JSON: " + jsonFormat;
-                      var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "aiFeedback", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 2500, messages: [{ role: "user", content: prompt }] }) });
+                      var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "aiFeedback", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 2500, messages: [{ role: "user", content: withMyComment(prompt, "session") }] }) });
                       var result = await resp.json(); var apiErr = handleApiError(result); if (apiErr) throw new Error(apiErr);
                       if (result.stop_reason === "max_tokens") throw new Error("Feedback was cut off before it finished — please press the button again");
                       var txt = ""; if (result.content) { for (var ci = 0; ci < result.content.length; ci++) { if (result.content[ci].text) txt += result.content[ci].text; } }
                       if (!txt) throw new Error("No feedback came back — please press the button again");
-                      if (txt) { var fb = JSON.parse(txt.replace(/```json|```/g, "").trim()); fb._generatedAt = new Date().toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+                      if (txt) { var fb = JSON.parse(txt.replace(/```json|```/g, "").trim()); fb._generatedAt = new Date().toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); keepMyComment(fb, "session");
                         // Store current week and data snapshot for re-run detection
                         var fbWeekNum = exList[0] && exList[0].prog && exList[0].prog.length > 0 ? exList[0].prog[exList[0].prog.length - 1].wk : null;
                         fb._feedbackWeek = fbWeekNum;
@@ -970,7 +976,7 @@ export default function ExerciseSection({ ctx }) {
                     </div>
                     {sessionFeedback[activeTab + "_" + day].exercises && (function() { var decKey2 = activeTab + "_" + day; var totalRecs2 = sessionFeedback[decKey2].exercises.filter(function(ex){return ex.newStatus||ex.recommendation;}).length; var decidedCount2 = sessionFeedback[decKey2].exercises.filter(function(ex){return ex._decision;}).length; var pendingCount2 = totalRecs2 - decidedCount2; return (<div><button onClick={function(){setDecisionsExpanded(function(prev){return Object.assign({},prev,{[decKey2]:!prev[decKey2]});});}} style={{width:"100%",padding:"8px 12px",background:"#f8fafc",border:"1px solid #e2e8f0",borderRadius:8,fontSize:11,fontWeight:600,color:"#475569",cursor:"pointer",marginTop:8,marginBottom:decisionsExpanded[decKey2]?6:0,textAlign:"left",display:"flex",justifyContent:"space-between",alignItems:"center"}}><span>{decisionsExpanded[decKey2]?"▲":"▼"} Exercise Feedback{totalRecs2>0?" & Recommendations":""}</span>{totalRecs2>0&&pendingCount2>0?<span style={{fontSize:9,background:"#fff7ed",color:"#9a3412",padding:"2px 8px",borderRadius:10,fontWeight:700}}>{pendingCount2} pending</span>:decidedCount2>0?<span style={{fontSize:9,background:"#e0f2fe",color:"#0c4a6e",padding:"2px 8px",borderRadius:10,fontWeight:700}}>All reviewed</span>:null}</button></div>); })()}
                     {decisionsExpanded[activeTab + "_" + day] && sessionFeedback[activeTab + "_" + day].exercises && sessionFeedback[activeTab + "_" + day].exercises.map(function(ex, ei) { return (<div key={ei + ":" + (ex._decision || "open") + ":" + (ex._undone || 0)} style={{ display: "flex", gap: 8, padding: "8px 0", borderBottom: "1px solid #f8fafc", alignItems: "center" }}><span style={{ fontSize: 16, width: 24, textAlign: "center" }}>{fbIcon(ex.icon)}</span><div><div style={{ fontSize: 12, fontWeight: 700 }}>{ex.name}</div><div style={{ fontSize: 11, color: "#475569" }}>{ex.verdict}</div>{(ex.newStatus || ex.recommendation) && (<div id={"rec-" + ei + "-" + day} style={{ marginTop: 4, padding: 8, background: ex._decision === "accepted" ? "#e0f2fe" : ex._decision === "declined" ? "#f1f5f9" : "#fff7ed", borderRadius: 6, border: "1px solid " + (ex._decision === "accepted" ? "#86efac" : ex._decision === "declined" ? "#e2e8f0" : "#fed7aa") }}>
-                      {ex._decision ? (<div style={{ fontSize: 11, fontWeight: 600, color: ex._decision === "accepted" ? "#0c4a6e" : "#475569", padding: 4 }}>{ex._decision === "accepted" ? "Accepted — " + ex.name + " updated" + (ex._userNote ? " — " + ex._userNote : "") : "Declined — no changes made" + (ex._userNote ? " — " + ex._userNote : "")}</div>) : (<div><div style={{ fontSize: 10, color: "#9a3412", fontWeight: 600, marginBottom: 4 }}>{ex.recommendation || ("Recommendation: " + ex.newStatus)}</div>{ex.alternative && <div data-testid="fb-alternative" style={{ fontSize: 10, color: "#475569", marginBottom: 4 }}>Alternative: {ex.alternative}</div>}<SetNextSession name={ex.name} idx={ei} day={day} data={data} activeTab={activeTab} saveData={saveData} currentWeek={currentWeek} noteId={"user-note-" + ei + "-" + day} />
+                      {ex._decision ? (<div style={{ fontSize: 11, fontWeight: 600, color: ex._decision === "accepted" ? "#0c4a6e" : "#475569", padding: 4 }}>{ex._decision === "accepted" ? "Accepted — " + ex.name + " updated" + (ex._userNote ? " — " + ex._userNote : "") : "Declined — no changes made" + (ex._userNote ? " — " + ex._userNote : "")}</div>) : (<div><div style={{ fontSize: 10, color: "#9a3412", fontWeight: 600, marginBottom: 4 }}>{ex.recommendation || ("Recommendation: " + ex.newStatus)}</div>{ex.alternative && <div data-testid="fb-alternative" style={{ fontSize: 10, color: "#475569", marginBottom: 4 }}>Alternative: {ex.alternative}</div>}<SetNextSession name={ex.name} idx={ei} day={day} data={data} activeTab={activeTab} saveData={saveData} currentWeek={currentWeek} noteId={"user-note-" + ei + "-" + day} recWeight={ex.targetWeight} recReps={ex.targetReps} />
                       <div style={{marginTop:6,marginBottom:6}}><input id={"user-note-"+ei+"-"+day} placeholder="Add a note (optional)..." style={{width:"100%",padding:6,border: "1px solid #cbd5e1",borderRadius: 8,fontSize:10,boxSizing:"border-box"}} /></div><div style={{ display: "flex", gap: 6 }}>
                         <button onClick={async function() {
                           var _bfr = (data[activeTab].exercises[day] || []).find(function(e) { return sameExercise(e.name, ex.name); }); ex._before = _bfr ? JSON.parse(JSON.stringify(_bfr)) : null;   /* v2.61.0 (A2b): for Undo */ var _ne0 = document.getElementById("user-note-"+ei+"-"+day); var userNote = _ne0 ? _ne0.value.trim() : "";   /* v2.41.0 bug fix: the note was read after the loop that uses it, so numbers typed before Accept were ignored */
@@ -1003,7 +1009,19 @@ export default function ExerciseSection({ ctx }) {
                               var _u3 = measureOf(dayExs3[di3]).unit, _w3 = _u3 === "kg" || _u3 === "plate";
                               var _m1 = _w3 ? (isUserOverride && wM ? wM[1] : (_rw || "")) : "";
                               var _m2 = isUserOverride && rM ? rM[1] : (ex.targetReps ? String(parseInt(ex.targetReps, 10) || "") : "");
-                              if (_m1 || _m2) dayExs3[di3].next = makeTarget(_m1, _m2, isUserOverride ? "set by you" : "Companion");
+                              var _cur3 = nextTarget(dayExs3[di3]), _keep3 = !isUserOverride && _cur3 && userTargetPending(dayExs3[di3], _cur3);   /* v2.105.0 (E1): the person's own target wins */
+                              /* v2.108.0 (X1, Architect 7 Dec 21:35): Accept saves what is in the "Set my next session" box (it starts on the
+                                 Companion's numbers, or the person's own pending target). Cleared → no target ("Nothing set" → last session). */
+                              var _bx1 = document.getElementById("set-next-m1-" + ei + "-" + day), _bx2 = document.getElementById("set-next-m2-" + ei + "-" + day);
+                              if ((_bx1 || _bx2) && !isUserOverride) {
+                                var _b1 = _bx1 ? _bx1.value.trim() : "", _b2 = _bx2 ? _bx2.value.trim() : "";
+                                if (!_b1 && !_b2) { delete dayExs3[di3].next; delete dayExs3[di3].progressionValue; delete dayExs3[di3].progressionSetWk; isUserOverride = false;
+                                  if (userNoteTarget(dayExs3[di3])) dayExs3[di3].notes = setWeekNote(dayExs3[di3].notes, currentWeek, "Wk" + currentWeek + " accepted: no target set"); }
+                                else if (_keep3 && String(_cur3.m1 || "") === _b1 && String(_cur3.m2 || "") === _b2) { if (_cur3.fromNote) { dayExs3[di3].next = makeTarget(_cur3.m1, _cur3.m2, "set by you"); dayExs3[di3].next.setWk = _cur3.setWk; } }
+                                else dayExs3[di3].next = makeTarget(_b1, _b2, "Companion");
+                              }
+                              else if (_keep3) { if (_cur3.fromNote) { dayExs3[di3].next = makeTarget(_cur3.m1, _cur3.m2, "set by you"); dayExs3[di3].next.setWk = _cur3.setWk; } }
+                              else if (_m1 || _m2) { dayExs3[di3].next = makeTarget(_m1, _m2, isUserOverride ? "set by you" : "Companion"); if (isUserOverride) dayExs3[di3].next.setWk = currentWeek; }
                               dayExs3[di3].current = newW;
                               dayExs3[di3].reps = newR;
                               dayExs3[di3]._userOverride = isUserOverride;
@@ -1034,7 +1052,7 @@ export default function ExerciseSection({ ctx }) {
                                   var nW2 = wM2 ? wM2[1] + "kg" : origW4;
                                   var nR2 = rM2 ? rM2[1] + "x3" : origR4;
                                   dayExs4[di4].target = nW2 + " x " + nR2;
-                                  dayExs4[di4].next = makeTarget(wM2 ? wM2[1] : "", rM2 ? rM2[1] : "", "set by you");   // v2.41.0: their own numbers
+                                  dayExs4[di4].next = makeTarget(wM2 ? wM2[1] : "", rM2 ? rM2[1] : "", "set by you"); dayExs4[di4].next.setWk = currentWeek;   // v2.41.0: their own numbers
                                   dayExs4[di4].current = nW2;
                                   dayExs4[di4].reps = nR2;
                                   isUserOverride4 = true;

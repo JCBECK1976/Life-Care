@@ -66,19 +66,24 @@ export function viewFromDoc(doc, opts) {
   });
   (doc.empty || []).forEach(function(k) { var p = k.split(":"); if (!v[p[0]]) v[p[0]] = {}; if (!v[p[0]][p[1]]) v[p[0]][p[1]] = "__empty__"; });
   if (doc.notes && Object.keys(doc.notes).length) v._notes = doc.notes;
+  /* v2.107.0 (E4): the day's "My Notes" (view slot _note) lives in doc.notes by weekday. Before this it was never saved
+     (reconcile skipped it), so the note vanished and the eating-day feedback never saw it. */
+  WEEKDAYS.forEach(function(wd) { var t = doc.notes && doc.notes[wd]; if (typeof t === "string" && t) { if (!v[wd]) v[wd] = {}; v[wd]._note = t; } });
   return v;
 }
 
 // View (as edited by the screens) → children. Values may be child ids (kept or copied), parent ids (new child from the
 // parent) or "__empty__" (an empty row kept on screen). otherChildren: children of another week, for copying.
 export function reconcile(doc, view, lookup, o) {
-  doc = doc || emptyDoc(); var out = { v: 1, children: {}, empty: [], notes: (view && view._notes) || doc.notes || {} };
+  doc = doc || emptyDoc(); var out = { v: 1, children: {}, empty: [], notes: Object.assign({}, (view && view._notes) || doc.notes || {}) };
   var pool = Object.assign({}, o.otherChildren || {}, doc.children || {});
   Object.keys(view || {}).forEach(function(weekday) {
     if (weekday.charAt(0) === "_" || WEEKDAYS.indexOf(weekday) < 0) return;
     var dm = view[weekday]; if (!dm || typeof dm !== "object") return;
     var date = dateOf(o.weekStart, weekday);
+    if ("_note" in dm) { if (typeof dm._note === "string" && dm._note.trim()) out.notes[weekday] = dm._note; else delete out.notes[weekday]; }   /* v2.107.0 (E4): the day's My Notes */
     Object.keys(dm).forEach(function(slot) {
+      if (slot === "_note") return;
       var val = dm[slot]; if (!val) return;
       if (val === "__empty__" || val === "__placeholder__") { out.empty.push(weekday + ":" + slot); return; }
       var id = childId(date, slot); var existing = (doc.children || {})[id];

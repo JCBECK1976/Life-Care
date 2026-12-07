@@ -5,7 +5,7 @@
 // what they stored (a value the person set, or a Companion target with an explicit number); targets the app worked out
 // by itself ("next increment", the next step on a stack) are IGNORED — the card says "Set my next session" instead.
 // Nothing stored is deleted or rewritten.
-import { measureOf, parseReps, wkNum, skippedWeek } from "./exercise.js";
+import { measureOf, parseReps, wkNum, skippedWeek, logSetsFrom } from "./exercise.js";
 
 var num = function(v) { var m = /-?\d+(?:[.,]\d+)?/.exec(String(v == null ? "" : v)); var n = m ? parseFloat(m[0].replace(",", ".")) : NaN; return isFinite(n) ? n : 0; };
 var firstRep = function(r) { var a = parseReps(r); return a.length ? a[0] : 0; };
@@ -22,10 +22,48 @@ export function explicitWeight(text) {
 }
 var repsIn = function(text) { var m = /(?:kg|plate\s*\d+)?\s*x\s*(\d+)\s*(?:x|×)\s*\d+/i.exec(String(text || "")) || /(\d+)\s*reps?/i.exec(String(text || "")); return m ? num(m[1]) : 0; };
 
+/* v2.105.0 (E1, Architect 7 Dec 14:50): a target the PERSON set wins over the Companion's — on the card AND the Log
+   pre-fill — until a later session is logged. Root cause: accepting a Companion recommendation overwrote ex.next even
+   when the person had already used "Set my next session" that week, so only their note ("Wk21: next session 77kg · 10×3
+   (set by you)") was left. Their note is read back as the target (a migration at read time; the next accept stores it). */
+/** The last logged (not skipped) week, or 0. */
+export function lastLoggedWk(ex) { var w = 0; ((ex && ex.prog) || []).forEach(function(p) { if (!skippedWeek(p)) w = Math.max(w, wkNum(p)); }); return w; }
+/** Pure: "77kg · 10×3", "Plate 8 · 12×3", "10×3", "30 min · 5 km", "77 kg" → { m1, m2 } (or null). */
+export function parseHeadline(head) {
+  var o = { m1: "", m2: "" }, any = false;
+  String(head || "").split(/\s*·\s*/).forEach(function(part) {
+    var x = part.trim(), m;
+    if ((m = /^(\d+(?:\.\d+)?)\s*kg$/i.exec(x)) || (m = /^Plate\s*(\d+(?:\.\d+)?)$/i.exec(x)) || (m = /^(\d+(?:\.\d+)?)\s*min$/i.exec(x))) { o.m1 = m[1]; any = true; }
+    else if ((m = /^(\d+)\s*[×x]\s*\d+$/i.exec(x)) || (m = /^(\d+(?:\.\d+)?)\s*km$/i.exec(x))) { o.m2 = m[1]; any = true; }
+  });
+  return any ? o : null;
+}
+/** The person's own target from their note ("WkN: next session … (set by you)"), if it is still for a coming session. */
+export function userNoteTarget(ex) {
+  if (!ex || !ex.notes) return null;
+  var re = /Wk(\d+):\s*next\s+(?:session|weight|plate)\s+([^;]+?)\s*\(set by you\)/ig, m, best = null;
+  while ((m = re.exec(String(ex.notes)))) { var wk = parseInt(m[1], 10); if (!best || wk >= best.wk) best = { wk: wk, head: m[2] }; }
+  if (!best || best.wk < lastLoggedWk(ex)) return null;
+  var p = parseHeadline(best.head); if (!p) return null;
+  return { m1: p.m1, m2: p.m2, source: "set by you", setAt: "Wk" + best.wk, setWk: best.wk, fromNote: true };
+}
+/** A person-set target that hasn't been used yet (set in or after the last logged week). */
+export function userTargetPending(ex, t) {
+  t = t || nextTarget(ex);
+  if (!t || t.source !== "set by you") return false;
+  var wk = t.setWk != null ? Number(t.setWk) : (/^Wk(\d+)/.exec(String(t.setAt || "")) || [])[1];
+  if (wk != null && wk !== "") return Number(wk) >= lastLoggedWk(ex);
+  return !!userNoteTarget(ex);
+}
+
 /** The next target, or null. */
 export function nextTarget(ex) {
   if (!ex) return null;
-  if (ex.next && (String(ex.next.m1 || "") !== "" || String(ex.next.m2 || "") !== "")) return ex.next;
+  if (ex.next && (String(ex.next.m1 || "") !== "" || String(ex.next.m2 || "") !== "")) {
+    if (ex.next.source !== "set by you") { var un = userNoteTarget(ex); if (un) return un; }   // v2.105.0 (E1): the person's wins
+    return ex.next;
+  }
+  var un0 = userNoteTarget(ex); if (un0) return un0;
   var u = measureOf(ex).unit, weighted = u === "kg" || u === "plate";
   if (ex.progressionValue != null && ex.progressionSetWk) {   // v2.20.x "Set" on the card: set by the person
     return weighted ? { m1: String(num(ex.progressionValue)), m2: String(firstRep(ex.reps) || ""), source: "set by you", setAt: "Wk" + ex.progressionSetWk, legacy: true }
@@ -61,6 +99,17 @@ export function prefillFrom(ex, last) {
   var t = nextTarget(ex); if (!t) return null;
   var lw = last ? String(last.w || "").replace(/kg$/i, "").replace(/^Plate\s*/i, "") : "", lr = last ? String(firstRep(last.r) || "") : "";
   return { w: t.m1 !== "" && t.m1 != null ? String(t.m1) : lw, r: t.m2 !== "" && t.m2 != null ? String(t.m2) : lr, source: t.source };
+}
+/** v2.105.0 (E1): the Log form's sets from the target — each set gets the target's measure where it has one, else LAST
+ *  SESSION'S value for that set (a reps-only Companion target keeps each set's last weight). Null without a target. */
+export function prefillSets(ex, last, n) {
+  var t = nextTarget(ex); if (!t) return null;
+  var per = last ? logSetsFrom(last, n || 3) : [];
+  var lw = last ? String(last.w || "").replace(/kg$/i, "").replace(/^Plate\s*/i, "") : "", lr = last ? String(firstRep(last.r) || "") : "";
+  var has = function(v) { return v !== "" && v != null; };
+  var out = [];
+  for (var i = 0; i < Math.max(n || 3, 3); i++) { var p = per[i] || {}; out.push({ w: has(t.m1) ? String(t.m1) : String(p.w || lw || ""), r: has(t.m2) ? String(t.m2) : String(p.r || lr || "") }); }
+  return out;
 }
 /** A new target written by the app (Companion accept, Set my next session). */
 export function makeTarget(m1, m2, source, when) { return { m1: m1 == null ? "" : String(m1), m2: m2 == null ? "" : String(m2), source: source, setAt: when || new Date().toISOString() }; }
