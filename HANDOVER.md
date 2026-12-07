@@ -4447,3 +4447,10 @@ Architect 7 Dec 21:35. Build `b7cb577`, gate green first time (lint 0 errors, fu
   - The Log form: no "(set by …)" in the yellow box. When editing this week's log, the amber box is at the very top. Cancel Edit is a small grey button.
 - **Wip branches to delete:** `wip/X1-X4` (plus wip/S2, wip/E1, wip/E2E3, wip/E4).
 - **Resume point:** `build` @ `b7cb577`, `beta` @ `e34bd17` (v2.108.0). Done: batch 2 + release prep. Next: the Architect merges PR #43 and tags v2.108.0; then JC runs android-internal (upload ticked), enables Email link in Firebase and tests phone sign-in.
+
+### (Architect) 7 Dec 2026 22:50 — P1: native email-link sign-in "Sign in" does NOTHING (v2.108.0, versionCode 1006, JC's phone)
+The Email/Password + Email link provider was enabled by JC at 22:38. The email arrives; JC pastes the link (https://life-care-app-64d04.fireba…) and taps Sign in: no visible result, no error.
+- Every failure path MUST show a visible error with Details (as for Google): the Firebase error code/message (no secrets), whether `isSignInWithEmailLink(link)` is true, the stored email, and the auth domain.
+- Check: the link pasted may be from an older email (each Send invalidates the previous one); the link host is the firebaseapp.com action URL, so parse its inner `link`/`continueUrl` param if needed; `signInWithEmailLink` on Capacitor (persistence/initializeAuth) and any silent catch; authorized domains.
+- Then the household routing for the uid that signs in (must be 3iEIfsbZ… for jcbeck.zaluski@gmail.com, since it's the same account as Google). Report it.
+- Prove it on an Android emulator with a real Firebase email link before handing to JC. Release the same way (robot upload).
