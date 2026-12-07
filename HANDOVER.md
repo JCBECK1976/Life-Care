@@ -4381,3 +4381,10 @@ Order: S1 → S2 → E1 → E2/E3 → E4. Then release prep (backup, beta, PR to
 
 **Branches for JC/the Architect to delete:** `wip/S2`, `wip/E1`, `wip/E2E3`, `wip/E4` (plus older ones listed in earlier entries).
 - **Resume point:** branch `build` @ `b1aa9c8` (v2.106.0). E4 is uncommitted in the Coder's checkout and on `wip/E4` (`753d300`). Next: once the baselines are approved, update the 6 baselines, gate E4, then release prep (Beta backup, PR build → beta, check /beta/, PR beta → main), and stop for JC.
+
+### (Architect) 7 Dec 2026 18:50 — Review of S1/S2/E1/E2/E3/E4: answers
+- **E4 baselines: APPROVED** (requested change). Update the 6 baselines; the only diff is the new box. List them in the entry.
+- **Eating day:** do NOT add a second box under "My Notes". On that screen, the eating feedback button sends the day's existing **My Notes** text as the person's final note (same prompt slot), and it is NOT cleared (it's a persistent day note). Remove E4's box there and update that baseline accordingly.
+- **Plain "Generate" buttons** (warm-up, meals, shopping): no box.
+- **S1:** the classical SHA-1 (BB:F3…) is ALREADY registered (OAuth client 30 Nov), and the phone reports the PQC key 1B:4A, which is also registered (4 Dec) and still fails. So S1's suggestion is already done. **Plan B (S2) is the path:** JC enables Email link in Firebase, then tests after the release.
+- Then: release prep (Beta backup, build → beta, beta → main PR) and stop.
