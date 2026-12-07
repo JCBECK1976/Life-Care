@@ -1,3 +1,5 @@
+import MyComments from "../components/MyComments.jsx";
+import { withMyComment, keepMyComment } from "../lib/myComments.js";
 import { readImageForAI } from "../lib/image.js";
 import TodayCard from "../components/TodayCard.jsx";
 import { dayTable, goalDef, aimText, kcalTargetText, recommendedTarget, isOwnTarget } from "../lib/goals.js";
@@ -233,6 +235,7 @@ export default function HomeSection({ ctx }) {
                   </div>
 
                   {/* My Companion Recommendations button */}
+                  <MyComments id="plan" />
                   <button onClick={async function() {
                     setGenPlanLoading(true); setFormMsg("Generating recommendations...");
                     try {
@@ -246,10 +249,10 @@ export default function HomeSection({ ctx }) {
                       (function(){ var ac = ""; if (p.activity && p.activity.length > 0) { ac = ". Recent activity: " + p.activity.slice(-5).map(function(a){return a.date+": "+(a.steps||"")+"steps "+(a.activity||"");}).join(", "); } return ac; })() +
                       getCrossSectionCtx(activeTab, "recommendations") +
                       ". Return ONLY JSON: {\"bodyType\":\"e.g. Compact meso-endomorph\",\"fibreType\":\"e.g. Fast-twitch dominant\",\"idealWeight\":\"e.g. 13st 6lb\",\"notes\":\"key notes — use 'you/your' not third person\",\"assessment\":\"3-4 sentence assessment speaking directly to the user with 'you' — current position and realistic expectations over 6-12 months\",\"priorities\":[\"priority 1\",\"priority 2\",\"priority 3\"],\"targets\":{\"calories\":\"" + kcalTargetText(p) + " (use exactly this)\",\"protein\":\"e.g. 110-130g\",\"satFat\":\"e.g. under 20g\",\"sugar\":\"e.g. under 25g\",\"fibre\":\"e.g. 30-35g\",\"targetWeight\":\"e.g. 82kg\",\"targetBodyFat\":\"e.g. 18-22%\",\"targetWaist\":\"e.g. under 94cm\"}}";
-                      var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "aiFeedback", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 1000, messages: [{ role: "user", content: prompt }] }) });
+                      var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "aiFeedback", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 1000, messages: [{ role: "user", content: withMyComment(prompt, "plan") }] }) });
                       var result = await resp.json(); var txt = ""; if (result.content) { for (var ci = 0; ci < result.content.length; ci++) { if (result.content[ci].text) txt += result.content[ci].text; } }
                       if (txt) {
-                        var gen = JSON.parse(txt.replace(/```json|```/g, "").trim());
+                        var gen = JSON.parse(txt.replace(/```json|```/g, "").trim()); keepMyComment(gen, "plan");
                         var nd = JSON.parse(JSON.stringify(data));
                         if (!nd[activeTab].profile) nd[activeTab].profile = {};
                         if (gen.bodyType) nd[activeTab].profile.bodyType = gen.bodyType;
@@ -742,6 +745,7 @@ export default function HomeSection({ ctx }) {
             </div>
           </div>
 
+          <MyComments id="home" />
           <button onClick={generateFeedback} disabled={feedbackLoading} style={{ width: "100%", padding: 12, color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: feedbackLoading ? "not-allowed" : "pointer", opacity: feedbackLoading ? 0.7 : 1, background: feedbackLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", marginBottom: 14 }}>{feedbackLoading ? <span>Generating, please wait <LoadingDots /></span> : "My Companion Feedback"}</button>
           <button onClick={function(){setHomeFbExpanded(!homeFbExpanded);}} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:11,color:"#475569",cursor:"pointer",marginTop:4}}>{homeFbExpanded ? "▲ Hide Feedback" : "▼ Show Feedback"}</button>
           {homeFbExpanded && feedbackResults[activeTab] && (() => { const fb = feedbackResults[activeTab]; return (<div style={{ marginBottom: 14 }}><div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", overflow: "hidden" }}>

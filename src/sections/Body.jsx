@@ -1,3 +1,5 @@
+import MyComments from "../components/MyComments.jsx";
+import { withMyComment, keepMyComment } from "../lib/myComments.js";
 import PicButtons, { PIC_TILE_H } from "../components/PicButtons.jsx";
 import { bodyHighlightWk } from "../lib/highlight.js";
 import { calcWeek } from "../lib/utils.js";
@@ -102,6 +104,7 @@ export default function BodySection({ ctx }) {
           {/* v2.16.2 R6/R5: calorie target from measured burn (body composition is its source) */}
           {/* Weigh-In Companion Feedback */}
           <div style={{ marginTop: 14 }}>
+            <MyComments id="body" />
             <button onClick={async function() {
               setBodyFbLoading(true);
               try {
@@ -141,10 +144,10 @@ export default function BodySection({ ctx }) {
                   "3. 'outlook': One sentence — the honest but encouraging big picture trajectory.\n" +
                   "Keep it tight — similar length to the home page companion feedback. Quality over quantity.\n\n" +
                   "Return ONLY valid JSON: {\"wins\":[\"point\",\"point\"],\"tweaks\":[\"point\",\"point\"],\"outlook\":\"one sentence\"}";
-                var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "aiFeedback", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 1200, messages: [{ role: "user", content: prompt }] }) });
+                var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "aiFeedback", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 1200, messages: [{ role: "user", content: withMyComment(prompt, "body") }] }) });
                 var result = await resp.json(); var apiErr = handleApiError(result); if (apiErr) throw new Error(apiErr);
                 var txt = ""; if (result.content) { for (var ci = 0; ci < result.content.length; ci++) { if (result.content[ci].text) txt += result.content[ci].text; } }
-                if (txt) { var bfParsed = JSON.parse(txt.replace(/```json|```/g, "").trim()); if (leanMass(p.body)) { var ndR5 = JSON.parse(JSON.stringify(data)); var beforeR5 = JSON.stringify(ndR5[activeTab].calorieSettings || null); applyAiAdj(ndR5[activeTab], bfParsed.adjSuggestion); if (JSON.stringify(ndR5[activeTab].calorieSettings || null) !== beforeR5) await saveData(ndR5); } delete bfParsed.adjSuggestion; /* v2.16.2 R5: suggestion lives in calorieSettings */ bfParsed._at = new Date().toLocaleString("en-GB"); bfParsed._when = new Date().toLocaleString("en-GB"); setBodyFeedback(bfParsed); sSet("body_feedback", JSON.stringify(Object.assign({}, bodyFbAll || {}, { [activeTab]: bfParsed }))); }
+                if (txt) { var bfParsed = JSON.parse(txt.replace(/```json|```/g, "").trim()); if (leanMass(p.body)) { var ndR5 = JSON.parse(JSON.stringify(data)); var beforeR5 = JSON.stringify(ndR5[activeTab].calorieSettings || null); applyAiAdj(ndR5[activeTab], bfParsed.adjSuggestion); if (JSON.stringify(ndR5[activeTab].calorieSettings || null) !== beforeR5) await saveData(ndR5); } delete bfParsed.adjSuggestion; /* v2.16.2 R5: suggestion lives in calorieSettings */ bfParsed._at = new Date().toLocaleString("en-GB"); bfParsed._when = new Date().toLocaleString("en-GB"); keepMyComment(bfParsed, "body"); setBodyFeedback(bfParsed); sSet("body_feedback", JSON.stringify(Object.assign({}, bodyFbAll || {}, { [activeTab]: bfParsed }))); }
               } catch(e) { setBodyFeedback({ wins: [], tweaks: [window.isEnergyEmpty(e) ? window.energyEmptyMsg : "Error: " + String(e).substring(0, 80)], outlook: "" }); }
               setBodyFbLoading(false);
             }} disabled={bodyFbLoading} style={{ width: "100%", padding: 12, color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: bodyFbLoading ? "not-allowed" : "pointer", background: bodyFbLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", marginBottom: 6 }}>{bodyFbLoading ? React.createElement("span", null, "Generating, please wait ", React.createElement(LoadingDots)) : "My Companion Body Feedback"}</button>
@@ -255,6 +258,7 @@ export default function BodySection({ ctx }) {
 
           {/* Measurement Companion Feedback */}
           <div style={{ marginTop: 14 }}>
+            <MyComments id="measure" />
             <button onClick={async function() {
               setMeasFbLoading(true);
               try {
@@ -291,10 +295,10 @@ export default function BodySection({ ctx }) {
                   "3. ‘outlook’: One sentence — the honest but encouraging trajectory shown by the tape. Frame it as a mate who can read the measurements and see the recomposition story.\n" +
                   "Keep it tight — similar length to the home page companion feedback. Quality over quantity.\n\n" +
                   "Return ONLY valid JSON: {\"wins\":[\"point\",\"point\"],\"tweaks\":[\"point\",\"point\"],\"outlook\":\"one sentence\"}";
-                var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "aiFeedback", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 1200, messages: [{ role: "user", content: prompt }] }) });
+                var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "aiFeedback", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 1200, messages: [{ role: "user", content: withMyComment(prompt, "measure") }] }) });
                 var result = await resp.json(); var apiErr = handleApiError(result); if (apiErr) throw new Error(apiErr);
                 var txt = ""; if (result.content) { for (var ci = 0; ci < result.content.length; ci++) { if (result.content[ci].text) txt += result.content[ci].text; } }
-                if (txt) { var mfParsed = JSON.parse(txt.replace(/```json|```/g, "").trim()); mfParsed._at = new Date().toLocaleString("en-GB"); mfParsed._when = new Date().toLocaleString("en-GB"); setMeasFeedback(mfParsed); sSet("meas_feedback", JSON.stringify(Object.assign({}, measFbAll || {}, { [activeTab]: mfParsed }))); }
+                if (txt) { var mfParsed = JSON.parse(txt.replace(/```json|```/g, "").trim()); mfParsed._at = new Date().toLocaleString("en-GB"); mfParsed._when = new Date().toLocaleString("en-GB"); keepMyComment(mfParsed, "measure"); setMeasFeedback(mfParsed); sSet("meas_feedback", JSON.stringify(Object.assign({}, measFbAll || {}, { [activeTab]: mfParsed }))); }
               } catch(e) { setMeasFeedback({ wins: [], tweaks: [window.isEnergyEmpty(e) ? window.energyEmptyMsg : "Error: " + String(e).substring(0, 80)], outlook: "" }); }
               setMeasFbLoading(false);
             }} disabled={measFbLoading} style={{ width: "100%", padding: 12, color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: measFbLoading ? "not-allowed" : "pointer", background: measFbLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", marginBottom: 6 }}>{measFbLoading ? React.createElement("span", null, "Generating, please wait ", React.createElement(LoadingDots)) : "My Companion Measurement Feedback"}</button>

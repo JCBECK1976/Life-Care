@@ -256,6 +256,7 @@ Tape measurements in cm (e.g. chest, waist, hips, arms, thighs).
 - **The photos are analysed and never stored**; only the scores and notes are kept. **Turn off body balance checks** at the bottom.
 
 ### Feedback
+- **My comments (optional)** (v2.107.0): above every **My Companion …** button (Home feedback and Recommendations, Body, Measurements, Health, the exercise session, the eating week) there's a 3-line box for anything the numbers don't show, e.g. *work events this week, ate badly*. Your Companion reads it as your final note with that feedback. It's saved with that feedback and the box clears once the feedback is ready. On the **eating day**, your **My Notes** for that day plays this part instead: it goes with the day's feedback as your final note and stays (it isn't cleared). Your Companion still never suggests changing any medication.
 - **My Companion Body Feedback** — reviews body comp and measurement trends (weight, body fat, muscle) cross-referenced with your eating, activity and health data.
 - **My Companion Measurement Feedback** — reviews tape-measure trends and evidence of recomposition (losing fat while gaining or keeping muscle).
 
