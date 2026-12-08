@@ -73,5 +73,5 @@ test("B3: Settings → 🔗 Connections shows with no switches on — web: the '
   expect(await page.evaluate(() => localStorage.getItem("lc_flags"))).toBeNull();
   await page.locator('button[title="Settings"]').first().click();
   await expect(page.getByTestId("connections")).toBeVisible();
-  await expect(page.getByTestId("connections-web")).toContainText("Connections are made in the Lifecare phone app");
+  await expect(page.getByTestId("connections-web")).toContainText("Connect steps and weigh-ins in the Lifecare phone app.");   // v2.112.0 wording (Architect 8 Dec 21:50)
 });
