@@ -132,6 +132,8 @@ export function linkFacts(email, pasted, err) {
   try { host = link ? new URL(link).host : (String(pasted || "").trim() ? new URL(String(pasted).trim()).host : "—"); } catch (e) { host = "not a web address"; }
   var sent = linkSent(), when = sent ? new Date(sent.at) : null;
   return [
+    ["Tap received", "yes"],   // v2.108.2 (P1): the tap reached the code
+    ["Pasted length", String(String(pasted || "").length)],
     ["Error code", String((err && err.code) || "—")],
     ["Error", String((err && err.message) || err || "")],
     ["Sign-in link", ok ? "yes" : "no"],
@@ -148,7 +150,8 @@ export function linkFacts(email, pasted, err) {
 export async function completePastedLink(email, pasted) {
   var link = findSignInLink(pasted), ok = false;
   try { ok = !!link && auth.isSignInWithEmailLink(link); } catch (e) { ok = false; }
-  if (!ok) { var ne = new Error("That isn't a sign-in link. Copy the whole link from the email and paste it here."); ne.code = "not-a-sign-in-link"; throw ne; }
+  if (!String(pasted || "").trim()) { var ee = new Error("Paste the link from the email first: in the email, press and hold the sign-in link, choose Copy link, then paste it in the box."); ee.code = "empty"; throw ee; }
+  if (!ok) { var p40 = String(pasted).trim().replace(/\s+/g, " "), ne = new Error("That doesn't look like a sign-in link: \u201c" + p40.slice(0, 40) + (p40.length > 40 ? "\u2026" : "") + "\u201d. Copy the whole link from the newest email and paste it here."); ne.code = "not-a-sign-in-link"; throw ne; }
   var ms = (typeof window !== "undefined" && window.__lcLinkTimeoutMs) || 20000, timer;
   var late = new Promise(function(_, rej) { timer = setTimeout(function() { var te = new Error("No answer from Firebase after " + Math.round(ms / 1000) + " seconds. Check the phone is online and try again."); te.code = "timeout"; rej(te); }, ms); });
   try { await Promise.race([auth.signInWithEmailLink(email, link), late]); } finally { clearTimeout(timer); }

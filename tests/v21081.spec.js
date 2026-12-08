@@ -60,7 +60,7 @@ test("a paste that isn't a sign-in link: the error and Details say 'Sign-in link
   const box = await send(page);
   await box.getByLabel("Paste the sign-in link").fill("https://example.com/hello");
   await box.getByTestId("native-link-signin").click();
-  await expect(box.getByTestId("native-link-error")).toContainText("That isn't a sign-in link");
+  await expect(box.getByTestId("native-link-error")).toContainText("That doesn't look like a sign-in link");
   expect(await inView(box.getByTestId("native-link-error"))).toBe(true);
   await box.getByTestId("native-link-details").locator("summary").click();
   await expect(box.getByTestId("link-detail-sign-in-link")).toHaveText("no");
