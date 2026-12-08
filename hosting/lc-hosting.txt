@@ -1,0 +1,1 @@
+Lifecare Companion: this Firebase Hosting site is published by the GitHub workflow "Deploy hosting (assetlinks)".
