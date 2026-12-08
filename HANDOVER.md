@@ -4843,3 +4843,18 @@ Redesign to ONE flow, pilot standard:
 - If permissions are already granted, skip the explainer entirely and go straight to ✓ Connected.
 - Test at a 360×780 viewport: the sheet must be fully visible without scrolling.
 - A JC phone checklist in the report.
+
+### (Architect) 8 Dec 2026 21:50 — CONNECTIONS REDESIGN (JC's design, REPLACES the 21:40 entry). Pilot-blocking. Same evidence rules.
+**Observed on v2.111.0 (1010), JC's phone:** "Data not arriving? Check it step by step" opens a nested duplicate "Connections" card. Its "Allow" button goes to "Checking…" and does nothing. The Steps/Weigh-ins ticks cleared themselves (they were ticked before). Health Connect already shows Lifecare with Steps + Body measurements ALLOWED (granted manually), yet the app still doesn't show Connected. **So the app's own check of granted permissions is wrong; find out why (the read of granted permissions, record types, the plugin's checkAuthorization mapping), with Details visible.**
+
+**New Connections card (Android), replacing the current card, the nested card and the "step by step" link:**
+- **Step 1: Set up Health Connect.** "Open Health Connect" button (deep link to the HC app/settings). Short text: "Make sure your step counter (e.g. Samsung Health) and your scales app (e.g. Fitdays) are allowed to WRITE to Health Connect." A ✓ when HC is available on the phone.
+- **Step 2: Allow Lifecare to read.** An "Allow Lifecare" button → the Android HC permission screen for the chosen items. If already granted, show "✓ Lifecare is allowed" and skip it.
+- **Step 3: Choose what to sync.** Ticks: ☐ Steps · ☐ Body weight measurements (weight + body fat). The ticks PERSIST (saved per phone) and are pre-ticked if already granted.
+- **Step 4: Apply.** Saves the choice, reads once now, and shows per item "✓ Connected · last reading …" or a clear reason + fix link.
+- "Whose data is on this phone" stays above Step 1.
+- Each step shows done/not done. Everything is visible at 360×780 without hidden panels. No "Applying…" or "Checking…" with no outcome: a 20s timeout → a visible reason.
+- Web: one line, "Connect steps and weigh-ins in the Lifecare phone app."
+- iPhone later: the same 4 steps with Apple Health.
+
+Test: e2e with the HC stand-in for each state (HC missing; not granted; granted; partly granted; timeout). JC phone checklist. Release via the normal route after JC's OK.
