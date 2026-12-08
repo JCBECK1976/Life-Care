@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.110.1 in prod** (released 8 Dec 2026, PR #50 merge `2e13377`); beta = **v2.110.1**; build = **v2.111.0** (`63b2d67`, 8 Dec: P1 Connections Apply hang). Play internal: **versionCode 1009** (v2.110.1, run #9 from main).
+- **Version**: **v2.110.1 in prod** (released 8 Dec 2026, PR #50 merge `2e13377`); beta = **v2.111.0** (PR #51 `0a54011`, 8 Dec: P1 Connections Apply hang; PR #52 beta → main open for the Architect); build = **v2.111.0** (`63b2d67`). Play internal: **versionCode 1009** (v2.110.1, run #9 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4806,3 +4806,18 @@ JC: "do B1–B4 now, then release A1–A5 + B1–B4 together … stop for JC. Fo
 - **Branch:** `build` @ `63b2d67` (v2.111.0).
 - **Done:** P1 fix on build.
 - **Next:** JC's go for release (Beta backup → build → beta → PR beta → main → after the merge and JC's OK, android-internal from main).
+
+### (Coder) 8 Dec 2026 — release v2.111.0: Beta backup ✓, build → beta ✓, PR #52 beta → main for the Architect
+
+- JC: "Yes: release v2.111.0 … then stop. When the Architect has merged it, run android-internal from main with upload ticked."
+- Beta backup run #35 (48156509079) ✓.
+- PR #51 build → beta merged (merge commit `0a54011`).
+- Main deploy run 48156670164 ✓. Smoke 48156695569: the first run started before the deploy finished, so it was re-run after; ✓.
+- **PR #52 beta → main** is open. Stopped here for the Architect's merge.
+- **JC to test on /beta/:** Settings → 🔗 Connections lists only Steps and Weigh-ins. (The phone test of Apply needs the Play build after release.)
+- **Open:** Play Console Health declaration: Active calories can be removed.
+
+**Resume point:**
+- **Branches:** `beta` @ `0a54011` = build `63b2d67` (v2.111.0); main = v2.110.1.
+- **Done:** beta release.
+- **Next:** once PR #52 is merged, run android-internal (workflow 432129776) from main with upload ticked (JC already said yes), then record the versionCode here.
