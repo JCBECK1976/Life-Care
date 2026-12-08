@@ -1,9 +1,19 @@
 {
-  "database": { "rules": "emulator.rules.json" },
+  "database": {
+    "rules": "emulator.rules.json"
+  },
   "emulators": {
-    "database": { "host": "127.0.0.1", "port": 9000 },
-    "auth": { "host": "127.0.0.1", "port": 9099 },
-    "ui": { "enabled": false },
+    "database": {
+      "host": "127.0.0.1",
+      "port": 9000
+    },
+    "auth": {
+      "host": "127.0.0.1",
+      "port": 9099
+    },
+    "ui": {
+      "enabled": false
+    },
     "singleProjectMode": true
   }
 }

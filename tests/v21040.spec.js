@@ -27,11 +27,12 @@ test("phone app: email me a link → paste the link from the email → signed in
   await page.setViewportSize({ width: 360, height: 800 });
   await ensureUser("jc");                                                   // the household account (Google in real life)
   await nativeApp(page);
-  const box = page.getByTestId("native-email-link");
-  await expect(box).toContainText("Can't use Google here? Sign in with an email link");
-  await box.getByLabel("Your email address").fill(USERS.jc.email);
-  await box.getByTestId("native-link-send").click();
-  await expect(box.getByTestId("native-link-step2")).toContainText("press and hold");
+  const box = page.getByTestId("native-sign-in");   // v2.109.0 (A2): the new phone screen; the paste box is the fallback
+  await box.getByLabel("Enter your email address").fill(USERS.jc.email);
+  await box.getByRole("button", { name: "Email me a sign-in link" }).click();
+  await expect(box.getByTestId("native-sent")).toBeVisible();
+  await box.getByRole("button", { name: "Paste link instead" }).click();
+  await expect(box.getByTestId("native-email-link")).toContainText("press and hold");
   await page.screenshot({ path: "test-results/v21040-shots/s2-step2-360.png" });
   const link = await lastLink(USERS.jc.email);
   expect(link).toContain("continueUrl=" + encodeURIComponent("https://jcbeck1976.github.io/Life-Care/"));
@@ -46,9 +47,11 @@ test("phone app: email me a link → paste the link from the email → signed in
 test("a paste that isn't a sign-in link says so plainly; nothing signs in", async ({ page }) => {
   await ensureUser("jc");
   await nativeApp(page);
-  const box = page.getByTestId("native-email-link");
-  await box.getByLabel("Your email address").fill(USERS.jc.email);
-  await box.getByTestId("native-link-send").click();
+  const box = page.getByTestId("native-sign-in");
+  await box.getByLabel("Enter your email address").fill(USERS.jc.email);
+  await box.getByRole("button", { name: "Email me a sign-in link" }).click();
+  await expect(box.getByTestId("native-sent")).toBeVisible();
+  await box.getByRole("button", { name: "Paste link instead" }).click();
   await box.getByLabel("Paste the sign-in link").fill("hello");
   await box.getByTestId("native-link-signin").click();
   await expect(page.getByRole("alert")).toContainText("That doesn't look like a sign-in link: “hello”");   // v2.108.2: the wording (Architect 8 Dec 08:55), the paste shown back

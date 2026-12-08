@@ -19,6 +19,7 @@ if (variant === "release") {
   usesBuild ? fail("bundle refers to data_build — a release must use the real data (data)") : ok("data root is data");
   /BUILD|BETA/.test(html.match(/<title>[^<]*<\/title>/)?.[0] || "") ? fail("title has a BUILD/BETA label") : ok("prod title");
   /noindex/.test(html) ? fail("prod page has noindex (built as beta/build)") : ok("prod web build");
+  /"-(beta|build)\./.test(js) ? fail("bundle has a beta or build version (only the prod web build goes in the app)") : ok("prod version (no beta/build label)");   // v2.109.0 (B1)
   /\d+-[a-z0-9]+\.apps\.googleusercontent\.com/.test(js) ? ok("Google sign-in client ID set") : fail("no Google sign-in client ID (set VITE_GOOGLE_WEB_CLIENT_ID; JC step: repository variable GOOGLE_WEB_CLIENT_ID)");
 } else if (variant === "debug") {
   usesBuild ? ok("data root is data_build") : fail("debug bundle doesn't use data_build — debug builds must never touch the real data");

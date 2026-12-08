@@ -20,7 +20,6 @@ import FamilySharingCard from "../components/FamilySharingCard.jsx";
 import PilotInviteCard from "../components/PilotInviteCard.jsx";
 import ReviewDemoCard from "../components/ReviewDemoCard.jsx";
 import GoLiveSwitches from "../components/GoLiveSwitches.jsx";
-import { buildFlag } from "../lib/platform.js";
 import { tiersOn, usePlan, setPreview } from "../lib/myPlan.js";
 
 // v2.15.0 C: admin sections. "Reset to Default Data" was removed (recovery = Download backup + Restore).
@@ -74,7 +73,9 @@ export default function SettingsSection({ ctx }) {
           <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>Data Admin</div>
 
           {/* v2.95.0 (K4): one Connections section (phone app: Health Connect / Apple Health); the web Google Health card is removed */}
-          {buildFlag("useSteps") && <ConnectionsCard data={data} saveData={saveData} />}
+          {/* v2.109.0 (B3, Architect 8 Dec 09:50): ALWAYS shown (phone: the tick list + Apply; web: the "phone app" message).
+              useSteps only gates the steps display (StepsLine) and the sync (steps.js). */}
+          <ConnectionsCard data={data} saveData={saveData} />
           <GoLiveSwitches />   {/* v2.27.0: the go-live switches (admin) */}
           <PilotInviteCard /><ReviewDemoCard />   {/* v2.31.2: admin — store-review demo account */}   {/* v2.25.0: admin — pilot test users (flag useAccounts) */}   {/* v2.23.0 N6: Health Connect steps (flag; build only) */}
           {/* v2.15.0 C: admin Settings in clear sections, each with short helper text */}

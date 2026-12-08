@@ -22,12 +22,14 @@ async function nativeApp(page, phone) {
   await page.goto("./");
   await expect(page.getByTestId("sign-in")).toBeVisible({ timeout: 20000 });
 }
-async function send(page) {
-  const box = page.getByTestId("native-email-link");
-  await box.getByLabel("Your email address").fill(USERS.jc.email);
-  await box.getByTestId("native-link-send").click();
-  await expect(box.getByTestId("native-link-step2")).toBeVisible();
-  return box;
+async function send(page) {   // v2.109.0 (A2): the new phone screen → "Paste link instead" (the fallback)
+  const scr = page.getByTestId("native-sign-in");
+  await scr.getByLabel("Enter your email address").fill(USERS.jc.email);
+  await scr.getByRole("button", { name: "Email me a sign-in link" }).click();
+  await expect(scr.getByTestId("native-sent")).toBeVisible();
+  await scr.getByRole("button", { name: "Paste link instead" }).click();
+  await expect(scr.getByLabel("Paste the sign-in link")).toBeVisible();
+  return scr;
 }
 const inView = (loc) => loc.evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; });
 
@@ -87,9 +89,10 @@ test("the paste step survives the app reloading (Android restarts it while you'r
   await send(page);
   await page.reload();
   await expect(page.getByTestId("sign-in")).toBeVisible({ timeout: 20000 });
-  const box = page.getByTestId("native-email-link");
-  await expect(box.getByTestId("native-link-step2")).toContainText("only the newest");
-  await expect(box.getByLabel("Your email address")).toHaveValue(USERS.jc.email);
+  const box = page.getByTestId("native-sign-in");   // v2.109.0: the "Check your email" state comes back
+  await expect(box.getByTestId("native-sent")).toContainText(USERS.jc.email);
+  await expect(box).toContainText("Only the newest email's link works");
+  await box.getByRole("button", { name: "Paste link instead" }).click();
   await box.getByLabel("Paste the sign-in link").fill(await lastLink(USERS.jc.email));
   await box.getByTestId("native-link-signin").click();
   await expect(page.getByText("Week ", { exact: false }).first()).toBeVisible({ timeout: 20000 });
