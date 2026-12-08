@@ -68,6 +68,31 @@ export async function signInDetails(err) {
     ["Error code", String((err && err.code) || "—")],
   ].concat(info.error ? [["App info error", info.error]] : []);
 }
+/** v2.109.0: the running app's version name and code (LcAppInfo), or {} on the web. */
+export async function appInfo() {
+  if (standIn() && standIn().appInfo) return standIn().appInfo();
+  if (!isNative()) return {};
+  const { registerPlugin } = await import("@capacitor/core");
+  return registerPlugin("LcAppInfo").info();
+}
+/** v2.109.0 (A3): the URLs the app is opened with (Android App Links): the one that started it, then each one while it
+ *  runs. Returns a stop function. Tests stand in with window.__lcNativeSignIn.appLinks = { launchUrl, listen(cb) }. */
+export function listenAppLinks(cb) {
+  var si = standIn();
+  if (si && si.appLinks) {
+    if (si.appLinks.launchUrl) setTimeout(function() { cb(si.appLinks.launchUrl); }, 0);
+    return si.appLinks.listen(function(e) { cb(e && e.url ? e.url : e); }) || function() {};
+  }
+  if (!isNative()) return function() {};
+  var handle = null, stopped = false;
+  import("@capacitor/app").then(async function(m) {
+    if (stopped) return;
+    try { var l = await m.App.getLaunchUrl(); if (l && l.url) cb(l.url); } catch (e) { /* none */ }
+    handle = await m.App.addListener("appUrlOpen", function(e) { cb(e.url); });
+    if (stopped && handle) handle.remove();
+  }).catch(function() { /* no plugin */ });
+  return function() { stopped = true; if (handle) handle.remove(); };
+}
 export async function nativeSignOut() { if (!isNative()) return; try { const SocialLogin = await social(); await SocialLogin.logout({ provider: "google" }); } catch (e) { /* already signed out */ } }
 
 // The Android Back button closes an open dialog or sheet (as Esc does on a keyboard); otherwise it leaves the app.

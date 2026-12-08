@@ -103,6 +103,7 @@ export async function completeEmailLink(askEmail) {
   if (!email && askEmail) email = await askEmail();
   if (!email) return false;
   await auth.signInWithEmailLink(email, location.href);
+  setSignInMethod("emailLink");
   try { localStorage.removeItem(EMAIL); } catch (e) { /* ignore */ }
   try { var u = new URL(location.href); ["apiKey", "oobCode", "mode", "lang"].forEach(function(k) { u.searchParams.delete(k); }); history.replaceState(null, "", u.toString()); } catch (e) { /* ignore */ }
   return true;
@@ -115,6 +116,7 @@ export async function completeEmailLink(askEmail) {
 export var NATIVE_EMAIL_LINK = true;
 export function nativeEmailLinkOn() { return NATIVE_EMAIL_LINK && nativeSignIn(); }
 /** Where the email's link would open if tapped (the web app; an authorised domain). Pasting it into the app is the way. */
+export var ANDROID_PACKAGE = "com.companionappsstudio.lifecare";
 export var EMAIL_LINK_CONTINUE = "https://jcbeck1976.github.io/Life-Care/";
 /* v2.108.1 (P1, Architect 7 Dec 22:50): "Sign in" did nothing visible on JC's phone. Each send is remembered (email, time,
    how many) so the paste step survives Android restarting the app while the person is in the mail app, and the Details
@@ -122,7 +124,9 @@ export var EMAIL_LINK_CONTINUE = "https://jcbeck1976.github.io/Life-Care/";
 var SENT = "lc_link_sent";
 export function linkSent() { try { return JSON.parse(localStorage.getItem(SENT) || "null"); } catch (e) { return null; } }
 export async function sendNativeEmailLink(email) {
-  await auth.sendSignInLinkToEmail(email, { url: EMAIL_LINK_CONTINUE, handleCodeInApp: true });
+  try { localStorage.setItem(EMAIL, email); } catch (e) { /* ignore */ }   // v2.109.0: remembered BEFORE the email can arrive
+  // v2.109.0 (A3): the link is made for the Android app too, so tapping it opens the app (Android App Links)
+  await auth.sendSignInLinkToEmail(email, { url: EMAIL_LINK_CONTINUE, handleCodeInApp: true, android: { packageName: ANDROID_PACKAGE, installApp: false } });
   try { localStorage.setItem(EMAIL, email); var p = linkSent(); localStorage.setItem(SENT, JSON.stringify({ email: email, at: Date.now(), count: (p && p.email === email ? p.count : 0) + 1 })); } catch (e) { /* ignore */ }
 }
 /** The facts shown in the Details box when a pasted link fails (no secrets: never the link's code or key). */
@@ -155,8 +159,14 @@ export async function completePastedLink(email, pasted) {
   var ms = (typeof window !== "undefined" && window.__lcLinkTimeoutMs) || 20000, timer;
   var late = new Promise(function(_, rej) { timer = setTimeout(function() { var te = new Error("No answer from Firebase after " + Math.round(ms / 1000) + " seconds. Check the phone is online and try again."); te.code = "timeout"; rej(te); }, ms); });
   try { await Promise.race([auth.signInWithEmailLink(email, link), late]); } finally { clearTimeout(timer); }
+  setSignInMethod("emailLink");
   try { localStorage.removeItem(EMAIL); localStorage.removeItem(SENT); } catch (e) { /* ignore */ }
 }
+/* v2.109.0 (B2): the Account card says how this session signed in. Firebase reports an email link as "password", so the
+   app remembers its own email-link sign-ins here (cleared at sign-out). */
+var METHOD = "lc_signin_method";
+export function signInMethod() { try { return localStorage.getItem(METHOD) || ""; } catch (e) { return ""; } }
+export function setSignInMethod(m) { try { if (m) localStorage.setItem(METHOD, m); else localStorage.removeItem(METHOD); } catch (e) { /* ignore */ } }
 export function savedLinkEmail() { try { return localStorage.getItem(EMAIL) || ""; } catch (e) { return ""; } }
 /** Apple: web popup; in the native app, the system Apple sign-in (iOS) via the social-login plugin. */
 export async function appleSignIn() {

@@ -1,0 +1,73 @@
+# v2.110.1 (A3): publish hosting/ on Firebase Hosting — the Android App Links proof .well-known/assetlinks.json. MANUAL ONLY.
+#  - JC starts it from the GitHub app (or Actions) → "Deploy hosting (assetlinks)" → Run workflow (branch main). No Firebase CLI.
+#  - Runs only on main and waits for JC's approval (the `production` environment), like "Deploy functions + rules".
+#  - Dry run is the default: it checks the file and the site and changes nothing. Untick it only for the real deploy.
+#  - Deploys ONLY hosting: firebase.hosting.json has no database or functions, so it can't touch the rules, data or functions.
+#  - Stops if the Hosting site already serves a page this workflow didn't publish (no lc-hosting.txt), unless
+#    replace_existing_site is ticked.
+#  - Key: the existing secret FIREBASE_DEPLOY_SERVICE_ACCOUNT. Its Google service account also needs the IAM role
+#    "Firebase Hosting Admin" (Google Cloud console → IAM) — if the deploy says permission denied, that's the fix.
+#  - Rollback: Firebase console → Hosting → Release history → ⋮ → Roll back.
+name: Deploy hosting (assetlinks)
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (check only, change nothing)"
+        type: boolean
+        default: true
+      replace_existing_site:
+        description: "Replace a Hosting site this workflow didn't publish (only if a run told you to)"
+        type: boolean
+        default: false
+permissions: { contents: read }
+concurrency: { group: deploy-hosting, cancel-in-progress: false }
+jobs:
+  deploy:
+    name: Hosting (${{ inputs.dry_run && 'DRY RUN' || 'REAL' }})
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-latest
+    env:
+      SA: ${{ secrets.FIREBASE_DEPLOY_SERVICE_ACCOUNT }}
+      SITE: https://life-care-app-64d04.firebaseapp.com
+      REPLACE: ${{ inputs.replace_existing_site }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - name: Check assetlinks.json (package name and SHA-256 format)
+        run: node scripts/make-assetlinks.mjs --check
+      - name: Check the deploy secret is set
+        run: '[ -n "$SA" ] || { echo "::error::FIREBASE_DEPLOY_SERVICE_ACCOUNT is not set"; exit 1; }'
+      - name: What the site serves now
+        run: |
+          root=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/")
+          ours=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/lc-hosting.txt")
+          echo "Site root: HTTP $root · lc-hosting.txt: HTTP $ours"
+          echo "assetlinks.json now:"; curl -s "$SITE/.well-known/assetlinks.json" | head -c 3000; echo
+          if [ "$root" = "200" ] && [ "$ours" != "200" ] && [ "$REPLACE" != "true" ]; then
+            echo "::error::The Hosting site already serves a page this workflow didn't publish; deploying would replace it. Look at $SITE first. To replace it, run again with replace_existing_site ticked."
+            exit 1
+          fi
+      - name: Deploy (hosting only)
+        run: |
+          umask 077; printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"; export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx firebase deploy --config firebase.hosting.json --project life-care-app-64d04 --only hosting --non-interactive ${{ inputs.dry_run && '--dry-run' || '' }}
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
+      - name: Check the live file matches (real deploy only)
+        if: ${{ !inputs.dry_run }}
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -sf -D headers.txt "$SITE/.well-known/assetlinks.json" -o live.json \
+              && grep -qi '^content-type: application/json' headers.txt \
+              && node scripts/make-assetlinks.mjs --check live.json \
+              && node -e 'const r=f=>JSON.stringify(JSON.parse(require("fs").readFileSync(f,"utf8")));process.exit(r("live.json")===r("hosting/.well-known/assetlinks.json")?0:1)'; then
+              echo "✓ Live: $SITE/.well-known/assetlinks.json matches the repo"; exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::The live assetlinks.json is missing, not JSON, or differs from the repo"; exit 1

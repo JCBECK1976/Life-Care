@@ -21,7 +21,7 @@ test("with no switches on, nothing new appears (as beta and prod today)", async 
   await openApp(page, "member");
   await page.locator('button[title="Settings"]').first().click();
   await expect(page.getByText("My Colour Theme")).toBeVisible();
-  for (const id of ["my-plan", "connections", "account-consent", "go-live-switches"]) await expect(page.getByTestId(id)).toHaveCount(0);
+  for (const id of ["my-plan", "account-consent", "go-live-switches"]) await expect(page.getByTestId(id)).toHaveCount(0);   // v2.109.0 (B3): Connections always shows (v21090b)
 });
 
 test("the admin card lists the switches in go-live order and flips them for everyone", async ({ page }) => {

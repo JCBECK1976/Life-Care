@@ -23,6 +23,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- v2.109.0 (A3): tapping the sign-in email's link opens the app (Android App Links). Verified by
+                 https://life-care-app-64d04.firebaseapp.com/.well-known/assetlinks.json (scripts/make-assetlinks.mjs). -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="life-care-app-64d04.firebaseapp.com" />
+                <data android:pathPrefix="/__/auth/action" />
+                <data android:pathPrefix="/__/auth/links" />
+            </intent-filter>
+
             <!-- v2.44.0: Share → Lifecare Companion (one image) -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
