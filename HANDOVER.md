@@ -4550,3 +4550,10 @@ Tests: e2e for the screen states; unit tests for link handling; a JC phone test 
 - **B1** The native app shows the BETA pill and footer "v2.108.1-beta.0" (run #8 was built from beta). Native builds must come from main and show the prod version, with no environment pill. Fix it so a native build from a non-main ref can't happen by default (the release rule).
 - **B2** Account card says "Signed in with Google" after an email-link sign-in. Show the actual method ("Signed in by email link as …").
 - **B3** Settings → 🔗 Connections is MISSING in the native app (the go-live switch "5. Steps" text points to it). Connections must ALWAYS show in Settings: native = the tick list + Apply; web = the "phone app" message. Never hidden behind useSteps; useSteps only gates the steps DISPLAY and sync.
+
+- **B4** Go-live switches fail on live with "PERMISSION_DENIED (needs the next database rules deployed and your account in platform/admins)". Finish the set-up:
+  - (a) Confirm the rules in the repo allow admins to write `platform/publicFlags`.
+  - (b) Prepare the exact JC steps to deploy the rules (via the existing workflow if there is one, otherwise the Firebase console Rules editor: copy/paste) and to add `platform/admins/<household uid>: true` in the console, with the path and value spelled out.
+  - (c) Verify the ruleset in the emulator first.
+  - (d) Include a rollback note.
+  - Don't do it on live yourself; give JC the steps.
