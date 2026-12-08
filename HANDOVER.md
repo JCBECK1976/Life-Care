@@ -4951,3 +4951,10 @@ JC: "First fix the same fault in billing.js (its own version, with a test that r
 - **Branches:** beta `261fdd9` = build `1fb9d13` (v2.112.1); main = v2.111.0.
 - **Done:** beta release; PR #54 open.
 - **Next:** after the Architect merges PR #54, run android-internal (432129776) from main with upload ticked, then record the versionCode here and stop for JC's phone checklist. Delete later: wip/P2-connections, wip/P2-billing.
+
+### (Coder) 8 Dec 2026 — PR #54: CodeQL alert fixed (test-only)
+- CodeQL flagged 1 high "Missing regular expression anchor" on PR #54 at `tests/v2950.spec.js:90`. It came from my v2.112.0 test edit: the Play Store link was checked with `/play\.google\.com.*healthdata/`. Test-only, no effect on the app, but a fair finding.
+- **Fix:** the link is now compared exactly (`https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata`) there and in `v21120` and `v2320`.
+- **Gate:** green, `2374b9f`. PR #55 build → beta merged (`d348a3c`). PR #54 head is now `d348a3c`: CodeQL "No new alerts", all checks ✓.
+- **Decision:** no version bump. The app is unchanged (still v2.112.1), so the footer and the smoke test's expected versions stay true. Rejected: v2.112.2 for a test-only change.
+- **Resume point:** as above. PR #54 waits for the Architect; after the merge, android-internal from main with upload ticked.
