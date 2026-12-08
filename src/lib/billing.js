@@ -27,7 +27,16 @@ export function storeProductId(tier, period, plat) { return (plat || platform())
 /** Google Play's own subscription page (manage or cancel). Works on the web and in the app. On iPhone: Apple's page. */
 export function manageUrl(tier) { return platform() === "ios" ? "https://apps.apple.com/account/subscriptions" : "https://play.google.com/store/account/subscriptions?package=" + PLAY_PACKAGE + (STORE_PRODUCTS[tier] ? "&sku=" + STORE_PRODUCTS[tier] : ""); }
 
-async function plugin() { return (await import("@capgo/native-purchases")).NativePurchases; }
+// v2.112.1: the same fault as v2.112.0's getHealth() (lib/steps.js). This used to RETURN the Capacitor plugin object from an
+// async function. That object is a Proxy that answers every property, `then` included, so `await plugin()` called
+// NativePurchases.then(resolve, reject), a method that doesn't exist, and never resolved: Buy / Top up waited for ever on the
+// phone. Now it hands back a plain object (no `then`) whose method calls the plugin. No time limit on the purchase itself:
+// the person may take as long as they need on Google's or Apple's payment screen.
+export async function plugin() {
+  var mod = await import("@capgo/native-purchases");   // the module is fine to await; the plugin object (mod.NativePurchases) is not
+  var NP = mod.NativePurchases;
+  return { purchaseProduct: function(o) { return NP.purchaseProduct(o); } };
+}
 
 async function verify(kind, productId, tx, deps) {
   var t = await auth.currentUser.getIdToken();
