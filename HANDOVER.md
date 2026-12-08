@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.110.1 in prod** (released 8 Dec 2026, PR #50 merge `2e13377`, merged by the Architect); beta = build = **v2.110.1**. Play internal: **versionCode 1009** (v2.110.1, android-internal run #9 from main, 8 Dec).
+- **Version**: **v2.110.1 in prod** (released 8 Dec 2026, PR #50 merge `2e13377`); beta = **v2.110.1**; build = **v2.111.0** (`63b2d67`, 8 Dec: P1 Connections Apply hang). Play internal: **versionCode 1009** (v2.110.1, run #9 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4732,3 +4732,77 @@ JC: "do B1–B4 now, then release A1–A5 + B1–B4 together … stop for JC. Fo
   - (4) on denial or failure, offer "Open Health Connect settings" (deep link) to grant manually;
   - (5) after granting, show ✓ Connected per item and "Last read …".
 - The upload goes from main after JC's OK. JC is checking whether Lifecare appears in Health Connect → App permissions.
+
+### (Coder) 8 Dec 2026 — v2.111.0 on build: P1 Connections "Apply" hang + Weigh-ins back + Active calories removed (Architect 14:15 + JC)
+**JC's decision (8 Dec, Coder session):**
+- Connections always shows **Steps and Weigh-ins only**, and both are read without any go-live switch.
+- **Active calories are removed entirely:** exercise is logged in the app, so reading them would double-count.
+- Steps stay as now (only steps above the daily allowance count). Weigh-ins: weight + body fat, one a day, typed entries win.
+
+**Cause (traced):**
+- **Weigh-ins missing:** the list hid it behind the go-live switch `useWeighIns`. It's on automatically on /build/ only, so tests never saw it missing. The import was behind the same switch, and the steps import behind `useSteps`.
+- **The hang:** Apply awaited `Health.requestAuthorization` with no timeout. On JC's phone (Android 17) that promise never settled, so the button stayed on "Applying…" for ever.
+  - The plugin (capgo 8.11.14, connect-client 1.1.0) launches Health Connect's permission screen and answers only when that screen returns a result.
+  - Its callback silently returns if Capacitor hands back no call (`handlePermissionResult`: `if (call == null) return`).
+  - The exact Android-side reason is **not proven**: there's no Android emulator here (no KVM). The new Details box will show it.
+- **(2) Manifest checked:**
+  - The app declares READ_STEPS, READ_WEIGHT and READ_BODY_FAT.
+  - The plugin's manifest (merged at build) supplies `<queries>` for `com.google.android.apps.healthdata`, the `ACTION_SHOW_PERMISSIONS_RATIONALE` activity and the Android 14+ `ViewPermissionUsageActivity` activity-alias (VIEW_PERMISSION_USAGE + HEALTH_PERMISSIONS). Our manifest removes none of them.
+  - JC seeing Lifecare in Health Connect confirms the declarations reach the phone.
+
+**Fix:**
+- Apply first asks Health Connect what's already allowed (`checkAuthorization`, no screen) and opens the permission screen **only for what's missing**.
+  - JC allowed Steps + Body measurements by hand, so his Apply needs no screen at all.
+- **20 s timeout.** On no answer or an error:
+  - the button returns to Apply and the ticks stay;
+  - a red box says what isn't connected yet, how to allow it in Health Connect, and shows **Open Health Connect settings**;
+  - **Details** shows: the Health Connect status (`isAvailable`'s words), Asked for, Allowed now, Not allowed, Error (`no answer after N s` or the plugin's message/code), and the app version and platform.
+- Whatever is allowed still connects and is read.
+- **Coming back to the app** (`visibilitychange`) checks again: items allowed meanwhile show ✓ and are read.
+- Each connected item shows **✓ Connected · Last read …**.
+- The same check-first + timeout is used by "Data not arriving? Check it step by step" and the weigh-ins connect (`steps.js askRead`). Its message also offers Open Health Connect settings.
+- **Active calories:**
+  - the tick is removed;
+  - `deviceSettings()` always returns `activeCalories: false`, so a phone that had it on reads steps only;
+  - the manifest now removes READ_ACTIVE_CALORIES_BURNED;
+  - re-syncing drops stored active kcal from the synced days (mergeDays), so those days count steps + logged exercise again.
+- **Switches:**
+  - `syncSteps` and `syncWeighIns` no longer check `useSteps`/`useWeighIns`; what's ticked in Connections is read.
+  - The switches still gate the steps line (StepsLine) and the My Body weigh-ins panel.
+
+**Tests:**
+- New `v21110` (7):
+  - "P1: the list is Steps and Weigh-ins (no switches on); Active calories is gone";
+  - "P1: already allowed in Health Connect → Apply doesn't open the permission screen → ✓ Connected · Last read, and both are read";
+  - "P1: the permission screen never answers → after the timeout: Apply again, a red error with Details and Open Health Connect settings" (+ JC allows it, comes back → ✓);
+  - "P1: the permission request fails → the plugin's error in Details; nothing spins";
+  - "P1: a phone that had Active calories on never reads them again";
+  - "P1 (2): the Android app declares the three health reads…, and Health Connect's screens come from the plugin";
+  - "P1: the step-by-step check never waits for ever either…".
+- The first six failed before the fix and pass after it. The seventh was added after its small fix.
+- **Changed to the new behaviour (not skipped):**
+  - `v2230` "active calories toggle" → "active calories are never read, even on a phone that had them on…";
+  - `v2230` Android permissions list (no active calories);
+  - `v2950` "tick Steps and Weigh-ins → one Apply asks for both…".
+- Gate green: `63b2d67`. Visual freeze unchanged.
+
+**Screens (synthetic):** `docs/screens/p1-connections-8dec/connected-360.png`, `timeout-error-360.png`.
+
+**Docs:** APP_GUIDE (Connections: Steps + Weigh-ins, check-first, the timeout box, no active calories).
+
+**Not proven on a phone:** whether the permission screen now appears on Android 17. Even if it doesn't, Apply can no longer hang, and JC's hand-made grants connect without it.
+
+**Play Console note:** the app no longer asks for Active calories. If the Health apps declaration lists it, it can be removed there (JC/the Architect).
+
+**Decisions**
+- Check what's allowed before asking. Rejected: always opening the permission screen (that's what hangs).
+- 20 s timeout as the Architect asked; 8 s for the silent check.
+- The import follows the Connections ticks, not the go-live switches (JC). The display switches are unchanged (no scope creep).
+- Active calories removed, including the manifest permission (JC: double-counting).
+
+**Wip branch to delete:** `wip/P1-hc`.
+
+**Resume point:**
+- **Branch:** `build` @ `63b2d67` (v2.111.0).
+- **Done:** P1 fix on build.
+- **Next:** JC's go for release (Beta backup → build → beta → PR beta → main → after the merge and JC's OK, android-internal from main).
