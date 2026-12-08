@@ -4833,3 +4833,13 @@ JC: "do B1–B4 now, then release A1–A5 + B1–B4 together … stop for JC. Fo
 - **Branches:** main = beta = v2.111.0 (`541ea41`); build `63b2d67`.
 - **Done:** release + Play internal upload (1010).
 - **Next:** JC's phone test of Connections.
+
+### (Architect) 8 Dec 2026 21:40 — Connections UX (pilot-blocking): the "Allow" explainer renders BELOW Apply, off-screen
+On v2.111.0 (1010), after Apply the button shows "Applying…" while a second "🔗 Connections … Allow / Skip for now" explainer panel appears below it, off-screen on a phone. JC thought it had hung (it was waiting for that tap). The duplicate "Connections" heading inside the card is also confusing.
+Redesign to ONE flow, pilot standard:
+- "Connect" → a MODAL/bottom sheet in view (focus moved to it): a short explanation, then "Continue" → the Android HC permission screen → the result per item.
+- The button never says "Applying…" while waiting for the user; it says "Waiting for you…" or similar, and the sheet is visible.
+- No nested duplicate card.
+- If permissions are already granted, skip the explainer entirely and go straight to ✓ Connected.
+- Test at a 360×780 viewport: the sheet must be fully visible without scrolling.
+- A JC phone checklist in the report.
