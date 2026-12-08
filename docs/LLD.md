@@ -62,6 +62,8 @@ Version 1, 13 Nov 2026 (prod v2.15.1). Public document. It describes **how the c
 - `src/lib/myData.js` `deleteMyAccount(person)`: `deleteMyData` + audit `delete-account` + Firebase Auth user delete (re-auth on `requires-recent-login`) + sign-out; UI in `PrivacyDataCard` (always shown).
 - Public pages: `public/delete-account.html`; `privacy-policy.html` / `terms-of-use.html` generated from `public/legal/*.md` by `scripts/md-page.mjs` (Vite plugin `legalPages`); `check-pages.mjs` requires both Play pages in prod.
 - CI: `.github/workflows/android-internal.yml` (manual) → `scripts/play-upload.mjs` (Play Developer API v3; edit → bundle upload → track → commit; refuses production).
+  Since v2.110.0 (B1) it runs from **main** only (another branch needs `allow_non_main` and never uploads); `scripts/check-native.mjs` refuses a bundle with a -beta/-build version.
+- Android App Links (v2.109.0/v2.110.1): `hosting/` (`.well-known/assetlinks.json` from `scripts/make-assetlinks.mjs`, `--check` validates) is published by `.github/workflows/deploy-hosting.yml` (manual, main only, `production` approval, dry run default) with `firebase.hosting.json` (hosting only; `firebase.json` is the emulator config).
 
 ### 2b. Plans and gating (v2.22.0, ADR 0017; flag `useTiers`, on for /build/)
 - `src/constants/tiers.js` = `functions/src/tiers.js` (identical; a test checks): `DEFAULT_TIERS` (feature switches, prices, allowances, `maxMembers`, `sharedPool`), `FEATURES`, `tierAllows`, `minTierFor`, `gateMessage`, `TOP_UP`, `STORE_PRODUCTS`.

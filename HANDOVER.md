@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.108.1 in prod** (released 8 Dec 2026, merge `2eca84d`, merged by the Architect); beta = **v2.108.2** (PR #47, `431d838`, 8 Dec: P1 Sign in tap); build = **v2.109.0** (`399e87c`, 8 Dec: sign-in redesign A1–A5). Play internal: **versionCode 1008** (v2.108.2, built from beta). Release PR #48 (beta → main) open for the Architect.
+- **Version**: **v2.108.2 in prod**; beta = **v2.110.1** (PR #49, `4ae0159`, 8 Dec: sign-in redesign A1–A5, B1–B4, Deploy hosting workflow); build = **v2.110.1** (`2807527`). Play internal: **versionCode 1008** (v2.108.2, android-internal run #8 from main). **Release PR #50 (beta → main) open for the Architect.**
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4604,3 +4604,111 @@ Architect 8 Dec 09:40. Build `399e87c`, gate green first time. Test file `tests/
   - B1 (the phone showing BETA) was caused by my android-internal run from beta (8 Dec, run 48027204359). The 09:40 release rule now forbids that, and I won't do it again.
 - **Wip branches to delete:** `wip/A1-A5` (+ `wip/P1-tap`, `wip/P1-link`).
 - **Resume point:** `build` @ `399e87c` (v2.109.0). Done: A1–A5 on build. Next: JC's go for B1–B4 (or build → beta for A1–A5), and the A3 domain steps above.
+
+### (Coder) 8 Dec 2026 — B1–B4 (v2.110.0) + A3 hosting workflow (v2.110.1); release A1–A5 + B1–B4: Beta backup ✓, build → beta ✓, PR #50 beta → main for the Architect
+JC: "do B1–B4 now, then release A1–A5 + B1–B4 together … stop for JC. For A3, add a GitHub workflow 'Deploy hosting (assetlinks)' that JC can run from his phone."
+
+**Correction to my 09:40 entry:**
+- I wrote there that B1 was caused by my android-internal run from beta. That was wrong.
+- Every android-internal run (#3–#8) ran from **main**. Run #8 (48027204359, `c06e53b`) bundled the prod web build v2.108.2 (env prod).
+- So "v2.108.1-beta.0" with the BETA pill was not that app build. It matches the /beta/ website at that time, so most likely the phone was showing the website (or an older install).
+- B1 now makes a non-main Android build impossible by default anyway.
+
+**B1 — Android builds come from main**
+- **Cause:** nothing in the workflow stopped a run from beta or build. The release rule existed only on paper.
+- **Fix, `android-internal.yml`:** its first step (before checkout) stops a run from any ref except `main`.
+  - Override: the new input `allow_non_main` (default off), for a test build only.
+  - A non-main run with upload ticked is always refused.
+- **Fix, `scripts/check-native.mjs`:** refuses a bundle whose version has `-beta.`/`-build.`.
+- **Tests:** `v21090b` "B1: the Android workflow builds from main only…", "B1: the native release guard refuses a bundle with a beta or build version".
+
+**B2 — Account card shows the real sign-in method**
+- **Cause:** the card only said "Signed in as". The ID token's `signInProvider` is "password" for both an email link and a password.
+- **Fix:**
+  - `AccountCard.methodWords()`: Google / Apple / email link / email and password.
+  - A local flag `lc_signin_method` is set after an email-link sign-in (`completePastedLink`, `completeEmailLink`) and cleared on Sign out.
+- **Tests:** `v21090b` "B2: after an email-link sign-in the Account card says 'Signed in by email link as …'", "B2: the method words…".
+
+**B3 — Settings → 🔗 Connections always shown**
+- **Cause:** the card sat behind the `useSteps` switch.
+- **Fix:** it now always renders. `useSteps` still gates only the steps display and sync. `v2270` no longer lists "connections" as hidden.
+- **Test:** `v21090b` "B3: Settings → 🔗 Connections shows with no switches on — web: the 'phone app' message".
+
+**Screens (synthetic, test account):** `docs/screens/b2b3-settings-8dec/b3-connections-web-360.png`, `b2-account-method-360.png`.
+
+**Visual baseline:** `settings.png` updated, **approved by JC 8 Dec (Coder session)**. The only changes are the Connections card and the account line.
+
+**B4 — go-live switches PERMISSION_DENIED**
+- **(a) Cause:** the LIVE rules (`database.rules.json`) had no `platform` block. Only `database.rules.next.json` had it, so every write to `platform/publicFlags` was denied.
+- **Fix:** added only the `platform` block from next:
+  - admins `$uid` read their own entry only;
+  - `publicFlags` readable by anyone;
+  - only an admin (`platform/admins/<uid> === true`) can write;
+  - flags must be booleans.
+  - `data`, `data_build` and the top level are unchanged; `apps` is not added.
+- **(c) Verified in the emulator:** `functions/test/rules-live.test.mjs` (3 tests on the LIVE rules file):
+  - "an admin switches platform/publicFlags (booleans only); anyone reads them; others can't write";
+  - "nobody can add themselves to platform/admins (console only)…";
+  - "only `platform` was added — data, data_build and the top level are unchanged…".
+  - All three failed before the fix and pass after it.
+- **(b) JC steps (after PR #50 is merged; the Coder does not do this):**
+  1. GitHub app → Actions → **Deploy functions + rules** → Run workflow, branch **main**, target **rules**, **Dry run ticked** → approve (production). It must be green.
+  2. Run it again with target **rules** and **Dry run unticked** → approve. (Or: Firebase console → Realtime Database → Rules → paste `database.rules.json` from main → Publish.)
+  3. Firebase console → Realtime Database → **Data** → add a key under the root: `platform` → `admins` → `<household uid>`, value `true` (boolean, not the text "true").
+     - The household uid is the one already in `database.rules.json` under `data` (`auth.uid === '…'`), and it's in Firebase console → Authentication → Users.
+  4. In the app, try a go-live switch. It should save with no PERMISSION_DENIED.
+  5. Until step 2 is done, the daily rules-drift check reports drift (expected).
+- **(d) Rollback:**
+  - Firebase console → Rules → remove the `platform` block → Publish; or redeploy the previous `database.rules.json` after `git revert` on main.
+  - The admin entry can stay (harmless) or be deleted in Data.
+  - The household data rules are not touched by this change.
+
+**A3 — "Deploy hosting (assetlinks)" (v2.110.1)**
+- **What it adds:**
+  - `.github/workflows/deploy-hosting.yml`: manual, main only, `production` approval, **dry run by default**;
+  - `firebase.hosting.json`: hosting only, so it can't touch the rules, data or functions. The hosting section moved out of `firebase.json`, which stays the emulator config.
+  - Key: the existing `FIREBASE_DEPLOY_SERVICE_ACCOUNT` secret. JC never needs the Firebase CLI.
+- **What a run does:**
+  1. Checks `assetlinks.json` (`make-assetlinks.mjs --check`: right package, valid SHA-256s).
+  2. Shows what the site serves now.
+  3. **Stops if the Hosting site already serves a page it didn't publish** (no `lc-hosting.txt`), unless `replace_existing_site` is ticked.
+  4. Deploys `hosting/` only.
+  5. After a real deploy, checks the live file is JSON and matches the repo.
+- **Tests:** `v21101` "A3 workflow: manual, main only, JC's approval, dry run by default, hosting only, guarded", "A3 config: hosting-only deploy config; the emulator config has no hosting", "A3 make-assetlinks --check: …". All failed first, then passed.
+- **Not proven:** no live Firebase from the Coder.
+  - `firebase deploy --dry-run` for hosting is untested here.
+  - The service account may also need the IAM role **Firebase Hosting Admin**. If the run says permission denied, add that role in Google Cloud console → IAM.
+- **A3 steps (after PR #50 is merged):**
+  1. JC → the Architect: the 3 SHA-256s (Play Console → App integrity: both app-signing keys + the upload key).
+  2. The Architect (or the Coder on request) runs `node scripts/make-assetlinks.mjs <3 SHA-256s>` and commits `hosting/.well-known/assetlinks.json` (via build → beta → main, or a doc-style commit to main if the Architect approves).
+  3. JC: Actions → **Deploy hosting (assetlinks)** → dry run → approve → green → run again unticked.
+  4. JC: android-internal from main (upload ticked), update the app, then tap an email link.
+- **Rollback:** Firebase console → Hosting → Release history → Roll back.
+
+**Gates:**
+- v2.110.0 `826d792`: the first try was RED; my A2 test hard-coded "v2.109.0", so the bump broke it. Now it reads `version.js`. Second try green.
+- v2.110.1 `2807527`: the first try was RED because the emulator hit its 2 h limit mid-run (ECONNREFUSED :9000). Restarted, re-seeded, green.
+- APP_GUIDE: the Account wording; Connections always shown. `docs/LLD.md`: B1 + the hosting workflow.
+
+**Release prep:**
+- Beta backup run 48044711501 ✓ ("Encrypted backup 2026-12-08 pushed to the vault").
+- PR #49 build → beta merged (`4ae0159`). Deploy run 48047553958 ✓.
+- Smoke 48047570588: attempt 1 failed only because Pages still served the old /beta/ for a few seconds; the re-run was ✓ (prod v2.108.2, beta v2.110.1, build v2.110.1).
+- **PR #50 beta → main** open, not merged.
+
+**Decisions**
+- **B1:** a hard stop in the workflow, with an explicit override for test builds only, which never upload. Rejected: a warning only (the rule must hold by default).
+- **B2:** a local method flag, because the token can't tell an email link from a password.
+- **B4:** only the `platform` block goes live. Rejected: copying all of `database.rules.next.json`, which includes `apps` and other go-live parts not yet approved.
+- **A3:** a separate hosting-only config, plus a guard against replacing a site we didn't publish. The workflow reads the committed file (fingerprints are public values) instead of taking them as run inputs, so the repo is the record.
+- **Versions:** B1–B4 = v2.110.0 (B3 is a layout change); the hosting workflow = v2.110.1 (one change per version).
+
+**Wip branches to delete (JC/the Architect):** `wip/A1-A5`, `wip/B1-B4`, `wip/A3-hosting`, `wip/P1-tap`, `wip/P1-link`.
+
+**Resume point:**
+- **Branch:** `build` @ `2807527` (v2.110.1) = beta `4ae0159`.
+- **Done:** A1–A5, B1–B4, the A3 workflow on beta; PR #50 open.
+- **Next:**
+  1. The Architect merges PR #50.
+  2. After JC's release OK, android-internal from main (upload ticked).
+  3. JC: B4 rules steps; A3 fingerprints → assetlinks → Deploy hosting.
