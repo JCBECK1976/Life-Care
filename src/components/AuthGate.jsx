@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import firebase, { auth, DATA_ROOT } from "../lib/firebase.js";
 import LoadingScreen from "./LoadingScreen.jsx";
 import AppLockGate from "./AppLockGate.jsx";
@@ -6,7 +6,7 @@ import { isNative, nativeGoogleSignIn, nativeSignIn, nativeSignOut, signInDetail
 import LookAroundBar from "./LookAroundBar.jsx";
 import { maskEmail } from "../lib/tracker.js";
 import { lookAroundAvailable, startLookAround, stopLookAround } from "../lib/lookAround.js";
-import { accountsOn, prepareAccount, sendEmailLink, completeEmailLink, appleSignIn, nativeEmailLinkOn, sendNativeEmailLink, completePastedLink, savedLinkEmail } from "../lib/accounts.js";
+import { accountsOn, prepareAccount, sendEmailLink, completeEmailLink, appleSignIn, nativeEmailLinkOn, sendNativeEmailLink, completePastedLink, savedLinkEmail, linkSent, linkFacts } from "../lib/accounts.js";
 
 // v2.6.0: nothing reads or writes the database until a Google account is signed in and has access.
 const btn = { marginTop: 16, padding: "12px 20px", border: "none", borderRadius: 10, fontSize: 15, fontWeight: 700, cursor: "pointer", background: "#1e3a5f", color: "#fff" };
@@ -76,7 +76,7 @@ export default function AuthGate({ children }) {
       {lookAroundAvailable() && <button type="button" data-testid="look-around" style={{ ...btn, background: "#fff", color: "#1e3a5f", border: "1px solid #1e3a5f", marginTop: 10 }} onClick={function() { startLookAround(); setS({ phase: "look" }); }}>👀 Look around first</button>}
       {msg && <p role="alert" style={{ color: "#b91c1c" }}>{msg}</p>}
       {details && <SignInDetails rows={details} onTryOther={function() { signIn("bottom"); }} />}
-      {nativeEmailLinkOn() && <NativeEmailLink setMsg={setMsg} />}
+      {nativeEmailLinkOn() && <NativeEmailLink />}
     </div>
   );
   return (
@@ -128,28 +128,52 @@ function SignInDetails(props) {
   </details>);
 }
 
+/* v2.108.1 (P1, Architect 7 Dec 22:50): every failure shows here, under the button, with Details; a sign-in with no answer
+   times out; the paste step survives an app restart. */
 /* v2.104.0 (S2, Architect 7 Dec 14:50): in the phone app, sign in with an emailed link when Google sign-in can't work
    there. Step 1: email address → "Email me a sign-in link". Step 2: copy the link from the email (press and hold it →
    Copy link) and paste it here → Sign in. The same address as the Google account opens the same account. */
-function NativeEmailLink({ setMsg }) {
+function NativeEmailLink() {
   const [email, setEmail] = useState(savedLinkEmail());
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState(!!linkSent());   // v2.108.1 (P1): survives Android restarting the app while in the mail app
   const [link, setLink] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState("");             // "" | "send" | "signin"
+  const [err, setErr] = useState(null);             // v2.108.1 (P1): { text, rows } — shown right under the button, never silent
+  const [done, setDone] = useState(false);
+  const errRef = useRef(null);
+  useEffect(() => { if (err && errRef.current && errRef.current.scrollIntoView) errRef.current.scrollIntoView({ block: "center" }); }, [err]);
   const box = { flex: 1, minWidth: 0, padding: "10px 12px", fontSize: 16, borderRadius: 10, border: "1px solid #cbd5e1" };
   const go = { ...btn, marginTop: 0, padding: "10px 14px" };
+  const fail = (what, er) => {
+    const code = String((er && er.code) || "");
+    const text = code === "auth/invalid-action-code" || code === "auth/expired-action-code"
+      ? "Sign-in didn't work: this link has already been used or is out of date. Use the link in the newest email (or tap Send again and use that one)."
+      : code === "not-a-sign-in-link" ? er.message
+      : what + ": " + ((er && er.message) || er);
+    setErr({ text: text, rows: linkFacts(email.trim(), link, er) });
+  };
   return (<section data-testid="native-email-link" aria-label="Sign in with an email link" style={{ maxWidth: 340, width: "100%", marginTop: 16, paddingTop: 12, borderTop: "1px solid #cbd5e1", textAlign: "left" }}>
     <b style={{ display: "block", fontSize: 14, color: "#0f172a", marginBottom: 6 }}>Can't use Google here? Sign in with an email link</b>
-    <form onSubmit={async (e) => { e.preventDefault(); setMsg(""); setBusy(true); try { await sendNativeEmailLink(email.trim()); setSent(true); } catch (er) { setMsg("Couldn't send the link: " + (er.message || er)); } setBusy(false); }} style={{ display: "flex", gap: 6 }}>
+    <form onSubmit={async (e) => { e.preventDefault(); setErr(null); setBusy("send"); try { await sendNativeEmailLink(email.trim()); setSent(true); setLink(""); } catch (er) { fail("Couldn't send the link", er); } setBusy(""); }} style={{ display: "flex", gap: 6 }}>
       <input type="email" required aria-label="Your email address" placeholder="Your email address" value={email} onChange={(e) => setEmail(e.target.value)} style={box} />
-      <button type="submit" data-testid="native-link-send" disabled={busy} style={go}>{sent ? "Send again" : "Email me a link"}</button>
+      <button type="submit" data-testid="native-link-send" disabled={!!busy} style={go}>{busy === "send" ? "Sending…" : sent ? "Send again" : "Email me a link"}</button>
     </form>
     {sent && <div data-testid="native-link-step2" style={{ marginTop: 10 }}>
-      <p role="status" style={{ fontSize: 13, color: "#334155", margin: "0 0 6px" }}>We sent a link to <b>{email.trim()}</b>. In the email, <b>press and hold</b> the sign-in link, choose <b>Copy link</b>, then paste it here. (Tapping it opens the website instead.)</p>
-      <form onSubmit={async (e) => { e.preventDefault(); setMsg(""); setBusy(true); try { await completePastedLink(email.trim(), link); } catch (er) { setMsg("Sign-in didn't work: " + (er.message || er)); } setBusy(false); }} style={{ display: "flex", gap: 6 }}>
+      <p role="status" style={{ fontSize: 13, color: "#334155", margin: "0 0 6px" }}>We sent a link to <b>{email.trim()}</b>. In the email, <b>press and hold</b> the sign-in link, choose <b>Copy link</b>, then paste it here. (Tapping it opens the website instead.) Each new email makes the earlier links stop working, so use only the newest one.</p>
+      <form onSubmit={async (e) => { e.preventDefault(); setErr(null); setBusy("signin"); try { await completePastedLink(email.trim(), link); setDone(true); } catch (er) { fail("Sign-in didn't work", er); } setBusy(""); }} style={{ display: "flex", gap: 6 }}>
         <input aria-label="Paste the sign-in link" placeholder="Paste the link here" value={link} onChange={(e) => setLink(e.target.value)} style={box} />
-        <button type="submit" data-testid="native-link-signin" disabled={busy || !link.trim()} style={go}>Sign in</button>
+        <button type="submit" data-testid="native-link-signin" disabled={!!busy || !link.trim()} style={go}>{busy === "signin" ? "Signing in…" : "Sign in"}</button>
       </form>
+    </div>}
+    {done && !err && <p data-testid="native-link-ok" role="status" style={{ fontSize: 13, color: "#166534", fontWeight: 700, margin: "8px 0 0" }}>Signed in. Opening your data…</p>}
+    {err && <div ref={errRef} style={{ marginTop: 8 }}>
+      <p data-testid="native-link-error" role="alert" style={{ color: "#b91c1c", fontSize: 13, fontWeight: 600, margin: 0 }}>{err.text}</p>
+      <details data-testid="native-link-details" style={{ fontSize: 12, color: "#334155", marginTop: 6 }}>
+        <summary style={{ cursor: "pointer", fontWeight: 700, minHeight: 32 }}>Details</summary>
+        <dl style={{ margin: "6px 0", display: "grid", gridTemplateColumns: "auto 1fr", columnGap: 8, rowGap: 4 }}>
+          {err.rows.map(function(r) { return [<dt key={r[0] + "t"} style={{ fontWeight: 700 }}>{r[0]}</dt>, <dd key={r[0] + "d"} data-testid={"link-detail-" + r[0].toLowerCase().replace(/[^a-z0-9]+/g, "-")} style={{ margin: 0, wordBreak: "break-all" }}>{r[1]}</dd>]; })}
+        </dl>
+      </details>
     </div>}
   </section>);
 }
