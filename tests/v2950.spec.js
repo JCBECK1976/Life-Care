@@ -40,17 +40,17 @@ test("web: the Connections section says it's in the phone app, with no ticks; th
   expect(errors).toEqual([]);
 });
 
-test("phone: tick Steps, Active calories and Weigh-ins → one Apply asks for all of them → ✓ Connected each, last synced", async ({ page }) => {
+test("phone: tick Steps and Weigh-ins → one Apply asks for both → ✓ Connected each, last synced (v2.111.0: no Active calories)", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 900 });
   await phone(page);
   await openApp(page);
   const c = await settings(page);
   await expect(c.getByTestId("connections-whose")).toContainText("Whose data is on this phone");
   await c.getByTestId("connections-whose").getByLabel(/JC/).check();
-  await c.getByTestId("conn-tick-steps").check(); await c.getByTestId("conn-tick-calories").check(); await c.getByTestId("conn-tick-weighins").check();
+  await c.getByTestId("conn-tick-steps").check(); await c.getByTestId("conn-tick-weighins").check();
   await c.getByTestId("conn-apply").click();
-  for (const k of ["steps", "calories", "weighins"]) await expect(c.getByTestId("conn-result-" + k)).toContainText("✓ Connected");
-  expect(await page.evaluate(() => window.__hc.asked)).toEqual(["steps+calories+weight+bodyFat"]);   // one request
+  for (const k of ["steps", "weighins"]) await expect(c.getByTestId("conn-result-" + k)).toContainText("✓ Connected");
+  expect(await page.evaluate(() => window.__hc.asked)).toEqual(["steps+weight+bodyFat"]);   // one request
   await expect(c.getByTestId("conn-last")).toContainText("Last synced");
   await c.screenshot({ path: "test-results/v2950-shots/k4-phone-connected.png" });
 });
