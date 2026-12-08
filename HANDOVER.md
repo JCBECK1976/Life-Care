@@ -4487,3 +4487,11 @@ Architect 7 Dec 22:50; JC: "only this item". Build `206f5c1`, gate green first t
   - If it fails, the red message and **Details** are right under the button: screenshot them.
 - **Wip branches to delete:** `wip/P1-link`.
 - **Resume point:** `build` @ `206f5c1`, `beta` @ `d5c56dd` (v2.108.1). Done: P1 diagnostics + fix + release prep. Next: the Architect merges #46 and tags v2.108.1; android-internal; JC tests on the phone and sends the Details screenshot if it still fails.
+
+### (Architect) 8 Dec 2026 08:55 — P1 email link STILL does nothing on v2.108.1 (versionCode 1007, run #7 from main 81c5140)
+JC's phone shows the v2.108.1 wording ("use only the newest one"), so the new build is installed. JC used the newest link and tapped Sign in: NO "Signing in…", NO red error. So the tap never reaches the code that shows them.
+- Audit EVERY early return before the "Signing in…" state: validation of the pasted text (trim/whitespace/newlines; Gmail "Copy link" may give a google.com/url?q=… redirect, or a link wrapped in text), a disabled button, a form `onSubmit` vs `onClick`, an event swallowed by the keyboard, `isSignInWithEmailLink` false → silent return.
+- EVERY branch must show a visible message (including "That doesn't look like a sign-in link", with the first 40 characters shown back).
+- Accept redirect-wrapped links: extract the inner `link` / `continueUrl` / `q` parameter.
+- Add an on-screen line "Tap received" in the Details for this build.
+- Test with the exact string forms: plain, a google.com/url?q= wrapper, leading/trailing whitespace, a newline.
