@@ -141,29 +141,49 @@ function NativeEmailLink() {
   const [err, setErr] = useState(null);             // v2.108.1 (P1): { text, rows } — shown right under the button, never silent
   const [done, setDone] = useState(false);
   const errRef = useRef(null);
+  const linkRef = useRef(null);
+  const tapTimer = useRef(null);
+  const running = useRef(false);
+  const [tap, setTap] = useState("");               // v2.108.2 (P1): "Tap received" — proof the tap reached the code
+  async function signInNow(via) {
+    clearTimeout(tapTimer.current);
+    if (running.current) return;
+    running.current = true;
+    const pasted = (linkRef.current && linkRef.current.value) || link;   // the box itself, not only the app's copy
+    setTap("Tap received (" + via + ", " + new Date().toLocaleTimeString() + ")");
+    setErr(null); setBusy("signin");
+    try { await completePastedLink(email.trim(), pasted); setDone(true); }
+    catch (er) { fail("Sign-in didn't work", er, pasted); }
+    finally { setBusy(""); running.current = false; }
+  }
   useEffect(() => { if (err && errRef.current && errRef.current.scrollIntoView) errRef.current.scrollIntoView({ block: "center" }); }, [err]);
   const box = { flex: 1, minWidth: 0, padding: "10px 12px", fontSize: 16, borderRadius: 10, border: "1px solid #cbd5e1" };
   const go = { ...btn, marginTop: 0, padding: "10px 14px" };
-  const fail = (what, er) => {
+  const fail = (what, er, pasted) => {
     const code = String((er && er.code) || "");
     const text = code === "auth/invalid-action-code" || code === "auth/expired-action-code"
       ? "Sign-in didn't work: this link has already been used or is out of date. Use the link in the newest email (or tap Send again and use that one)."
-      : code === "not-a-sign-in-link" ? er.message
+      : code === "not-a-sign-in-link" || code === "empty" ? er.message
       : what + ": " + ((er && er.message) || er);
-    setErr({ text: text, rows: linkFacts(email.trim(), link, er) });
+    let rows; try { rows = linkFacts(email.trim(), pasted != null ? pasted : link, er); } catch (fe) { rows = [["Error code", String((er && er.code) || "—")], ["Error", String((er && er.message) || er)], ["Details error", String(fe && fe.message || fe)]]; }
+    setErr({ text: text, rows: rows });
   };
   return (<section data-testid="native-email-link" aria-label="Sign in with an email link" style={{ maxWidth: 340, width: "100%", marginTop: 16, paddingTop: 12, borderTop: "1px solid #cbd5e1", textAlign: "left" }}>
     <b style={{ display: "block", fontSize: 14, color: "#0f172a", marginBottom: 6 }}>Can't use Google here? Sign in with an email link</b>
-    <form onSubmit={async (e) => { e.preventDefault(); setErr(null); setBusy("send"); try { await sendNativeEmailLink(email.trim()); setSent(true); setLink(""); } catch (er) { fail("Couldn't send the link", er); } setBusy(""); }} style={{ display: "flex", gap: 6 }}>
+    <form onSubmit={async (e) => { e.preventDefault(); setErr(null); setBusy("send"); try { await sendNativeEmailLink(email.trim()); setSent(true); setLink(""); if (linkRef.current) linkRef.current.value = ""; } catch (er) { fail("Couldn't send the link", er); } setBusy(""); }} style={{ display: "flex", gap: 6 }}>
       <input type="email" required aria-label="Your email address" placeholder="Your email address" value={email} onChange={(e) => setEmail(e.target.value)} style={box} />
       <button type="submit" data-testid="native-link-send" disabled={!!busy} style={go}>{busy === "send" ? "Sending…" : sent ? "Send again" : "Email me a link"}</button>
     </form>
     {sent && <div data-testid="native-link-step2" style={{ marginTop: 10 }}>
       <p role="status" style={{ fontSize: 13, color: "#334155", margin: "0 0 6px" }}>We sent a link to <b>{email.trim()}</b>. In the email, <b>press and hold</b> the sign-in link, choose <b>Copy link</b>, then paste it here. (Tapping it opens the website instead.) Each new email makes the earlier links stop working, so use only the newest one.</p>
-      <form onSubmit={async (e) => { e.preventDefault(); setErr(null); setBusy("signin"); try { await completePastedLink(email.trim(), link); setDone(true); } catch (er) { fail("Sign-in didn't work", er); } setBusy(""); }} style={{ display: "flex", gap: 6 }}>
-        <input aria-label="Paste the sign-in link" placeholder="Paste the link here" value={link} onChange={(e) => setLink(e.target.value)} style={box} />
-        <button type="submit" data-testid="native-link-signin" disabled={!!busy || !link.trim()} style={go}>{busy === "signin" ? "Signing in…" : "Sign in"}</button>
+      {/* v2.108.2 (P1, Architect 8 Dec 08:55): the button is never disabled before a tap (a paste the app didn't register
+          left it disabled and the tap did nothing); the box is uncontrolled (a re-render can't wipe a paste the app didn't
+          register) and its text is read at the tap; every tap shows "Tap received". */}
+      <form onSubmit={(e) => { e.preventDefault(); signInNow("enter"); }} style={{ display: "flex", gap: 6 }}>
+        <input ref={linkRef} aria-label="Paste the sign-in link" placeholder="Paste the link here" defaultValue="" onChange={(e) => setLink(e.target.value)} style={box} />
+        <button type="button" data-testid="native-link-signin" aria-busy={busy === "signin"} onPointerDown={() => { setTap("Tap received…"); clearTimeout(tapTimer.current); tapTimer.current = setTimeout(() => signInNow("touch"), 900); }} onClick={() => { clearTimeout(tapTimer.current); signInNow("click"); }} style={go}>{busy === "signin" ? "Signing in…" : "Sign in"}</button>
       </form>
+      {tap && <p data-testid="native-link-tap" role="status" style={{ fontSize: 11, color: "#475569", margin: "4px 0 0" }}>{tap}</p>}
     </div>}
     {done && !err && <p data-testid="native-link-ok" role="status" style={{ fontSize: 13, color: "#166534", fontWeight: 700, margin: "8px 0 0" }}>Signed in. Opening your data…</p>}
     {err && <div ref={errRef} style={{ marginTop: 8 }}>

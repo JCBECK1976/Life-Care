@@ -51,7 +51,7 @@ test("a paste that isn't a sign-in link says so plainly; nothing signs in", asyn
   await box.getByTestId("native-link-send").click();
   await box.getByLabel("Paste the sign-in link").fill("hello");
   await box.getByTestId("native-link-signin").click();
-  await expect(page.getByRole("alert")).toContainText("That isn't a sign-in link.");
+  await expect(page.getByRole("alert")).toContainText("That doesn't look like a sign-in link: “hello”");   // v2.108.2: the wording (Architect 8 Dec 08:55), the paste shown back
   await expect(page.getByTestId("sign-in")).toBeVisible();
 });
 
