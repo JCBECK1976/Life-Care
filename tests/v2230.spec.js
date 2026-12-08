@@ -73,17 +73,20 @@ test("joint account: 'Whose steps are on this phone?' → Becks → Connect: ste
   expect(errors).toEqual([]);
 });
 
-test("active calories toggle: asks for both, stores activeKcal; the choice and the person can be changed later", async ({ page }) => {
+// v2.111.0 (JC 8 Dec): Active calories are removed from Connections and never read (exercise is logged in the app; reading
+// them would double-count). A phone that had them on reads steps only. (Was: "active calories toggle: asks for both".)
+test("active calories are never read, even on a phone that had them on; the person can be changed later", async ({ page }) => {
   await fakeHealth(page, { device: { source: "none", person: "jc", activeCalories: true } });
   await openApp(page);
   await settings(page);
   const card = page.getByTestId("connections");
+  await expect(card.getByTestId("conn-tick-calories")).toHaveCount(0);
   await card.getByTestId("conn-tick-steps").check();
-  await expect(card.getByTestId("conn-tick-calories")).toBeChecked();                     // the calories choice was kept on this phone
   await card.getByTestId("conn-apply").click();
-  await expect(card.getByTestId("conn-result-calories")).toContainText("✓ Connected");
-  expect(await page.evaluate(() => window.__hc.asked[0])).toEqual({ read: ["steps", "calories"], write: [] });
-  await expect.poll(async () => (((await getKey("dashboard:data")).jc.dailyActivity || {})[TODAY] || {}).activeKcal).toBe(300);
+  await expect(card.getByTestId("conn-result-steps")).toContainText("✓ Connected");
+  expect(JSON.stringify(await page.evaluate(() => window.__hc.asked))).not.toContain("calories");
+  await expect.poll(async () => (((await getKey("dashboard:data")).jc.dailyActivity || {})[TODAY] || {}).steps).toBe(9007);
+  expect((((await getKey("dashboard:data")).jc.dailyActivity || {})[TODAY] || {}).activeKcal).toBeUndefined();
   await card.getByLabel("Becks").check();                                                  // change whose phone
   await card.getByTestId("conn-sync").click();
   await expect.poll(async () => (((await getKey("dashboard:data")).becks.dailyActivity || {})[TODAY] || {}).steps).toBe(9007);
@@ -140,10 +143,10 @@ test("Bronze: Connect my steps is part of Silver", async ({ page }) => {
   await expect(page.getByTestId("connections").getByTestId("plan-gate-healthSync")).toContainText("Steps and health sync is part of Silver.");
 });
 
-test("Android: only READ_STEPS, READ_ACTIVE_CALORIES_BURNED and (v2.32.0) READ_WEIGHT + READ_BODY_FAT are requested; the rationale screen links the privacy policy; minSdk 26", () => {
+test("Android: only READ_STEPS and (v2.32.0) READ_WEIGHT + READ_BODY_FAT are requested (v2.111.0: no active calories); the rationale screen links the privacy policy; minSdk 26", () => {
   const m = fs.readFileSync("android/app/src/main/AndroidManifest.xml", "utf8");
   const kept = [...m.matchAll(/<uses-permission android:name="(android\.permission\.health\.[A-Z0-9_]+)" \/>/g)].map((x) => x[1]);
-  expect(kept.sort()).toEqual(["android.permission.health.READ_ACTIVE_CALORIES_BURNED", "android.permission.health.READ_BODY_FAT", "android.permission.health.READ_STEPS", "android.permission.health.READ_WEIGHT"]);   // v2.32.0: + weight, body fat (read only)
+  expect(kept.sort()).toEqual(["android.permission.health.READ_BODY_FAT", "android.permission.health.READ_STEPS", "android.permission.health.READ_WEIGHT"]);   // v2.32.0: + weight, body fat (read only)
   const plugin = fs.readFileSync("node_modules/@capgo/capacitor-health/android/src/main/AndroidManifest.xml", "utf8");
   for (const p of [...plugin.matchAll(/android:name="(android\.permission\.health\.[A-Z0-9_]+)"/g)].map((x) => x[1]))
     if (!kept.includes(p)) expect(m, p).toContain('"' + p + '" tools:node="remove"');
