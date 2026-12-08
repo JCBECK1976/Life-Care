@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.111.0 in prod** (released 8 Dec 2026, PR #52 merge `541ea41`); beta = **v2.111.0**; build = **v2.112.0** (`285761e`, 8 Dec: Connections 4-step redesign + root cause of unseen permissions). Play internal: **versionCode 1010** (v2.111.0, run #10 from main).
+- **Version**: **v2.111.0 in prod** (released 8 Dec 2026, PR #52 merge `541ea41`); beta = **v2.112.1** (PR #53 `261fdd9`; PR #54 beta → main open for the Architect); build = **v2.112.1** (`1fb9d13`). Play internal: **versionCode 1010** (v2.111.0, run #10 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4919,3 +4919,35 @@ Also:
 - **Branch:** `build` @ `285761e` (v2.112.0).
 - **Done:** fix + redesign on build; HANDOVER + screenshots on main.
 - **Next:** the Architect verifies /build/ (web line only; the 4 steps need the phone app), then JC's go → release (Beta backup → build → beta → PR beta → main → after the merge and JC's OK, android-internal). Open: billing.js same bug; the onboarding question; wip/P2-connections to delete.
+
+### (Coder) 8 Dec 2026 — v2.112.1 (billing: same plugin-proxy fault) + release v2.112.0 + v2.112.1: Beta backup ✓, build → beta ✓, PR #54 beta → main for the Architect
+
+JC: "First fix the same fault in billing.js (its own version, with a test that reproduces the hang). Then release both … After the Architect merges, run the Play upload from main. Stop for JC with the phone checklist."
+
+**v2.112.1 (`1fb9d13`):**
+- **Root cause:** `src/lib/billing.js` `plugin()` returned the Capacitor `NativePurchases` proxy from an async function. `await plugin()` called `NativePurchases.then()`, which never resolves, so Buy / Top up would wait for ever on the phone.
+- **Fix:** `plugin()` (now exported) returns a plain object `{ purchaseProduct }`. There is deliberately **no time limit on the purchase itself**: the person may take as long as they need on Google's or Apple's payment screen.
+- **Test first:** `tests/v21121.spec.js` (2 tests). It uses the real plugin module in the browser (the same Proxy) with no injected stand-in.
+  - Before the fix: Top up and Buy returned "HUNG" after 4 s, and `plugin` was not exported.
+  - After: both answer "The purchase didn't finish." (the browser's mock store gives no Play token), and `plugin()` has no `then`.
+- **Checked the other native-plugin loads** (`accounts.js`, `native.js`, `pdf.js`): none returns the plugin object from an async function. No change.
+- **Gate:**
+  - 1st run RED on `v2330` "Sign out everywhere" (the other open copy didn't sign out within 25 s under the full suite's load).
+  - The billing change doesn't touch sign-out, the test passed in the gate before, and it passes alone (5.7 s). Its own comment notes it is load-sensitive.
+  - Re-ran the gate once: green. **Not fixed** (out of scope); if it fails again it needs tracing.
+
+**Release:**
+- Beta backup run #36 (48184488004) ✓.
+- PR #53 build → beta merged (`261fdd9`).
+- Beta deploy 48184751873 ✓.
+- Smoke 48184772018: the first attempt failed only because Pages still served the old /beta/ (v2.111.0). The re-run ✓: prod v2.111.0, beta v2.112.1, build v2.112.1.
+- **PR #54 beta → main** is open for the Architect.
+- After the merge: android-internal from main with upload ticked (JC approved).
+
+**JC phone checklist (after the Play build):** see the v2.112.0 entry above (7 points). Plus:
+8. Settings → My plan: the Buy / Top up buttons open Google Play's payment screen. You can cancel there; the app should then say "Purchase cancelled." and not hang.
+
+**Resume point:**
+- **Branches:** beta `261fdd9` = build `1fb9d13` (v2.112.1); main = v2.111.0.
+- **Done:** beta release; PR #54 open.
+- **Next:** after the Architect merges PR #54, run android-internal (432129776) from main with upload ticked, then record the versionCode here and stop for JC's phone checklist. Delete later: wip/P2-connections, wip/P2-billing.
