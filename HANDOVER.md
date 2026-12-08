@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.108.2 in prod**; beta = **v2.110.1** (PR #49, `4ae0159`, 8 Dec: sign-in redesign A1–A5, B1–B4, Deploy hosting workflow); build = **v2.110.1** (`2807527`). Play internal: **versionCode 1008** (v2.108.2, android-internal run #8 from main). **Release PR #50 (beta → main) open for the Architect.**
+- **Version**: **v2.108.2 in prod**; beta = **v2.110.1** (PR #49, `4ae0159`, 8 Dec: sign-in redesign A1–A5, B1–B4, Deploy hosting workflow); build = **v2.110.1** (`2807527`). Play internal: **versionCode 1008** (v2.108.2, run #8 built from beta via its `ref` input; B1 now blocks that). **Release PR #50 (beta → main) open for the Architect.**
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4608,11 +4608,10 @@ Architect 8 Dec 09:40. Build `399e87c`, gate green first time. Test file `tests/
 ### (Coder) 8 Dec 2026 — B1–B4 (v2.110.0) + A3 hosting workflow (v2.110.1); release A1–A5 + B1–B4: Beta backup ✓, build → beta ✓, PR #50 beta → main for the Architect
 JC: "do B1–B4 now, then release A1–A5 + B1–B4 together … stop for JC. For A3, add a GitHub workflow 'Deploy hosting (assetlinks)' that JC can run from his phone."
 
-**Correction to my 09:40 entry:**
-- I wrote there that B1 was caused by my android-internal run from beta. That was wrong.
-- Every android-internal run (#3–#8) ran from **main**. Run #8 (48027204359, `c06e53b`) bundled the prod web build v2.108.2 (env prod).
-- So "v2.108.1-beta.0" with the BETA pill was not that app build. It matches the /beta/ website at that time, so most likely the phone was showing the website (or an older install).
-- B1 now makes a non-main Android build impossible by default anyway.
+**B1 cause confirmed:** my 09:40 entry was right.
+- android-internal run #8 (48027204359) was started from main, but its `ref` input was **beta**, so it checked out and built beta's code (versionCode 1008).
+- That's how the BETA pill reached the phone.
+- B1's guard checks that `ref` input (the code actually built), not the branch the run was started from.
 
 **B1 — Android builds come from main**
 - **Cause:** nothing in the workflow stopped a run from beta or build. The release rule existed only on paper.
