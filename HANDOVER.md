@@ -4545,3 +4545,8 @@ Architect 8 Dec 08:55; JC: "fix only that". Build `628d3a2`, gate green first ti
 **A5 Look around visible on the sign-in screen** regardless of useOnboarding (empty read-only tour).
 **Release rule:** Android uploads (android-internal) run from **main after merge**, not from beta. The Coder may trigger it after JC's release OK.
 Tests: e2e for the screen states; unit tests for link handling; a JC phone test checklist. Stop for JC.
+
+### (Architect) 8 Dec 2026 09:50 — Add to the sign-in redesign batch (JC phone screenshots, native app)
+- **B1** The native app shows the BETA pill and footer "v2.108.1-beta.0" (run #8 was built from beta). Native builds must come from main and show the prod version, with no environment pill. Fix it so a native build from a non-main ref can't happen by default (the release rule).
+- **B2** Account card says "Signed in with Google" after an email-link sign-in. Show the actual method ("Signed in by email link as …").
+- **B3** Settings → 🔗 Connections is MISSING in the native app (the go-live switch "5. Steps" text points to it). Connections must ALWAYS show in Settings: native = the tick list + Apply; web = the "phone app" message. Never hidden behind useSteps; useSteps only gates the steps DISPLAY and sync.
