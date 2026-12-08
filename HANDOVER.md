@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.108.1 in prod** (released 8 Dec 2026, merge `2eca84d`, merged by the Architect); beta = **v2.108.2** (PR #47, `431d838`, 8 Dec: P1 Sign in tap); build = **v2.108.2** (`628d3a2`). Play internal: **versionCode 1008** (v2.108.2, built from beta). Release PR #48 (beta → main) open for the Architect.
+- **Version**: **v2.108.1 in prod** (released 8 Dec 2026, merge `2eca84d`, merged by the Architect); beta = **v2.108.2** (PR #47, `431d838`, 8 Dec: P1 Sign in tap); build = **v2.109.0** (`399e87c`, 8 Dec: sign-in redesign A1–A5). Play internal: **versionCode 1008** (v2.108.2, built from beta). Release PR #48 (beta → main) open for the Architect.
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4557,3 +4557,50 @@ Tests: e2e for the screen states; unit tests for link handling; a JC phone test 
   - (c) Verify the ruleset in the emulator first.
   - (d) Include a rollback note.
   - Don't do it on live yourself; give JC the steps.
+
+### (Coder) 8 Dec 2026 — v2.109.0 phone sign-in redesign A1–A5 (build only)
+Architect 8 Dec 09:40. Build `399e87c`, gate green first time. Test file `tests/v21090.spec.js` (10 tests: the screen states, A3 link handling, unit tests for links, manifest and assetlinks). Older tests updated to the new screen: v21040, v21081, v21082 (send via the new screen → "Paste link instead"). v21031's two Google-button tests became direct tests of the parked Google code. Screens: `docs/screens/a-signin-8dec/`. No visual baseline changed: the freeze is the web, which is unchanged.
+- **A1** The phone app offers no Google sign-in. The website is unchanged. The parked native Google code (`native.js`) stays and is still tested.
+- **A2** New `src/components/NativeSignIn.jsx`:
+  - logo; "Sign in or create your account"; a large email field (52 px, 17 px text) with a visible label "Enter your email address"; one primary button "Email me a sign-in link";
+  - → "✉️ Check your email: we've sent a link to <email>. Tap it on this phone to sign in." + "Only the newest email's link works…";
+  - **Resend** (60 s cooldown, "Resend in N s") and **Use a different email**;
+  - "Paste link instead" as a small text link (the v2.108.2 paste box with "Tap received");
+  - **👀 Look around first**;
+  - the version at the bottom ("v2.109.0 (1009)", versionCode from LcAppInfo);
+  - every failure in red with Details.
+- **A3** Tapping the email's link opens the app:
+  - **App side (done):**
+    - the link is now requested with `android: { packageName, installApp: false }` + `handleCodeInApp`;
+    - AndroidManifest has an `autoVerify` intent filter for `https://life-care-app-64d04.firebaseapp.com/__/auth/action` and `/__/auth/links`;
+    - `native.js listenAppLinks` takes the launch URL (cold start) and `appUrlOpen` (app running);
+    - `src/lib/appLink.js` accepts only our auth domain's sign-in links (inner `link=` too) → `signInWithEmailLink` with the remembered email → household data;
+    - another phone (no remembered email) → "Open this link on the phone where you asked for it. Or … type the email address you used";
+    - a link that's already been used is never re-run (stored codes);
+    - the email is saved before sending (fixes a race where a fast link found no email).
+  - **Domain side (prepared, needs JC/the Architect):**
+    - `scripts/make-assetlinks.mjs` writes `hosting/.well-known/assetlinks.json` from SHA-256 fingerprints;
+    - `firebase.json` gets a `hosting` section (public `hosting/`, `.well-known` not ignored, JSON content type);
+    - steps in `hosting/README.md`.
+  - Until assetlinks.json is live, tapping the link opens the website (as now), and the app's "Paste link instead" still works.
+- **A4** Signed out (app start, after Sign out, "Use a different account") lands on this screen.
+- **A5** Look around always shows on this screen (not gated by a switch).
+- **NOT proven on a phone** (no Android emulator here; no live Firebase from the Coder). Proven on the Firebase emulator: the link-open → same uid as the household test account, cold start, another phone, used link, paste fallback, sign out → this screen.
+
+**JC steps for A3** (before the phone test):
+1. Play Console → Test and release → **App integrity** → App signing: copy the **SHA-256** of BOTH app-signing key certificates (classical + quantum-ready) and of the **upload key**.
+2. The Architect runs `node scripts/make-assetlinks.mjs <SHA256-1> <SHA256-2> <SHA256-3>` and commits `hosting/.well-known/assetlinks.json` to main.
+3. Deploy Hosting (JC or the Architect, never the Coder): `firebase deploy --only hosting`. Check that https://life-care-app-64d04.firebaseapp.com/.well-known/assetlinks.json shows the JSON.
+4. After release + android-internal from **main**: update the app on the phone (Android checks the file at install).
+   - Then: Email me a sign-in link → tap the link in the email → the app opens and signs in.
+   - Also try: Resend, Use a different email, Sign out (lands on this screen), Look around.
+
+**Decisions**
+- Pick up the link via the action URL on the auth domain (what Firebase sends today, no SDK change), plus `/__/auth/links` for later. Alternatives rejected:
+  - Firebase JS SDK ≥ 11.1 for `linkDomain`: a big dependency upgrade;
+  - a GitHub Pages domain: assetlinks must sit at the domain ROOT, which the project site can't serve.
+- The Look around tour shows on the phone regardless of switches, as A5 says.
+- **B1–B4 (Architect 09:50 / B4 entry) NOT started:** JC's request was the 09:40 entry only. Awaiting JC's go.
+  - B1 (the phone showing BETA) was caused by my android-internal run from beta (8 Dec, run 48027204359). The 09:40 release rule now forbids that, and I won't do it again.
+- **Wip branches to delete:** `wip/A1-A5` (+ `wip/P1-tap`, `wip/P1-link`).
+- **Resume point:** `build` @ `399e87c` (v2.109.0). Done: A1–A5 on build. Next: JC's go for B1–B4 (or build → beta for A1–A5), and the A3 domain steps above.
