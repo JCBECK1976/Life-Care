@@ -29,7 +29,7 @@ test("web: the Connections section says it's in the phone app, with no ticks; th
   await page.addInitScript(() => localStorage.setItem("lc_flags", JSON.stringify({ useSteps: true, useWeighIns: true })));
   const { errors } = await openApp(page);
   const c = await settings(page);
-  await expect(c.getByTestId("connections-web")).toHaveText("📱 Connections are made in the Lifecare phone app (Android).");
+  await expect(c.getByTestId("connections-web")).toHaveText("📱 Connect steps and weigh-ins in the Lifecare phone app.");   // v2.112.0 wording (Architect 8 Dec 21:50)
   await expect(c.locator("input")).toHaveCount(0);
   await expect(c.getByRole("button")).toHaveCount(0);
   await expect(page.getByTestId("gh-card")).toHaveCount(0);
@@ -40,7 +40,8 @@ test("web: the Connections section says it's in the phone app, with no ticks; th
   expect(errors).toEqual([]);
 });
 
-test("phone: tick Steps and Weigh-ins → one Apply asks for both → ✓ Connected each, last synced (v2.111.0: no Active calories)", async ({ page }) => {
+// v2.112.0 (JC's 4-step design): asking for permission is step 2 ("Allow Lifecare"); Apply (step 4) saves and reads.
+test("phone: tick Steps and Weigh-ins → one Allow Lifecare asks for both → Apply → ✓ Connected each, with the last reading (v2.111.0: no Active calories)", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 900 });
   await phone(page);
   await openApp(page);
@@ -48,31 +49,35 @@ test("phone: tick Steps and Weigh-ins → one Apply asks for both → ✓ Connec
   await expect(c.getByTestId("connections-whose")).toContainText("Whose data is on this phone");
   await c.getByTestId("connections-whose").getByLabel(/JC/).check();
   await c.getByTestId("conn-tick-steps").check(); await c.getByTestId("conn-tick-weighins").check();
+  await c.getByTestId("conn-allow").click();
+  await expect(c.getByTestId("conn-allowed")).toContainText("Lifecare is allowed to read Steps, Weight and Body fat");
+  expect(await page.evaluate(() => window.__hc.asked)).toEqual(["steps+weight+bodyFat"]);   // one request
   await c.getByTestId("conn-apply").click();
   for (const k of ["steps", "weighins"]) await expect(c.getByTestId("conn-result-" + k)).toContainText("✓ Connected");
-  expect(await page.evaluate(() => window.__hc.asked)).toEqual(["steps+weight+bodyFat"]);   // one request
-  await expect(c.getByTestId("conn-last")).toContainText("Last synced");
+  await expect(c.getByTestId("conn-result-steps")).toContainText(/last reading today, 5,00\d steps/);
   await c.screenshot({ path: "test-results/v2950-shots/k4-phone-connected.png" });
 });
 
-test("phone: weigh-ins not allowed → ✗ Not allowed + how to allow it + Open Health Connect; the others stay connected", async ({ page }) => {
+test("phone: weigh-ins not allowed → ✗ Not allowed + how to allow it + Open Health Connect; the others stay connected", async ({ page }) => {   // v2.112.0: via step 2
   await page.setViewportSize({ width: 360, height: 900 });
   await phone(page, { deny: ["weight", "bodyFat"] });
   await openApp(page);
   const c = await settings(page);
   await c.getByTestId("connections-whose").getByLabel(/JC/).check();
   await c.getByTestId("conn-tick-steps").check(); await c.getByTestId("conn-tick-weighins").check();
+  await c.getByTestId("conn-allow").click();
+  await expect(c.getByTestId("conn-not-allowed")).toContainText("Not allowed yet: Weight and Body fat");
   await c.getByTestId("conn-apply").click();
   await expect(c.getByTestId("conn-result-steps")).toContainText("✓ Connected");
   const w = c.getByTestId("conn-result-weighins");
   await expect(w).toContainText("✗ Not allowed");
-  await expect(w).toContainText("Open Health Connect → Lifecare Companion → allow Weight and Body fat");
+  await expect(w).toContainText("open Health Connect → App permissions → Lifecare Companion");
   await c.screenshot({ path: "test-results/v2950-shots/k4-phone-denied.png" });
   await w.getByRole("button", { name: "Open Health Connect" }).click();
   await expect.poll(() => page.evaluate(() => window.__hc.asked)).toContain("open-settings");
 });
 
-test("phone: Health Connect not installed → each ticked item says so, with a Play Store link; nothing is asked", async ({ page }) => {
+test("phone: Health Connect not installed → step 1 says so, with a Play Store link; nothing is asked", async ({ page }) => {   // v2.112.0: in step 1
   await page.setViewportSize({ width: 360, height: 900 });
   await phone(page, { missing: true });
   await openApp(page);
@@ -80,9 +85,9 @@ test("phone: Health Connect not installed → each ticked item says so, with a P
   await c.getByTestId("connections-whose").getByLabel(/JC/).check();
   await c.getByTestId("conn-tick-steps").check();
   await c.getByTestId("conn-apply").click();
-  const r = c.getByTestId("conn-result-steps");
-  await expect(r).toContainText("Health Connect not installed");
-  await expect(r.getByRole("link", { name: /Play Store/ })).toHaveAttribute("href", /play\.google\.com.*healthdata/);
+  const r = c.getByTestId("conn-step-1");
+  await expect(r).toContainText("Health Connect isn't on this phone");
+  await expect(r.getByRole("link", { name: /Get Health Connect/ })).toHaveAttribute("href", /play\.google\.com.*healthdata/);
   expect(await page.evaluate(() => window.__hc.asked)).toEqual([]);
   await c.screenshot({ path: "test-results/v2950-shots/k4-phone-not-installed.png" });
 });

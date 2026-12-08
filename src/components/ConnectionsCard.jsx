@@ -66,6 +66,7 @@ export default function ConnectionsCard(props) {
   var [fail, setFail] = useState(null);  // { title, details } — red, with Details
   var [msg, setMsg] = useState("");
   var log = useRef([]);
+  var known = useRef(null);              // what the permission screen last said was allowed (for a store that can't be asked)
   var people = peopleOf(data);
   var update = function(patch) { var s = saveDeviceSettings(patch); setSt(s); return s; };
   var note = function(line) { log.current = log.current.concat([new Date().toTimeString().slice(0, 8) + " " + line]).slice(-6); };
@@ -79,6 +80,8 @@ export default function ConnectionsCard(props) {
       try { var c = await withTimeout(health.checkAuthorization({ read: typesOf({ steps: true, weighins: true }), write: [] }), 8000, "checkAuthorization"); granted = (c && c.readAuthorized) || []; note("allowed: " + (granted.join(", ") || "nothing")); }
       catch (e) { err = errText(e); note("check failed: " + err); }
     } else if (!a.ok) note(store + ": " + (a.said || a.reason));
+    else if (known.current) granted = known.current;
+    else { err = "this phone can't say"; note("can't check what's allowed"); }
     var h = { avail: a, granted: granted, err: err, at: Date.now() };
     setHc(h);
     if (!deviceSettings().chosen) setChosen(chosenFrom(deviceSettings(), granted));
@@ -120,7 +123,7 @@ export default function ConnectionsCard(props) {
       var miss = wantTypes.filter(function(t) { return g.indexOf(t) < 0; });
       if (!p.hc.avail.ok || !miss.length) return;
       note("asked for: " + miss.join(", "));
-      try { await health.requestAuthorization({ read: miss, write: [] }); }
+      try { var rr = await health.requestAuthorization({ read: miss, write: [] }); if (!health.checkAuthorization) known.current = g.concat(((rr && rr.readAuthorized) || []).filter(function(t) { return g.indexOf(t) < 0; })); note("permission screen: allowed " + (((rr && rr.readAuthorized) || []).join(", ") || "nothing")); }
       catch (e) {
         note("permission screen: " + errText(e));
         var after = (await probe()).hc;
@@ -179,7 +182,8 @@ export default function ConnectionsCard(props) {
     if (!r) return null;
     var line = { marginTop: 2, marginLeft: 30, fontSize: 12, lineHeight: 1.45 };
     if (r.ok) { var l = latest(it.k); return <div data-testid={"conn-result-" + it.k} style={Object.assign({}, line, { color: "#15803d" })}><b>✓ Connected</b> <span style={{ color: "#475569" }}>· {l ? "last reading " + l : it.k === "steps" ? "no steps have arrived yet: check that your step counter writes Steps to " + store + " (step 1)" : "no weigh-ins yet: check that your scales app writes Weight to " + store + " (step 1)"}</span></div>; }
-    return <div data-testid={"conn-result-" + it.k} style={Object.assign({}, line, { color: "#0f172a" })}><b style={{ color: "#b91c1c" }}>✗ {r.text}</b>{r.fix === "allow" && <> Do step 2{!ios && <>, or open {store} → App permissions → Lifecare Companion</>}.</>}</div>;
+    return <div data-testid={"conn-result-" + it.k} style={Object.assign({}, line, { color: "#0f172a" })}><b style={{ color: "#b91c1c" }}>✗ {r.text}</b>{r.fix === "allow" && <> Do step 2{ios ? <>, or open the Health app → tap your picture → Apps → Lifecare Companion → turn on {words(it.types)}</> : <>, or open {store} → App permissions → Lifecare Companion</>}.</>}
+      {r.fix === "allow" && !ios && <div><button type="button" data-testid={"conn-fix-" + it.k} onClick={openHC} style={Object.assign({}, btn, { marginTop: 4, minHeight: 36, padding: "6px 10px" })}>Open Health Connect</button></div>}</div>;
   };
 
   var detailLines = [
@@ -232,7 +236,7 @@ export default function ConnectionsCard(props) {
           {result(it)}
         </div>);
       })}
-      {(applied.steps && !chosen.steps) || (applied.weighins && !chosen.weighins) ? <label style={{ display: "flex", alignItems: "center", gap: 8, marginLeft: 30, marginTop: 4, fontSize: 12 }}><input type="checkbox" data-testid="conn-delete" checked={del} onChange={function(e) { setDel(e.target.checked); }} /> Also delete what was imported (typed entries are never touched)</label> : null}
+      {applied.steps || applied.weighins ? <label style={{ display: "flex", alignItems: "center", gap: 8, marginLeft: 30, marginTop: 4, fontSize: 12 }}><input type="checkbox" data-testid="conn-delete" checked={del} onChange={function(e) { setDel(e.target.checked); }} /> When unticking, also delete what was imported (typed entries are never touched)</label> : null}
     </div>
 
     <div data-testid="conn-step-4" style={stepBox}>
