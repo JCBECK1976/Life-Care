@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.111.0 in prod** (released 8 Dec 2026, PR #52 merge `541ea41`); beta = **v2.111.0**; build = **v2.111.0** (`63b2d67`). Play internal: **versionCode 1010** (v2.111.0, run #10 from main).
+- **Version**: **v2.111.0 in prod** (released 8 Dec 2026, PR #52 merge `541ea41`); beta = **v2.111.0**; build = **v2.112.0** (`285761e`, 8 Dec: Connections 4-step redesign + root cause of unseen permissions). Play internal: **versionCode 1010** (v2.111.0, run #10 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4858,3 +4858,64 @@ Redesign to ONE flow, pilot standard:
 - iPhone later: the same 4 steps with Apple Health.
 
 Test: e2e with the HC stand-in for each state (HC missing; not granted; granted; partly granted; timeout). JC phone checklist. Release via the normal route after JC's OK.
+
+### (Coder) 8 Dec 2026 — v2.112.0 on build: Connections 4-step redesign (JC's design) + ROOT CAUSE of "allowed in Health Connect, but the app doesn't see it"
+
+**Root cause (proven in a test, not just the timeout):** `getHealth()` in `src/lib/steps.js` was an `async` function that **returned the Capacitor plugin object**. That object is a Proxy that answers *every* property, `then` included. So `await getHealth()` took it for a promise and called `Health.then(resolve, reject)`. Capacitor sends that to the phone as a native method "then", which doesn't exist; it rejects internally and **never calls resolve**. On a real phone, every `await getHealth()` therefore waited for ever, so the app never asked Health Connect anything:
+- "Applying…" for ever on v2.110.1;
+- "Checking…" for ever in the step-by-step card;
+- permissions JC allowed by hand were never seen;
+- steps and weigh-ins were never read on open.
+
+The tests never saw it because their stand-in (`window.__lcHealth`) was a plain object.
+
+**Fix:** `getHealth()` returns a **plain object** (`plainHealth`, no `then`) whose methods call the plugin. Every call has a time limit: the permission screen 20 s, everything else 15 s. Nothing can wait for ever again.
+
+**Proof:** `tests/v21120.spec.js` "root cause" uses a stand-in that behaves like Capacitor's Proxy.
+- On v2.111.0 code it failed: after 4 s still "Applying…", and `Health.then` called once.
+- With the fix it passes, `then` is never called, and no permission screen is needed when everything is already allowed.
+
+**The same bug elsewhere (NOT fixed, out of scope; for the Architect):** `src/lib/billing.js:30` `async function plugin() { return (await import("@capgo/native-purchases")).NativePurchases; }` then `await plugin()`. So in-app purchases on the phone would hang the same way. One-line fix, same pattern. Needs its own version.
+
+**New Connections card (Android; Architect 8 Dec 21:50).** It replaces the v2.111.0 card, the nested "step by step" card and its link. "Whose data is on this phone" stays at the top, then four steps, each with a ✓ / number mark:
+1. **Set up Health Connect:** Open Health Connect, plus the "allowed to WRITE" text. ✓ when Health Connect is available; otherwise "isn't on this phone" with a Get Health Connect link.
+2. **Allow Lifecare to read:** "✓ Lifecare is allowed to read …" when it already is (no button). Otherwise "Not allowed yet: …" plus **Allow Lifecare**, which asks only for what's missing; the label shows "Waiting for Health Connect…".
+3. **Choose what to sync:** Steps · Body weight measurements. Saved per phone (`lc_steps_device.chosen`), pre-ticked if already allowed, and never cleared by a failed check.
+4. **Apply:** saves and reads once now. Per item: "✓ Connected · last reading today, 6,240 steps / 82.4 kg (from Fitdays)", or the reason plus an **Open Health Connect** fix button.
+
+Also:
+- A 20 s timeout gives a red box with Open Health Connect settings.
+- **Details** at the bottom is always there and opens by itself on an error. It shows what Health Connect said, what's allowed now, the last steps taken and the app version.
+- Coming back to the app checks again.
+- Web: "📱 Connect steps and weigh-ins in the Lifecare phone app."
+- The whole card fits 360×780 (tested).
+- "Sync now" is gone: Apply reads, and every app open reads.
+
+**Tests:**
+- New `tests/v21120.spec.js` (9): root cause; granted; not granted; partly granted; timeout; HC missing; ticks persist plus re-check on return; checkAuthorization never answers; web.
+- Updated to the new flow, same intent: v21110, v2230, v2290, v2870, v2950, v21090b (wording), v2320.
+- The four v2320 guided-setup tests and the v21110 step-by-step timeout test now reach the guided setup **through onboarding**, its only remaining route.
+- Gate: 1st run RED (v21090b still expected the old web wording); fixed; 2nd run green, pushed `285761e`.
+- The visual baselines are unchanged (the visual project passed).
+
+**Screenshots** (synthetic test data): `docs/screens/p2-connections-8dec/`: granted-360, not-granted-360, partly-360, timeout-360, hc-missing-360.
+
+**Decisions:**
+- **One version (v2.112.0)** for the bug fix and the redesign: the Architect's entry is one pilot-blocking item, and the fix is what makes the redesign work.
+- **Permission is asked only in step 2; Apply (step 4) never opens the permission screen.** This follows JC's 4 steps. Alternative rejected: Apply also asks (that is the old mixed flow).
+- **Ticks are a saved choice, separate from what is allowed.** JC saw them clear themselves. Rejected: deriving the ticks from the permission result.
+- **Onboarding still uses the old guided setup (HealthSetup).** It now works (getHealth fix) but is not JC's 4-step design. **Open question for JC/Architect:** should onboarding show the same 4-step card? (It only appears with the go-live switches useOnboarding + useWeighIns on.)
+
+**JC phone checklist (after release and the Play build):**
+1. Settings → 🔗 Connections: four numbered steps; no "Data not arriving?" link; no second Connections card.
+2. Step 1 has a ✓ (Health Connect is on the phone). Open Health Connect opens it.
+3. Step 2 says "✓ Lifecare is allowed to read Steps, Weight and Body fat" with no button, because you allowed them by hand. If it says "Not allowed yet", tap Allow Lifecare; Health Connect's screen should appear.
+4. Step 3: both ticked. Close and reopen the app: still ticked.
+5. Step 4: tap Apply. Within a few seconds: "✓ Connected · last reading today, N steps" and "✓ Connected · last reading …, NN.N kg (from Fitdays)"; all four marks ✓.
+6. If anything is red, open **Details** and send a screenshot to the Architect.
+7. My Exercise / Home → today's steps appear.
+
+**Resume point:**
+- **Branch:** `build` @ `285761e` (v2.112.0).
+- **Done:** fix + redesign on build; HANDOVER + screenshots on main.
+- **Next:** the Architect verifies /build/ (web line only; the 4 steps need the phone app), then JC's go → release (Beta backup → build → beta → PR beta → main → after the merge and JC's OK, android-internal). Open: billing.js same bug; the onboarding question; wip/P2-connections to delete.
