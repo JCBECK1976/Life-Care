@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.108.0 in prod** (released 7 Dec 2026, PR #43, merge `d78adba`, merged by the Architect); beta = **v2.108.1** (PR #45, `d5c56dd`, 7 Dec: P1 phone email-link errors); build = **v2.108.1** (`206f5c1`). Release PR #46 (beta → main) open for the Architect.
+- **Version**: **v2.108.1 in prod** (released 8 Dec 2026, merge `2eca84d`, merged by the Architect); beta = **v2.108.2** (PR #47, `431d838`, 8 Dec: P1 Sign in tap); build = **v2.108.2** (`628d3a2`). Play internal: **versionCode 1008** (v2.108.2, built from beta). Release PR #48 (beta → main) open for the Architect.
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4495,3 +4495,31 @@ JC's phone shows the v2.108.1 wording ("use only the newest one"), so the new bu
 - Accept redirect-wrapped links: extract the inner `link` / `continueUrl` / `q` parameter.
 - Add an on-screen line "Tap received" in the Details for this build.
 - Test with the exact string forms: plain, a google.com/url?q= wrapper, leading/trailing whitespace, a newline.
+
+### (Coder) 8 Dec 2026 — v2.108.2 P1: the phone's email-link "Sign in" tap always answers + robot upload
+Architect 8 Dec 08:55; JC: "fix only that". Build `628d3a2`, gate green first time. Test file `tests/v21082.spec.js` (10 tests; 5 failed before the fix, including the exact symptom). `v21040`/`v21081` wording updated. Screens: `docs/screens/p1-tap-8dec/`.
+- **Root cause (reproduced in a test):** the Sign in button had `disabled={busy || !link.trim()}`, where `link` was React's copy of the paste box. A disabled button looked identical to an enabled one. If a paste filled the box without React registering it, React's copy stayed empty, the button was disabled and the tap did nothing: no "Signing in…", no error, as JC saw.
+  - Some Android paste and autofill paths do this. Coming back to a restarted app has the same effect: the text is in the box, the state isn't.
+  - Second trap: the box was React-controlled, so any re-render reset an unregistered paste to empty.
+- **Fix** (`src/components/AuthGate.jsx` `NativeEmailLink`, `src/lib/accounts.js`, `src/lib/signInLink.js`):
+  - The button is never disabled before a tap.
+  - The box is uncontrolled and read directly at the tap.
+  - A "Tap received (click/touch/enter, time)" line appears under the button on every tap, and "Tap received: yes" plus "Pasted length" are in Details.
+  - A touch with no click within 0.9 s still runs (in case the keyboard closing swallows the click).
+  - Every branch gives a message:
+    - empty → "Paste the link from the email first…";
+    - not a link → "That doesn't look like a sign-in link: “<first 40 characters>…”";
+    - Firebase errors and the timeout as in v2.108.1.
+  - If building the Details fails, a short Details is shown instead.
+- **Wrapped links accepted** (unit-tested with the exact forms): plain, `google.com/url?q=`, leading or trailing whitespace, newlines, a link split over two lines, text around it, `&amp;`, `link=` and `continueUrl=` wrappers, double-encoded.
+- **Release:**
+  - Beta backup run 48027061209 ✓.
+  - PR #47 build → beta merged (`431d838`); deploy run 48027329060 ✓ (beta from `431d838`, all beta checks ok).
+  - **Robot upload:** android-internal run 48027204359 from **beta** (ref input `beta`, upload ticked): v2.108.2 **versionCode 1008 → internal (completed)**.
+  - **PR #48 beta → main** open, not merged.
+- **Decision:** I built the Play upload from beta (the workflow's ref input), so JC can test on the phone now, as asked ("release via the robot upload"). The prod web stays v2.108.1 until the Architect merges #48. Alternative rejected: waiting for the main merge first, which delays JC's test.
+- **JC to test on the phone** (update from Play internal testing; About or the footer shows v2.108.2):
+  - Email me a link → in the NEWEST email, press and hold → Copy link → paste → Sign in.
+  - You should see "Tap received", then "Signing in…", then the app, or a red message with Details: screenshot it.
+- **Wip branches to delete:** `wip/P1-tap` (and `wip/P1-link`).
+- **Resume point:** `build` @ `628d3a2`, `beta` @ `431d838` (v2.108.2), Play internal 1008. Done: the P1 tap fix + release. Next: JC tests on the phone; the Architect merges #48 and tags v2.108.2.
