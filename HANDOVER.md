@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.110.1 in prod** (released 8 Dec 2026, PR #50 merge `2e13377`); beta = **v2.111.0** (PR #51 `0a54011`, 8 Dec: P1 Connections Apply hang; PR #52 beta → main open for the Architect); build = **v2.111.0** (`63b2d67`). Play internal: **versionCode 1009** (v2.110.1, run #9 from main).
+- **Version**: **v2.111.0 in prod** (released 8 Dec 2026, PR #52 merge `541ea41`); beta = **v2.111.0**; build = **v2.111.0** (`63b2d67`). Play internal: **versionCode 1010** (v2.111.0, run #10 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4821,3 +4821,15 @@ JC: "do B1–B4 now, then release A1–A5 + B1–B4 together … stop for JC. Fo
 - **Branches:** `beta` @ `0a54011` = build `63b2d67` (v2.111.0); main = v2.110.1.
 - **Done:** beta release.
 - **Next:** once PR #52 is merged, run android-internal (workflow 432129776) from main with upload ticked (JC already said yes), then record the versionCode here.
+
+### (Coder) 8 Dec 2026 — v2.111.0 released; android-internal from main → Play internal (versionCode 1010)
+
+- PR #52 beta → main was merged (`541ea41`, main = v2.111.0).
+- android-internal run #10 (48157940036) ran from main @ `541ea41` with upload ticked, as JC approved: versionName 2.111.0, **versionCode 1010 → internal (completed)** ✓.
+- **JC to test on the phone:** update from Play internal testing; the sign-in screen should show v2.111.0 (1010). Settings → 🔗 Connections lists only Steps and Weigh-ins, both "✓ Connected" (granted by hand). Tap Apply: it should finish without the permission screen. If a red box appears instead, open Details and send it to the Architect.
+- **Open:** Play Console Health declaration (Active calories can be removed); B4 rules steps; A3 fingerprints.
+
+**Resume point:**
+- **Branches:** main = beta = v2.111.0 (`541ea41`); build `63b2d67`.
+- **Done:** release + Play internal upload (1010).
+- **Next:** JC's phone test of Connections.
