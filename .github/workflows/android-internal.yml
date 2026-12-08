@@ -10,8 +10,12 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: "Branch or tag to build (main = the released app; build = to try a build early)"
+        description: "Branch or tag to build: main (the released app). Anything else needs 'allow_non_main' and is never uploaded"
         default: main
+      allow_non_main:
+        description: "Test build from another branch (build only, NEVER uploaded to Play) — release rule, Architect 8 Dec"
+        type: boolean
+        default: false
       upload:
         description: "Upload to the internal testing track (untick to only build the AAB)"
         type: boolean
@@ -33,6 +37,20 @@ jobs:
     env:
       PACKAGE: com.companionappsstudio.lifecare
     steps:
+      # v2.109.0 (B1, release rule Architect 8 Dec 09:40/09:50): Android uploads come from main after the release merge. A
+      # build from beta once reached phones with a beta label; now another branch stops here unless explicitly allowed as a
+      # test build, and a test build is never uploaded.
+      - name: Release rule — Android builds come from main
+        env:
+          REF: ${{ inputs.ref }}
+          ALLOW: ${{ inputs.allow_non_main }}
+          UPLOAD: ${{ inputs.upload }}
+        run: |
+          if [ "$REF" != "main" ]; then
+            if [ "$ALLOW" != "true" ]; then echo "::error title=Not main::Android builds come from main (got '$REF'). For a test build tick allow_non_main (it is never uploaded)."; exit 1; fi
+            if [ "$UPLOAD" = "true" ]; then echo "::error title=No upload from '$REF'::Only main is uploaded to Play. Untick upload for a test build."; exit 1; fi
+          fi
+          echo "ok: building $REF (upload: $UPLOAD)"
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}

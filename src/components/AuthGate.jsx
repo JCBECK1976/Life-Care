@@ -7,13 +7,13 @@ import LookAroundBar from "./LookAroundBar.jsx";
 import NativeSignIn from "./NativeSignIn.jsx";
 import { maskEmail } from "../lib/tracker.js";
 import { lookAroundAvailable, startLookAround, stopLookAround } from "../lib/lookAround.js";
-import { accountsOn, prepareAccount, sendEmailLink, completeEmailLink, appleSignIn, nativeEmailLinkOn } from "../lib/accounts.js";
+import { accountsOn, prepareAccount, sendEmailLink, completeEmailLink, appleSignIn, nativeEmailLinkOn, setSignInMethod } from "../lib/accounts.js";
 
 // v2.6.0: nothing reads or writes the database until a Google account is signed in and has access.
 const btn = { marginTop: 16, padding: "12px 20px", border: "none", borderRadius: 10, fontSize: 15, fontWeight: 700, cursor: "pointer", background: "#1e3a5f", color: "#fff" };
 const isDenied = (e) => /permission[_ ]denied/i.test(String((e && (e.code || e.message)) || e));
 
-export function signOut() { nativeSignOut(); return auth.signOut(); }
+export function signOut() { nativeSignOut(); setSignInMethod(""); return auth.signOut(); }
 
 export default function AuthGate({ children }) {
   const [s, setS] = useState({ phase: "checking" }); // checking | signedOut | ok | denied | error

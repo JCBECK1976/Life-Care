@@ -103,6 +103,7 @@ export async function completeEmailLink(askEmail) {
   if (!email && askEmail) email = await askEmail();
   if (!email) return false;
   await auth.signInWithEmailLink(email, location.href);
+  setSignInMethod("emailLink");
   try { localStorage.removeItem(EMAIL); } catch (e) { /* ignore */ }
   try { var u = new URL(location.href); ["apiKey", "oobCode", "mode", "lang"].forEach(function(k) { u.searchParams.delete(k); }); history.replaceState(null, "", u.toString()); } catch (e) { /* ignore */ }
   return true;
@@ -158,8 +159,14 @@ export async function completePastedLink(email, pasted) {
   var ms = (typeof window !== "undefined" && window.__lcLinkTimeoutMs) || 20000, timer;
   var late = new Promise(function(_, rej) { timer = setTimeout(function() { var te = new Error("No answer from Firebase after " + Math.round(ms / 1000) + " seconds. Check the phone is online and try again."); te.code = "timeout"; rej(te); }, ms); });
   try { await Promise.race([auth.signInWithEmailLink(email, link), late]); } finally { clearTimeout(timer); }
+  setSignInMethod("emailLink");
   try { localStorage.removeItem(EMAIL); localStorage.removeItem(SENT); } catch (e) { /* ignore */ }
 }
+/* v2.109.0 (B2): the Account card says how this session signed in. Firebase reports an email link as "password", so the
+   app remembers its own email-link sign-ins here (cleared at sign-out). */
+var METHOD = "lc_signin_method";
+export function signInMethod() { try { return localStorage.getItem(METHOD) || ""; } catch (e) { return ""; } }
+export function setSignInMethod(m) { try { if (m) localStorage.setItem(METHOD, m); else localStorage.removeItem(METHOD); } catch (e) { /* ignore */ } }
 export function savedLinkEmail() { try { return localStorage.getItem(EMAIL) || ""; } catch (e) { return ""; } }
 /** Apple: web popup; in the native app, the system Apple sign-in (iOS) via the social-login plugin. */
 export async function appleSignIn() {

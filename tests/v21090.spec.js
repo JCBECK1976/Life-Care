@@ -5,6 +5,8 @@ import { ensureUser, USERS } from "./helpers.js";
 import { appLinkFor, isAuthAppLink } from "../src/lib/appLink.js";
 import { assetLinks } from "../scripts/make-assetlinks.mjs";
 
+const BASE = readFileSync("src/constants/version.js", "utf8").match(/APP_VERSION_BASE = "(v[\d.]+)"/)[1];
+
 // v2.109.0 (Architect 8 Dec 09:40, SIGN-IN REDESIGN, pilot standard):
 //  A1 no "Sign in with Google" in the phone app (the website keeps it);
 //  A2 a new sign-in screen: logo, "Sign in or create your account", a large email field, ONE primary button "Email me a
@@ -49,7 +51,7 @@ test("A1/A2/A5: the phone's sign-in screen — heading, big email field, one but
   await expect(scr.getByLabel("Enter your email address")).toBeVisible();
   await expect(scr.getByRole("button", { name: "Email me a sign-in link" })).toBeVisible();
   await expect(scr.getByRole("button", { name: "👀 Look around first" })).toBeVisible();    // A5: whatever the switches say
-  await expect(scr.getByTestId("native-version")).toHaveText("v2.109.0 (1009)");
+  await expect(scr.getByTestId("native-version")).toHaveText(`${BASE} (1009)`);   // the current version, not a fixed one
   await expect(page.getByRole("button", { name: /google/i })).toHaveCount(0);               // A1
   await expect(scr.getByLabel("Paste the sign-in link")).toHaveCount(0);                    // no paste box in the normal flow
   await expect(scr.getByRole("button", { name: "Paste link instead" })).toBeVisible();      // only a small fallback
