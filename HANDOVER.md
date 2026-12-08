@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.108.2 in prod**; beta = **v2.110.1** (PR #49, `4ae0159`, 8 Dec: sign-in redesign A1–A5, B1–B4, Deploy hosting workflow); build = **v2.110.1** (`2807527`). Play internal: **versionCode 1008** (v2.108.2, run #8 built from beta via its `ref` input; B1 now blocks that). **Release PR #50 (beta → main) open for the Architect.**
+- **Version**: **v2.110.1 in prod** (released 8 Dec 2026, PR #50 merge `2e13377`, merged by the Architect); beta = build = **v2.110.1**. Play internal: **versionCode 1009** (v2.110.1, android-internal run #9 from main, 8 Dec).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4711,3 +4711,14 @@ JC: "do B1–B4 now, then release A1–A5 + B1–B4 together … stop for JC. Fo
   1. The Architect merges PR #50.
   2. After JC's release OK, android-internal from main (upload ticked).
   3. JC: B4 rules steps; A3 fingerprints → assetlinks → Deploy hosting.
+
+### (Coder) 8 Dec 2026 — android-internal from main: v2.110.1 → Play internal (versionCode 1009)
+- JC: "Release OK: start android-internal from main with upload ticked, then stop."
+- PR #50 was merged (`2e13377`, main = v2.110.1).
+- Run #9 (48074508014): ref `main`, upload ticked, status completed. Result ✓:
+  - the B1 guard passed ("building main");
+  - check-native passed ("prod version (no beta/build label)");
+  - uploaded **versionCode 1009** to the internal track.
+- **JC to test:** update the app from Play internal testing. It should show **no BETA pill** and version **v2.110.1 (1009)** at the bottom of the sign-in screen. Then: Email me a sign-in link → Paste link instead (until assetlinks is live) → signed in; Settings → Account says "Signed in by email link as …"; Settings → 🔗 Connections is there.
+- Tapping the link to open the app needs the A3 steps (fingerprints → assetlinks.json → Deploy hosting); then update the app again.
+- **Resume point:** main = beta = build = v2.110.1 (`2e13377`). Done: release + Play internal upload. Next: JC's phone test; B4 rules steps; A3 fingerprints.
