@@ -11,7 +11,7 @@
 // - Disconnect stops the import and can delete the imported readings; typed ones are never touched.
 import { buildFlag } from "./platform.js";
 import { planAllows } from "./myPlan.js";
-import { deviceSettings, saveDeviceSettings, getHealth } from "./steps.js";
+import { deviceSettings, saveDeviceSettings, getHealth, askRead } from "./steps.js";
 import { isoDay, trainingWeekOf } from "./calories.js";
 import { STONE_KG } from "./weight.js";
 
@@ -30,8 +30,7 @@ export function sourceLabel(name) {
 
 /** Ask for weight + body fat (the system screen). { ok, fat } */
 export async function connectWeighIns(health) {
-  var r = await health.requestAuthorization({ read: WEIGH_TYPES, write: [] });
-  var g = (r && r.readAuthorized) || [];
+  var g = await askRead(health, WEIGH_TYPES);   // v2.111.0: check first, timeout
   return { ok: g.indexOf("weight") >= 0, fat: g.indexOf("bodyFat") >= 0 };
 }
 
@@ -117,7 +116,8 @@ export function manualCount(p) { return ((p && p.body && p.body.weight) || []).f
 
 /** Read and store, if this phone imports weigh-ins and the plan includes it. */
 export async function syncWeighIns(data, saveData, opts) {
-  if (!weighInsOn()) return { skipped: "flag" };
+  // v2.111.0 (JC 8 Dec): Weigh-ins ticked in Settings → Connections are read without the go-live switch useWeighIns (which
+  // still gates the My Body weigh-ins panel). One a day; typed entries win (mergeWeighIns).
   var st = deviceSettings();
   if (!st.weighIns || !st.person) return { skipped: "not connected" };
   if (!planAllows("healthSync")) return { skipped: "plan" };

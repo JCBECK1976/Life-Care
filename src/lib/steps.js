@@ -11,7 +11,6 @@
 import { useEffect } from "react";
 import { isNative } from "./native.js";
 import { planAllows } from "./myPlan.js";
-import { buildFlag } from "./platform.js";
 import { isoDay } from "./calories.js";
 
 export var SOURCES = {
@@ -26,7 +25,9 @@ var KEY = "lc_steps_device";
 
 /* ---------- this phone's settings ---------- */
 export function deviceSettings() {
-  try { return Object.assign({ source: "none", person: "", activeCalories: false, weighIns: false }, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { return { source: "none", person: "", activeCalories: false, weighIns: false }; }   // v2.32.0: + weighIns
+  // v2.111.0 (JC 8 Dec): active calories are never read (exercise is logged in the app; they would double-count), even on a
+  // phone that had them ticked before.
+  try { return Object.assign({ source: "none", person: "", weighIns: false }, JSON.parse(localStorage.getItem(KEY) || "{}"), { activeCalories: false }); } catch (e) { return { source: "none", person: "", activeCalories: false, weighIns: false }; }   // v2.32.0: + weighIns
 }
 export function saveDeviceSettings(patch) {
   var s = Object.assign(deviceSettings(), patch || {});
@@ -52,18 +53,41 @@ export async function availability(health) {
   if (!health) return { ok: false, reason: "web" };
   try {
     var r = await health.isAvailable();
-    if (r && r.available) return { ok: true, reason: "" };
+    if (r && r.available) return { ok: true, reason: "", said: "available" };   // v2.111.0: `said` = Health Connect's own words, for Details
     var why = String((r && r.reason) || "").toLowerCase();
-    return { ok: false, reason: /update/.test(why) ? "update" : /install|not.?available|provider/.test(why) ? "not-installed" : "unsupported" };
-  } catch (e) { return { ok: false, reason: "not-installed" }; }
+    return { ok: false, said: (r && r.reason) || "not available", reason: /update/.test(why) ? "update" : /install|not.?available|provider/.test(why) ? "not-installed" : "unsupported" };
+  } catch (e) { return { ok: false, reason: "not-installed", said: "isAvailable failed: " + ((e && e.message) || e) }; }
 }
 export function typesFor(activeCalories) { return activeCalories ? ["steps", "calories"] : ["steps"]; }
+
+/** v2.111.0 (Architect 8 Dec 14:15 P1): how long the health store may take to answer a permission request. */
+export function hcTimeoutMs() { return (typeof window !== "undefined" && window.__lcHcTimeoutMs) || 20000; }
+/** A promise that rejects with { timeout: ms } if `p` hasn't settled within `ms`. */
+export function withTimeout(p, ms) { return new Promise(function(ok, no) { var t = setTimeout(function() { no({ timeout: ms }); }, ms); Promise.resolve(p).then(function(v) { clearTimeout(t); ok(v); }, function(e) { clearTimeout(t); no(e); }); }); }
+/** v2.111.0: what's already allowed (no screen), or null if the store can't say. */
+export async function allowedNow(health, types) {
+  if (!health || !health.checkAuthorization) return null;
+  try { var c = await withTimeout(health.checkAuthorization({ read: types, write: [] }), 8000); return (c && c.readAuthorized) || []; } catch (e) { return null; }
+}
+/** v2.111.0: allowed types after asking ONLY for what isn't allowed yet. Never waits for ever: no answer → a clear error. */
+export async function askRead(health, types) {
+  var g = (await allowedNow(health, types)) || [];
+  var miss = types.filter(function(t) { return g.indexOf(t) < 0; });
+  if (!miss.length) return g;
+  var r;
+  try { r = await withTimeout(health.requestAuthorization({ read: miss, write: [] }), hcTimeoutMs()); }
+  catch (e) {
+    var store = nativeSource() === "healthKit" ? "Apple Health" : "Health Connect";
+    if (e && e.timeout) throw new Error(store + " didn't answer within " + Math.round(e.timeout / 1000) + " seconds. Open " + store + " → App permissions → Lifecare Companion, allow it there, then come back.");
+    throw e;
+  }
+  return g.concat(((r && r.readAuthorized) || []).filter(function(t) { return g.indexOf(t) < 0; }));
+}
 
 /** Ask the health store for permission (the system screen). Returns { ok, missing: [] }. */
 export async function connect(health, activeCalories) {
   var types = typesFor(activeCalories);
-  var r = await health.requestAuthorization({ read: types, write: [] });
-  var granted = (r && r.readAuthorized) || [];
+  var granted = await askRead(health, types);   // v2.111.0: check first, timeout
   return { ok: granted.indexOf("steps") >= 0, missing: types.filter(function(t) { return granted.indexOf(t) < 0; }) };
 }
 
@@ -110,12 +134,13 @@ export function peopleOf(data) { return ["jc", "becks"].filter(function(k) { ret
 
 /** Read and store, if this phone is connected and the plan includes it. Returns { ok, days, person } or { skipped }. */
 export async function syncSteps(data, saveData, opts) {
-  if (!buildFlag("useSteps")) return { skipped: "flag" };
+  // v2.111.0 (JC 8 Dec): what is connected in Settings → Connections is read, whatever the go-live switch useSteps says
+  // (it still gates the steps display, StepsLine).
   var st = deviceSettings();
   if (st.source === "none" || st.source === "manual" || !st.person) return { skipped: "not connected" };
   if (!planAllows("healthSync")) return { skipped: "plan" };
   var health = (opts && opts.health) || await getHealth(); if (!health) return { skipped: "no health store" };
-  var days = await readDays(health, st.activeCalories, opts && opts.now);
+  var days = await readDays(health, false, opts && opts.now);   // v2.111.0: never active calories
   var nd = JSON.parse(JSON.stringify(data));
   if (!nd[st.person]) return { skipped: "unknown person" };
   var changed = mergeDays(nd[st.person], days, SOURCES[st.source].label, opts && opts.now);

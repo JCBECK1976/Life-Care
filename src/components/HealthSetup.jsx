@@ -128,7 +128,9 @@ export default function HealthSetup(props) {
       {(scales !== null || !weighInsOn()) && <button type="button" data-testid="hs-done" style={Object.assign({}, btnP, { marginTop: 10 })} onClick={done}>Done</button>}
     </div>}
 
-    {msg && <div role="status" style={{ marginTop: 8, fontSize: 12, color: "#0f172a" }}>{msg}</div>}
+    {msg && <div role="status" data-testid="hs-msg" style={{ marginTop: 8, fontSize: 12, color: "#0f172a" }}>{msg}
+      {/* v2.111.0 (P1): any failure also offers Health Connect's own settings, to allow it there */}
+      {nativeSource() === "healthConnect" && <div><button type="button" data-testid="hs-msg-open-hc" onClick={openHC} style={Object.assign({}, btn, { marginTop: 6 })}>Open Health Connect settings</button></div>}</div>}
     {step !== "scales" && <button type="button" data-testid="hs-skip" style={{ marginTop: 10, background: "none", border: "none", color: "#1d4ed8", fontSize: 13, minHeight: 44, cursor: "pointer", padding: 0 }} onClick={done}>Skip for now</button>}
   </div>);
 }
