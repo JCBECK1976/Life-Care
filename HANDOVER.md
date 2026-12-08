@@ -4196,13 +4196,13 @@ Checked and correct: package; Android OAuth clients with SHA-1 BB:F3… (Play) a
 ### (Architect) 4 Dec 2026 21:05 — RESUME POINT (JC at 95% tokens)
 - v2.103.2 LIVE (PR #41 merged). **The upload robot WORKS:** android-internal run #5 "Upload to Play" succeeded (versionCode 1005). Phone delivery is pending on Google's side.
 - **Sign-in root cause FOUND:** the running app's signing SHA-1 is **1B:4A:66:36:2A:8F:C9:BD:EE:58:0E:21:F5:22:81:71:E9:25:4E:31**, which matches neither registered SHA (BB:F3…, A4:69…). JC created a GCP Android OAuth client with 1B:4A… on 4 Dec ~19:40 (+ Firebase fingerprint). Still [16] at 20:59 (propagation?).
-- Household account = **jcbeck.zaluski@gmail.com** (UID 3iEIfsbZ…).
+- Household account = **the household Google account** (UID 3iEIfsbZ…).
 - NEXT: (1) JC retries sign-in tomorrow with jcbeck.zaluski. (2) If still [16]: Coder checks why Play serves a key with SHA-1 1B:4A (Play Console → App signing: which key is "In use"; any upgraded key), confirm the GCP client saved correctly, and check no OTHER GCP project holds package+SHA 1B:4A.
 
 ### (Architect) 5 Dec 2026 08:30 — Sign-in still [16] on 2.103.2 (1005); the picker loops = fingerprint not recognised
 - The running app SHA-1 is 1B:4A… on BOTH 1004 (manual) and 1005 (robot), so it's Play's signing. Play App Signing is "Quantum-ready (beta)", with a classical key (BB:F3…, registered) + a post-quantum key. Hypothesis: Android 17 (API 37) reports the PQC cert (1B:4A), which Google Sign-In may not support. No opt-out toggle in the UI.
 - JC to confirm: (a) the Play "Post-quantum cryptography key" SHA-1 = 1B:4A…; (b) a GCP Android OAuth client with 1B:4A… exists.
-- **Next (Coder, after reset):** research whether Credential Manager / Google Sign-In supports PQC-signed (APK Signature Scheme v4/PQC) apps; check whether Play App Signing allows opting out of quantum-ready, or "Change key" to a classical-only key while the install base is 0%. **Plan B, ready to build:** native email-link sign-in (Firebase) linked to the household account jcbeck.zaluski@gmail.com (UID 3iEIfsbZ…), so the phone app doesn't depend on Google Sign-In.
+- **Next (Coder, after reset):** research whether Credential Manager / Google Sign-In supports PQC-signed (APK Signature Scheme v4/PQC) apps; check whether Play App Signing allows opting out of quantum-ready, or "Change key" to a classical-only key while the install base is 0%. **Plan B, ready to build:** native email-link sign-in (Firebase) linked to the household account the household Google account (UID 3iEIfsbZ…), so the phone app doesn't depend on Google Sign-In.
 
 - **5 Dec 08:24 CONFIRMED by JC:** the Play post-quantum key SHA-1 = 1B:4A:66:36… So the phone verifies the PQC key, and that is the root cause of [16].
 
@@ -4210,7 +4210,7 @@ Checked and correct: package; Android OAuth clients with SHA-1 BB:F3… (Play) a
 **S1 (P1) Native Google sign-in: PQC key root cause (5 Dec, confirmed).**
 - Research and report whether Play App Signing allows opting out of "Quantum-ready (beta)", or "Change key" to a classical-only key while the install base is 0%. Give JC exact clicks if possible.
 - Check whether Google Credential Manager / Sign-In officially supports PQC-signed apps, and cite the source.
-**S2 (P1, in parallel) Plan B: native email-link sign-in** (Firebase email link) in the phone app, linked to the household account jcbeck.zaluski@gmail.com (UID 3iEIfsbZ…) so JC lands in the household data. Ship it behind a switch, ON for the native app only if S1 can't be done in Play.
+**S2 (P1, in parallel) Plan B: native email-link sign-in** (Firebase email link) in the phone app, linked to the household account the household Google account (UID 3iEIfsbZ…) so JC lands in the household data. Ship it behind a switch, ON for the native app only if S1 can't be done in Play.
 **E1 (bug, repeat) The Companion's target doesn't reach the Log pre-fill.**
 - Becks Tricep Pushdown: "Set for this session 10×3 (Companion)" but Log pre-fills last session 25×8.
 - The Companion's targets often have reps only, no weight. Pre-fill = target reps × last-session weight (per set). If the target has a weight, use it.
@@ -4452,7 +4452,7 @@ Architect 7 Dec 21:35. Build `b7cb577`, gate green first time (lint 0 errors, fu
 The Email/Password + Email link provider was enabled by JC at 22:38. The email arrives; JC pastes the link (https://life-care-app-64d04.fireba…) and taps Sign in: no visible result, no error.
 - Every failure path MUST show a visible error with Details (as for Google): the Firebase error code/message (no secrets), whether `isSignInWithEmailLink(link)` is true, the stored email, and the auth domain.
 - Check: the link pasted may be from an older email (each Send invalidates the previous one); the link host is the firebaseapp.com action URL, so parse its inner `link`/`continueUrl` param if needed; `signInWithEmailLink` on Capacitor (persistence/initializeAuth) and any silent catch; authorized domains.
-- Then the household routing for the uid that signs in (must be 3iEIfsbZ… for jcbeck.zaluski@gmail.com, since it's the same account as Google). Report it.
+- Then the household routing for the uid that signs in (must be 3iEIfsbZ… for the household Google account, since it's the same account as Google). Report it.
 - Prove it on an Android emulator with a real Firebase email link before handing to JC. Release the same way (robot upload).
 
 ### (Coder) 7 Dec 2026 — v2.108.1 P1: phone email-link sign-in shows every failure + release prep
