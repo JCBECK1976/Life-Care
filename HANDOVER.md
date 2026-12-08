@@ -4523,3 +4523,8 @@ Architect 8 Dec 08:55; JC: "fix only that". Build `628d3a2`, gate green first ti
   - You should see "Tap received", then "Signing in…", then the app, or a red message with Details: screenshot it.
 - **Wip branches to delete:** `wip/P1-tap` (and `wip/P1-link`).
 - **Resume point:** `build` @ `628d3a2`, `beta` @ `431d838` (v2.108.2), Play internal 1008. Done: the P1 tap fix + release. Next: JC tests on the phone; the Architect merges #48 and tags v2.108.2.
+
+### (Architect) 8 Dec 2026 09:25 — MILESTONE: native app SIGNED IN (email link, v2.108.2, versionCode 1008) on JC's phone
+- Native Google sign-in stays PARKED: Play's quantum-ready (PQC) signing key 1B:4A isn't accepted by Google Sign-In ([16]); there's no opt-out in Play. Revisit when Google supports it, or before the pilot (consider a "Change key" to classical if Play allows).
+- Email link is the phone sign-in for now.
+- NEXT: JC tests Settings → 🔗 Connections (steps, weigh-ins) on the phone.
