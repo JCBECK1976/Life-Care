@@ -37,10 +37,28 @@ export function saveDeviceSettings(patch) {
 }
 
 /* ---------- the native health store (or a test stand-in in development) ---------- */
+// v2.112.0 (Architect 8 Dec 21:50): ROOT CAUSE of "allowed in Health Connect, but the app doesn't see it" and of "Applying…" /
+// "Checking…" never ending on the phone. getHealth() used to RETURN the Capacitor plugin object from this async function. That
+// object is a Proxy that answers every property, `then` included, so `await getHealth()` took it for a promise and called
+// Health.then(resolve, reject): a native method that doesn't exist. Capacitor rejects that internally and never calls resolve,
+// so every `await getHealth()` waited for ever. Now we hand back a PLAIN object (no `then`) whose methods call the plugin, and
+// every call has a time limit, so nothing can wait for ever again.
+export var HEALTH_METHODS = ["isAvailable", "checkAuthorization", "requestAuthorization", "queryAggregated", "readSamples", "openHealthConnectSettings"];
+export var CALL_MS = 15000;
+export function plainHealth(src) {
+  if (!src) return null;
+  var o = {};
+  HEALTH_METHODS.forEach(function(m) {
+    if (typeof src[m] !== "function") return;   // a stand-in without it stays without it
+    o[m] = function(opts) { return withTimeout(src[m](opts), m === "requestAuthorization" ? hcTimeoutMs() : CALL_MS, m); };
+  });
+  return o;
+}
 export async function getHealth() {
-  if (import.meta.env.DEV && window.__lcHealth) return window.__lcHealth;
+  if (import.meta.env.DEV && window.__lcHealth) return plainHealth(window.__lcHealth);
   if (!isNative()) return null;
-  return (await import("@capgo/capacitor-health")).Health;
+  var mod = await import("@capgo/capacitor-health");   // the module is fine to await; the plugin object (mod.Health) is not
+  return plainHealth(mod.Health);
 }
 export function nativeSource() {
   try { var p = window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform(); } catch (e) { p = ""; }
@@ -56,14 +74,14 @@ export async function availability(health) {
     if (r && r.available) return { ok: true, reason: "", said: "available" };   // v2.111.0: `said` = Health Connect's own words, for Details
     var why = String((r && r.reason) || "").toLowerCase();
     return { ok: false, said: (r && r.reason) || "not available", reason: /update/.test(why) ? "update" : /install|not.?available|provider/.test(why) ? "not-installed" : "unsupported" };
-  } catch (e) { return { ok: false, reason: "not-installed", said: "isAvailable failed: " + ((e && e.message) || e) }; }
+  } catch (e) { return { ok: false, reason: e && e.timeout ? "unsupported" : "not-installed", said: "isAvailable failed: " + (e && e.timeout ? "no answer after " + Math.round(e.timeout / 1000) + " s" : (e && e.message) || e) }; }
 }
 export function typesFor(activeCalories) { return activeCalories ? ["steps", "calories"] : ["steps"]; }
 
 /** v2.111.0 (Architect 8 Dec 14:15 P1): how long the health store may take to answer a permission request. */
 export function hcTimeoutMs() { return (typeof window !== "undefined" && window.__lcHcTimeoutMs) || 20000; }
 /** A promise that rejects with { timeout: ms } if `p` hasn't settled within `ms`. */
-export function withTimeout(p, ms) { return new Promise(function(ok, no) { var t = setTimeout(function() { no({ timeout: ms }); }, ms); Promise.resolve(p).then(function(v) { clearTimeout(t); ok(v); }, function(e) { clearTimeout(t); no(e); }); }); }
+export function withTimeout(p, ms, what) { return new Promise(function(ok, no) { var t = setTimeout(function() { no({ timeout: ms, what: what || "" }); }, ms); Promise.resolve(p).then(function(v) { clearTimeout(t); ok(v); }, function(e) { clearTimeout(t); no(e); }); }); }
 /** v2.111.0: what's already allowed (no screen), or null if the store can't say. */
 export async function allowedNow(health, types) {
   if (!health || !health.checkAuthorization) return null;
