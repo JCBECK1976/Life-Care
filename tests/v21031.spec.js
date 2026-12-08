@@ -24,34 +24,38 @@ async function nativeFailing(page) {
   await expect(page.getByTestId("sign-in")).toBeVisible({ timeout: 20000 });
 }
 
-test("a native sign-in failure shows 'Details': package, signing SHA-1, web client ID (masked), the flow and the error", async ({ page }) => {
+// v2.109.0 (A1, Architect 8 Dec 09:40): the phone app no longer OFFERS Google sign-in (parked: Play's quantum-ready signing
+// key isn't accepted by Google Sign-In). The parked code stays tested directly, so it's ready when it can come back.
+test("the phone app offers no Google sign-in (A1); the parked native Google code still reports Details and the flow", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await nativeFailing(page);
-  await page.getByTestId("sign-in").getByRole("button", { name: /with Google/ }).click();
-  await expect(page.getByRole("alert")).toContainText("[16] Account reauth failed.");
-  const d = page.getByTestId("signin-details");
-  await expect(d).toBeVisible();
-  await d.locator("summary").click();
-  await expect(d.getByTestId("signin-detail-package")).toHaveText(INFO.package);
-  await expect(d.getByTestId("signin-detail-signing-sha-1")).toHaveText(INFO.signingSha1);
-  await expect(d.getByTestId("signin-detail-app-version")).toHaveText("2.103.1 (1004)");
-  await expect(d.getByTestId("signin-detail-web-client-id")).toBeVisible();
-  await expect(d.getByTestId("signin-detail-google-flow")).toHaveText("standard · filterByAuthorizedAccounts false · autoSelectEnabled false");
-  await expect(d.getByTestId("signin-detail-error")).toHaveText("[16] Account reauth failed.");
-  await page.screenshot({ path: "test-results/v21031-shots/p1-details-360.png" });
+  await expect(page.getByTestId("native-sign-in")).toBeVisible();
+  await expect(page.getByRole("button", { name: /google/i })).toHaveCount(0);
+  const r = await page.evaluate(async () => {
+    const n = await import("/Life-Care/src/lib/native.js");
+    const { default: firebase, auth } = await import("/Life-Care/src/lib/firebase.js");
+    let err = null; try { await n.nativeGoogleSignIn(firebase, auth, "standard"); } catch (e) { err = e; }
+    const rows = await n.signInDetails(err);
+    return Object.fromEntries(rows);
+  });
+  expect(r["Package"]).toBe(INFO.package);
+  expect(r["Signing SHA-1"]).toBe(INFO.signingSha1);
+  expect(r["App version"]).toBe("2.103.1 (1004)");
+  expect(r["Google flow"]).toBe("standard · filterByAuthorizedAccounts false · autoSelectEnabled false");
+  expect(r["Error"]).toBe("[16] Account reauth failed.");
   const calls = await page.evaluate(() => window.__lcLoginCalls);
   expect(calls).toEqual([{ provider: "google", options: { style: "standard", filterByAuthorizedAccounts: false, autoSelectEnabled: false } }]);
 });
 
-test("'Try the other Google sign-in' uses the bottom-sheet flow with the options explicit", async ({ page }) => {
+test("the parked 'other Google sign-in' (bottom sheet) passes the options explicitly", async ({ page }) => {
   await nativeFailing(page);
-  await page.getByTestId("sign-in").getByRole("button", { name: /with Google/ }).click();
-  const d = page.getByTestId("signin-details");
-  await d.locator("summary").click();
-  await d.getByTestId("signin-try-bottom").click();
-  await expect(page.getByTestId("signin-details").getByTestId("signin-detail-google-flow")).toHaveText("bottom · filterByAuthorizedAccounts false · autoSelectEnabled false");
+  await page.evaluate(async () => {
+    const n = await import("/Life-Care/src/lib/native.js");
+    const { default: firebase, auth } = await import("/Life-Care/src/lib/firebase.js");
+    try { await n.nativeGoogleSignIn(firebase, auth, "bottom"); } catch (e) { /* expected: the stand-in fails */ }
+  });
   const calls = await page.evaluate(() => window.__lcLoginCalls);
-  expect(calls[1]).toEqual({ provider: "google", options: { style: "bottom", filterByAuthorizedAccounts: false, autoSelectEnabled: false } });
+  expect(calls[0]).toEqual({ provider: "google", options: { style: "bottom", filterByAuthorizedAccounts: false, autoSelectEnabled: false } });
 });
 
 test("web: the sign-in screen has no Details (the browser sign-in is unchanged)", async ({ page }) => {

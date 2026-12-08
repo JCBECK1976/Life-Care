@@ -115,6 +115,7 @@ export async function completeEmailLink(askEmail) {
 export var NATIVE_EMAIL_LINK = true;
 export function nativeEmailLinkOn() { return NATIVE_EMAIL_LINK && nativeSignIn(); }
 /** Where the email's link would open if tapped (the web app; an authorised domain). Pasting it into the app is the way. */
+export var ANDROID_PACKAGE = "com.companionappsstudio.lifecare";
 export var EMAIL_LINK_CONTINUE = "https://jcbeck1976.github.io/Life-Care/";
 /* v2.108.1 (P1, Architect 7 Dec 22:50): "Sign in" did nothing visible on JC's phone. Each send is remembered (email, time,
    how many) so the paste step survives Android restarting the app while the person is in the mail app, and the Details
@@ -122,7 +123,9 @@ export var EMAIL_LINK_CONTINUE = "https://jcbeck1976.github.io/Life-Care/";
 var SENT = "lc_link_sent";
 export function linkSent() { try { return JSON.parse(localStorage.getItem(SENT) || "null"); } catch (e) { return null; } }
 export async function sendNativeEmailLink(email) {
-  await auth.sendSignInLinkToEmail(email, { url: EMAIL_LINK_CONTINUE, handleCodeInApp: true });
+  try { localStorage.setItem(EMAIL, email); } catch (e) { /* ignore */ }   // v2.109.0: remembered BEFORE the email can arrive
+  // v2.109.0 (A3): the link is made for the Android app too, so tapping it opens the app (Android App Links)
+  await auth.sendSignInLinkToEmail(email, { url: EMAIL_LINK_CONTINUE, handleCodeInApp: true, android: { packageName: ANDROID_PACKAGE, installApp: false } });
   try { localStorage.setItem(EMAIL, email); var p = linkSent(); localStorage.setItem(SENT, JSON.stringify({ email: email, at: Date.now(), count: (p && p.email === email ? p.count : 0) + 1 })); } catch (e) { /* ignore */ }
 }
 /** The facts shown in the Details box when a pasted link fails (no secrets: never the link's code or key). */

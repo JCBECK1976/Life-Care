@@ -24,12 +24,14 @@ async function nativeApp(page) {
   await page.goto("./");
   await expect(page.getByTestId("sign-in")).toBeVisible({ timeout: 20000 });
 }
-async function send(page) {
-  const box = page.getByTestId("native-email-link");
-  await box.getByLabel("Your email address").fill(USERS.jc.email);
-  await box.getByTestId("native-link-send").click();
-  await expect(box.getByTestId("native-link-step2")).toBeVisible();
-  return box;
+async function send(page) {   // v2.109.0 (A2): the new phone screen → "Paste link instead" (the fallback)
+  const scr = page.getByTestId("native-sign-in");
+  await scr.getByLabel("Enter your email address").fill(USERS.jc.email);
+  await scr.getByRole("button", { name: "Email me a sign-in link" }).click();
+  await expect(scr.getByTestId("native-sent")).toBeVisible();
+  await scr.getByRole("button", { name: "Paste link instead" }).click();
+  await expect(scr.getByLabel("Paste the sign-in link")).toBeVisible();
+  return scr;
 }
 const REAL = "https://life-care-app-64d04.firebaseapp.com/__/auth/action?apiKey=AIzaFAKE&mode=signIn&oobCode=ABC123xyz&continueUrl=https%3A%2F%2Fjcbeck1976.github.io%2FLife-Care%2F&lang=en";
 const WANT = "https://life-care-app-64d04.firebaseapp.com/__/auth/action?apiKey=AIzaFAKE&mode=signIn&oobCode=ABC123xyz&continueUrl=https%3A%2F%2Fjcbeck1976.github.io%2FLife-Care%2F&lang=en";
