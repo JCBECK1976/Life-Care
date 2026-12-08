@@ -160,7 +160,7 @@ test("guided setup: Health Connect missing → the Google Play link", async ({ p
   await phone(page, { flags: { useOnboarding: true }, device: { person: "jc" }, available: false });
   await guided(page);
   await page.getByTestId("hs-allow").click();
-  await expect(page.getByTestId("hs-play-link")).toHaveAttribute("href", /id=com\.google\.android\.apps\.healthdata/);
+  await expect(page.getByTestId("hs-play-link")).toHaveAttribute("href", "https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata");
 });
 
 test("guided setup: scales with no weigh-ins yet → how to turn on sync in the scales app (never claims to see other apps first)", async ({ page }) => {
