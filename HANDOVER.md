@@ -4528,3 +4528,20 @@ Architect 8 Dec 08:55; JC: "fix only that". Build `628d3a2`, gate green first ti
 - Native Google sign-in stays PARKED: Play's quantum-ready (PQC) signing key 1B:4A isn't accepted by Google Sign-In ([16]); there's no opt-out in Play. Revisit when Google supports it, or before the pilot (consider a "Change key" to classical if Play allows).
 - Email link is the phone sign-in for now.
 - NEXT: JC tests Settings → 🔗 Connections (steps, weigh-ins) on the phone.
+
+### (Architect) 8 Dec 2026 09:40 — SIGN-IN REDESIGN for the phone app (JC). Same evidence rules. Pilot standard: finished, not a workaround.
+**Principle (JC, binding):** the pilot uses the app as it will go live. No known-broken or stop-gap pieces go to pilot users. Parked items are either finished or deliberately removed before the pilot.
+**A1 Remove "Sign in with Google" from the native app** (the website keeps Google sign-in for now; JC to confirm later whether the web goes email-only too).
+**A2 New sign-in screen (native)**, a decent design in the app's style:
+- logo; the heading "Sign in or create your account";
+- a large email field with a clear prompt ("Enter your email address");
+- one primary button **"Email me a sign-in link"**;
+- then a confirmation state: "Check your email: we've sent a link to <email>. Tap it on this phone to sign in." plus "Resend" (with a cooldown) and "Use a different email";
+- a **"👀 Look around first"** link (read-only tour, I3) on this screen;
+- the **app version number at the bottom** (e.g. "v2.108.2 (1008)").
+- No paste box in the normal flow. Keep "Paste link instead" as a small fallback link only.
+**A3 Tapping the email link OPENS THE APP and signs in** (Android App Links): Firebase email-link `handleCodeInApp: true` with androidPackageName; an intent filter for the auth link domain; `assetlinks.json` served on that domain with the SHA-256 of BOTH Play app-signing keys (classical + PQC) and the upload key. The app completes `signInWithEmailLink` on open and lands in the person's data (household UID for the household account). If opened on another device, show "Open this link on the phone where you asked for it" (or ask for the email).
+**A4 Signed-out landing = this screen** (app start and after Sign out).
+**A5 Look around visible on the sign-in screen** regardless of useOnboarding (empty read-only tour).
+**Release rule:** Android uploads (android-internal) run from **main after merge**, not from beta. The Coder may trigger it after JC's release OK.
+Tests: e2e for the screen states; unit tests for link handling; a JC phone test checklist. Stop for JC.
