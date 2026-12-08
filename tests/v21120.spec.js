@@ -138,7 +138,7 @@ test("Health Connect missing: step 1 says so with Get Health Connect; Apply says
   await capacitorPhone(page, { missing: true });
   const c = await connections(page);
   await expect(c.getByTestId("conn-hc-missing")).toContainText("Health Connect isn't on this phone.");
-  await expect(c.getByTestId("conn-hc-get")).toHaveAttribute("href", /com\.google\.android\.apps\.healthdata/);
+  await expect(c.getByTestId("conn-hc-get")).toHaveAttribute("href", "https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata");
   await expect(c.getByTestId("conn-done-1")).toHaveText("1");
   await expect(c.getByTestId("conn-allow")).toHaveCount(0);
   await c.getByTestId("conn-tick-steps").check();

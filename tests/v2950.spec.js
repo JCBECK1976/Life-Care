@@ -87,7 +87,7 @@ test("phone: Health Connect not installed → step 1 says so, with a Play Store 
   await c.getByTestId("conn-apply").click();
   const r = c.getByTestId("conn-step-1");
   await expect(r).toContainText("Health Connect isn't on this phone");
-  await expect(r.getByRole("link", { name: /Get Health Connect/ })).toHaveAttribute("href", /play\.google\.com.*healthdata/);
+  await expect(r.getByRole("link", { name: /Get Health Connect/ })).toHaveAttribute("href", "https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata");
   expect(await page.evaluate(() => window.__hc.asked)).toEqual([]);
   await c.screenshot({ path: "test-results/v2950-shots/k4-phone-not-installed.png" });
 });
