@@ -2,42 +2,53 @@ import React, { useEffect, useRef, useState } from "react";
 import { APP_VERSION } from "../constants/version.js";
 import { usePlan, planAllows } from "../lib/myPlan.js";
 import { GatePrompt } from "./PlanGate.jsx";
-import { HC_PLAY_URL, SOURCES, allowedNow, availability, hcTimeoutMs, withTimeout, deviceSettings, getHealth, nativeSource, peopleOf, removeDays, saveDeviceSettings, syncSteps } from "../lib/steps.js";
+import { HC_PLAY_URL, SOURCES, availability, withTimeout, deviceSettings, getHealth, nativeSource, peopleOf, removeDays, saveDeviceSettings, syncSteps } from "../lib/steps.js";
 import { WEIGH_TYPES, removeWeighIns, syncWeighIns } from "../lib/weighIns.js";
 import { isoDay } from "../lib/calories.js";
-import HealthSetup from "./HealthSetup.jsx";
 
-// v2.95.0 (K4, Architect 3 Dec 10:45): ONE "Connections" section in Settings. It replaces the steps card (its Connect
-// button and calories tick), the weigh-ins tick, the step-by-step button and the web Google Health card (Google Fit:
-// blocked by Advanced Protection for JC and being retired by Google). Phone app: tick what to connect → one Apply asks
-// the health store for exactly those → a result per item. Web: one line saying it's done in the phone app.
-// The iPhone (Apple Health / HealthKit) bridge is kept (JC 3 Dec): on an iPhone the same section speaks Apple Health.
-// v2.111.0 (Architect 8 Dec 14:15 P1 + JC 8 Dec): Apply hung on "Applying…" on JC's phone (the permission request never
-// answered). Now Apply first asks what is already allowed and opens the permission screen only for what's missing; it gives
-// up after 20 s with a red error, Details and "Open Health Connect settings"; coming back to the app checks again. The list
-// is Steps and Weigh-ins, always (no go-live switch); Active calories are gone (JC: exercise is logged in the app, reading
-// them would double-count). Each connected item: "✓ Connected · Last read …".
+// v2.95.0 (K4): ONE "Connections" section in Settings (phone app); the web shows one line.
+// v2.112.0 (Architect 8 Dec 21:50, JC's design — replaces the v2.111.0 card, the nested step-by-step card and its link):
+//   "Whose data is on this phone", then four steps, each marked done / not done, all visible at 360×780, no hidden panels:
+//   1. Set up Health Connect — Open Health Connect; your step counter and scales app must be allowed to WRITE to it. ✓ when
+//      Health Connect is on the phone.
+//   2. Allow Lifecare to read — the permission screen for the chosen items; ✓ "Lifecare is allowed" when they already are.
+//   3. Choose what to sync — Steps · Body weight measurements (weight + body fat). Saved on this phone; pre-ticked if allowed.
+//   4. Apply — saves the choice, reads once now, and shows per item "✓ Connected · last reading …" or a reason and a fix.
+//   Nothing waits without an outcome: every Health Connect call has a time limit (lib/steps.js plainHealth), and the
+//   permission screen 20 s; then a red reason with Details. Coming back to the app checks again.
+//   The root cause of "allowed, but the app doesn't see it" was in getHealth() (see lib/steps.js).
 var card = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14 };
-var btn = { padding: "10px 14px", minHeight: 44, borderRadius: 8, border: "1px solid #1e3a5f", background: "#fff", color: "#1e3a5f", fontWeight: 700, fontSize: 13, cursor: "pointer" };
+var btn = { padding: "8px 12px", minHeight: 44, borderRadius: 8, border: "1px solid #1e3a5f", background: "#fff", color: "#1e3a5f", fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "none", display: "inline-flex", alignItems: "center" };
 var btnP = Object.assign({}, btn, { background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none" });
-var small = { fontSize: 12, color: "#475569", lineHeight: 1.5 };
+var small = { fontSize: 12, color: "#475569", lineHeight: 1.45 };
 var title = { fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 4 };
+var stepBox = { borderTop: "1px solid #f1f5f9", padding: "8px 0" };
 
-/** What can be connected, the health-store types each needs, and the words for "allow …". */
+/** What can be synced and the health-store types each needs. */
 export var ITEMS = [
-  { k: "steps", label: "Steps", hint: "daily step total", types: ["steps"], allow: "Steps" },
-  { k: "weighins", label: "Weigh-ins", hint: "weight and body fat, one a day", types: WEIGH_TYPES, allow: "Weight and Body fat" },
+  { k: "steps", label: "Steps", hint: "daily step total", types: ["steps"] },
+  { k: "weighins", label: "Body weight measurements", hint: "weight and body fat, one a day", types: WEIGH_TYPES },
 ];
 var WORDS = { steps: "Steps", weight: "Weight", bodyFat: "Body fat" };
-var words = function(ts) { return ts.map(function(t) { return WORDS[t] || t; }).join(" and "); };
-var when = function(t) { return t ? new Date(t).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "not yet"; };
-/** Pure: which items are on now, from this phone's settings. */
+var words = function(ts) { return ts.length > 1 ? ts.slice(0, -1).map(function(t) { return WORDS[t] || t; }).join(", ") + " and " + (WORDS[ts[ts.length - 1]] || ts[ts.length - 1]) : ts.map(function(t) { return WORDS[t] || t; }).join(""); };
+var dayWords = function(d) { var t = isoDay(new Date()), y = new Date(); y.setDate(y.getDate() - 1); return d === t ? "today" : d === isoDay(y) ? "yesterday" : new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }); };
+/** Pure: which items were applied (are being read) on this phone. */
 export function ticksFrom(st) { return { steps: st.source !== "none" && st.source !== "manual", weighins: !!st.weighIns }; }
-/** Pure: one permission request for everything ticked. */
+/** Pure: the health-store types for the chosen items. */
 export function typesOf(ticks) { var out = []; ITEMS.forEach(function(it) { if (ticks[it.k]) it.types.forEach(function(t) { if (out.indexOf(t) < 0) out.push(t); }); }); return out; }
-/** Pure: per item "ok" | "denied", from what the health store granted (weigh-ins need weight; body fat is optional). */
-export function resultsOf(ticks, granted) {
-  var r = {}; ITEMS.forEach(function(it) { if (ticks[it.k]) r[it.k] = granted.indexOf(it.types[0]) >= 0 ? "ok" : "denied"; }); return r;
+/** Pure: is an item allowed? (weigh-ins need weight; body fat is optional) */
+export function allowedItem(it, granted) { return !!granted && granted.indexOf(it.types[0]) >= 0; }
+/** Pure: the saved choice, else what's applied, else what's already allowed. */
+export function chosenFrom(st, granted) {
+  if (st.chosen) return { steps: !!st.chosen.steps, weighins: !!st.chosen.weighins };
+  var a = ticksFrom(st);
+  return { steps: a.steps || allowedItem(ITEMS[0], granted), weighins: a.weighins || allowedItem(ITEMS[1], granted) };
+}
+var errText = function(e) { return e && e.timeout ? "no answer after " + Math.round(e.timeout / 1000) + " s" + (e.what ? " (" + e.what + ")" : "") : String((e && (e.message || e.errorMessage)) || e) + (e && e.code ? " (" + e.code + ")" : ""); };
+
+function Mark(props) {
+  var done = props.done;
+  return <span data-testid={props.testid} aria-label={done ? "done" : "not done yet"} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 22, height: 22, borderRadius: 11, flex: "0 0 22px", fontSize: 12, fontWeight: 700, background: done ? "#16a34a" : "#fff", color: done ? "#fff" : "#475569", border: done ? "none" : "2px solid #94a3b8" }}>{done ? "✓" : props.n}</span>;
 }
 
 export default function ConnectionsCard(props) {
@@ -47,155 +58,197 @@ export default function ConnectionsCard(props) {
   var ios = native === "healthKit";
   var store = ios ? "Apple Health" : "Health Connect";
   var [st, setSt] = useState(deviceSettings());
-  var [ticks, setTicks] = useState(ticksFrom(deviceSettings()));
-  var [res, setRes] = useState({});
-  var [busy, setBusy] = useState(false);
+  var [hc, setHc] = useState({ avail: null, granted: null, err: "", at: 0 });   // what the health store says now
+  var [chosen, setChosen] = useState(chosenFrom(deviceSettings(), null));
+  var [res, setRes] = useState({});      // per item, after Apply: { ok, text, fix }
+  var [busy, setBusy] = useState("");    // "" | "allow" | "apply"
   var [del, setDel] = useState(false);
+  var [fail, setFail] = useState(null);  // { title, details } — red, with Details
   var [msg, setMsg] = useState("");
-  var [setup, setSetup] = useState(false);   // the guided check (onboarding's step by step), for "data not arriving"
-  var [fail, setFail] = useState(null);      // v2.111.0: { title, details: [lines] } — shown in red with Details
-  var recheck = useRef(null);                // v2.111.0: what to check again when the person comes back from Health Connect
-  var onBack = useRef(null);
-  useEffect(function() { var on = function() { if (onBack.current) onBack.current(); }; document.addEventListener("visibilitychange", on); return function() { document.removeEventListener("visibilitychange", on); }; }, []);
+  var log = useRef([]);
   var people = peopleOf(data);
-  var items = ITEMS;
   var update = function(patch) { var s = saveDeviceSettings(patch); setSt(s); return s; };
-  useEffect(function() { var on = function() { setSt(deviceSettings()); }; window.addEventListener("lc-steps-sync", on); window.addEventListener("lc-health-settings", on); return function() { window.removeEventListener("lc-steps-sync", on); window.removeEventListener("lc-health-settings", on); }; }, []);
+  var note = function(line) { log.current = log.current.concat([new Date().toTimeString().slice(0, 8) + " " + line]).slice(-6); };
+
+  /* what does the health store say now? (no screen) */
+  var probe = async function() {
+    var health = await getHealth();
+    var a = await availability(health);
+    var granted = null, err = "";
+    if (a.ok && health.checkAuthorization) {
+      try { var c = await withTimeout(health.checkAuthorization({ read: typesOf({ steps: true, weighins: true }), write: [] }), 8000, "checkAuthorization"); granted = (c && c.readAuthorized) || []; note("allowed: " + (granted.join(", ") || "nothing")); }
+      catch (e) { err = errText(e); note("check failed: " + err); }
+    } else if (!a.ok) note(store + ": " + (a.said || a.reason));
+    var h = { avail: a, granted: granted, err: err, at: Date.now() };
+    setHc(h);
+    if (!deviceSettings().chosen) setChosen(chosenFrom(deviceSettings(), granted));
+    return { health: health, hc: h };
+  };
+  var nativeOk = native !== "none" && planAllows("healthSync");
+  useEffect(function() {
+    if (!nativeOk) return undefined;
+    probe().catch(function(e) { note("check failed: " + errText(e)); });
+    var back = function() { if (document.visibilityState !== "hidden") probe().catch(function() {}); };   // back from Health Connect
+    var sync = function() { setSt(deviceSettings()); };
+    document.addEventListener("visibilitychange", back);
+    window.addEventListener("lc-steps-sync", sync); window.addEventListener("lc-health-settings", sync);
+    return function() { document.removeEventListener("visibilitychange", back); window.removeEventListener("lc-steps-sync", sync); window.removeEventListener("lc-health-settings", sync); };
+  }, [nativeOk]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   if (native === "none") return (<div data-testid="connections" style={card}>
     <div style={title}>🔗 Connections</div>
-    <div data-testid="connections-web" style={{ fontSize: 13, color: "#0f172a", padding: 10, borderRadius: 8, background: "#f8fafc", border: "1px solid #e2e8f0" }}>📱 Connections are made in the Lifecare phone app (Android).</div>
+    <div data-testid="connections-web" style={{ fontSize: 13, color: "#0f172a", padding: 10, borderRadius: 8, background: "#f8fafc", border: "1px solid #e2e8f0" }}>📱 Connect steps and weigh-ins in the Lifecare phone app.</div>
   </div>);
   if (!planAllows("healthSync")) return (<div data-testid="connections" style={card}><div style={title}>🔗 Connections</div><GatePrompt feature="healthSync" /></div>);
 
   var whoNeeded = people.length > 1 && !st.person;
-  var openSettings = async function() { try { var h = await getHealth(); if (h && h.openHealthConnectSettings) await h.openHealthConnectSettings(); } catch (e) { setMsg("Couldn't open " + store + "."); } };
+  var openHC = async function() { try { var h = await getHealth(); if (h && h.openHealthConnectSettings) await h.openHealthConnectSettings(); } catch (e) { setMsg("Couldn't open " + store + ": " + errText(e)); } };
+  var choose = function(k, on) { var n = Object.assign({}, chosen); n[k] = on; setChosen(n); update({ chosen: n }); };
+  var wantTypes = typesOf(chosen).length ? typesOf(chosen) : typesOf({ steps: true, weighins: true });
+  var missing = hc.granted ? wantTypes.filter(function(t) { return hc.granted.indexOf(t) < 0; }) : wantTypes;
+  var step1 = !!(hc.avail && hc.avail.ok);
+  var step2 = step1 && !!hc.granted && !missing.length;
+  var step3 = !!(chosen.steps || chosen.weighins);
+  var applied = ticksFrom(st);
+  var step4 = step3 && ITEMS.every(function(it) { return !chosen[it.k] || (applied[it.k] && allowedItem(it, hc.granted)); }) && ITEMS.some(function(it) { return chosen[it.k] && applied[it.k]; });
 
-  /* v2.111.0: store what was allowed, show ✓ / ✗ per item, then read what is connected. */
-  var settle = async function(want, granted, health, said) {
-    var r = resultsOf(want, granted);
-    update({
-      source: r.steps === "ok" ? native : (want.steps ? "none" : deviceSettings().source), connectedAt: r.steps === "ok" ? (deviceSettings().connectedAt || Date.now()) : deviceSettings().connectedAt,
-      activeCalories: false, weighIns: r.weighins === "ok" ? true : (want.weighins ? false : deviceSettings().weighIns),
-    });
-    setRes(r);
-    setTicks(ticksFrom(deviceSettings()));
-    if (r.steps === "ok") { var s1 = await syncSteps(window._lcData || data, window._lcSaveData || props.saveData, { health: health }); if (s1.ok) said.push("Steps for the last " + s1.days + " days are in."); }
-    if (r.weighins === "ok") { var w1 = await syncWeighIns(window._lcData || data, window._lcSaveData || props.saveData, { health: health }); said.push(w1.ok && w1.latest ? "Weigh-ins on: found " + w1.readings + " from " + w1.latest.source + "." : "Weigh-ins on. None yet: turn on " + store + " sync in your scales app."); }
-    setSt(deviceSettings());
-    return r;
-  };
-  /* v2.111.0: back from Health Connect (or any app) → check again; anything now allowed shows ✓ Connected.
-     (The listener is added at the top of the component; this is what it runs.) */
-  onBack.current = async function() {
-      if (document.visibilityState === "hidden" || !recheck.current) return;
-      var want = recheck.current, types = typesOf(want);
-      var health = await getHealth(); var g = await allowedNow(health, types); if (!g) return;
-      var r = resultsOf(want, g);
-      if (Object.keys(r).every(function(k) { return r[k] === "ok"; })) { recheck.current = null; setFail(null); }
-      var said = []; await settle(want, g, health, said); if (said.length) setMsg(said.join(" "));
+  /* Step 2: the permission screen, only for what isn't allowed yet; never waits for ever */
+  var allow = async function() {
+    if (busy) return; setBusy("allow"); setFail(null); setMsg("");
+    try {
+      var p = await probe(), health = p.health, g = p.hc.granted || [];
+      var miss = wantTypes.filter(function(t) { return g.indexOf(t) < 0; });
+      if (!p.hc.avail.ok || !miss.length) return;
+      note("asked for: " + miss.join(", "));
+      try { await health.requestAuthorization({ read: miss, write: [] }); }
+      catch (e) {
+        note("permission screen: " + errText(e));
+        var after = (await probe()).hc;
+        var no = wantTypes.filter(function(t) { return !after.granted || after.granted.indexOf(t) < 0; });
+        if (no.length) setFail({ title: e && e.timeout ? store + " didn't answer within " + Math.round(e.timeout / 1000) + " seconds, so " + words(no) + (no.length > 1 ? " aren't" : " isn't") + " allowed yet." : store + " couldn't show its permission screen.", allow: words(no) });
+        return;
+      }
+      await probe();
+    } catch (e) { note("allow failed: " + errText(e)); setFail({ title: "Couldn't ask " + store + ": " + errText(e), allow: words(missing) }); }
+    finally { setBusy(""); }
   };
 
+  /* Step 4: save the choice and read once now */
   var apply = async function() {
-    if (busy) return; setBusy(true); setMsg(""); setRes({}); setFail(null); recheck.current = null;
+    if (busy) return; setBusy("apply"); setRes({}); setFail(null); setMsg("");
     try {
       if (!st.person && people.length === 1) update({ person: people[0].key });
-      var was = ticksFrom(deviceSettings());
-      var want = Object.assign({}, ticks);
-      var nd = null, said = [];
-      /* switched off: stop reading; with "also delete", remove only what was imported */
+      var was = ticksFrom(deviceSettings()), want = Object.assign({}, chosen), said = [], nd = null;
       var p = deviceSettings().person;
-      if (was.steps && !want.steps) { if (del && p && data && data[p]) { nd = nd || JSON.parse(JSON.stringify(window._lcData || data)); var nS = removeDays(nd[p], SOURCES[deviceSettings().source].label); said.push(nS + " stored daily total" + (nS === 1 ? "" : "s") + " deleted"); } update({ source: "none", connectedAt: null, lastSync: null, activeCalories: false }); }
-      if (was.weighins && !want.weighins) { if (del && p && data && data[p]) { nd = nd || JSON.parse(JSON.stringify(window._lcData || data)); var nW = removeWeighIns(nd[p]); said.push(nW + " imported reading" + (nW === 1 ? "" : "s") + " deleted; your typed weigh-ins are kept"); } update({ weighIns: false, weighLastSync: null }); }
+      if (was.steps && !want.steps) { if (del && p && data && data[p]) { nd = nd || JSON.parse(JSON.stringify(window._lcData || data)); var nS = removeDays(nd[p], SOURCES[deviceSettings().source].label); said.push(nS + " stored daily total" + (nS === 1 ? "" : "s") + " deleted."); } update({ source: "none", connectedAt: null, lastSync: null, activeCalories: false }); }
+      if (was.weighins && !want.weighins) { if (del && p && data && data[p]) { nd = nd || JSON.parse(JSON.stringify(window._lcData || data)); var nW = removeWeighIns(nd[p]); said.push(nW + " imported reading" + (nW === 1 ? "" : "s") + " deleted; your typed weigh-ins are kept."); } update({ weighIns: false, weighLastSync: null }); }
       if (nd) await (window._lcSaveData || props.saveData)(nd);
-      var types = typesOf(want);
-      if (!types.length) { setMsg(["Nothing is connected now."].concat(said).join(" ")); return; }
-      var health = await getHealth();
-      var a = await availability(health);
-      if (!a.ok) { var r0 = {}; ITEMS.forEach(function(it) { if (want[it.k]) r0[it.k] = a.reason === "update" ? "update" : ios ? "unsupported" : "missing"; }); setRes(r0); return; }
-      /* v2.111.0: ask only for what isn't allowed yet; never wait for ever */
-      var before = await allowedNow(health, types);
-      var granted = before || [];
-      var missing = types.filter(function(t) { return granted.indexOf(t) < 0; });
-      var err = null;
-      if (missing.length) {
-        try { var g = await withTimeout(health.requestAuthorization({ read: missing, write: [] }), hcTimeoutMs()); granted = granted.concat(((g && g.readAuthorized) || []).filter(function(t) { return granted.indexOf(t) < 0; })); }
-        catch (e) { err = e || {}; var after = await allowedNow(health, types); if (after) granted = after; }
+      update({ chosen: want, activeCalories: false });
+      if (want.steps) update({ source: native, connectedAt: deviceSettings().connectedAt || Date.now() });
+      if (want.weighins) update({ weighIns: true });
+      if (!want.steps && !want.weighins) { setMsg(["Nothing is synced now."].concat(said).join(" ")); return; }
+      var pr = await probe(), health = pr.health, g = pr.hc.granted;
+      if (!pr.hc.avail.ok) { setMsg(store + " isn't ready on this phone: see step 1."); return; }
+      var r = {};
+      for (var i = 0; i < ITEMS.length; i++) {
+        var it = ITEMS[i]; if (!want[it.k]) continue;
+        if (g && !allowedItem(it, g)) { r[it.k] = { ok: false, text: "Not allowed in " + store + " yet.", fix: "allow" }; continue; }
+        try {
+          var s = it.k === "steps" ? await syncSteps(window._lcData || data, window._lcSaveData || props.saveData, { health: health }) : await syncWeighIns(window._lcData || data, window._lcSaveData || props.saveData, { health: health });
+          if (s.skipped) r[it.k] = { ok: false, text: "Not read: " + s.skipped + "." };
+          else r[it.k] = { ok: true };
+          note(it.k + ": read " + (it.k === "steps" ? s.days + " days" : s.readings + " readings"));
+        } catch (e) { note(it.k + ": " + errText(e)); r[it.k] = { ok: false, text: "Couldn't read: " + errText(e) + ".", fix: "allow" }; }
       }
-      var r = await settle(want, granted, health, said);
-      if (err) {
-        var no = types.filter(function(t) { return granted.indexOf(t) < 0; });
-        setTicks(want);   // keep what the person ticked, so Apply can simply be tapped again
-        setFail({ allow: words(no.length ? no : missing), title: err.timeout ? store + " didn't answer within " + Math.round(err.timeout / 1000) + " seconds, so " + words(no.length ? no : missing) + ((no.length ? no : missing).length > 1 ? " aren't" : " isn't") + " connected yet." : store + " couldn't ask for permission.", details: [
-          store + ": " + (a.said || "available"),
-          "Asked for: " + missing.join(", "),
-          "Allowed now: " + (granted.length ? granted.join(", ") : "nothing") + (before === null && !health.checkAuthorization ? " (can't check)" : ""),
-          "Not allowed: " + (no.length ? no.join(", ") : "nothing"),
-          "Error: " + (err.timeout ? "no answer after " + (err.timeout / 1000) + " s" : String(err.message || err.errorMessage || err)) + (err.code ? " (" + err.code + ")" : ""),
-          "App: " + APP_VERSION + " · " + (window.Capacitor && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : native),
-        ] });
-      }
-      if (Object.keys(r).some(function(k) { return r[k] !== "ok"; })) recheck.current = want;
-      setMsg(said.join(" "));
-    } catch (e) { setMsg(String((e && e.message) || e)); } finally { setBusy(false); setDel(false); }
+      setRes(r); setSt(deviceSettings());
+      if (said.length) setMsg(said.join(" "));
+    } catch (e) { note("apply failed: " + errText(e)); setFail({ title: "Apply didn't finish: " + errText(e), allow: words(missing) }); }
+    finally { setBusy(""); setDel(false); }
   };
-  var syncNow = async function() { setBusy(true); setMsg(""); try { await syncSteps(window._lcData || data, window._lcSaveData || props.saveData); await syncWeighIns(window._lcData || data, window._lcSaveData || props.saveData); setSt(deviceSettings()); setMsg("✓ Up to date."); } catch (e) { setMsg(String((e && e.message) || e)); } setBusy(false); };
 
-  var last = Math.max(st.lastSync || 0, st.weighLastSync || 0);
-  var anyOn = ticksFrom(st).steps || ticksFrom(st).weighins;
-  var today = st.person && data && data[st.person] && data[st.person].dailyActivity && data[st.person].dailyActivity[isoDay(new Date())];
-  var result = function(it) {
-    var v = res[it.k] || (ticksFrom(st)[it.k] ? "ok" : null); if (!v) return null;   // v2.111.0: connected items always show it
-    var line = { marginTop: 4, fontSize: 12, color: "#0f172a", lineHeight: 1.5 };
-    if (v === "ok") return <div data-testid={"conn-result-" + it.k} style={Object.assign({}, line, { color: "#15803d", fontWeight: 700 })}>✓ Connected <span style={{ color: "#475569", fontWeight: 400 }}>· Last read {when(it.k === "steps" ? st.lastSync : st.weighLastSync)}</span></div>;
-    if (v === "denied") return (<div data-testid={"conn-result-" + it.k} style={line}><b style={{ color: "#b91c1c" }}>✗ Not allowed.</b> {ios ? "Open the Health app → tap your picture → Apps → Lifecare Companion → turn on " + it.allow + "." : "Open Health Connect → Lifecare Companion → allow " + it.allow + "."}
-      {!ios && it.k !== "weighins" && <div data-testid="conn-samsung" style={{ fontSize: 11, color: "#475569" }}>Samsung phone or watch? Samsung Health → Settings → Health Connect → allow {it.allow}.</div>}
-      {!ios && <div><button type="button" onClick={openSettings} style={Object.assign({}, btn, { marginTop: 4, minHeight: 36, padding: "6px 10px" })}>Open Health Connect</button></div>}</div>);
-    if (v === "missing" || v === "update") return (<div data-testid={"conn-result-" + it.k} style={line}><b>{v === "update" ? "Health Connect needs an update." : "Health Connect not installed."}</b>
-      <div><a href={HC_PLAY_URL} target="_blank" rel="noopener noreferrer" style={Object.assign({}, btn, { display: "inline-flex", alignItems: "center", textDecoration: "none", marginTop: 4, minHeight: 36, padding: "6px 10px" })}>Get it on the Play Store</a></div></div>);
-    return <div data-testid={"conn-result-" + it.k} style={line}><b>Apple Health isn't available on this device</b> (iPads don't have it).</div>;
+  /* the latest reading on the person's record, in words */
+  var latest = function(k) {
+    var rec = st.person && (window._lcData || data) && (window._lcData || data)[st.person]; if (!rec) return "";
+    if (k === "steps") { var da = rec.dailyActivity || {}; var ds = Object.keys(da).filter(function(d) { return da[d] && da[d].steps > 0; }).sort(); var d = ds[ds.length - 1]; return d ? dayWords(d) + ", " + Number(da[d].steps).toLocaleString("en-GB") + " steps" : ""; }
+    var wi = rec.weighIns || {}; var ws = Object.keys(wi).filter(function(x) { return wi[x] && wi[x].kg; }).sort(); var w = ws[ws.length - 1];
+    return w ? dayWords(w) + ", " + wi[w].kg + " kg" + (wi[w].fatPct != null ? " · " + wi[w].fatPct + "% fat" : "") + (wi[w].source ? " (from " + wi[w].source + ")" : "") : "";
   };
+  var result = function(it) {
+    var r = res[it.k];
+    if (!r && applied[it.k] && chosen[it.k] && hc.granted) r = allowedItem(it, hc.granted) ? { ok: true } : { ok: false, text: "Not allowed in " + store + " yet.", fix: "allow" };
+    if (!r) return null;
+    var line = { marginTop: 2, marginLeft: 30, fontSize: 12, lineHeight: 1.45 };
+    if (r.ok) { var l = latest(it.k); return <div data-testid={"conn-result-" + it.k} style={Object.assign({}, line, { color: "#15803d" })}><b>✓ Connected</b> <span style={{ color: "#475569" }}>· {l ? "last reading " + l : it.k === "steps" ? "no steps have arrived yet: check that your step counter writes Steps to " + store + " (step 1)" : "no weigh-ins yet: check that your scales app writes Weight to " + store + " (step 1)"}</span></div>; }
+    return <div data-testid={"conn-result-" + it.k} style={Object.assign({}, line, { color: "#0f172a" })}><b style={{ color: "#b91c1c" }}>✗ {r.text}</b>{r.fix === "allow" && <> Do step 2{!ios && <>, or open {store} → App permissions → Lifecare Companion</>}.</>}</div>;
+  };
+
+  var detailLines = [
+    store + ": " + (hc.avail ? (hc.avail.said || (hc.avail.ok ? "available" : hc.avail.reason)) : "checking"),
+    "Allowed now: " + (hc.granted ? (hc.granted.length ? hc.granted.join(", ") : "nothing") : hc.err ? "can't tell (" + hc.err + ")" : "checking"),
+    "Chosen: " + (typesOf(chosen).join(", ") || "nothing") + " · Reading now: " + (ITEMS.filter(function(it) { return applied[it.k]; }).map(function(it) { return it.k; }).join(", ") || "nothing"),
+    "Last checked: " + (hc.at ? new Date(hc.at).toTimeString().slice(0, 8) : "not yet"),
+  ].concat(log.current.map(function(l) { return "· " + l; })).concat(["App: " + APP_VERSION + " · " + (window.Capacitor && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : native)]);
 
   return (<div data-testid="connections" style={card}>
     <div style={title}>🔗 Connections</div>
-    <div style={small}>Tick what to read from {store} on this phone, then Apply. Only daily totals (and one weigh-in a day) are kept; nothing else leaves your phone.</div>
+    <div style={small}>Read your steps and weigh-ins from {store} on this phone. Only daily totals and one weigh-in a day are kept; nothing is written to {store}.</div>
 
-    {people.length > 1 && <fieldset data-testid="connections-whose" style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: "8px 10px", marginTop: 10 }}>
+    {people.length > 1 && <fieldset data-testid="connections-whose" style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: "4px 10px", marginTop: 8 }}>
       <legend style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", padding: "0 4px" }}>Whose data is on this phone?</legend>
-      {people.map(function(x) { return <label key={x.key} style={{ display: "inline-flex", alignItems: "center", gap: 6, marginRight: 16, minHeight: 44, fontSize: 13 }}>
+      {people.map(function(x) { return <label key={x.key} style={{ display: "inline-flex", alignItems: "center", gap: 6, marginRight: 16, minHeight: 40, fontSize: 13 }}>
         <input type="radio" name="connections-whose" checked={st.person === x.key} onChange={function() { update({ person: x.key }); }} /> {x.name}</label>; })}
     </fieldset>}
 
-    <div style={{ marginTop: 8 }}>
-      {items.map(function(it) {
-        var off = false;
-        return (<div key={it.k} style={{ padding: "4px 0", borderBottom: "1px solid #f1f5f9" }}>
-          <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44, fontSize: 13, opacity: off ? 0.5 : 1 }}>
-            <input type="checkbox" data-testid={"conn-tick-" + it.k} disabled={off} checked={!!ticks[it.k] && !off} onChange={function(e) { var n = Object.assign({}, ticks); n[it.k] = e.target.checked; setTicks(n); }} style={{ width: 20, height: 20 }} />
+    <div data-testid="conn-step-1" style={Object.assign({}, stepBox, { marginTop: 8 })}>
+      <div style={{ display: "flex", gap: 8, alignItems: "center" }}><Mark n="1" done={step1} testid="conn-done-1" /><b style={{ fontSize: 13 }}>Set up {store}</b></div>
+      <div style={Object.assign({}, small, { marginLeft: 30 })}>
+        {hc.avail && !hc.avail.ok && !ios ? <span data-testid="conn-hc-missing"><b style={{ color: "#b91c1c" }}>{hc.avail.reason === "update" ? "Health Connect needs an update." : "Health Connect isn't on this phone."}</b> </span> : null}
+        {ios ? "Make sure your step counter and your scales app write to Apple Health." : "Make sure your step counter (e.g. Samsung Health) and your scales app (e.g. Fitdays) are allowed to write to Health Connect."}
+        <div style={{ marginTop: 4 }}>{hc.avail && !hc.avail.ok && !ios
+          ? <a data-testid="conn-hc-get" href={HC_PLAY_URL} target="_blank" rel="noopener noreferrer" style={btn}>Get Health Connect</a>
+          : !ios && <button type="button" data-testid="conn-open-hc" style={btn} onClick={openHC}>Open Health Connect</button>}</div>
+      </div>
+    </div>
+
+    <div data-testid="conn-step-2" style={stepBox}>
+      <div style={{ display: "flex", gap: 8, alignItems: "center" }}><Mark n="2" done={step2} testid="conn-done-2" /><b style={{ fontSize: 13 }}>Allow Lifecare to read</b></div>
+      <div style={Object.assign({}, small, { marginLeft: 30 })}>
+        {step2 ? <span data-testid="conn-allowed" style={{ color: "#15803d", fontWeight: 700 }}>✓ Lifecare is allowed to read {words(wantTypes)}.</span>
+          : !step1 ? "First set up " + store + " (step 1)."
+          : hc.granted ? <span data-testid="conn-not-allowed">Not allowed yet: <b>{words(missing)}</b>.</span>
+          : hc.err ? <span data-testid="conn-not-allowed">{store} didn't say what's allowed ({hc.err}).</span> : "Checking…"}
+        {step1 && !step2 && <div style={{ marginTop: 4 }}><button type="button" data-testid="conn-allow" disabled={!!busy} style={btnP} onClick={allow}>{busy === "allow" ? "Waiting for " + store + "…" : "Allow Lifecare"}</button></div>}
+      </div>
+    </div>
+
+    <div data-testid="conn-step-3" style={stepBox}>
+      <div style={{ display: "flex", gap: 8, alignItems: "center" }}><Mark n="3" done={step3} testid="conn-done-3" /><b style={{ fontSize: 13 }}>Choose what to sync</b></div>
+      {ITEMS.map(function(it) {
+        return (<div key={it.k}>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 40, fontSize: 13, marginLeft: 30 }}>
+            <input type="checkbox" data-testid={"conn-tick-" + it.k} checked={!!chosen[it.k]} onChange={function(e) { choose(it.k, e.target.checked); }} style={{ width: 20, height: 20 }} />
             <span><b>{it.label}</b> <span style={{ color: "#475569", fontSize: 12 }}>· {it.hint}</span></span>
           </label>
           {result(it)}
         </div>);
       })}
+      {(applied.steps && !chosen.steps) || (applied.weighins && !chosen.weighins) ? <label style={{ display: "flex", alignItems: "center", gap: 8, marginLeft: 30, marginTop: 4, fontSize: 12 }}><input type="checkbox" data-testid="conn-delete" checked={del} onChange={function(e) { setDel(e.target.checked); }} /> Also delete what was imported (typed entries are never touched)</label> : null}
     </div>
 
-    {anyOn && <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6, fontSize: 12 }}><input type="checkbox" data-testid="conn-delete" checked={del} onChange={function(e) { setDel(e.target.checked); }} /> When unticking, also delete what was imported (typed entries are never touched)</label>}
-    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
-      <button type="button" data-testid="conn-apply" disabled={busy || whoNeeded} style={btnP} onClick={apply}>{busy ? "Applying…" : "Apply"}</button>
-      {anyOn && <button type="button" data-testid="conn-sync" disabled={busy} style={btn} onClick={syncNow}>Sync now</button>}
+    <div data-testid="conn-step-4" style={stepBox}>
+      <div style={{ display: "flex", gap: 8, alignItems: "center" }}><Mark n="4" done={step4} testid="conn-done-4" /><b style={{ fontSize: 13 }}>Apply</b></div>
+      <div style={Object.assign({}, small, { marginLeft: 30 })}>Saves your choice and reads once now; then Lifecare reads each time you open it.
+        <div style={{ marginTop: 4 }}><button type="button" data-testid="conn-apply" disabled={!!busy || whoNeeded} style={btnP} onClick={apply}>{busy === "apply" ? "Reading…" : "Apply"}</button></div>
+        {whoNeeded && <div style={{ fontSize: 11, marginTop: 4 }}>Choose whose data is on this phone first.</div>}
+      </div>
     </div>
-    {!setup && <button type="button" data-testid="health-setup-open" onClick={function() { setSetup(true); }} style={{ background: "none", border: "none", color: "#1d4ed8", fontSize: 12, padding: "8px 0", minHeight: 44, cursor: "pointer" }}>Data not arriving? Check it step by step</button>}
-    {setup && <div style={{ marginTop: 6 }}><HealthSetup data={data} saveData={props.saveData} onDone={function() { setSetup(false); setSt(deviceSettings()); setTicks(ticksFrom(deviceSettings())); }} /></div>}
-    {whoNeeded && <div style={{ fontSize: 11, color: "#475569", marginTop: 4 }}>Choose whose data is on this phone first.</div>}
-    {anyOn && <div data-testid="conn-last" style={{ fontSize: 12, color: "#475569", marginTop: 8 }}>
-      {today && today.steps != null && <div>Today: <b>{today.steps.toLocaleString("en-GB")}</b> steps</div>}
-      Last synced {last ? new Date(last).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "not yet"}</div>}
-    {fail && <div role="alert" data-testid="conn-error" style={{ marginTop: 10, padding: 10, borderRadius: 8, background: "#fef2f2", border: "1px solid #fecaca", fontSize: 12, color: "#7f1d1d", lineHeight: 1.5 }}>
+
+    {fail && <div role="alert" data-testid="conn-error" style={{ marginTop: 8, padding: 10, borderRadius: 8, background: "#fef2f2", border: "1px solid #fecaca", fontSize: 12, color: "#7f1d1d", lineHeight: 1.5 }}>
       <b>{fail.title}</b> You can allow it in {store} yourself: open it → App permissions → Lifecare Companion → allow {fail.allow}. Then come back here.
-      {!ios && <div><button type="button" onClick={function() { recheck.current = recheck.current || ticks; openSettings(); }} style={Object.assign({}, btn, { marginTop: 6, minHeight: 36, padding: "6px 10px" })}>Open Health Connect settings</button></div>}
-      <details style={{ marginTop: 6 }}><summary style={{ cursor: "pointer", minHeight: 32 }}>Details</summary>
-        <pre data-testid="conn-details" style={{ whiteSpace: "pre-wrap", fontSize: 11, margin: "4px 0 0", color: "#0f172a" }}>{fail.details.join("\n")}</pre></details>
+      {!ios && <div><button type="button" data-testid="conn-error-open-hc" onClick={openHC} style={Object.assign({}, btn, { marginTop: 6 })}>Open Health Connect settings</button></div>}
     </div>}
     {msg && <div role="status" aria-live="polite" data-testid="conn-msg" style={{ marginTop: 8, fontSize: 12, color: "#0f172a" }}>{msg}</div>}
+    <details data-testid="conn-details-box" open={!!fail} style={{ marginTop: 6, fontSize: 12, color: "#475569" }}><summary style={{ cursor: "pointer", minHeight: 32, display: "flex", alignItems: "center" }}>Details</summary>
+      <pre data-testid="conn-details" style={{ whiteSpace: "pre-wrap", fontSize: 11, margin: "4px 0 0", color: "#0f172a" }}>{detailLines.join("\n")}</pre></details>
   </div>);
 }
