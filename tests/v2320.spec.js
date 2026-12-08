@@ -35,6 +35,22 @@ async function phone(page, o = {}) {
   }, o);
 }
 
+// v2.112.0 (JC's design): Settings → Connections no longer opens the guided setup ("Data not arriving? Check it step by
+// step" is gone). The guided setup still runs in onboarding, so these tests reach it there.
+async function guided(page) {
+  await fetch("http://127.0.0.1:9000/apps/lifecare.json" + NS, { method: "PUT", headers: H, body: "null" });
+  await openApp(page, "member");
+  const ob = page.getByTestId("onboarding");
+  await ob.getByTestId("ob-adult").check(); await ob.getByTestId("ob-next-1").click();
+  await ob.getByTestId("ob-agree").check(); await ob.getByTestId("ob-next-2").click();
+  await ob.getByTestId("ob-health").check(); await ob.getByTestId("ob-finish").click();
+  await ob.getByTestId("ob-path-quick").click();
+  await expect(ob.getByTestId("health-setup")).toBeVisible();
+  const next = ob.getByTestId("hs-next"); if (await next.isVisible().catch(() => false)) { await ob.getByTestId("hs-whose-jc").check().catch(() => {}); await next.click(); }
+  return ob.getByTestId("health-setup");
+}
+test.afterEach(async () => { await fetch("http://127.0.0.1:9000/apps/lifecare.json" + NS, { method: "PUT", headers: H, body: "null" }); });
+
 test("pure: one reading per day (the earliest), the app's name, typed weigh-ins win ('also recorded'), the rolling BMR follows, disconnect deletes only imports", async ({ page }) => {
   await openApp(page);
   const r = await page.evaluate(async () => {
@@ -69,11 +85,12 @@ test("Settings: Import my weigh-ins — asks for weight + body fat only, reads 3
   await phone(page, { device: { source: "healthConnect", person: "becks" }, weights: [[0, "07:02", 64.2, 27.5], [0, "08:30", 64.9, null], [3, "07:00", 64.6, 27.9], [9, "07:10", 65.1, 28.1]] });
   const { errors } = await openApp(page);
   await page.locator('button[title="Settings"]').first().click();
-  await page.getByTestId("conn-tick-weighins").check();   // v2.95.0 (K4): Connections → Weigh-ins → Apply
+  await page.getByTestId("conn-tick-weighins").check();   // v2.112.0: Connections → tick → Allow Lifecare (step 2) → Apply (step 4)
+  await page.getByTestId("conn-allow").click();
   await page.getByTestId("conn-apply").click();
-  await expect(page.getByTestId("conn-msg")).toContainText("Weigh-ins on: found 3 from Fitdays");
+  await expect(page.getByTestId("conn-result-weighins")).toContainText("✓ Connected · last reading today, 64.2 kg · 27.5% fat (from Fitdays)");
   const asked = await page.evaluate(() => window.__hc.asked);
-  expect(asked).toContain("steps+weight+bodyFat");                                                             // v2.95.0 (K4): one Apply asks for what's ticked: steps (already on) + these two
+  expect(asked).toContain("steps+weight+bodyFat");                                                             // one request for what's ticked: steps (already on) + these two
   expect(asked).toContain("read:weight:30");
   const d = await dash();
   expect(Object.keys(d.becks.weighIns || {}).length).toBe(3);
@@ -116,10 +133,8 @@ test("disconnect: switching weigh-ins off stops the import and (if ticked) delet
 });
 
 test("guided setup: Allow → data arrives → '✓ Connected: today so far N steps' → scales Yes → '✓ Found weigh-ins from Fitdays'", async ({ page }) => {
-  await phone(page, { device: { person: "jc" }, steps: 5321, weights: [[1, "07:00", 80.2, 21.0]] });
-  await openApp(page);
-  await page.locator('button[title="Settings"]').first().click();
-  await page.getByTestId("health-setup-open").click();
+  await phone(page, { flags: { useOnboarding: true }, device: { person: "jc" }, steps: 5321, weights: [[1, "07:00", 80.2, 21.0]] });
+  await guided(page);
   const s = page.getByTestId("health-setup");
   await s.getByTestId("hs-allow").click();
   await expect(s.getByTestId("hs-connected")).toContainText("today so far 5,321 steps");
@@ -129,10 +144,8 @@ test("guided setup: Allow → data arrives → '✓ Connected: today so far N st
 
 test("guided setup check paths: no Health Connect → Play link; nothing arriving → the fix for the phone (Samsung) + Open Health Connect; no weigh-ins → how to turn on sync; skippable", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, "userAgent", { get: () => "Mozilla/5.0 (Linux; Android 14; SM-S911B) AppleWebKit/537.36" }));
-  await phone(page, { device: { person: "jc" }, steps: 0, weights: [] });
-  await openApp(page);
-  await page.locator('button[title="Settings"]').first().click();
-  await page.getByTestId("health-setup-open").click();
+  await phone(page, { flags: { useOnboarding: true }, device: { person: "jc" }, steps: 0, weights: [] });
+  await guided(page);
   const s = page.getByTestId("health-setup");
   await s.getByTestId("hs-allow").click();
   await expect(s.getByTestId("hs-fix-nodata")).toContainText("no steps have arrived in the last 24 hours");
@@ -144,19 +157,15 @@ test("guided setup check paths: no Health Connect → Play link; nothing arrivin
 });
 
 test("guided setup: Health Connect missing → the Google Play link", async ({ page }) => {
-  await phone(page, { device: { person: "jc" }, available: false });
-  await openApp(page);
-  await page.locator('button[title="Settings"]').first().click();
-  await page.getByTestId("health-setup-open").click();
+  await phone(page, { flags: { useOnboarding: true }, device: { person: "jc" }, available: false });
+  await guided(page);
   await page.getByTestId("hs-allow").click();
   await expect(page.getByTestId("hs-play-link")).toHaveAttribute("href", /id=com\.google\.android\.apps\.healthdata/);
 });
 
 test("guided setup: scales with no weigh-ins yet → how to turn on sync in the scales app (never claims to see other apps first)", async ({ page }) => {
-  await phone(page, { device: { person: "jc" }, steps: 100, weights: [] });
-  await openApp(page);
-  await page.locator('button[title="Settings"]').first().click();
-  await page.getByTestId("health-setup-open").click();
+  await phone(page, { flags: { useOnboarding: true }, device: { person: "jc" }, steps: 100, weights: [] });
+  await guided(page);
   await page.getByTestId("hs-allow").click();
   await expect(page.getByTestId("hs-scales-yes")).toBeVisible();
   expect(await page.getByTestId("health-setup").innerText()).not.toMatch(/Found weigh-ins/);                    // nothing claimed before permission
