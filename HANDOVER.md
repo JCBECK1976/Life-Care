@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.111.0 in prod** (released 8 Dec 2026, PR #52 merge `541ea41`); beta = **v2.112.1** (PR #53 `261fdd9`; PR #54 beta → main open for the Architect); build = **v2.112.1** (`1fb9d13`). Play internal: **versionCode 1010** (v2.111.0, run #10 from main).
+- **Version**: **v2.112.1 in prod** (released 8 Dec 2026, PR #54 merge `b130b04`); beta = **v2.112.1**; build = **v2.112.1** (`2374b9f`). Play internal: **versionCode 1011** (v2.112.1, run #11 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4958,3 +4958,19 @@ JC: "First fix the same fault in billing.js (its own version, with a test that r
 - **Gate:** green, `2374b9f`. PR #55 build → beta merged (`d348a3c`). PR #54 head is now `d348a3c`: CodeQL "No new alerts", all checks ✓.
 - **Decision:** no version bump. The app is unchanged (still v2.112.1), so the footer and the smoke test's expected versions stay true. Rejected: v2.112.2 for a test-only change.
 - **Resume point:** as above. PR #54 waits for the Architect; after the merge, android-internal from main with upload ticked.
+
+### (Coder) 8 Dec 2026 — v2.112.1 released; android-internal from main → Play internal (versionCode 1011)
+- PR #54 beta → main was merged (`b130b04`, main = v2.112.1).
+- android-internal run #11 (48188512972) ran from main @ `b130b04` with upload ticked, as JC approved: versionName 2.112.1, **versionCode 1011 → internal (completed)** ✓.
+- **JC phone checklist:** the 7 Connections points in the v2.112.0 entry, plus point 8 (Buy / Top up opens Google Play; cancel → "Purchase cancelled.").
+- **Open:**
+  - should onboarding use the 4-step card (Architect/JC);
+  - the load-sensitive v2330 sign-out test;
+  - Play Console: Active calories can come off the Health declaration;
+  - B4 rules; A3 fingerprints;
+  - wip branches to delete.
+
+**Resume point:**
+- **Branches:** main = beta = v2.112.1 (`b130b04`); build `2374b9f`.
+- **Done:** release + Play internal upload (1011).
+- **Next:** JC's phone test.
