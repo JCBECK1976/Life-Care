@@ -4722,3 +4722,13 @@ JC: "do B1–B4 now, then release A1–A5 + B1–B4 together … stop for JC. Fo
 - **JC to test:** update the app from Play internal testing. It should show **no BETA pill** and version **v2.110.1 (1009)** at the bottom of the sign-in screen. Then: Email me a sign-in link → Paste link instead (until assetlinks is live) → signed in; Settings → Account says "Signed in by email link as …"; Settings → 🔗 Connections is there.
 - Tapping the link to open the app needs the A3 steps (fingerprints → assetlinks.json → Deploy hosting); then update the app again.
 - **Resume point:** main = beta = build = v2.110.1 (`2e13377`). Done: release + Play internal upload. Next: JC's phone test; B4 rules steps; A3 fingerprints.
+
+### (Architect) 8 Dec 2026 14:15 — P1: Connections "Apply" hangs on "Applying…" (v2.110.1, versionCode 1009, JC's phone, Android 17 / API 37)
+- No Health Connect permission screen appears; the button spins for 10+ minutes. **Weigh-ins is missing** from the tick list (only Steps and Active calories show).
+- Fix:
+  - (1) a timeout (20s) plus a visible error with Details (HC availability status, SDK status, permissions requested/granted, the plugin error) — no endless spinner;
+  - (2) verify the AndroidManifest declares every HC read permission (steps, active calories, weight, body fat), the permission-rationale activity / `ViewPermissionUsageActivity` activity-alias required by Health Connect (Android 14+), and the `<queries>` for the HC package;
+  - (3) restore the Weigh-ins option;
+  - (4) on denial or failure, offer "Open Health Connect settings" (deep link) to grant manually;
+  - (5) after granting, show ✓ Connected per item and "Last read …".
+- The upload goes from main after JC's OK. JC is checking whether Lifecare appears in Health Connect → App permissions.
