@@ -5,8 +5,12 @@ import { GatePrompt } from "./PlanGate.jsx";
 import { HC_PLAY_URL, SOURCES, availability, withTimeout, deviceSettings, getHealth, nativeSource, peopleOf, removeDays, saveDeviceSettings, syncSteps } from "../lib/steps.js";
 import { WEIGH_TYPES, removeWeighIns, syncWeighIns } from "../lib/weighIns.js";
 import { isoDay } from "../lib/calories.js";
+import LegalViewer from "./LegalViewer.jsx";
 
 // v2.95.0 (K4): ONE "Connections" section in Settings (phone app); the web shows one line.
+// v2.113.0 (Architect 9 Dec 13:05, JC): wording only — numbered headers ("Step 1 – …"); Step 1 says the other apps must WRITE into
+//   Health Connect (grey note; Lifecare can't check that); Step 2 says Lifecare only READS (Allow, a manual fallback, how to stop);
+//   Step 3 says exactly what is read and kept, with the Privacy Notice; Step 4 says what Apply does. The logic is unchanged.
 // v2.112.0 (Architect 8 Dec 21:50, JC's design — replaces the v2.111.0 card, the nested step-by-step card and its link):
 //   "Whose data is on this phone", then four steps, each marked done / not done, all visible at 360×780, no hidden panels:
 //   1. Set up Health Connect — Open Health Connect; your step counter and scales app must be allowed to WRITE to it. ✓ when
@@ -23,6 +27,7 @@ var btnP = Object.assign({}, btn, { background: "linear-gradient(135deg, #1e3a5f
 var small = { fontSize: 12, color: "#475569", lineHeight: 1.45 };
 var title = { fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 4 };
 var stepBox = { borderTop: "1px solid #f1f5f9", padding: "8px 0" };
+var greyNote = { fontSize: 12, color: "#475569", background: "#f1f5f9", padding: "8px 10px", borderRadius: 6, marginTop: 4, lineHeight: 1.45 };   // v2.113.0: the grey note style of the exercise Log form
 
 /** What can be synced and the health-store types each needs. */
 export var ITEMS = [
@@ -65,6 +70,7 @@ export default function ConnectionsCard(props) {
   var [del, setDel] = useState(false);
   var [fail, setFail] = useState(null);  // { title, details } — red, with Details
   var [msg, setMsg] = useState("");
+  var [legal, setLegal] = useState(false);   // v2.113.0: the Privacy Notice, from Step 3
   var log = useRef([]);
   var known = useRef(null);              // what the permission screen last said was allowed (for a store that can't be asked)
   var people = peopleOf(data);
@@ -195,7 +201,7 @@ export default function ConnectionsCard(props) {
 
   return (<div data-testid="connections" style={card}>
     <div style={title}>🔗 Connections</div>
-    <div style={small}>Read your steps and weigh-ins from {store} on this phone. Only daily totals and one weigh-in a day are kept; nothing is written to {store}.</div>
+    <div style={small}>Read your steps and weigh-ins from {store} on this phone, in four steps.</div>
 
     {people.length > 1 && <fieldset data-testid="connections-whose" style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: "4px 10px", marginTop: 8 }}>
       <legend style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", padding: "0 4px" }}>Whose data is on this phone?</legend>
@@ -204,10 +210,11 @@ export default function ConnectionsCard(props) {
     </fieldset>}
 
     <div data-testid="conn-step-1" style={Object.assign({}, stepBox, { marginTop: 8 })}>
-      <div style={{ display: "flex", gap: 8, alignItems: "center" }}><Mark n="1" done={step1} testid="conn-done-1" /><b style={{ fontSize: 13 }}>Set up {store}</b></div>
+      <div style={{ display: "flex", gap: 8, alignItems: "center" }}><Mark n="1" done={step1} testid="conn-done-1" /><b style={{ fontSize: 13 }}>Step 1 – Set up {store}</b></div>
       <div style={Object.assign({}, small, { marginLeft: 30 })}>
         {hc.avail && !hc.avail.ok && !ios ? <span data-testid="conn-hc-missing"><b style={{ color: "#b91c1c" }}>{hc.avail.reason === "update" ? "Health Connect needs an update." : "Health Connect isn't on this phone."}</b> </span> : null}
-        {ios ? "Make sure your step counter and your scales app write to Apple Health." : "Make sure your step counter (e.g. Samsung Health) and your scales app (e.g. Fitdays) are allowed to write to Health Connect."}
+        <div data-testid="conn-step1-note" role="note" style={greyNote}>{ios ? "Your step counter and scales app need to save their data into Apple Health. In each of those apps, turn on sharing with Apple Health (Steps / Weight / Body fat). Then come back here." : "Your step counter (e.g. Samsung Health) and scales app (e.g. Fitdays) need to save their data into Health Connect. Open Health Connect → App permissions → choose each of those apps → allow it to write Steps / Weight / Body fat. Then come back here."}</div>
+        <div style={{ fontSize: 11, marginTop: 4 }}>The ✓ means {store} is on this phone. Whether the other apps write to it, Lifecare can't check this from here.</div>
         <div style={{ marginTop: 4 }}>{hc.avail && !hc.avail.ok && !ios
           ? <a data-testid="conn-hc-get" href={HC_PLAY_URL} target="_blank" rel="noopener noreferrer" style={btn}>Get Health Connect</a>
           : !ios && <button type="button" data-testid="conn-open-hc" style={btn} onClick={openHC}>Open Health Connect</button>}</div>
@@ -215,18 +222,23 @@ export default function ConnectionsCard(props) {
     </div>
 
     <div data-testid="conn-step-2" style={stepBox}>
-      <div style={{ display: "flex", gap: 8, alignItems: "center" }}><Mark n="2" done={step2} testid="conn-done-2" /><b style={{ fontSize: 13 }}>Allow Lifecare to read</b></div>
+      <div style={{ display: "flex", gap: 8, alignItems: "center" }}><Mark n="2" done={step2} testid="conn-done-2" /><b style={{ fontSize: 13 }}>Step 2 – Allow Lifecare Companion to read</b></div>
       <div style={Object.assign({}, small, { marginLeft: 30 })}>
-        {step2 ? <span data-testid="conn-allowed" style={{ color: "#15803d", fontWeight: 700 }}>✓ Lifecare is allowed to read {words(wantTypes)}.</span>
-          : !step1 ? "First set up " + store + " (step 1)."
-          : hc.granted ? <span data-testid="conn-not-allowed">Not allowed yet: <b>{words(missing)}</b>.</span>
-          : hc.err ? <span data-testid="conn-not-allowed">{store} didn't say what's allowed ({hc.err}).</span> : "Checking…"}
-        {step1 && !step2 && <div style={{ marginTop: 4 }}><button type="button" data-testid="conn-allow" disabled={!!busy} style={btnP} onClick={allow}>{busy === "allow" ? "Waiting for " + store + "…" : "Allow Lifecare"}</button></div>}
+        {step2 ? <span data-testid="conn-allowed"><b style={{ color: "#15803d" }}>✓ Allowed: Lifecare Companion can read {words(wantTypes)}.</b> Nothing is written back. You can stop this at any time in {ios ? "the Health app → your picture → Apps → Lifecare Companion" : store + " → App permissions → Lifecare Companion"}, or by unticking in Step 3 and tapping Apply.</span>
+          : !step1 ? "First do Step 1."
+          : <>
+            <div data-testid="conn-step2-text">Tap <b>Allow</b> to let Lifecare Companion read your {words(wantTypes).toLowerCase()} from {store}.</div>
+            {hc.granted ? <div data-testid="conn-not-allowed" style={{ marginTop: 2 }}>Not allowed yet: <b>{words(missing)}</b>.</div>
+              : hc.err ? <div data-testid="conn-not-allowed" style={{ marginTop: 2 }}>{store} didn't say what's allowed ({hc.err}).</div> : <div style={{ marginTop: 2 }}>Checking…</div>}
+          </>}
+        {step1 && !step2 && <div style={{ marginTop: 4 }}><button type="button" data-testid="conn-allow" disabled={!!busy} style={btnP} onClick={allow}>{busy === "allow" ? "Waiting for " + store + "…" : "Allow"}</button></div>}
+        {step1 && !step2 && <div data-testid="conn-step2-note" role="note" style={greyNote}>{ios ? "Or in the Health app → tap your picture → Apps → Lifecare Companion → Turn On All." : "Or in Health Connect → App permissions → Lifecare Companion (it may be under 'See more apps' or 'Not allowed access') → Allow all."}</div>}
       </div>
     </div>
 
     <div data-testid="conn-step-3" style={stepBox}>
-      <div style={{ display: "flex", gap: 8, alignItems: "center" }}><Mark n="3" done={step3} testid="conn-done-3" /><b style={{ fontSize: 13 }}>Choose what to sync</b></div>
+      <div style={{ display: "flex", gap: 8, alignItems: "center" }}><Mark n="3" done={step3} testid="conn-done-3" /><b style={{ fontSize: 13 }}>Step 3 – Choose what to sync</b></div>
+      <div data-testid="conn-step3-text" style={Object.assign({}, small, { marginLeft: 30 })}>Only your daily step total and one weigh-in a day (weight and body fat) are read from {store} and saved to your Lifecare record. Nothing else is read; nothing is sent to {store}. <button type="button" data-testid="conn-privacy" onClick={function() { setLegal(true); }} style={{ background: "none", border: "none", padding: 0, color: "#1d4ed8", textDecoration: "underline", fontSize: 12, cursor: "pointer" }}>Privacy Notice (section 3, health data)</button></div>
       {ITEMS.map(function(it) {
         return (<div key={it.k}>
           <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 40, fontSize: 13, marginLeft: 30 }}>
@@ -240,8 +252,8 @@ export default function ConnectionsCard(props) {
     </div>
 
     <div data-testid="conn-step-4" style={stepBox}>
-      <div style={{ display: "flex", gap: 8, alignItems: "center" }}><Mark n="4" done={step4} testid="conn-done-4" /><b style={{ fontSize: 13 }}>Apply</b></div>
-      <div style={Object.assign({}, small, { marginLeft: 30 })}>Saves your choice and reads once now; then Lifecare reads each time you open it.
+      <div style={{ display: "flex", gap: 8, alignItems: "center" }}><Mark n="4" done={step4} testid="conn-done-4" /><b style={{ fontSize: 13 }}>Step 4 – Apply</b></div>
+      <div style={Object.assign({}, small, { marginLeft: 30 })}>Tap <b>Apply</b> to save your choice and read now; Lifecare then reads each time you open it.
         <div style={{ marginTop: 4 }}><button type="button" data-testid="conn-apply" disabled={!!busy || whoNeeded} style={btnP} onClick={apply}>{busy === "apply" ? "Reading…" : "Apply"}</button></div>
         {whoNeeded && <div style={{ fontSize: 11, marginTop: 4 }}>Choose whose data is on this phone first.</div>}
       </div>
@@ -254,5 +266,6 @@ export default function ConnectionsCard(props) {
     {msg && <div role="status" aria-live="polite" data-testid="conn-msg" style={{ marginTop: 8, fontSize: 12, color: "#0f172a" }}>{msg}</div>}
     <details data-testid="conn-details-box" open={!!fail} style={{ marginTop: 6, fontSize: 12, color: "#475569" }}><summary style={{ cursor: "pointer", minHeight: 32, display: "flex", alignItems: "center" }}>Details</summary>
       <pre data-testid="conn-details" style={{ whiteSpace: "pre-wrap", fontSize: 11, margin: "4px 0 0", color: "#0f172a" }}>{detailLines.join("\n")}</pre></details>
+    {legal && <LegalViewer which="privacy" onClose={function() { setLegal(false); }} />}
   </div>);
 }
