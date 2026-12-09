@@ -2,7 +2,7 @@
 
 > **DRAFT — for legal review before any users other than JC and Becks.** Not yet in force for anyone else. Placeholders are in [square brackets].
 
-Last updated: 1 December 2026 (draft 1, steps and calorie model added for v2.17.1; goals for v2.18.0; health/body photo checks and barcode lookups for v2.78–v2.80)
+Last updated: 9 December 2026 (draft 1, steps and calorie model added for v2.17.1; goals for v2.18.0; health/body photo checks and barcode lookups for v2.78–v2.80; 9 Dec 2026: Health Connect steps and weigh-ins, calories burned no longer read)
 
 This notice explains what personal data Lifecare Companion collects, why, and what rights you have. It is written for the UK GDPR and the Data Protection Act 2018.
 
@@ -21,7 +21,7 @@ To contact us about your data, use the contact address shown in the app (Setting
   - your notes on weigh-ins and measurements (My Notes);
   - your **goal** (e.g. "Work towards a healthy body weight"), its timescale and optional **target weight**, and your **typical activity level**;
   - the **health conditions** you record in My Health (used for the "Support my health" goal and by the Companion).
-- **From Google Health or Apple Health, only if you connect it:** your **daily steps** and **daily total calories burned** (one figure per day each; no location, heart rate or other readings).
+- **From Health Connect (Android) or Apple Health (iPhone), only if you connect it in the phone app (Settings → Connections):** your **daily step total** and **one weigh-in a day (weight and body fat)**. Nothing else is read (no location, heart rate, sleep, exercise sessions or calories burned), and Lifecare never writes anything to Health Connect or Apple Health. We use these to keep your step count and weigh-ins up to date without typing, and to work out your daily calorie goal. Weigh-ins you type yourself always take priority. You can stop at any time by unticking in Settings → Connections, or by removing Lifecare Companion's access in Health Connect / Apple Health; when unticking you can also choose to delete what was imported.
 - **Your age band from your app store, at sign-up only (Android and iPhone apps):** we ask Google Play or Apple whether your account is for someone 18 or over, so we can turn away under-18 accounts. The answer is used once, on your phone, and **not stored**. *(Added v2.35.0 — for legal review.)*
 - **Worked out by the app from your data:** your estimated **BMR** (calories your body uses at rest), calorie goal and activity credit. These are calculated when shown and not stored separately.
 - **AI usage counts:** how many AI requests were made and how many tokens they used, per day and feature. No content is kept in these counts.
@@ -67,7 +67,7 @@ We do not sell your data, use it for advertising, or share it with anyone except
 | AI usage counts | **120 days**. |
 | Feedback and Tracker entries | **2 years**. |
 | Photos | **Not stored**: analysed and then discarded (section 5). |
-| Google Health / Apple Health daily steps and calories burned (if connected) | While you stay connected, then **12 months**. |
+| Health Connect / Apple Health daily steps and weigh-ins (if connected) | Steps: while you stay connected, then **12 months**. Imported weigh-ins: kept with your other body records unless you delete them (you can delete imported ones when disconnecting). |
 | Your goal, timescale, target weight, activity level and health conditions | While your account is in use (like your other records); you can change them any time. |
 | Derived figures (BMR, calorie goal, activity credit) | Not stored: worked out each time from the data above. |
 | Encrypted backups | They age out: every backup is deleted within **12 months**. Deleted data disappears from backups as they age out. |
