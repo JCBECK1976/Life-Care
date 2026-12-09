@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.112.1 in prod** (released 8 Dec 2026, PR #54 merge `b130b04`); beta = **v2.112.1**; build = **v2.112.1** (`2374b9f`). Play internal: **versionCode 1011** (v2.112.1, run #11 from main).
+- **Version**: **v2.112.1 in prod** (released 8 Dec 2026, PR #54 merge `b130b04`); beta = **v2.112.1**; build = **v2.113.0** (`c210247`, 9 Dec: Connections wording pass). Play internal: **versionCode 1011** (v2.112.1, run #11 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -4987,3 +4987,47 @@ Copy changes to the 4-step card (Android). Keep the logic; it works.
 - **Step 4:** "Tap **Apply** to save your choice and read now; Lifecare then reads each time you open it." After Apply: the per-item ✓ Connected lines (as now).
 - The green tick on each step when complete (as now; verify that step 3 and 4 tick logic is correct from a fresh, not-yet-granted state).
 - No logic changes. Update APP_GUIDE. Build → release when JC OKs.
+
+### (Coder) 9 Dec 2026 — v2.113.0 on build: Connections wording pass (Architect 9 Dec 13:05). No logic changes.
+JC: "Read the Architect's 9 Dec 13:05 entry … wording pass on the 4-step Connections card. No logic changes. Build only; stop for JC."
+
+**What changed (`src/components/ConnectionsCard.jsx`, copy only):**
+- **Headers:** "Step 1 – Set up Health Connect" · "Step 2 – Allow Lifecare Companion to read" · "Step 3 – Choose what to sync" · "Step 4 – Apply".
+- **Step 1:** a grey note in the exercise Log form's grey style, with the Architect's text verbatim: the step counter and scales app must save their data *into* Health Connect. Below it: "The ✓ means Health Connect is on this phone. Whether the other apps write to it, Lifecare can't check this from here."
+- **Step 2:**
+  - "Tap **Allow** to let Lifecare Companion read your {chosen items} from Health Connect." The item list follows the ticks.
+  - The button now says **Allow** (was "Allow Lifecare").
+  - The "Not allowed yet: …" status line is kept.
+  - A grey manual-fallback note (verbatim).
+  - Once allowed: "✓ Allowed: Lifecare Companion can read … Nothing is written back. You can stop this at any time in Health Connect → App permissions → Lifecare Companion, or by unticking in Step 3 and tapping Apply."
+- **Step 3:** the exact-sharing text (verbatim), plus a **"Privacy Notice (section 3, health data)"** link that opens the in-app Privacy Notice (LegalViewer).
+- **Step 4:** "Tap **Apply** to save your choice and read now; Lifecare then reads each time you open it."
+- The top line is shortened to "Read your steps and weigh-ins from Health Connect on this phone, in four steps."
+- iPhone wording is kept parallel (Apple Health).
+
+**Tick logic (asked to verify) is correct from a fresh, not-yet-allowed phone.** New test `v21130` "ticks from a fresh …":
+- fresh: ✓ 2 3 4;
+- after ticking: ✓ 2 ✓ 4;
+- after Allow: ✓ ✓ ✓ 4;
+- after Apply: ✓ ✓ ✓ ✓.
+
+It already passed up to the wording assertion before the change, so no logic was touched.
+
+**Tests:**
+- New `tests/v21130.spec.js` (2), written first: both failed on the old wording.
+- Updated to the new wording: v21110, v21120, v2230, v2950 ("Allow", "Allowed: Lifecare Companion can read", the Step 1 note).
+- Gate green first time; `c210247`.
+- One slip, caught by the tests before the gate: a new style object `note` shadowed the card's own `note()` logging function, so the card didn't render. Renamed to `greyNote`.
+
+**Decisions:**
+- **The "fits one 360×780 screen" check is replaced.** The requested wording makes the card about 1,030 px tall at 360 wide, so it can no longer fit one screen. `v21120` now checks what the 21:50 rule protects: every step is on show, with no hidden or collapsed panels, and nothing scrolls sideways at 360 px. **JC to confirm** that scrolling the card is fine. Alternative rejected: cutting the Architect's requested text to make it fit.
+- **The Privacy link opens the in-app Privacy Notice and names section 3.** The viewer shows the whole document and can't jump to a section, and there is no separate health-data section. Rejected: adding anchors or scrolling (a logic change).
+
+**⚠ For JC / the Architect (not changed; legal text):** `public/legal/privacy-notice.md` **does not mention Health Connect at all**: it doesn't say that daily steps and one weigh-in a day are read from Health Connect. Google Play's Health Connect policy expects the privacy policy to say what health data is read and why. Suggest adding a short paragraph to §2/§3 before the pilot; JC's wording.
+
+**Screenshots** (synthetic data): `docs/screens/p3-wording-9dec/not-allowed-360.png`, `connected-360.png`.
+
+**Resume point:**
+- **Branch:** `build` @ `c210247` (v2.113.0).
+- **Done:** wording pass on build; HANDOVER + screenshots on main.
+- **Next:** JC looks at the screenshots (the 4 steps only show in the phone app), then his go → release (Beta backup → build → beta → PR beta → main → after the merge, android-internal). Open: Privacy Notice + Health Connect; wip/P3-wording to delete.
