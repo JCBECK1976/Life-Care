@@ -68,7 +68,7 @@ test("granted by hand: pre-ticked, step 2 says Lifecare is allowed (no Allow but
   await capacitorPhone(page, { granted: ["steps", "weight", "bodyFat"], weigh: true });
   const c = await connections(page);
   await expect(c.getByTestId("conn-done-1")).toHaveText("✓");
-  await expect(c.getByTestId("conn-allowed")).toContainText("Lifecare is allowed to read Steps, Weight and Body fat");
+  await expect(c.getByTestId("conn-allowed")).toContainText("Allowed: Lifecare Companion can read Steps, Weight and Body fat");
   await expect(c.getByTestId("conn-allow")).toHaveCount(0);
   await expect(c.getByTestId("conn-tick-steps")).toBeChecked();          // pre-ticked: already allowed
   await expect(c.getByTestId("conn-tick-weighins")).toBeChecked();
@@ -80,7 +80,12 @@ test("granted by hand: pre-ticked, step 2 says Lifecare is allowed (no Allow but
   await expect(c).not.toContainText(/Applying|Checking/);
   await expect(page.getByTestId("health-setup")).toHaveCount(0);          // no nested duplicate card
   await expect(page.getByTestId("health-setup-open")).toHaveCount(0);     // no "step by step" link
-  const box = await c.boundingBox(); expect(box.height).toBeLessThanOrEqual(780);   // the whole card fits a 360×780 screen
+  // v2.113.0: the wording pass (Architect 9 Dec 13:05) makes the card taller than one 360×780 screen, so this checks what the
+  // 21:50 rule protects: no hidden or collapsed panels (each step's text and button is on show) and no sideways scrolling.
+  for (const n of [1, 2, 3, 4]) await expect(c.getByTestId("conn-step-" + n)).toBeVisible();
+  await expect(c.getByTestId("conn-apply")).toBeVisible();
+  const box = await c.boundingBox(); expect(box.width).toBeLessThanOrEqual(360);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await c.scrollIntoViewIfNeeded(); await c.screenshot({ path: SHOTS + "granted-360.png" });
 });
 
@@ -94,7 +99,7 @@ test("not granted: Allow Lifecare opens the permission screen for the chosen ite
   await expect(c.getByTestId("conn-not-allowed")).toContainText("Not allowed yet: Steps");
   await c.scrollIntoViewIfNeeded(); await c.screenshot({ path: SHOTS + "not-granted-360.png" });
   await c.getByTestId("conn-allow").click();
-  await expect(c.getByTestId("conn-allowed")).toContainText("Lifecare is allowed to read Steps");
+  await expect(c.getByTestId("conn-allowed")).toContainText("Allowed: Lifecare Companion can read Steps");
   expect(await page.evaluate(() => window.__hc.asked)).toEqual(["steps"]);
   await c.getByTestId("conn-apply").click();
   await expect(c.getByTestId("conn-result-steps")).toContainText("✓ Connected · last reading");
@@ -124,7 +129,7 @@ test("timeout: the permission screen never answers → after 20 s (1.5 s here) a
   const err = c.getByTestId("conn-error");
   await expect(err).toContainText("Health Connect didn't answer within 2 seconds, so Steps isn't allowed yet.", { timeout: 5000 });
   await expect(err.getByTestId("conn-error-open-hc")).toBeVisible();
-  await expect(c.getByTestId("conn-allow")).toHaveText("Allow Lifecare");
+  await expect(c.getByTestId("conn-allow")).toHaveText("Allow");
   await expect(c.getByTestId("conn-details")).toBeVisible();
   await expect(c.getByTestId("conn-details")).toContainText("permission screen: no answer after 2 s (requestAuthorization)");
   await expect(c.getByTestId("conn-details")).toContainText("Allowed now: nothing");
@@ -160,7 +165,7 @@ test("the ticks are saved on this phone: they survive a reload even when nothing
   await expect(c.getByTestId("conn-not-allowed")).toBeVisible();
   // JC allows everything by hand in Health Connect, then comes back to the app
   await page.evaluate(() => { window.__hc.granted.push("steps", "weight", "bodyFat"); document.dispatchEvent(new Event("visibilitychange")); });
-  await expect(c.getByTestId("conn-allowed")).toContainText("Lifecare is allowed");
+  await expect(c.getByTestId("conn-allowed")).toContainText("Allowed: Lifecare Companion can read");
 });
 
 test("checkAuthorization never answers → step 2 says Health Connect didn't say, with the reason in Details (never 'Checking…' for ever)", async ({ page }) => {
