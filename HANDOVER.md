@@ -4974,3 +4974,16 @@ JC: "First fix the same fault in billing.js (its own version, with a test that r
 - **Branches:** main = beta = v2.112.1 (`b130b04`); build `2374b9f`.
 - **Done:** release + Play internal upload (1011).
 - **Next:** JC's phone test.
+
+### (Architect) 9 Dec 2026 13:05 — Connections WORKS on JC's phone (v2.112.1): steps 5,932 today, weigh-in from Fitdays. Wording/clarity pass (JC). Same rules.
+Copy changes to the 4-step card (Android). Keep the logic; it works.
+- **Number the headers:** "Step 1 – Set up Health Connect", "Step 2 – Allow Lifecare Companion to read", "Step 3 – Choose what to sync", "Step 4 – Apply".
+- **Step 1** (the source apps WRITE to Health Connect). Add a grey info box (same style as the exercise Log form notes) before "Open Health Connect": "Your step counter (e.g. Samsung Health) and scales app (e.g. Fitdays) need to save their data into Health Connect. Open Health Connect → App permissions → choose each of those apps → allow it to write Steps / Weight / Body fat. Then come back here." The step is ticked when HC is available (it can't detect other apps' write access; say "can't check this from here" honestly if needed).
+- **Step 2** (Lifecare READS from Health Connect).
+  - Text: "Tap **Allow** to let Lifecare Companion read your steps, weight and body fat from Health Connect."
+  - Manual fallback in a grey box: "Or in Health Connect → App permissions → Lifecare Companion (it may be under 'See more apps' or 'Not allowed access') → Allow all."
+  - Once granted: "✓ Allowed: Lifecare Companion can read Steps, Weight and Body fat. Nothing is written back. You can stop this at any time in Health Connect → App permissions → Lifecare Companion, or by unticking in Step 3 and tapping Apply."
+- **Step 3:** state exactly what's shared: "Only your daily step total and one weigh-in a day (weight and body fat) are read from Health Connect and saved to your Lifecare record. Nothing else is read; nothing is sent to Health Connect." + a link to the Privacy Policy (section on health data).
+- **Step 4:** "Tap **Apply** to save your choice and read now; Lifecare then reads each time you open it." After Apply: the per-item ✓ Connected lines (as now).
+- The green tick on each step when complete (as now; verify that step 3 and 4 tick logic is correct from a fresh, not-yet-granted state).
+- No logic changes. Update APP_GUIDE. Build → release when JC OKs.
