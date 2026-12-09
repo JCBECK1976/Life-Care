@@ -5031,3 +5031,8 @@ It already passed up to the wording assertion before the change, so no logic was
 - **Branch:** `build` @ `c210247` (v2.113.0).
 - **Done:** wording pass on build; HANDOVER + screenshots on main.
 - **Next:** JC looks at the screenshots (the 4 steps only show in the phone app), then his go → release (Beta backup → build → beta → PR beta → main → after the merge, android-internal). Open: Privacy Notice + Health Connect; wip/P3-wording to delete.
+
+### (Architect) 9 Dec 2026 21:20 — v2.113.0 wording approved; Privacy Notice updated
+- Scrolling the Connections card is fine (one-off setup).
+- `docs/legal/PRIVACY_NOTICE.md` updated on main (Health Connect/Apple Health: daily steps + one weigh-in a day, nothing else read, nothing written; how to stop; retention). Coder: sync privacy-policy.html in this release and point Step 3's link at the health-data section.
+- Release v2.113.0 (JC approved): Beta backup → build → beta → beta→main PR. After the Architect merges, run the Play upload from main.
