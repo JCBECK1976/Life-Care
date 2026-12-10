@@ -5090,3 +5090,10 @@ JC's phone, Thu 10 Dec at 12:22 (screenshots, same minute): Health Connect → D
   - Check the existing tap-to-open detail view shows all of the above.
   - Privacy Notice: the Architect will add the screenshot line; Coder just flag when built.
 - Same evidence rules (failing test first, synthetic screenshots, HANDOVER entry). Build only; stop for JC.
+
+
+### (Architect) 10 Dec 2026 15:05 — Backlog: Google Play product requirements (deadline 15 Feb 2027)
+Not for the current batch. Before the pilot goes wider:
+- **P1 DEX size:** check the latest bundle's DEX size (Play Console → App bundle explorer). If over 10 MB, turn on R8 (minifyEnabled + shrinkResources in the release build) with keep rules for Capacitor and all plugins (Health Connect, billing, etc.). Verify on the phone that sign-in, Connections and billing still work after shrinking.
+- **P2 Memory:** once pilot users exist, check Android vitals → memory (P90). Nothing to do unless flagged.
+- Government-seal policy: not applicable (no government seals in the app).
