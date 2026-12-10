@@ -1111,11 +1111,16 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
               try { var r = await recheckItem(itemInfo(pending), (ps && ps.pickDesc) || "", (ps && ps.pickRes) || itemInfo(pending)); upd({ pickRes: r, pickBusy: false }); }
               catch (e) { setFormMsg(window.aiErrorMsg ? window.aiErrorMsg(e) : "Couldn't re-check just now."); setTimeout(function() { setFormMsg(""); }, 8000); upd({ pickBusy: false }); }
             };
+            /* v2.115.0 (F2, JC / Architect 10 Dec 13:10): ♡ Add to Favourites / ♥ In Favourites on the card, for Add and Edit. A
+               favourite is the LIST item (its 1-portion values), saved at once; nothing to do in Update Eating Lists. */
+            var favOf = function(id, parent) { return id && isListItem(id) ? id : parent && isListItem(parent) ? parent : null; };
+            var favCtl = function(id) { return id ? { on: isFav(id), toggle: function() { setFav(id, !isFav(id)); } } : null; };
             var confirmEl = pending ? (<div data-testid="pick-confirm-form" style={{ padding: "12px 14px" }}>
               <FoodConfirmCard info={pinfo} onAddCount={function(v) { upd({ pickRes: setUserAdditives(pinfo, v) }); }} title={(pinfo._deep ? "🔎 " : "") + pinfo.name} qty={qty} setQty={setQty}
                 drink={/^dr/.test(row.slot)} limits={personalLimits(data && data[activeTab])} desc={(ps && ps.pickDesc) || ""} setDesc={function(v) { upd({ pickDesc: v }); }} busy={!!(ps && ps.pickBusy)}
                 onConfirm={confirm} onRecheck={recheckPick} onCancel={function() { upd({ pending: null, pickRes: null, pickDesc: "", saveList: false }); }} cancelLabel="Back to the list"
                 saveList={!!(ps && ps.saveList)} setSaveList={isListItem(pending.id) ? function(v) { upd({ saveList: v }); } : null} note={isListItem(pending.id) ? SAVE_NOTE : null}
+                fav={favCtl(favOf(pending.id, pending.parentId))}
                 ids={{ card: "pick-card", result: "pick-result", values: "pick-values", confirm: "pick-confirm", recheck: "pick-recheck", qty: "pick-qty" }} />
             </div>) : null;
             /* v2.97.0 (K1, Architect 3 Dec 10:45): Edit Item = the SAME card in the SAME slot above the list, pre-filled with the
@@ -1145,6 +1150,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                   drink={/^dr/.test(row.slot)} limits={personalLimits(data && data[activeTab])} desc={ed.desc || ""} setDesc={function(v) { updEdit({ desc: v }); }} busy={!!ed.busy}
                   onConfirm={saveEdit} confirmLabel="Save" onRecheck={recheckEdit} onCancel={function() { upd({ edit: null }); }} cancelLabel="Cancel" onDanger={removeEdit}
                   saveList={!!ed.saveList} setSaveList={editList ? function(v) { updEdit({ saveList: v }); } : null} note={editList ? SAVE_NOTE : null}
+                  fav={favCtl(favOf(ec.parentId, null))}
                   ids={{ card: "edit-card", result: "edit-result", values: "edit-values", confirm: "edit-save", recheck: "edit-recheck", qty: "edit-qty", danger: "edit-remove" }} />
               </div>);
             }
