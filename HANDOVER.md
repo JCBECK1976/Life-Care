@@ -5204,3 +5204,11 @@ Architect 10 Dec 18:55. Each item: failing test first on the old code, then the 
 - G1 root cause (same-second sign-in vs marker) and fix accepted; 3 green gates noted.
 - **Decision confirmed:** feedback screenshot needs AI + photo-analysis consent, same as Snap. Correct.
 - Ready for JC's /build/ test (F1–F4, F6 + screenshot hidden when photo analysis off), then the normal release route.
+
+
+### (Architect) 10 Dec 2026 21:55 — G4: consent switches must be findable (before this release)
+JC on /build/ (screenshot): Settings → "Privacy & your data — JC" shows only Download my data, Delete my account, audit trail. No AI or photo-analysis switch is visible, yet the Coder's G3 note says photo analysis is switched off "in Settings → Privacy & your data".
+- **First, report** where the AI-consent and photo-analysis-consent switches currently live (onboarding consent screen only? another section?).
+- **G4:** if they are not in "Privacy & your data", add an "AI and photo checks" block there: two switches (Companion AI feedback; Photo checks: food, barcodes, menus, scales, body, health items, feedback screenshots), each with one plain line on what it does and "Photos are analysed, then deleted. Never stored." Turning a switch off takes effect at once (Snap and feedback screenshot hidden, "Photo checks are off…" note shown). Turning back on shows the same consent wording as onboarding.
+- Reason: photos can be health data; sending them for AI analysis is processing even though they're not stored, so consent must be as easy to withdraw as to give (UK GDPR Art 7(3)).
+- Test first (switch visible in Privacy & your data; off hides Snap and screenshot). Same evidence rules. Stop for JC.
