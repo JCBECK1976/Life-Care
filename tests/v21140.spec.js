@@ -104,5 +104,5 @@ test("shows when it was read and which apps wrote steps today (today's line and 
   await page.locator('button[title="Settings"]').first().click();
   const c = page.getByTestId("connections"); await c.scrollIntoViewIfNeeded();
   await expect(c.getByTestId("conn-details")).toContainText(/Steps read: \d\d:\d\d · today 3,944 · apps with steps today: this phone, Samsung Health/);
-  await expect(c.getByTestId("conn-step1-priority")).toHaveText("If more than one app counts your steps, choose which one wins in Health Connect → Data and access → Steps → Data sources and priority. The phone at the top is usually the most complete.");
+  await expect(c.getByTestId("conn-step1-priority")).toHaveText("If more than one app counts your steps (the phone at the top is usually the most complete): see About Health Connect above.");   // v2.117.0 (F5): shortened
 });
