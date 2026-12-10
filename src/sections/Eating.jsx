@@ -90,7 +90,13 @@ export default function EatingSection({ ctx }) {
   React.useEffect(function() { if (!pickToast) return; var t = setTimeout(function() { setPickToast(null); }, 5000); return function() { clearTimeout(t); }; }, [pickToast]);
   /* v2.62.0 (30 Nov B2): arriving from the "What is this?" overlay → highlight (and scroll to) the row just added, once this person's day is loaded */
   React.useEffect(function() { var f = window._lcFlashRow; if (!f || f.who !== activeTab || mealLoading) return; window._lcFlashRow = null; setPickFlash(f.id); }, [activeTab, mealLoading]);
-  React.useEffect(function() { if (!pickFlash) return; var s1 = setTimeout(function() { var el = document.querySelector('[data-testid="picker-trigger"][data-flash="true"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: "center" }); }, 250); var t = setTimeout(function() { setPickFlash(null); }, 4000); return function() { clearTimeout(s1); clearTimeout(t); }; }, [pickFlash]);
+  React.useEffect(function() { if (!pickFlash) return; var s1 = setTimeout(function() {
+    /* v2.115.1 (F3): after an add from a row, keep that row where it was on the screen (the rows above may have grown);
+       only an add from elsewhere (the "What is this?" overlay) scrolls the row to the middle. */
+    var an = window._lcPickAnchor; window._lcPickAnchor = null;
+    var row = an && an.top != null ? document.querySelector('[data-testid="picker-trigger"][data-pk="' + an.pk + '"]') : null;
+    if (row) { var d = row.getBoundingClientRect().top - an.top; if (Math.abs(d) > 1) window.scrollBy(0, d); return; }
+    var el = document.querySelector('[data-testid="picker-trigger"][data-flash="true"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: "center" }); }, 250); var t = setTimeout(function() { setPickFlash(null); }, 4000); return function() { clearTimeout(s1); clearTimeout(t); }; }, [pickFlash]);
   const [portionDesc, setPortionDesc] = React.useState("");
   /* v2.6.3 bulk upload: own category (D4), batch progress/retry (D3), real cancel (D5), OK message (F4) */
   const [bulkCat, setBulkCat] = React.useState("");
@@ -1002,7 +1008,10 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             /* v2.102.0 (L1, Architect 3 Dec 18:05): a FILLED row opens straight into the card for its CURRENT item (between the
                buttons / search and the list) — a day row as Edit Item (its own values), Set Defaults as the default's pick card
                (its remembered portion). Empty rows open with no card. Tapping another item swaps it, as before. */
-            var openRow = function() {
+            var openRow = function(e) {
+              /* v2.115.1 (F3, JC / Architect 10 Dec 13:10): remember where this row is on the screen, so after an add the page keeps
+                 it there (no jump to the middle) */
+              try { window._lcPickAnchor = { pk: pk, top: e && e.currentTarget ? e.currentTarget.getBoundingClientRect().top : null }; } catch (er) { window._lcPickAnchor = null; }
               var base = { key: pk, search: "", favOnly: false, pending: null, qty: "1" };
               if (row && value && value !== "__empty__" && value !== "__placeholder__") {
                 if (row.mode !== "defaults") { var c0 = childAt(row.day, row.slot); if (c0) { setPicker(Object.assign(base, { edit: { qty: editStart(c0).qty, res: null, desc: "", busy: false } })); return; } }
@@ -1076,7 +1085,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             var ragChg = it0 && it0._ragChanged && !it0._ragChangedSeen && ratingsShown();
             if (!open) {
               var rc = !displayName ? "#475569" : !it0 || !it0.rating ? "#0f172a" : ratingColor(it0.rating);   /* D14 */
-              return (<button type="button" data-testid="picker-trigger" data-flash={flash ? "true" : "false"} aria-label={(displayName || placeholder) + (filled ? " — tap to change" : " — tap to add")}
+              return (<button type="button" data-testid="picker-trigger" data-pk={pk} data-flash={flash ? "true" : "false"} aria-label={(displayName || placeholder) + (filled ? " — tap to change" : " — tap to add")}
                 onClick={openRow}
                 style={{width:"100%",minHeight:36,padding:"8px 10px",border:"1px solid #cbd5e1",borderRadius:8,fontSize:11,background:flash ? "#dcfce7" : "#fff",transition:"background 0.3s",cursor:"pointer",boxSizing:"border-box",display:"flex",justifyContent:"space-between",alignItems:"center",gap:6,textAlign:"left",color:"#0f172a",margin:0}}>
                 <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>{isFav(value) || (it0 && it0.parentId && isFav(it0.parentId)) ? <span aria-hidden="true" style={{ color: "#dc2626" }}>♥ </span> : null}<span data-testid="selected-item" data-rag={it0 && it0.rating && ratingsShown() ? it0.rating : ""} title={it0 && it0.ragReason ? it0.ragReason : ""} style={{ color: rc, fontWeight: it0 && it0._child ? 600 : 400 }}>{displayName || placeholder}</span>{it0 && it0.rating && displayName ? <RagCue rating={it0.rating} reason={it0.ragReason} /> : null}</span>
