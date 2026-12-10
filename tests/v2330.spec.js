@@ -162,3 +162,25 @@ test("Sign out everywhere: asks the server to end every sign-in, signs this copy
   await page.evaluate(([e, pw]) => window.__lcTestSignIn(e, pw), [USERS.jc.email, USERS.jc.password]);
   await expect(page.getByText("Week ", { exact: false }).first()).toBeVisible({ timeout: 20000 });   // signing in again works
 });
+
+// v2.118.2 (G1, Architect 10 Dec 18:55): the test above failed now and then in full runs. Cause: Firebase gives the sign-in
+// time in whole seconds, and an open copy signed out only if the marker's second was LATER than its sign-in second.
+// When "Sign out everywhere" was pressed in the same second the other copy signed in, it stayed signed in. Here the
+// pressing copy's clock is set so the marker always lands in that same second: the old code fails every time.
+test("Sign out everywhere in the SAME second the other copy signed in: the other copy still signs out (G1)", async ({ page, browser }) => {
+  const other = await (await browser.newContext()).newPage();
+  await phone(other);
+  await openApp(other);
+  const authSec = await other.evaluate(async () => { const m = await import("/Life-Care/src/lib/firebase.js"); return Date.parse((await m.auth.currentUser.getIdTokenResult()).authTime); });
+  await phone(page);
+  await page.route(/cloudfunctions\.net\/signOutEverywhere$/, (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ result: { ok: true } }) }));
+  await gotoSignedIn(page);
+  await expect(page.getByText("Week ", { exact: false }).first()).toBeVisible({ timeout: 20000 });
+  await page.evaluate((target) => { const real = Date.now.bind(Date); const off = target - real(); Date.now = () => real() + off; }, authSec + 500);   // marker = the other copy's sign-in second + 0.5 s
+  page.on("dialog", (d) => d.accept());
+  await openSettings(page);
+  await page.getByTestId("sign-out-everywhere").click();
+  await expect(page.getByTestId("sign-in")).toBeVisible();
+  expect(Math.floor(Number(await raw("security:signedOutAt")) / 1000) * 1000).toBe(authSec);   // really the same second
+  await expect(other.getByTestId("sign-in")).toBeVisible({ timeout: 10000 });
+});
