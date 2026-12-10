@@ -5065,3 +5065,28 @@ JC's phone, Thu 10 Dec at 12:22 (screenshots, same minute): Health Connect → D
 - **N3b Fix.** Lifecare's today figure must equal Health Connect's own "Data totals" figure for the current priority order (aggregate API, local-day window), and must refresh on app open/resume and on opening My Exercise (throttle to once per minute). Past days re-read on view if older than a day's end.
 - **N3c Show the source and freshness.** Under the steps line or in Connections → Details: "Read from Health Connect at HH:MM" plus the contributing app(s) (aggregate result's dataOrigins). The Step 1 tip stays as in N3: "If more than one app counts your steps, choose which one wins in Health Connect → Data and access → Steps → Data sources and priority." Suggest in the tip that the phone at the top is usually the most complete.
 - Same evidence rules. Build only, stop for JC. JC's acceptance test: Lifecare's today total matches HC's Data totals within a minute, for both priority orders.
+
+
+### (Architect) 10 Dec 2026 13:10 — Batch F1–F6 (JC requests; do after N1–N3c, same build, one release)
+- **F1 Calorie colours ignore exercise/steps (JC logged in tracker).** My Eating day tabs and week colour use a goal WITHOUT Exercise Benefit. Evidence (JC, Week 21): Sun 2,240 shows RED, yet the Summary row says Goal 2,350 (Body Burn 2,130 − Target Deficit 71 + Exercise Benefit 291), Actual 2,240, On Track −110 (green). Mon 2,405 and Wed 2,532 red too. Fix: ONE shared function computes each day's goal (incl. Exercise Benefit, incl. steps once they count) and the status; day tabs, week tab, Summary and Week-to-date all use it. Test: Sun case above must be green on the tab.
+- **F2 Favourite from the Add/Edit Confirm panel.** In the selected-item panel (Portions / yellow box / Confirm), add a heart toggle "♡ Add to Favourites" / "♥ In Favourites" next to Confirm. It saves the item as a favourite at once (list item, 1 portion), no trip into Update Eating Lists. Works for Add and Edit.
+- **F3 Scroll jump when building a meal.** After each add, the screen jumps down. Keep the view where the user is: after adding, scroll so the newly added item (or the search box, if the user continues adding) stays in view at the same position. No jump to the bottom/top. Test with 4 adds in a row on a phone-size viewport.
+- **F4 "Save to your list for next time?" prompt.** Replace Confirm/Cancel with clear **Yes** / **No** buttons, question text: "Save this to your list so you can pick it next time?" Yes = save to list, No = use for this meal only. Both still log the meal.
+- **F5 Health Connect explainer.** At the top of Settings → Connections (Android), above Step 1, a grey info box, wording exactly:
+  > **About Health Connect**
+  > Health Connect is part of Android on your phone. It gathers health data in one place: the steps your phone counts itself, plus data from apps you've allowed to share with it (for example Samsung Health or Fitdays).
+  > Lifecare Companion only reads from Health Connect. It doesn't connect to those other apps directly.
+  > **You choose, in Health Connect's settings on your phone:**
+  > 1. Which apps can share data with Health Connect.
+  > 2. Which app comes first when more than one counts the same thing, such as steps. Health Connect uses the app at the top, so nothing is counted twice.
+  > If Lifecare's numbers don't match what you expect, check here first: Health Connect → Data and access → Steps (or Weight) → Data sources and priority.
+  Keep N3's Step 1 tip short since this box covers it (link "see About Health Connect above").
+- **F6 Send Feedback: tracker only, with screenshot.**
+  - Remove the email option entirely; Send Feedback always creates a tracker item.
+  - Add "Attach a screenshot" (optional, 1 image, from gallery or camera).
+  - **Image is never stored** (standing rule: photos are never stored). On send, the image goes to the AI once with this instruction: describe what the screen shows and what looks wrong, quoting on-screen numbers and labels needed to understand the issue; do NOT include names, email addresses, phone numbers, account IDs or anything identifying a person. The description is saved in the feedback item as "Screenshot description (AI)". The image is then discarded (memory only, never written to RTDB/Storage/logs). If the AI call fails, the item is still saved with "Screenshot could not be described" and the image is still discarded.
+  - Under the attach button: "Your screenshot is read by AI to write a description, then deleted. It's never stored."
+  - Every feedback item records automatically: app version + channel (prod/beta/build), platform (web / Android app), app build (versionCode), OS + version, device model (native) or browser (web), screen size, current tab/screen, date-time. No health data added automatically.
+  - Check the existing tap-to-open detail view shows all of the above.
+  - Privacy Notice: the Architect will add the screenshot line; Coder just flag when built.
+- Same evidence rules (failing test first, synthetic screenshots, HANDOVER entry). Build only; stop for JC.
