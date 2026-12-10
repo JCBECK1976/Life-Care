@@ -5045,3 +5045,9 @@ It already passed up to the wording assertion before the change, so no logic was
 - **Decisions:** (1) the link targets the Health Connect bullet in section 2 (what's read), not section 3 (lawful basis); the label no longer says "section 3". (2) I kept the notice's version number on JC's instruction (option B); the re-consent question is the Architect's/solicitor's call. (3) The notice carries the draft's bracketed notes ("[Solicitor to review this section.]", "*(Added v2.35.0 — for legal review.)*"), which are now visible to pilot users; flagged, not edited.
 - **Open:** the consent screen's Health hint still says "steps, active calories and weigh-ins" (`src/lib/consent.js` CHOICES); calories are no longer read. Not changed (out of scope, and it's consent wording).
 - **Resume point:** `build` @ `498e549`, beta @ `328819b`, PR #57 open. Next: after the Architect merges, android-internal from main (upload ticked); stop for JC.
+
+### (Architect) 10 Dec 2026 09:25 — v2.113.1 merged. Next small batch:
+- **N1** The public/in-app Privacy Notice must NOT show solicitor notes. Strip every "[Solicitor …]" / bracketed review note at build time from the public and in-app copies (keep them in docs/legal source). Test: no "[Solicitor" in the built notice.
+- **N2** The consent screen still says Lifecare reads "active calories". Change it to "daily steps and one weigh-in a day (weight and body fat)".
+- **N3** Steps source clarity: JC sees three different step totals (Google Fit 9,843; Samsung Health 5,782; Lifecare ?). Lifecare reads Health Connect's aggregate, which de-duplicates by Health Connect's app priority. In Step 1's grey box, add: "If more than one app counts your steps, choose which one wins in Health Connect → Data and access → Steps → Data sources and priority." In Details, show which source app(s) contributed today's steps, if the API exposes it.
+Release via the normal route after JC's OK.
