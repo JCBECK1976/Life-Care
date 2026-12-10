@@ -4,6 +4,7 @@ import { APP_ENV, APP_VERSION } from "../constants/version.js";
 import { isNative, platform } from "./native.js";
 import { readImageForAI } from "./image.js";
 import { handleApiError } from "./api.js";
+import { consentBlocks } from "./accountConsent.js";
 
 /** The device details stored on every feedback item. No health data. screen: the section the person was on. */
 export async function deviceInfo(screen, now) {
@@ -45,6 +46,7 @@ export var SHOT_FAILED = "Screenshot could not be described";
 export var SHOT_PROMPT = "This is a screenshot of the Lifecare Companion app, attached to a feedback report. Describe what the screen shows and what looks wrong, quoting the on-screen numbers and labels needed to understand the issue. Do NOT include names, email addresses, phone numbers, account IDs or anything else that identifies a person: leave them out or write [name] / [email] instead. Plain text, at most 150 words.";
 /** Never keeps the image: it is read into memory, sent once, and dropped. Returns the description, or SHOT_FAILED. */
 export async function describeShot(file, fetchImpl) {
+  if (consentBlocks("snap")) return "";   // v2.118.4 (G3): no photo consent, no screenshot to the AI
   var img = null;
   try {
     img = await readImageForAI(file);

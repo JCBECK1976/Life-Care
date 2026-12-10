@@ -2,6 +2,7 @@ import React from "react";
 import { btnP, btnS } from "../constants/styles.js";
 import { currentEmail, feedbackEntry, saveEntry } from "../lib/tracker.js";
 import { SHOT_NOTE, describeShot, deviceInfo } from "../lib/feedbackInfo.js";
+import { consentBlocks, NOTE } from "../lib/accountConsent.js";
 
 // Moved verbatim from Dashboard in App.jsx. It receives the Dashboard values it uses
 // (state, setters, handlers) as one `ctx` prop; state management is unchanged.
@@ -28,6 +29,8 @@ export default function FeedbackForm({ ctx }) {
             <button onClick={function(){ setFeedbackType("feature"); }} style={{ flex: 1, padding: "6px 10px", background: feedbackType === "feature" ? "#f0fdf4" : "#f8fafc", border: "1px solid " + (feedbackType === "feature" ? "#86efac" : "#e2e8f0"), borderRadius: 6, fontSize: 11, fontWeight: 600, color: feedbackType === "feature" ? "#15803d" : "#475569", cursor: "pointer" }}>✨ Feature</button>
           </div>
           <textarea value={feedbackText} onChange={function(e){ setFeedbackText(e.target.value); }} placeholder={feedbackType === "bug" ? "What were you trying to do when the issue occurred?" : "Describe the feature you'd like to see..."} style={{ width: "100%", minHeight: 80, padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, resize: "vertical", boxSizing: "border-box", lineHeight: 1.4 }} />
+          {/* v2.118.4 (G3): a screenshot is photo analysis (the consent names it), so it needs AI + photo consent */}
+          {consentBlocks("snap") ? <div data-testid="feedback-shot-off" style={{ fontSize: 10, color: "#475569", marginTop: 8 }}>{NOTE[consentBlocks("snap")]}</div> : <>
           <div style={{ marginTop: 8 }}>
             <label data-testid="feedback-shot-btn" style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 36, padding: "6px 12px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, fontWeight: 600, color: "#334155", background: "#f8fafc", cursor: "pointer" }}>
               📎 {shot ? "Change screenshot" : "Attach a screenshot"}
@@ -36,6 +39,7 @@ export default function FeedbackForm({ ctx }) {
             {shot && <span data-testid="feedback-shot-name" style={{ fontSize: 10, color: "#475569", marginLeft: 6 }}>{shot.name || "screenshot"} <button type="button" data-testid="feedback-shot-remove" onClick={function() { setShot(null); }} style={{ background: "none", border: "none", color: "#b91c1c", fontSize: 11, cursor: "pointer", padding: "0 4px" }} aria-label="Remove the screenshot">✕</button></span>}
             <div data-testid="feedback-shot-note" style={{ fontSize: 10, color: "#475569", marginTop: 4 }}>{SHOT_NOTE}</div>
           </div>
+          </>}
           <div data-testid="feedback-how" style={{ fontSize: 10, color: "#475569", lineHeight: 1.5, marginTop: 6 }}>It's saved to the Tracker for the app owner, with your app version and device details.</div>
           <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
             <button data-testid="feedback-send" onClick={async function(){

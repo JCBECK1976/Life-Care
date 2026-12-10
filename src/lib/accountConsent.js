@@ -12,7 +12,7 @@ export var TERMS_VERSION = LEGAL_VERSION, PRIVACY_VERSION = LEGAL_VERSION;
 export { LEGAL_LABEL };
 export var OPTINS = [
   { k: "ai", label: "AI processing (the Companion)", hint: "What you enter and ask is sent to the AI service to give you feedback, ratings and answers. Without it the app works as manual tracking (like Bronze)." },
-  { k: "photos", label: "Photo analysis", hint: "Photos (food, labels, scales, body balance) are shrunk, analysed and then discarded, never stored. Needs AI processing." },
+  { k: "photos", label: "Photo analysis", hint: "Photos (food, labels, scales, body balance, feedback screenshots) are shrunk, analysed and then discarded, never stored. Needs AI processing." },
   { k: "health", label: "Health sync (steps and weigh-ins)", hint: "Read your daily steps and one weigh-in a day (weight and body fat) from Health Connect / Apple Health, if you connect them in the phone app. Nothing else is read, and nothing is ever written there." },   // v2.113.3 (N2, Architect 10 Dec): active calories are never read (v2.111.0); weigh-ins are read when ticked, whatever useWeighIns says
   { k: "bodyBalance", label: "Body balance checks", hint: "Front, side and back photos about every 4 weeks, scored and then discarded. Needs AI processing and photo analysis." },
   // v2.30.0 (pilot features, flag usePilotFeatures): its own consent — symptoms and HRT are special category health data
