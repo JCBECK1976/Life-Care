@@ -77,7 +77,7 @@ test("P1: the permission screen never answers → after the timeout: Allow Lifec
   await expect(c.getByTestId("conn-allow")).toHaveText("Waiting for Health Connect…");
   const err = c.getByTestId("conn-error");
   await expect(err).toContainText("Health Connect didn't answer", { timeout: 5000 });
-  await expect(c.getByTestId("conn-allow")).toHaveText("Allow Lifecare");
+  await expect(c.getByTestId("conn-allow")).toHaveText("Allow");
   const d = c.getByTestId("conn-details");
   for (const t of ["Health Connect: available", "asked for: weight, bodyFat", "Allowed now: steps", "permission screen: no answer after 2 s (requestAuthorization)", "App: v2."]) await expect(d).toContainText(t);
   await err.getByRole("button", { name: "Open Health Connect settings" }).click();
@@ -86,7 +86,7 @@ test("P1: the permission screen never answers → after the timeout: Allow Lifec
 
   // JC allows Body measurements in Health Connect and comes back → checked again → allowed
   await page.evaluate(() => { window.__hc.granted.push("weight", "bodyFat"); document.dispatchEvent(new Event("visibilitychange")); });
-  await expect(c.getByTestId("conn-allowed")).toContainText("Lifecare is allowed to read Steps, Weight and Body fat");
+  await expect(c.getByTestId("conn-allowed")).toContainText("Allowed: Lifecare Companion can read Steps, Weight and Body fat");
   await c.getByTestId("conn-apply").click();
   await expect(c.getByTestId("conn-result-weighins")).toContainText("✓ Connected");
 });
@@ -99,7 +99,7 @@ test("P1: the permission request fails → the plugin's error in Details; nothin
   const err = c.getByTestId("conn-error");
   await expect(err).toContainText("Health Connect couldn't show its permission screen");
   await expect(c.getByTestId("conn-details")).toContainText("permission screen: Failed to launch Health Connect permission request.");
-  await expect(c.getByTestId("conn-allow")).toHaveText("Allow Lifecare");
+  await expect(c.getByTestId("conn-allow")).toHaveText("Allow");
   await c.getByTestId("conn-apply").click();
   await expect(c.getByTestId("conn-result-steps")).toContainText("✗ Not allowed");
 });

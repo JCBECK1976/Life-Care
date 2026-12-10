@@ -50,7 +50,7 @@ test("phone: tick Steps and Weigh-ins → one Allow Lifecare asks for both → A
   await c.getByTestId("connections-whose").getByLabel(/JC/).check();
   await c.getByTestId("conn-tick-steps").check(); await c.getByTestId("conn-tick-weighins").check();
   await c.getByTestId("conn-allow").click();
-  await expect(c.getByTestId("conn-allowed")).toContainText("Lifecare is allowed to read Steps, Weight and Body fat");
+  await expect(c.getByTestId("conn-allowed")).toContainText("Allowed: Lifecare Companion can read Steps, Weight and Body fat");
   expect(await page.evaluate(() => window.__hc.asked)).toEqual(["steps+weight+bodyFat"]);   // one request
   await c.getByTestId("conn-apply").click();
   for (const k of ["steps", "weighins"]) await expect(c.getByTestId("conn-result-" + k)).toContainText("✓ Connected");
