@@ -367,7 +367,7 @@ Generate after logging a session. It includes:
 - **🔄 Re-rate all lists** re-rates every list item using the portion bands below. Items whose rating changes get a 🔄 and a **Check me** badge.
 - **🔎 Re-check nutrition** checks every list item **per portion**. Anything whose saved calories look like a **whole recipe**, a **per-100 g** value, or far from one portion is marked **Check me — confirm portions** (e.g. "the saved 2,400 kcal looks like the whole recipe (about 4 portions); one portion is about 600 kcal"). It changes nothing itself: open the item, **Edit**, and press **✓ Confirm**; your Companion works out the values per portion with you.
 - **Clear Week** removes all meal selections for the week (asks first).
-- **Day tabs:** **Week** (whole-week view) and **Sun–Sat**. The week runs Sunday to Saturday, the same as exercise. Each tab shows that day's calories.
+- **Day tabs:** **Week** (whole-week view) and **Sun–Sat**. The week runs Sunday to Saturday, the same as exercise. Each tab shows that day's calories: **green** on or under that day's goal, **red** over it. The goal is the same one the Summary uses (Body Burn − Target Deficit + Exercise Benefit, steps included), so the tab and the Summary always agree (v2.114.1).
 
 ### The rating system (RAG)
 Every food is rated for **one portion as you eat it**, on saturated fat and added (free) sugar (sugar added in cooking or processing, not the natural sugar in fruit or plain milk). The higher of the two decides:

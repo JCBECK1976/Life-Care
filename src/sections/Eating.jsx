@@ -26,7 +26,7 @@ import { ratingsShown, ratingColor, ratingBg, ratingBorder, ratingDot, ratingLab
 import { RatingsHint } from "../components/Rating.jsx";
 
 import PlanActual, { WeekPlanActual } from "../components/PlanActual.jsx";
-import { goalKcal, kcalTargetText, personalLimits } from "../lib/goals.js";
+import { dayStatus, goalKcal, kcalTargetText, personalLimits } from "../lib/goals.js";
 import UpdateLists, { MealBuilder, ClarifyChat } from "../components/UpdateLists.jsx";
 import { portionLabel, itemNutrition, withPortionValues, itemFromReply, parseJsonReply } from "../lib/portion.js";
 import LoadingDots from "../components/LoadingDots.jsx";
@@ -1400,7 +1400,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             <button key="week" onClick={function(){setEatDay("week"); setEatDayEyeOpen(false); setEatDayChartOpen(false); setEatWeekEyeOpen(false); setCopyDayOpen(false); setCopyWeekOpen(false);}} style={{flex:1,padding:"6px 2px",border:"none",borderRadius:6,fontSize:10,fontWeight:600,cursor:"pointer",background:eatDay==="week"?"#fff":"transparent",color:eatDay==="week"?"#0f172a":"rgba(255,255,255,0.9)",lineHeight:1.2}}>Week</button>
             {DAYS.map(function(d) {
               var dk = getDayKcal(d);
-              return (<button key={d} onClick={function() { setEatDay(d); setEatDayEyeOpen(false); setEatDayChartOpen(false); setEatWeekEyeOpen(false); setCopyDayOpen(false); setCopyWeekOpen(false); }} style={{ flex: 1, padding: "6px 2px", border: "none", borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", background: eatDay === d ? "#fff" : "transparent", color: eatDay === d ? "#0f172a" : "rgba(255,255,255,0.9)", lineHeight: 1.2 }}><div>{DAY_LABELS[d]}</div>{dk > 0 && (function() { var over = dk > (isJC ? 2200 : 1900), sel = eatDay === d; /* v2.56.1 (night batch 25 Nov P6, WCAG 1.4.3): light green/red on the dark bar, dark green/red on the white selected tab — 4.5:1 either way */ return <div data-testid="tab-kcal" data-over={over ? "1" : "0"} style={{ fontSize: 8, fontWeight: 700, color: over ? (sel ? "#b91c1c" : "#fecaca") : (sel ? "#15803d" : "#bbf7d0") }}>{dk}</div>; })()}</button>);
+              return (<button key={d} onClick={function() { setEatDay(d); setEatDayEyeOpen(false); setEatDayChartOpen(false); setEatWeekEyeOpen(false); setCopyDayOpen(false); setCopyWeekOpen(false); }} style={{ flex: 1, padding: "6px 2px", border: "none", borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", background: eatDay === d ? "#fff" : "transparent", color: eatDay === d ? "#0f172a" : "rgba(255,255,255,0.9)", lineHeight: 1.2 }}><div>{DAY_LABELS[d]}</div>{dk > 0 && (function() { var ds = dayStatus(data && data[activeTab], dateOf(weekStart, d), weekChildren, dk), over = ds.colour === "red", sel = eatDay === d; /* v2.114.1 (F1): the Summary's goal (with Exercise Benefit), not a fixed 2,200 / 1,900 */ if (ds.colour === "none") return <div data-testid="tab-kcal" data-over="" style={{ fontSize: 8, fontWeight: 700, color: sel ? "#0f172a" : "#fff" }}>{dk}</div>; /* v2.56.1 (night batch 25 Nov P6, WCAG 1.4.3): light green/red on the dark bar, dark green/red on the white selected tab — 4.5:1 either way */ return <div data-testid="tab-kcal" data-over={over ? "1" : "0"} style={{ fontSize: 8, fontWeight: 700, color: over ? (sel ? "#b91c1c" : "#fecaca") : (sel ? "#15803d" : "#bbf7d0") }}>{dk}</div>; })()}</button>);
             })}
           </div>
 

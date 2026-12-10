@@ -324,6 +324,17 @@ export function kcalTargetText(p) {
   var t = dayTable(p, isoDay(new Date()), null);
   return t.ready ? t.goal.actual + " kcal/day goal (" + aimText(t.aim) + ")" : "calorie goal not set yet (goal setup incomplete)";
 }
+/** v2.114.1 (F1, JC tracker / Architect 10 Dec 13:10): THE day status, one rule for the day tabs, the Summary pill and
+ *  week-to-date. The goal is the Summary's goal (Body Burn − Target Deficit + Exercise Benefit, steps included), so a day
+ *  under that goal is green everywhere. eaten: the calories the screen shows for that day (defaults to the table's actual).
+ *  { goal, kcal, diff, colour: "green" | "red" | "none" } — "none" until the goal setup is complete or nothing is eaten. */
+export function dayStatus(p, date, doc, eaten) {
+  var t = dayTable(p, date, doc);
+  var kcal = eaten != null ? num(eaten) || 0 : (t.ready ? t.eating.actual : 0);
+  if (!t.ready) return { goal: null, kcal: kcal, diff: null, colour: "none" };
+  var diff = kcal - t.goal.actual;
+  return { goal: t.goal.actual, kcal: kcal, diff: diff, colour: kcal > 0 ? (diff <= 0 ? "green" : "red") : "none" };
+}
 /** The day's calorie goal (actual) as a number, for colouring totals; null until the goal setup is complete. */
 export function goalKcal(p, date, doc) { var t = dayTable(p, date || isoDay(new Date()), doc); return t.ready ? t.goal.actual : null; }
 export { BASELINE_FACTOR, toKg };
