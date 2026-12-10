@@ -238,7 +238,7 @@ export default function ConnectionsCard(props) {
 
     <div data-testid="conn-step-3" style={stepBox}>
       <div style={{ display: "flex", gap: 8, alignItems: "center" }}><Mark n="3" done={step3} testid="conn-done-3" /><b style={{ fontSize: 13 }}>Step 3 – Choose what to sync</b></div>
-      <div data-testid="conn-step3-text" style={Object.assign({}, small, { marginLeft: 30 })}>Only your daily step total and one weigh-in a day (weight and body fat) are read from {store} and saved to your Lifecare record. Nothing else is read; nothing is sent to {store}. <button type="button" data-testid="conn-privacy" onClick={function() { setLegal(true); }} style={{ background: "none", border: "none", padding: 0, color: "#1d4ed8", textDecoration: "underline", fontSize: 12, cursor: "pointer" }}>Privacy Notice (section 3, health data)</button></div>
+      <div data-testid="conn-step3-text" style={Object.assign({}, small, { marginLeft: 30 })}>Only your daily step total and one weigh-in a day (weight and body fat) are read from {store} and saved to your Lifecare record. Nothing else is read; nothing is sent to {store}. <button type="button" data-testid="conn-privacy" onClick={function() { setLegal(true); }} style={{ background: "none", border: "none", padding: 0, color: "#1d4ed8", textDecoration: "underline", fontSize: 12, cursor: "pointer" }}>Privacy Notice ({store} part)</button></div>
       {ITEMS.map(function(it) {
         return (<div key={it.k}>
           <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 40, fontSize: 13, marginLeft: 30 }}>
@@ -266,6 +266,6 @@ export default function ConnectionsCard(props) {
     {msg && <div role="status" aria-live="polite" data-testid="conn-msg" style={{ marginTop: 8, fontSize: 12, color: "#0f172a" }}>{msg}</div>}
     <details data-testid="conn-details-box" open={!!fail} style={{ marginTop: 6, fontSize: 12, color: "#475569" }}><summary style={{ cursor: "pointer", minHeight: 32, display: "flex", alignItems: "center" }}>Details</summary>
       <pre data-testid="conn-details" style={{ whiteSpace: "pre-wrap", fontSize: 11, margin: "4px 0 0", color: "#0f172a" }}>{detailLines.join("\n")}</pre></details>
-    {legal && <LegalViewer which="privacy" onClose={function() { setLegal(false); }} />}
+    {legal && <LegalViewer which="privacy" find="From Health Connect" onClose={function() { setLegal(false); }} />}
   </div>);
 }
