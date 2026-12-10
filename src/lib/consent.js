@@ -9,7 +9,7 @@ export var LEGAL_DOCS = { privacy: { title: "Privacy Notice", file: "legal/priva
 export var CHOICES = [
   { k: "ai", label: "AI feedback and answers", hint: "Your entries and questions are sent to the AI provider to give you feedback. Without this, AI features are off." },
   { k: "photos", label: "Photo checks", hint: "Photos are shrunk, analysed and then discarded, never stored." },
-  { k: "health", label: "Health Connect / Apple Health", hint: "Read your daily steps, active calories and weigh-ins on your phone, if you connect them." },
+  { k: "health", label: "Health Connect / Apple Health", hint: "Read your daily steps and one weigh-in a day (weight and body fat) from Health Connect / Apple Health, if you connect them in the phone app. Nothing else is read, and nothing is ever written there." },   // v2.113.3 (N2): no active calories
 ];
 
 export function consentActive() { return flag("pilotConsent"); }
