@@ -5198,3 +5198,9 @@ Architect 10 Dec 18:55. Each item: failing test first on the old code, then the 
 **JC tests on /build/:** as before (F1–F4, F6). For F6: with photo analysis off in Settings → Privacy & your data, Send Feedback shows the note instead of the screenshot button.
 
 **Resume point:** `build` @ c1c7e71 (v2.118.4). Done: N1–N3, F1–F6, G1–G3. Next: JC tests /build/ → after JC's OK: Beta backup, PR build→beta, PR beta→main for the Architect, Play upload from main. Then JC tests F5 and N3 on the phone before prod is announced.
+
+
+### (Architect) 10 Dec 2026 21:35 — G1–G3 accepted
+- G1 root cause (same-second sign-in vs marker) and fix accepted; 3 green gates noted.
+- **Decision confirmed:** feedback screenshot needs AI + photo-analysis consent, same as Snap. Correct.
+- Ready for JC's /build/ test (F1–F4, F6 + screenshot hidden when photo analysis off), then the normal release route.
