@@ -1,6 +1,7 @@
 import MyComments from "../components/MyComments.jsx";
 import PicButtons from "../components/PicButtons.jsx";
 import { CHECKING } from "../lib/checking.js";   // v2.80.4 (F3)
+import { askYesNo, SAVE_FOR_NEXT_TIME } from "../components/YesNo.jsx";
 import FoodConfirmCard, { SAVE_NOTE } from "../components/FoodConfirmCard.jsx";   // v2.89.0 (H1)
 import { listWithCount, listWithRecheck, recheckChanged } from "../lib/listSave.js";
 import { applyPf, pfEntry, pfStart, withPf } from "../lib/defaultPortions.js";   // v2.96.0 (K2)
@@ -383,7 +384,8 @@ export default function EatingSection({ ctx }) {
                 var _cat = CATS.find(function(c0) { return c0.k === cat; });
                 if (_cat) { var _upd = withRuleRating(withSnapValues(match, portionResult)); var _ul = _cat.customs.map(function(x) { return x.id === match.id ? _upd : x; }); _cat.setCustoms(_ul); await sSet(_cat.storageKey, JSON.stringify(_ul)); parent = _upd; }
               }
-              if (!match && confirm("Save \u201c" + (pr.name || "this food") + "\u201d to your " + catLabel(cat) + " list for future selection?")) {
+              /* v2.116.0 (F4): a clear Yes / No; either way the meal is logged (No = this meal only) */
+              if (!match && await askYesNo(SAVE_FOR_NEXT_TIME, "\u201c" + (pr.name || "this food") + "\u201d \u2192 your " + catLabel(cat) + " list. Either way, it\u2019s logged for this meal.")) {
                 var cpS = Object.assign(addFields(pr), { name: pr.name || "Photo item", kcal: vals.kcal, protein: vals.protein, fat: vals.fat, satFat: vals.satFat, addedSugar: vals.addedSugar, carbs: vals.carbs, fibre: vals.fibre, salt: vals.salt, rating: pr.rating || "AMBER", itemType: "packaged", ingredients: [], source: "photo", servingSize: pr.assumed || "" });
                 var resS = await addReviewedItem(cpS, [cat], null, null, cat, "");
                 parent = resS.itemId ? (_listLookup[resS.itemId] || null) : null;

@@ -290,8 +290,12 @@ test("Snap, filled slot, different food NOT in the list — Yes: saved to the li
   const { today, a } = await portionSetup(page, { name: "Peanut Brunch Bar", matchesPlanned: false, assumed: "28g bar", kcal: 125, protein: 3, fat: 7, satFat: 2, addedSugar: 9 });
   await expect(page.getByTestId("snap-update-to")).toHaveText("Update to Peanut Brunch Bar");
   await page.getByRole("button", { name: "Confirm", exact: true }).click();
+  // v2.116.0 (F4): an in-app Yes / No (was the browser's OK / Cancel)
+  await expect(page.getByTestId("yesno-q")).toHaveText("Save this to your list so you can pick it next time?");
+  await expect(page.getByTestId("yesno-detail")).toContainText("\u201cPeanut Brunch Bar\u201d \u2192 your Breakfast list");
+  await page.getByTestId("yesno-yes").click();
   await expect(page.getByTestId("portion-replaced")).toContainText("Looks like Peanut Brunch Bar, not Test Oat Bar — updated");
-  expect(dialogs).toEqual(["Save \u201cPeanut Brunch Bar\u201d to your Breakfast list for future selection?"]);
+  expect(dialogs).toEqual([]);
   const list = await getKey("custom_breakfasts");
   const added = list.find((x) => x.name === "Peanut Brunch Bar");
   expect(list.find((x) => x.id === a.id)).toMatchObject(a);                                         // parent untouched
@@ -308,8 +312,12 @@ test("Snap, empty slot, food NOT in the list — No: an ad hoc child (parentId n
   expect(await childOf(today, "b")).toBeNull();                                                 // nothing before Confirm
   const before = JSON.stringify(await getKey("custom_breakfasts"));
   await page.getByRole("button", { name: "Confirm", exact: true }).click();
-  await expect.poll(async () => (await childOf(today, "b"))?.source).toBe("adhoc");
-  expect(dialogs).toEqual(["Save \u201cBanana Bread Slice\u201d to your Breakfast list for future selection?"]);
+  await expect(page.getByTestId("yesno-q")).toHaveText("Save this to your list so you can pick it next time?");                       // v2.116.0 (F4)
+  await page.getByTestId("yesno").screenshot({ path: "test-results/v21160-shots/save-yes-no.png" });
+  await page.getByTestId("yesno-no").click();
+  await expect(page.getByTestId("yesno")).toHaveCount(0);
+  await expect.poll(async () => (await childOf(today, "b"))?.source).toBe("adhoc");                // No: still logged, this meal only
+  expect(dialogs).toEqual([]);
   const c = await childOf(today, "b");
   expect(c).toMatchObject({ parentId: null, snapshot: { name: "Banana Bread Slice" }, nutrition: { kcal: 260, addedSugar: 14 }, rating: "RED", ragFreq: "weekly" });
   expect(JSON.stringify(await getKey("custom_breakfasts"))).toBe(before);
@@ -378,6 +386,7 @@ test("D15 → v2.80.6 (F5): first check AND Re-check at temperature 0; Re-check 
   await expect(page.getByTestId("snap-change")).toHaveText("Re-check: Smaller than first estimated: 150 g rice, 80 g frankfurters");
   page.on("dialog", (d) => d.dismiss());
   await page.getByRole("button", { name: "Confirm", exact: true }).click();
+  await page.getByTestId("yesno-no").click();                                                       // v2.116.0 (F4): in-app Yes/No, not a browser pop-up
   await expect.poll(async () => (await childOf(today, "b"))?.nutrition?.kcal).toBe(520);           // the latest shown result
   expect((await childOf(today, "b")).portion).toMatchObject({ assumed: "~330g — rice 150g, frankfurters 80g, beans 100g", grams: 330, check: "deep dive" });
   expect(errors).toEqual([]);

@@ -412,7 +412,7 @@ Plenty of fibre (5 g+) or protein (20 g+) lifts an item one band (never above AM
   4. On Confirm:
      - the **same food** as the slot updates this meal's portion only;
      - a **different food** updates the slot (with **Undo**);
-     - a food that **isn't in your list** asks once: **"Save <food> to your <slot> list for future selection?"** Yes adds it to your list; No keeps it for this meal only.
+     - a food that **isn't in your list** asks once, in a Yes/No box: **"Save this to your list so you can pick it next time?"** (with the food and list named underneath). Yes adds it to your list; No keeps it for this meal only. Either way the meal is logged.
   5. A ✓ shows the portion was checked by photo.
 - **Dinner sides**: for packaged products, add 🥔 Potato and 🥗 Veg sides.
 - **+ Add new item…** at the bottom of any picker adds a food that isn't on your list (see "Adding food").
