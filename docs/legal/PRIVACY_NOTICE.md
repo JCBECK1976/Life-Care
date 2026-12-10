@@ -2,7 +2,7 @@
 
 > **DRAFT — for legal review before any users other than JC and Becks.** Not yet in force for anyone else. Placeholders are in [square brackets].
 
-Last updated: 9 December 2026 (draft 1, steps and calorie model added for v2.17.1; goals for v2.18.0; health/body photo checks and barcode lookups for v2.78–v2.80; 9 Dec 2026: Health Connect steps and weigh-ins, calories burned no longer read)
+Last updated: 9 December 2026 (draft 1, steps and calorie model added for v2.17.1; goals for v2.18.0; health/body photo checks and barcode lookups for v2.78–v2.80; 9 Dec 2026: Health Connect steps and weigh-ins, calories burned no longer read; 10 Dec 2026: feedback screenshots and device details)
 
 This notice explains what personal data Lifecare Companion collects, why, and what rights you have. It is written for the UK GDPR and the Data Protection Act 2018.
 
@@ -25,7 +25,7 @@ To contact us about your data, use the contact address shown in the app (Setting
 - **Your age band from your app store, at sign-up only (Android and iPhone apps):** we ask Google Play or Apple whether your account is for someone 18 or over, so we can turn away under-18 accounts. The answer is used once, on your phone, and **not stored**. *(Added v2.35.0 — for legal review.)*
 - **Worked out by the app from your data:** your estimated **BMR** (calories your body uses at rest), calorie goal and activity credit. These are calculated when shown and not stored separately.
 - **AI usage counts:** how many AI requests were made and how many tokens they used, per day and feature. No content is kept in these counts.
-- **Feedback:** what you send with 💬 Send Feedback, and the app owner's notes on it in the Tracker. This includes your account in masked form, the app version and the text.
+- **Feedback:** what you send with 💬 Send Feedback, and the app owner's notes on it in the Tracker. This includes your account in masked form, the text, and device details added automatically: app version and build, web or Android app, phone model or browser, operating system version, screen size, the screen you were on, and the date and time. If you attach a screenshot, an AI-written description of it is saved (see section 5); the screenshot itself is not.
 
 ## 3. Health data and our lawful basis
 Health data is **special category data**. We process it only with your **explicit consent** (UK GDPR Article 9(2)(a)), given when you start using the app. Our lawful basis for the rest of your data is also consent (Article 6(1)(a)).
@@ -51,6 +51,7 @@ We do not sell your data, use it for advertising, or share it with anyone except
   - **Health photos are read, not advised on:** medicine details are recorded as printed. Your Companion never suggests starting, stopping or changing a medicine or dose.
   - **HRT records are never sent for AI analysis**, from a photo or otherwise.
   - **Barcodes:** a scanned barcode is read on your phone and looked up in **Open Food Facts**, a public food database; only the barcode number is sent, never a photo or anything about you.
+  - **Feedback screenshots:** a screenshot you attach to 💬 Send Feedback is sent once for AI analysis to write a description of the problem it shows, then discarded. The description quotes what is on screen (including numbers such as calories or weights) but is told to leave out names, email addresses, phone numbers and account IDs. Only attach a screenshot showing what you are happy for the app owner to read about.
   - **Photos are never stored:** not in our database, not in backups. Only the result you keep (for example values or scores) is saved.
 
 ## 6. Where your data is stored
