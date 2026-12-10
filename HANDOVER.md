@@ -5163,3 +5163,38 @@ All on `build` via `scripts/ship.sh` (lint, build, full Playwright suite on the 
 - **G2 Smoke-test race on /build/.** The post-deploy smoke test must wait for Pages to serve the new version (poll version.json, up to ~5 min) before failing. Workflow file: Coder's job.
 - **G3** Sync privacy-policy.html (above).
 - Then stop for JC. JC tests /build/ (F1–F4, F6) meanwhile; F5 and N3 need the Android build, so they're tested after the Play upload, before main→prod is announced to anyone.
+
+
+### (Coder) 10 Dec 2026 — G1–G3 built on `build` (v2.118.2 → v2.118.4); stop for JC
+Architect 10 Dec 18:55. Each item: failing test first on the old code, then the fix through `scripts/ship.sh`.
+
+| Item | Version | Commit | Tests |
+|---|---|---|---|
+| G1 "Sign out everywhere" missed an open copy (the flaky v2330 test) | v2.118.2 | db10940 | new `v2330` test "…SAME second…" |
+| G2 smoke test waits for the new version | v2.118.3 | 5162de4 | `tests/v21183.spec.js` |
+| G3 Privacy Notice sync + consent wording + screenshot needs photo consent | v2.118.4 | c1c7e71 | `tests/v21184.spec.js` |
+
+- **G1 root cause (traced, not guessed):**
+  - Temporary logging (never committed) on a full run showed the other copy's sign-in time `19:24:29` and the marker at `19:24:30.55`. That run passed by one second.
+  - Firebase gives sign-in times in **whole seconds**, and an open copy signed out only if the marker's second was **later** than its sign-in second. When "Sign out everywhere" was pressed in the same second the other copy signed in, it stayed signed in.
+  - So it wasn't load or the 25 s wait. It was where the second boundary fell, which is why it was random. The app had the same gap, though a real person would rarely hit it.
+  - **Fix (app, `appLock.js`):** a marker that **changes while a copy is open** always signs it out, because it was set after that copy signed in. Only the marker already there when a copy opens is compared with the sign-in time. That still protects the copy that pressed the button and signs in again.
+  - **Test:** the pressing copy's clock is set so the marker lands in the other copy's sign-in second (the test checks it really is the same second). Old code: red 3/3. New: green. The whole v2330 file passed 3×, then **3 full gates in a row green** (db10940, 5162de4, c1c7e71). The original test is unchanged.
+- **G2:**
+  - `scripts/automation/deployedVersion.mjs` reads the deployed version with caches bypassed and re-checks every 15 s for up to 5 minutes before failing.
+  - `smoke.mjs` uses it and reports how long it waited.
+  - Test: fake site, old version for 2 min then the new one → ok; old for 5 min → fails, naming the version it saw. Red before (no helper).
+  - **Takes effect once released to main**, because the workflow runs main's copy of the scripts. Until then a `/build/` push can still give the false red.
+- **G3:**
+  - `public/legal/privacy-notice.md` has the Architect's be3e342 changes: the date line, the Feedback device details, and the "Feedback screenshots" bullet. The Pilot heading stays and there are no review notes.
+  - The public `privacy-policy.html` is built from it; I checked a local build has the new lines.
+  - The account consent's photo-analysis hint now lists "feedback screenshots".
+- **Decision (Coder, for the Architect to confirm):** since the consent now names feedback screenshots under photo analysis, Send Feedback offers the screenshot **only when AI + photo consent are on** (the same rule as Snap). Otherwise it shows the usual "Photo checks are off…" note, and `describeShot` refuses too.
+  - Before: a screenshot went to the AI under `aiHelp` (AI consent only).
+  - Rejected: listing it under photos without enforcing it, because the wording would be untrue.
+  - The older pilot consent (`consent.js`) doesn't list photo types, so it's unchanged.
+- **Screenshot (synthetic):** `docs/screens/v2118/feedback-photos-off-360.png`.
+
+**JC tests on /build/:** as before (F1–F4, F6). For F6: with photo analysis off in Settings → Privacy & your data, Send Feedback shows the note instead of the screenshot button.
+
+**Resume point:** `build` @ c1c7e71 (v2.118.4). Done: N1–N3, F1–F6, G1–G3. Next: JC tests /build/ → after JC's OK: Beta backup, PR build→beta, PR beta→main for the Architect, Play upload from main. Then JC tests F5 and N3 on the phone before prod is announced.

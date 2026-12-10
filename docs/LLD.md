@@ -50,6 +50,7 @@ Version 1, 13 Nov 2026 (prod v2.15.1). Public document. It describes **how the c
 | `src/lib/chat.js`, `aiContext.js` | Conversation ordering (latest exchange first); mood, profile and journal context for prompts. |
 | `src/lib/backup.js` | Parse a backup or console export; counts; restore targets. Writes nothing itself. |
 | `src/lib/tracker.js`, `plan.js` | Tracker entries; plan loading and upsert (`syncPlan`, `planEntry`, `phaseTotals`). |
+| `scripts/automation/deployedVersion.mjs` | v2.118.3 (G2): `readVersion` / `waitForVersion` (cache-busted, every 15 s, up to 5 min), used by `smoke.mjs`. |
 | `src/lib/feedbackInfo.js` | v2.118.0 (F6): `deviceInfo`/`deviceLine` (device details saved with each Send Feedback item, no health data); `describeShot` (screenshot described once by the AI via `aiHelp`, image discarded). |
 | `components/YesNo.jsx` | v2.116.0 (F4): `askYesNo(question, detail)`, an in-app Yes/No box (replaces `window.confirm` for "Save this to your list…"). |
 | `src/lib/legalStrip.js` | v2.113.2 (N1): `stripReviewNotes` removes `[bracketed]` and solicitor/legal-review asides from public legal pages (Vite build + `LegalViewer` at runtime). |
