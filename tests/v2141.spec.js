@@ -34,7 +34,7 @@ test("v2.14.1: the feedback email address is not in the source code", () => {
   expect(hits).toEqual([]);
 });
 
-test("v2.14.1: Settings → Feedback email (admin); empty = Tracker only, no email; set = email to that address; Privacy Policy shows it", async ({ page }) => {
+test("v2.14.1: Settings → Feedback email (admin) is the contact address the Privacy Policy shows; v2.118.0 (F6): Send Feedback never emails, set or not", async ({ page }) => {
   const { errors } = await openApp(page); await del("feedback_email"); await del("tracker");
   await page.reload(); await expect(page.getByText("Week ", { exact: false }).first()).toBeVisible({ timeout: 20000 });
   await page.evaluate(() => { window._mailto = []; window.open = (u) => { window._mailto.push(String(u)); return null; }; });
@@ -52,7 +52,8 @@ test("v2.14.1: Settings → Feedback email (admin); empty = Tracker only, no ema
   expect(await getRaw("feedback_email")).toBe("owner@example.com");
   await page.waitForTimeout(4500);
   await send("email set");
-  expect(await page.evaluate(() => window._mailto)).toEqual([expect.stringMatching(/^mailto:owner@example\.com\?subject=/)]);
+  expect(await page.evaluate(() => window._mailto)).toEqual([]);                                     // v2.118.0 (F6): tracker only
+  await expect.poll(async () => Object.keys((await getRaw("tracker")) || {}).length).toBe(2);
   await page.getByRole("button", { name: "Privacy Policy" }).first().click();
   await expect(page.getByText("Contact: owner@example.com", { exact: true })).toBeVisible();
   expect(errors).toEqual([]);

@@ -1976,7 +1976,7 @@ function Dashboard() {
       </div>
 
       {/* Feedback Button and Form */}
-      <ErrorBoundary name="FeedbackForm"><FeedbackForm ctx={{ activeTab, feedbackOpen, feedbackSending, feedbackSent, feedbackText, feedbackType, setFeedbackOpen, setFeedbackSending, setFeedbackSent, setFeedbackText, setFeedbackType }} /></ErrorBoundary>
+      <ErrorBoundary name="FeedbackForm"><FeedbackForm ctx={{ activeTab, section, feedbackOpen, feedbackSending, feedbackSent, feedbackText, feedbackType, setFeedbackOpen, setFeedbackSending, setFeedbackSent, setFeedbackText, setFeedbackType }} /></ErrorBoundary>
 
       {/* Legal links row */}
       <div style={{ display: "flex", justifyContent: "center", gap: 16, padding: "6px 16px 2px" }}>

@@ -1,3 +1,4 @@
+import { deviceLine } from "../lib/feedbackInfo.js";
 import React from "react";
 import OpenForm, { Field, inputStyle } from "./OpenForm.jsx";
 import { btnOpen } from "../constants/styles.js";
@@ -60,6 +61,8 @@ export default function Tracker(props) {
       {plan && e.version && <Field label="Version" testid="tr-version">{e.version}</Field>}
       {plan ? <Field label="Plan notes" testid="tr-plan-notes"><span style={{ whiteSpace: "pre-wrap" }}>{ro(e.planNotes)}</span></Field>
         : <Field label="Text" testid="tr-text">{ed && e.source === "admin" ? <textarea aria-label="Text" value={d.text} onChange={function(ev) { setD({ text: ev.target.value }); }} style={Object.assign({}, inputStyle, { minHeight: 50 })} /> : <span style={{ whiteSpace: "pre-wrap" }}>{e.text}</span>}</Field>}
+      {!plan && e.shot && <Field label="Screenshot description (AI)" testid="tr-shot"><span style={{ whiteSpace: "pre-wrap" }}>{e.shot}</span></Field>}{/* v2.118.0 (F6) */}
+      {!plan && e.device && <Field label="Device" testid="tr-device">{deviceLine(e.device)}</Field>}
       {!plan && <Field label="From" testid="tr-from">{[e.kind === "bug" ? "Bug report" : e.kind === "feature" ? "Feature request" : "", e.person, e.account, e.env, e.version].filter(Boolean).join(" · ")}</Field>}
       <Field label="Admin note" testid="tr-note">{ed ? <textarea aria-label="Admin note" value={d.note} onChange={function(ev) { setD({ note: ev.target.value }); }} style={Object.assign({}, inputStyle, { minHeight: 40 })} /> : (e.note || "—")}</Field>
       {!plan && <Field label="Link / ref" testid="tr-ref">{ed ? <input aria-label="Link or ref" value={d.ref} onChange={function(ev) { setD({ ref: ev.target.value }); }} placeholder="e.g. D20 or v2.13.0" style={inputStyle} /> : (e.ref || "—")}</Field>}
