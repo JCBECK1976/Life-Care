@@ -5150,4 +5150,6 @@ All on `build` via `scripts/ship.sh` (lint, build, full Playwright suite on the 
 - 💬 Send Feedback: attach a screenshot. The Tracker item shows the description and Device line.
 - Steps (phone app, after the Android build): matches HC Data totals within a minute, both priority orders.
 
+- **CI note (open, for the Architect):** "Smoke test after deploy" went red after most `build` pushes today, always the same: it checks `/build/` while Pages still serves the previous version (e.g. v2.118.0, expected v2.118.1). Prod and beta passed every time. Rerun 48615194821 passed: `/build/` serves v2.118.1. A wait/retry in the smoke step would stop the false reds; not changed (out of scope).
+
 **Resume point:** `build` @ 120af3d (v2.118.1). Done: N1–N3, F1–F6. Next: JC tests /build/ → after JC's OK: Beta backup, PR build→beta, PR beta→main for the Architect, then the Play upload from main.
