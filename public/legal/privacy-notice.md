@@ -2,7 +2,7 @@
 
 > **Pilot version — 14 November 2026.** For the invited pilot. A solicitor-reviewed version will replace it, and you will be asked to accept it again.
 
-Last updated: 13 November 2026 (draft 1)
+Last updated: 9 December 2026 (draft 1, steps and calorie model added for v2.17.1; goals for v2.18.0; health/body photo checks and barcode lookups for v2.78–v2.80; 9 Dec 2026: Health Connect steps and weigh-ins, calories burned no longer read)
 
 This notice explains what personal data Lifecare Companion collects, why, and what rights you have. It is written for the UK GDPR and the Data Protection Act 2018.
 
@@ -17,7 +17,13 @@ To contact us about your data, use the contact address shown in the app (Setting
   - exercise logs;
   - eating logs and food lists;
   - health notes, mood and journal entries;
-  - the results of photo checks (values and scores only, see section 5).
+  - the results of photo checks (values and scores only, see section 5);
+  - your notes on weigh-ins and measurements (My Notes);
+  - your **goal** (e.g. "Work towards a healthy body weight"), its timescale and optional **target weight**, and your **typical activity level**;
+  - the **health conditions** you record in My Health (used for the "Support my health" goal and by the Companion).
+- **From Health Connect (Android) or Apple Health (iPhone), only if you connect it in the phone app (Settings → Connections):** your **daily step total** and **one weigh-in a day (weight and body fat)**. Nothing else is read (no location, heart rate, sleep, exercise sessions or calories burned), and Lifecare never writes anything to Health Connect or Apple Health. We use these to keep your step count and weigh-ins up to date without typing, and to work out your daily calorie goal. Weigh-ins you type yourself always take priority. You can stop at any time by unticking in Settings → Connections, or by removing Lifecare Companion's access in Health Connect / Apple Health; when unticking you can also choose to delete what was imported.
+- **Your age band from your app store, at sign-up only (Android and iPhone apps):** we ask Google Play or Apple whether your account is for someone 18 or over, so we can turn away under-18 accounts. The answer is used once, on your phone, and **not stored**. *(Added v2.35.0 — for legal review.)*
+- **Worked out by the app from your data:** your estimated **BMR** (calories your body uses at rest), calorie goal and activity credit. These are calculated when shown and not stored separately.
 - **AI usage counts:** how many AI requests were made and how many tokens they used, per day and feature. No content is kept in these counts.
 - **Feedback:** what you send with 💬 Send Feedback, and the app owner's notes on it in the Tracker. This includes your account in masked form, the app version and the text.
 
@@ -27,18 +33,24 @@ You can withdraw consent at any time (see section 8). Withdrawing does not affec
 
 ## 4. What we use it for
 - To show you your own records, trends and plans.
+- To work out your daily calorie goal from your goal, timescale, body composition, activity level, steps, calories burned and logged exercise, to check that the pace you choose is healthy, and to compare what you planned with what you did.
+- To let the Companion frame its feedback around your goal and, for "Support my health", your health conditions (always alongside your GP's advice).
 - To give you AI-generated feedback, answers and photo checks about your wellness, exercise and eating.
 - To keep the app working, fix problems and improve it, using your feedback and usage counts.
 
 We do not sell your data, use it for advertising, or share it with anyone except the processors below.
 
 ## 5. AI processing and photos
-- **AI requests:** to generate feedback, the relevant data and your question are sent to **Anthropic** (the provider of the Claude AI model), an external **processor**.
-- **International transfer:** AI requests are **currently processed by Anthropic in the United States**, under Anthropic's Data Processing Addendum [JC to confirm the DPA applies to the account].
-- **Planned move to the EU:** before any users other than JC and Becks, AI processing will move to the **EU**. Requests will go through Claude on Google Cloud Vertex AI at an EU regional or multi-region endpoint, under Google's existing terms. This notice will be updated when that happens.
+- **AI requests:** your Companion's feedback, answers and photo checks are produced by **Claude**, an AI model made by **Anthropic**. To generate them, the relevant data and your question are sent, through our server, to **Google Cloud's Vertex AI**, which runs Claude for us as our **processor**, under Google's terms.
+- **Where:** AI requests for app users are processed in the **EU** (Google Cloud EU region). They are **not** sent to the United States; if the EU service is unavailable, AI features pause and tracking carries on.
+- **Before the pilot:** while the only users were the founding household (JC and Becks), AI requests were sent to Anthropic directly, in the United States, under Anthropic's Data Processing Addendum. [Solicitor to review this section.]
 - **Model training:** according to the provider's terms for its API, data sent through the API is not used to train its models.
 - **Photos are analysed and then discarded:**
-  - When you take or choose a photo (food, a measurement, a body-composition screen, body photos), it is shrunk and sent for analysis, then discarded.
+  - When you take or choose a photo (food, a product barcode, a menu, a scale or measurement screen, body photos, or a health item such as a medicine label, a blood-pressure reading or a test result), it is shrunk and sent for analysis, then discarded.
+  - **You check before anything is saved:** the values read from a photo are shown to you first; nothing is saved until you confirm, and you can untick anything.
+  - **Health photos are read, not advised on:** medicine details are recorded as printed. Your Companion never suggests starting, stopping or changing a medicine or dose.
+  - **HRT records are never sent for AI analysis**, from a photo or otherwise.
+  - **Barcodes:** a scanned barcode is read on your phone and looked up in **Open Food Facts**, a public food database; only the barcode number is sent, never a photo or anything about you.
   - **Photos are never stored:** not in our database, not in backups. Only the result you keep (for example values or scores) is saved.
 
 ## 6. Where your data is stored
@@ -55,7 +67,9 @@ We do not sell your data, use it for advertising, or share it with anyone except
 | AI usage counts | **120 days**. |
 | Feedback and Tracker entries | **2 years**. |
 | Photos | **Not stored**: analysed and then discarded (section 5). |
-| Google Health daily totals (when available) | While you stay connected, then **12 months**. |
+| Health Connect / Apple Health daily steps and weigh-ins (if connected) | Steps: while you stay connected, then **12 months**. Imported weigh-ins: kept with your other body records unless you delete them (you can delete imported ones when disconnecting). |
+| Your goal, timescale, target weight, activity level and health conditions | While your account is in use (like your other records); you can change them any time. |
+| Derived figures (BMR, calorie goal, activity credit) | Not stored: worked out each time from the data above. |
 | Encrypted backups | They age out: every backup is deleted within **12 months**. Deleted data disappears from backups as they age out. |
 
 ## 8. Your rights

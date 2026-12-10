@@ -130,7 +130,7 @@ test("guide when steps are refused; Bronze sees 'part of Silver' instead of Conn
   await expect(card.getByTestId("conn-not-allowed")).toContainText("Not allowed yet: Steps");
   await card.getByTestId("conn-apply").click();
   await expect(card.getByTestId("conn-result-steps")).toContainText("✗ Not allowed");
-  await expect(card.getByTestId("conn-step-1")).toContainText("step counter (e.g. Samsung Health) and your scales app (e.g. Fitdays) are allowed to write to Health Connect");
+  await expect(card.getByTestId("conn-step-1")).toContainText("Your step counter (e.g. Samsung Health) and scales app (e.g. Fitdays) need to save their data into Health Connect.");   // v2.113.0 wording
   await card.getByTestId("conn-fix-steps").click();
   expect(await page.evaluate(() => window.__hc.opened)).toBe(true);
   // Bronze (an ordinary account with plans on)
