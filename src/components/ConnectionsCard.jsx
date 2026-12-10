@@ -100,8 +100,8 @@ export default function ConnectionsCard(props) {
     var back = function() { if (document.visibilityState !== "hidden") probe().catch(function() {}); };   // back from Health Connect
     var sync = function() { setSt(deviceSettings()); };
     document.addEventListener("visibilitychange", back);
-    window.addEventListener("lc-steps-sync", sync); window.addEventListener("lc-health-settings", sync);
-    return function() { document.removeEventListener("visibilitychange", back); window.removeEventListener("lc-steps-sync", sync); window.removeEventListener("lc-health-settings", sync); };
+    window.addEventListener("lc-steps-sync", sync); window.addEventListener("lc-health-settings", sync); window.addEventListener("lc-steps-read", sync);
+    return function() { document.removeEventListener("visibilitychange", back); window.removeEventListener("lc-steps-sync", sync); window.removeEventListener("lc-health-settings", sync); window.removeEventListener("lc-steps-read", sync); };
   }, [nativeOk]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   if (native === "none") return (<div data-testid="connections" style={card}>
@@ -197,6 +197,8 @@ export default function ConnectionsCard(props) {
     "Allowed now: " + (hc.granted ? (hc.granted.length ? hc.granted.join(", ") : "nothing") : hc.err ? "can't tell (" + hc.err + ")" : "checking"),
     "Chosen: " + (typesOf(chosen).join(", ") || "nothing") + " · Reading now: " + (ITEMS.filter(function(it) { return applied[it.k]; }).map(function(it) { return it.k; }).join(", ") || "nothing"),
     "Last checked: " + (hc.at ? new Date(hc.at).toTimeString().slice(0, 8) : "not yet"),
+    // v2.114.0 (N3c): the last steps read: when, today's total (Health Connect's own, priority applied) and the apps with steps today
+    "Steps read: " + (st.stepsReadAt ? new Date(st.stepsReadAt).toTimeString().slice(0, 5) + " · today " + (st.stepsToday != null ? Number(st.stepsToday).toLocaleString("en-GB") : "—") + " · apps with steps today: " + ((st.stepsOrigins || []).join(", ") || "none") : "not yet"),
   ].concat(log.current.map(function(l) { return "· " + l; })).concat(["App: " + APP_VERSION + " · " + (window.Capacitor && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : native)]);
 
   return (<div data-testid="connections" style={card}>
@@ -214,6 +216,7 @@ export default function ConnectionsCard(props) {
       <div style={Object.assign({}, small, { marginLeft: 30 })}>
         {hc.avail && !hc.avail.ok && !ios ? <span data-testid="conn-hc-missing"><b style={{ color: "#b91c1c" }}>{hc.avail.reason === "update" ? "Health Connect needs an update." : "Health Connect isn't on this phone."}</b> </span> : null}
         <div data-testid="conn-step1-note" role="note" style={greyNote}>{ios ? "Your step counter and scales app need to save their data into Apple Health. In each of those apps, turn on sharing with Apple Health (Steps / Weight / Body fat). Then come back here." : "Your step counter (e.g. Samsung Health) and scales app (e.g. Fitdays) need to save their data into Health Connect. Open Health Connect → App permissions → choose each of those apps → allow it to write Steps / Weight / Body fat. Then come back here."}</div>
+        {!ios && <div data-testid="conn-step1-priority" role="note" style={greyNote}>If more than one app counts your steps, choose which one wins in Health Connect → Data and access → Steps → Data sources and priority. The phone at the top is usually the most complete.</div>}
         <div style={{ fontSize: 11, marginTop: 4 }}>The ✓ means {store} is on this phone. Whether the other apps write to it, Lifecare can't check this from here.</div>
         <div style={{ marginTop: 4 }}>{hc.avail && !hc.avail.ok && !ios
           ? <a data-testid="conn-hc-get" href={HC_PLAY_URL} target="_blank" rel="noopener noreferrer" style={btn}>Get Health Connect</a>
