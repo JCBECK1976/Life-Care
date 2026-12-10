@@ -37,7 +37,7 @@ export async function deviceInfo(screen, now) {
 export function deviceLine(d) {
   if (!d) return "";
   var at = d.at ? new Date(d.at).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
-  return [d.version ? "v" + d.version + (d.channel ? " (" + d.channel + ")" : "") : "", d.platform, d.build ? "build " + d.build : "", d.os, d.device, d.screenSize, d.screen ? "screen: " + d.screen : "", at].filter(Boolean).join(" · ");
+  return [d.version ? "v" + String(d.version).replace(/^v/, "") + (d.channel ? " (" + d.channel + ")" : "") : "", d.platform, d.build ? "build " + d.build : "", d.os, d.device, d.screenSize, d.screen ? "screen: " + d.screen : "", at].filter(Boolean).join(" · ");
 }
 
 export var SHOT_NOTE = "Your screenshot is read by AI to write a description, then deleted. It's never stored.";

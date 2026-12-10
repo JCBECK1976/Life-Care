@@ -52,6 +52,7 @@ test("screenshot: described once by the AI (prompt says no names / emails / phon
   const form = t.getByTestId("tracker-open-form");
   await expect(form.getByTestId("tr-shot")).toContainText(DESC);
   await expect(form.getByTestId("tr-device")).toContainText(/(prod)/);
+  await expect(form.getByTestId("tr-device")).toHaveText(/^v2\.\d+\.\d+ \(prod\) · web · /);                  // v2.118.1: one "v", not "vv2.118.0"
   await expect(form.getByTestId("tr-device")).toContainText("web");
   await expect(form.getByTestId("tr-device")).toContainText("360×800");
   await expect(form.getByTestId("tr-device")).toContainText("screen: overview");
