@@ -5097,3 +5097,57 @@ Not for the current batch. Before the pilot goes wider:
 - **P1 DEX size:** check the latest bundle's DEX size (Play Console → App bundle explorer). If over 10 MB, turn on R8 (minifyEnabled + shrinkResources in the release build) with keep rules for Capacitor and all plugins (Health Connect, billing, etc.). Verify on the phone that sign-in, Connections and billing still work after shrinking.
 - **P2 Memory:** once pilot users exist, check Android vitals → memory (P90). Nothing to do unless flagged.
 - Government-seal policy: not applicable (no government seals in the app).
+
+
+### (Coder) 10 Dec 2026 — N1–N3 and F1–F6 built on `build` (v2.113.2 → v2.118.1), one release; stop for JC
+All on `build` via `scripts/ship.sh` (lint, build, full Playwright suite on the emulator, each green before push). Each item: failing test first on the old code, then the fix. Nothing merged to beta/main; no Android upload.
+
+| Item | Version | Commit | Tests |
+|---|---|---|---|
+| N1 strip solicitor notes from the public Privacy Notice/Terms | v2.113.2 | ddda5dc | `tests/v21132.spec.js` |
+| N2 consent screen health wording (steps + weigh-ins, read only) | v2.113.3 | 879a597 | `tests/v21133.spec.js` |
+| N3a–c steps match Health Connect; read time + source apps | v2.114.0 | a087f0d | `tests/v21140.spec.js`; stand-in in `v2230` |
+| F1 calorie colours use the Summary goal (incl. Exercise Benefit) | v2.114.1 | c202508 | `tests/v21141.spec.js` |
+| F2 ♡/♥ Favourites on the Confirm card | v2.115.0 | 1ed1385 | `tests/v21150.spec.js` |
+| F3 no scroll jump when building a meal | v2.115.1 | 1a345c8 | `tests/v21151.spec.js` |
+| F4 in-app Yes/No "Save this to your list so you can pick it next time?" | v2.116.0 | c3fe5c9 | `tests/food.spec.js` (2 Snap tests) |
+| F5 "About Health Connect" box (exact wording) | v2.117.0 | 6a96ee0 | `tests/v21170.spec.js` |
+| F6 Send Feedback: Tracker only, screenshot described then discarded, device details | v2.118.0 | 5a97833 | `tests/v21180.spec.js`; `v214`, `v2141`, `v2143` updated |
+| F6 follow-up: Device line said "vv2.118.0" | v2.118.1 | 120af3d | `tests/v21180.spec.js` |
+
+- **N3a evidence (before any change):**
+  1. **API:** `steps.js readDays` already used `queryAggregated({dataType:"steps", bucket:"day"})`. In `@capgo/capacitor-health` 8.11.14 that is Health Connect's `AggregateGroupByDurationRequest` with `StepsRecord.COUNT_TOTAL`, i.e. HC's own aggregate, which follows "Data sources and priority". Raw records were never summed.
+  2. **Window:** local midnight 7 days ago → now, which the plugin slices into 24-hour buckets from the start instant. That is correct in December in London, but an hour off in a clock-change week. Fixed anyway: one query per local day.
+  3. **When it re-read:** only on app open, `visibilitychange` and Apply. Not on Capacitor `resume` (what Android sends when you come back from Health Connect) and not on opening My Exercise.
+  - **Root cause:** 2,974 was a figure from an earlier read, not a different calculation. Coming back from Health Connect didn't trigger a re-read, so the old total stayed on screen.
+  - **Reproduced** in `v21140` (synthetic phone + Samsung Health records over the same hours; the stand-in aggregates in 24h buckets by priority). Old code: after a priority change + resume it still showed 3,944 (expected 2,000). New code follows within the throttle.
+  - **Now:** it re-reads on open, `resume`, `visibilitychange` and opening My Exercise (at most once a minute) and on Apply. Under today's steps: "Read from Health Connect at HH:MM · apps with steps today: …". Connections → Details shows the same. Step 1 has a short priority tip.
+  - Can't be checked on a real phone from here. JC's acceptance test is the confirmation: Lifecare's today total matches HC's Data totals within a minute, for both priority orders.
+- **F1 root cause:** the day tabs used a fixed `dk > (isJC ? 2200 : 1900)`. Now one function, `goals.js dayStatus()`, built on the Summary's `dayTable` goal (Body Burn − Target Deficit + Exercise Benefit, steps included), drives the day tabs and the Summary pill. The week summary already used `dayTable`. Test: JC's Sun case (2,240 vs goal 2,350) is green on the tab; it was red before.
+- **F3 root cause:** after each add, the added row was scrolled to the middle of the screen. Now the tapped row's screen position is remembered and the page scrolls by the difference, so the row stays where it was. Old code moved it 201 px in the test. The "What is this?" overlay still centres the new row.
+- **F4:** besides the 2 food.spec tests, 4 more tests relied on the old browser pop-up being auto-dismissed (= No). They now tap No in the box: food.spec D15, v2611, v2520, v2581, v2801.
+- **F6:**
+  - Only the screenshot's description is saved. The AI is told: no names, emails, phone numbers or IDs (feature `aiHelp`, `claude-sonnet-4-6`).
+  - The image is never stored. If the AI fails, the item still saves with "Screenshot could not be described".
+  - Device details saved: version + channel, platform, app build (native), OS, device model (native) or browser (web), screen size, current section, date-time. No health data.
+  - Note under the button, exact: "Your screenshot is read by AI to write a description, then deleted. It's never stored."
+- **Flaky test (not changed):** `v2330` "Sign out everywhere": the second open copy sometimes doesn't sign out within 25 s under the full suite's load. It failed 3 full-suite runs today, including the first F4 gate, before any F6 code. It passes 5/5 alone and with the F6 files before it. Not skipped. Worth a look later.
+- **Screenshots (synthetic):** `docs/screens/v2118/`: `exercise-read-at-360.png` (N3c), `day-tabs-360.png` (F1), `add-card-fav-360.png` (F2), `after-4-adds-360.png` (F3), `save-yes-no.png` (F4), `about-hc-360.png` (F5), `feedback-form-360.png`, `tracker-detail-360.png` (F6).
+
+#### Decisions
+- **F2:** the heart is a full-width button under Confirm/Re-check/Cancel, not beside Confirm: four buttons don't fit one row at 360 px.
+- **N2:** the health label always says "steps and weigh-ins", whatever is ticked, because the consent covers both.
+- **F6:** the screenshot goes through the existing `aiHelp` feature (same model, same usage counting).
+- **F6:** the **Feedback email** setting is kept because the Privacy Policy shows it as the contact address. Send Feedback no longer uses it.
+- **For the Architect (open):** F6 is built, so the screenshot line can go into the Privacy Notice. Please also confirm whether sending a screenshot to the AI needs anything in the consent screen's photos wording.
+
+**What JC tests on /build/ (Android build later, after the release):**
+- My Eating: Sunday-type days under the Summary goal are green.
+- The heart on the Confirm card.
+- Adding several foods: the page stays put.
+- A food not in your list: the Yes/No box.
+- Settings → Connections: the About Health Connect box (Android app only).
+- 💬 Send Feedback: attach a screenshot. The Tracker item shows the description and Device line.
+- Steps (phone app, after the Android build): matches HC Data totals within a minute, both priority orders.
+
+**Resume point:** `build` @ 120af3d (v2.118.1). Done: N1–N3, F1–F6. Next: JC tests /build/ → after JC's OK: Beta backup, PR build→beta, PR beta→main for the Architect, then the Play upload from main.

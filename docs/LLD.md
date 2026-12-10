@@ -50,6 +50,10 @@ Version 1, 13 Nov 2026 (prod v2.15.1). Public document. It describes **how the c
 | `src/lib/chat.js`, `aiContext.js` | Conversation ordering (latest exchange first); mood, profile and journal context for prompts. |
 | `src/lib/backup.js` | Parse a backup or console export; counts; restore targets. Writes nothing itself. |
 | `src/lib/tracker.js`, `plan.js` | Tracker entries; plan loading and upsert (`syncPlan`, `planEntry`, `phaseTotals`). |
+| `src/lib/feedbackInfo.js` | v2.118.0 (F6): `deviceInfo`/`deviceLine` (device details saved with each Send Feedback item, no health data); `describeShot` (screenshot described once by the AI via `aiHelp`, image discarded). |
+| `components/YesNo.jsx` | v2.116.0 (F4): `askYesNo(question, detail)`, an in-app Yes/No box (replaces `window.confirm` for "Save this to your list…"). |
+| `src/lib/legalStrip.js` | v2.113.2 (N1): `stripReviewNotes` removes `[bracketed]` and solicitor/legal-review asides from public legal pages (Vite build + `LegalViewer` at runtime). |
+| `src/lib/steps.js` (v2.114.0 additions) | N3: one aggregate query per local day; re-read on open/resume/visibility/My Exercise (throttled 60 s); `stepOrigins` (apps with steps today) and `stepsReadAt` saved to device settings; `goals.js dayStatus` (F1) is the one day status rule. |
 | `src/lib/contact.js`, `debugLog.js` | Feedback email setting; safe Debug Mode summaries. |
 | `src/lib/safety.js` | v2.15.2: `MEDICATION_RULE`, added by the `api.js` fetch wrapper to the system prompt of every Messages API request (first block in a block-list system prompt, so Help's cached prefix stays identical). |
 | `src/constants/` | Version, styles (button standard), themes, tone rules, defaults, food and exercise constants, the admin Documentation list (`docsIndex.js`). |
