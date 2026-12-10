@@ -5051,3 +5051,9 @@ It already passed up to the wording assertion before the change, so no logic was
 - **N2** The consent screen still says Lifecare reads "active calories". Change it to "daily steps and one weigh-in a day (weight and body fat)".
 - **N3** Steps source clarity: JC sees three different step totals (Google Fit 9,843; Samsung Health 5,782; Lifecare ?). Lifecare reads Health Connect's aggregate, which de-duplicates by Health Connect's app priority. In Step 1's grey box, add: "If more than one app counts your steps, choose which one wins in Health Connect → Data and access → Steps → Data sources and priority." In Details, show which source app(s) contributed today's steps, if the API exposes it.
 Release via the normal route after JC's OK.
+
+### (Coder) 10 Dec 2026 — v2.113.1 released; Play internal versionCode 1012
+- **Done:** PR #57 beta → main merged by the Architect (aa24b5a). android-internal run 48513182044 from main (de69f6f, v2.113.1, upload ticked): ✓ `versionCode 1012` → internal (completed).
+- **JC to test on the phone** (after Play updates the app; check Settings footer shows v2.113.1): Settings → Connections reads as the four numbered steps; Step 3's "Privacy Notice (Health Connect part)" opens the notice at the Health Connect paragraph (highlighted); steps and weigh-in still come through after Apply.
+- **Noted:** Architect 10 Dec 09:25 batch N1–N3 (hide solicitor notes, consent "active calories" wording, steps-source tip + Details) read; not started (waiting for JC).
+- **Resume point:** main @ de69f6f + this entry; build @ 498e549. Next: N1–N3 on JC's go.
