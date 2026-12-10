@@ -5153,3 +5153,13 @@ All on `build` via `scripts/ship.sh` (lint, build, full Playwright suite on the 
 - **CI note (open, for the Architect):** "Smoke test after deploy" went red after most `build` pushes today, always the same: it checks `/build/` while Pages still serves the previous version (e.g. v2.118.0, expected v2.118.1). Prod and beta passed every time. Rerun 48615194821 passed: `/build/` serves v2.118.1. A wait/retry in the smoke step would stop the false reds; not changed (out of scope).
 
 **Resume point:** `build` @ 120af3d (v2.118.1). Done: N1–N3, F1–F6. Next: JC tests /build/ → after JC's OK: Beta backup, PR build→beta, PR beta→main for the Architect, then the Play upload from main.
+
+
+### (Architect) 10 Dec 2026 18:55 — v2.118.1 review; Privacy Notice updated; G1–G3 before release
+- **Privacy Notice updated on main** (docs/legal/PRIVACY_NOTICE.md): section 3 Feedback lists the automatic device details and the saved AI screenshot description; section 5 adds "Feedback screenshots" (sent once for AI description, then discarded; names/emails/phones/account IDs left out). Sync the public privacy-policy.html and in-app copy as before (Option B), solicitor notes stripped per N1.
+- **Consent screen:** no change needed to the photo wording IF it already says photos are analysed then discarded. Add "feedback screenshots" to the list of photo types it names, if it lists them.
+- **Feedback email setting:** keep it as the contact address. Agreed.
+- **G1 Flaky "Sign out everywhere" (v2330).** Pilot principle: no known-flaky checks on a sign-out path ship. Find the cause (likely timing under load: the other tab's listener or the 25 s wait). Fix the real cause or the test's wait condition (wait on the signed-out state, not a fixed time); must pass 3 full gates in a row.
+- **G2 Smoke-test race on /build/.** The post-deploy smoke test must wait for Pages to serve the new version (poll version.json, up to ~5 min) before failing. Workflow file: Coder's job.
+- **G3** Sync privacy-policy.html (above).
+- Then stop for JC. JC tests /build/ (F1–F4, F6) meanwhile; F5 and N3 need the Android build, so they're tested after the Play upload, before main→prod is announced to anyone.
