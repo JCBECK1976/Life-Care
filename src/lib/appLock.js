@@ -79,9 +79,15 @@ export async function signOutEverywhere() {
 /** Signs this copy out when "Sign out everywhere" happened after it signed in. Returns the unsubscribe. */
 export function watchSignOutEverywhere(u) {
   if (!appLockOn() || !u) return function() {};
-  var ref = markerRef(u), started = null;
+  var ref = markerRef(u), started = null, first = true, firstAt = 0;
   var check = async function(snap) {
-    var at = Number(snap.val()); if (!at) return;
+    var at = Number(snap.val()) || 0;
+    /* v2.118.2 (G1): a marker that CHANGES while this copy is open was set after this copy signed in, so sign out. Only
+       the marker already there when the copy opened is compared with the sign-in time, which Firebase gives in whole
+       seconds (so a press in the same second as an earlier sign-in used to be missed). */
+    if (first) { first = false; firstAt = at; }
+    else if (at && at !== firstAt) { await nativeSignOut(); await auth.signOut(); return; }
+    if (!at) return;
     if (started == null) { try { started = Date.parse((await u.getIdTokenResult()).authTime); } catch (e) { return; } }
     if (Math.floor(at / 1000) * 1000 > started) { await nativeSignOut(); await auth.signOut(); }   // authTime is in whole seconds
   };

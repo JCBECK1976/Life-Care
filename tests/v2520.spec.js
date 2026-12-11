@@ -50,6 +50,7 @@ test("Re-check shows the 'Re-check' tip; Confirm saves and closes the picker", a
   await box.getByRole("button", { name: "↻ Re-check", exact: true }).click();
   await expect(box.getByTestId("snap-recheck-hint")).toContainText(RE);
   await box.getByRole("button", { name: "Confirm", exact: true }).click();
+  await page.getByTestId("yesno-no").click();                                                          // v2.116.0 (F4): the in-app Yes/No (the browser pop-up was auto-dismissed = No)
   await expect(sheet).toHaveCount(0);
   await expect(page.getByTestId("picker-trigger").first()).not.toContainText("Add breakfast…");
   expect(errors).toEqual([]);

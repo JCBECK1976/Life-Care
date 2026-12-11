@@ -109,21 +109,42 @@ export async function connect(health, activeCalories) {
   return { ok: granted.indexOf("steps") >= 0, missing: types.filter(function(t) { return granted.indexOf(t) < 0; }) };
 }
 
-/** Daily totals for today + the last 7 days: { "YYYY-MM-DD": { steps, activeKcal? } } */
+/** Daily totals for today + the last 7 days: { "YYYY-MM-DD": { steps } }.
+ *  v2.114.0 (N3b, Architect 10 Dec): one query per LOCAL calendar day (local midnight → next midnight, or → now for today),
+ *  so a day is always the phone's own day, also across a clock change. Health Connect's aggregate (StepsRecord COUNT_TOTAL)
+ *  already follows its own "Data sources and priority" order, so this is the same figure as Health Connect's Data totals.
+ *  Only buckets that start inside the day are counted. (activeCalories: never read since v2.111.0; kept for the signature.) */
 export async function readDays(health, activeCalories, now) {
   var end = new Date(now || Date.now());
-  var start = new Date(end); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - (DAYS - 1));
   var out = {};
-  var q = async function(type, field) {
-    var r = await health.queryAggregated({ dataType: type, startDate: start.toISOString(), endDate: end.toISOString(), bucket: "day", aggregation: "sum" });
+  for (var i = DAYS - 1; i >= 0; i--) {
+    var s = new Date(end); s.setHours(0, 0, 0, 0); s.setDate(s.getDate() - i);
+    var e = new Date(s); e.setDate(e.getDate() + 1); if (e > end) e = end;
+    var r = await health.queryAggregated({ dataType: "steps", startDate: s.toISOString(), endDate: e.toISOString(), bucket: "day", aggregation: "sum" });
+    var tot = null;
     ((r && r.samples) || []).forEach(function(b) {
-      var d = isoDay(new Date(b.startDate)); var v = Number(b.value);
-      if (isFinite(v)) { out[d] = out[d] || {}; out[d][field] = Math.round(v); }
+      var t = new Date(b.startDate).getTime(), v = Number(b.value);
+      if (t >= s.getTime() && t < e.getTime() && isFinite(v)) tot = (tot || 0) + v;
     });
-  };
-  await q("steps", "steps");
-  if (activeCalories) { try { await q("calories", "activeKcal"); } catch (e) { /* not granted: steps only */ } }
+    if (tot != null) out[isoDay(s)] = { steps: Math.round(tot) };
+  }
   return out;
+}
+
+/** v2.114.0 (N3c): friendly names for the apps that wrote steps into Health Connect / Apple Health. */
+var ORIGIN_NAMES = { "com.sec.android.app.shealth": "Samsung Health", "com.google.android.apps.fitness": "Google Fit", "com.fitdays.fitdays": "Fitdays",
+  "com.google.android.apps.healthdata": "this phone", "android": "this phone", "com.apple.health": "this phone" };
+export function originName(id) { return ORIGIN_NAMES[id] || id; }
+/** v2.114.0 (N3c): which apps wrote step records today (a list for the person to see; the total above is Health Connect's own,
+ *  with its priority order applied, so not every app listed counts towards it). Never throws: [] if it can't tell. */
+export async function stepOrigins(health, now) {
+  try {
+    var end = new Date(now || Date.now()), s = new Date(end); s.setHours(0, 0, 0, 0);
+    var r = await health.readSamples({ dataType: "steps", startDate: s.toISOString(), endDate: end.toISOString(), limit: 500 });
+    var seen = [];
+    ((r && r.samples) || []).forEach(function(x) { var n = originName(x.sourceId || x.sourceName || ""); if (n && seen.indexOf(n) < 0) seen.push(n); });
+    return seen;
+  } catch (e) { return []; }
 }
 
 /** Pure: put daily totals on one person's record. Only that person; only daily totals. Returns true if anything changed. */
@@ -162,23 +183,36 @@ export async function syncSteps(data, saveData, opts) {
   var nd = JSON.parse(JSON.stringify(data));
   if (!nd[st.person]) return { skipped: "unknown person" };
   var changed = mergeDays(nd[st.person], days, SOURCES[st.source].label, opts && opts.now);
-  saveDeviceSettings({ lastSync: Date.now() });
+  var origins = await stepOrigins(health, opts && opts.now);   // v2.114.0 (N3c)
+  var today = isoDay(new Date((opts && opts.now) || Date.now()));
+  saveDeviceSettings({ lastSync: Date.now(), stepsReadAt: Date.now(), stepsToday: days[today] ? days[today].steps : null, stepsOrigins: origins });
   if (changed) await saveData(nd);
   return { ok: true, days: Object.keys(days).length, person: st.person, changed: changed };
 }
 
-/** On app open and every time it comes back to the front. */
+/** On app open, every time it comes back to the front (v2.114.0: also Capacitor's "resume", which Android sends when the
+ *  phone app comes back, e.g. from Health Connect) and when My Exercise opens ("lc-steps-refresh"). Automatic reads are at
+ *  most once a minute; "lc-steps-sync" (an explicit ask) always reads. */
+export var SYNC_EVERY_MS = 60000;
 export function useStepsSync(data, saveData) {
   var ready = !!data;
   useEffect(function() {
     if (!ready) return undefined;
-    var busy = false;
+    var busy = false, last = 0;
     /* v2.32.0: then the weigh-ins (their own switch), reading the data the steps sync may just have saved */
-    var run = function() { if (busy || document.visibilityState === "hidden") return; busy = true; syncSteps(window._lcData || data, window._lcSaveData || saveData).catch(function() {})
-      .then(function() { return import("./weighIns.js").then(function(w) { return w.syncWeighIns(window._lcData || data, window._lcSaveData || saveData); }); }).catch(function() {}).then(function() { busy = false; }); };
-    run();
-    document.addEventListener("visibilitychange", run);
-    window.addEventListener("lc-steps-sync", run);
-    return function() { document.removeEventListener("visibilitychange", run); window.removeEventListener("lc-steps-sync", run); };
+    var go = function(force) {
+      if (busy || document.visibilityState === "hidden") return;
+      var gap = (typeof window !== "undefined" && window.__lcStepsEveryMs != null) ? window.__lcStepsEveryMs : SYNC_EVERY_MS;
+      if (!force && last && Date.now() - last < gap) return;
+      busy = true; last = Date.now();
+      syncSteps(window._lcData || data, window._lcSaveData || saveData).catch(function() {})
+        .then(function() { return import("./weighIns.js").then(function(w) { return w.syncWeighIns(window._lcData || data, window._lcSaveData || saveData); }); }).catch(function() {})
+        .then(function() { busy = false; window.dispatchEvent(new Event("lc-steps-read")); });
+    };
+    var auto = function() { go(false); }, now = function() { go(true); };
+    go(true);
+    document.addEventListener("visibilitychange", auto); document.addEventListener("resume", auto); window.addEventListener("lc-steps-refresh", auto);
+    window.addEventListener("lc-steps-sync", now);
+    return function() { document.removeEventListener("visibilitychange", auto); document.removeEventListener("resume", auto); window.removeEventListener("lc-steps-refresh", auto); window.removeEventListener("lc-steps-sync", now); };
   }, [ready]);   // eslint-disable-line react-hooks/exhaustive-deps
 }

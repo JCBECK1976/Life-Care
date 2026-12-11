@@ -3,7 +3,8 @@ import { APP_ENV, APP_VERSION } from "../constants/version.js";
 import { CATEGORIES, PRIORITIES, STATUSES, fetchPlan, planEntry, planKey } from "./plan.js";
 export { CATEGORIES, CLOSED, PLAN_URLS, PRIORITIES, STATUSES, fetchPlan, isOutstanding, phaseTotals, planEntry, planKey } from "./plan.js";
 
-// v2.14.0 item 10: Feedback, Defect & Feature tracker, under DATA_ROOT/tracker/<id>. Text only: no screenshots or images.
+// v2.14.0 item 10: Feedback, Defect & Feature tracker, under DATA_ROOT/tracker/<id>. Text only: no screenshots or images
+// (v2.118.0: a screenshot is described in words by the AI and then discarded; only the words are kept).
 // Every "Send Feedback" also saves an entry (Category "Feedback", Status "New"); the admin triages it in Settings → 📝 Tracker.
 // "name@example.com" → "n***@e***.com": enough to tell accounts apart, not the address itself.
 export function maskEmail(email) {
@@ -16,7 +17,10 @@ export function feedbackEntry(o) {
   var now = o.now || new Date();
   return { id: o.id || newId(now), created: now.toISOString(), updated: now.toISOString(), version: APP_VERSION, env: APP_ENV,
     account: maskEmail(o.email), person: o.person || "", kind: o.kind || "", text: String(o.text || "").slice(0, 4000),
-    category: "Feedback", status: "New", priority: "", note: "", ref: "", source: "feedback" };
+    category: "Feedback", status: "New", priority: "", note: "", ref: "", source: "feedback",
+    // v2.118.0 (F6): the device details (feedbackInfo.deviceInfo) and, if a screenshot was attached, the AI's description of it
+    // (the image itself is never stored)
+    device: o.device || null, shot: o.shot ? String(o.shot).slice(0, 2000) : "" };
 }
 export function adminEntry(o) {
   var now = o.now || new Date();

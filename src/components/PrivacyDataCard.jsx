@@ -1,5 +1,6 @@
 import React from "react";
 import LegalViewer from "./LegalViewer.jsx";
+import AiPhotoChoices from "./AiPhotoChoices.jsx";
 import { CHOICES, LEGAL_LABEL, consentActive, loadConsent, saveConsent } from "../lib/consent.js";
 import { deleteMyAccount, deleteMyData, exportMyData } from "../lib/myData.js";
 import { confirmItsYou } from "../lib/appLock.js";
@@ -28,6 +29,7 @@ export default function PrivacyDataCard(props) {
     <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>🔒 Privacy & your data — {props.name}</div>
     <button style={btn} data-testid="export-my-data" onClick={async function() { try { await confirmItsYou("Confirm it's you to download your data"); await exportMyData(who); auditLog("export", who, "JSON download"); say("✓ Your data was downloaded as a JSON file"); } catch (e) { say("✗ Couldn't export: " + String(e.message || e).slice(0, 60)); } }}>⬇ Download my data (JSON)</button>
     <div style={{ fontSize: 10, color: "#475569", marginTop: 4 }}>Everything recorded for {props.name}, in a portable file. Photos are never stored, so none are included.</div>
+    <AiPhotoChoices person={who} />   {/* v2.119.0 (G4): the AI and photo switches, here for every account */}
     {pilot && (<div>
       <div style={{ fontSize: 11, color: "#334155", margin: "10px 0 4px" }}>{LEGAL_LABEL}{c && c.at ? " · accepted " + c.at.slice(0, 10) : ""}</div>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>

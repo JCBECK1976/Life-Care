@@ -75,5 +75,6 @@ test("My Eating's own Snap on today's dinner → Confirm: saved in today's row i
   const box = page.getByTestId("picker-sheet").getByTestId("picker-snap");
   await box.getByTestId("snap-take").locator("input[type=file]").setInputFiles({ name: "p.png", mimeType: "image/png", buffer: PNG });
   await box.getByRole("button", { name: "Confirm", exact: true }).click();
+  await page.getByTestId("yesno-no").click();                                                          // v2.116.0 (F4): the in-app Yes/No (the browser pop-up was auto-dismissed = No)
   await expect.poll(async () => (await todayRows()).length).toBeGreaterThan(0);
 });

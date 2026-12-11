@@ -1,4 +1,6 @@
 import React from "react";
+import { consentBlocks, NOTE } from "../lib/accountConsent.js";
+import { usePlan } from "../lib/myPlan.js";
 
 // v2.79.0 (Architect 1 Dec 12:10, E4/E5): ONE set of picture buttons for the whole app, in the style of the Home Snap tile
 // (white, bordered, the icon with a word underneath): Snap (camera) · Upload (photos) · Bar Code (camera, read a barcode).
@@ -23,6 +25,8 @@ export function PicButton(props) {
 
 export default function PicButtons(props) {
   var p = props.testPrefix || "pic";
+  usePlan();   // v2.119.0 (G4): re-render when a privacy switch changes
+  if (consentBlocks("snap")) return <div data-testid={p + "-photos-off"} style={Object.assign({ fontSize: 11, color: "#475569", lineHeight: 1.4 }, props.style)}>{NOTE[consentBlocks("snap")]}</div>;   // photo checks off: no photo buttons
   var canBar = !!props.onBarcode && (props.barcodeSupported === undefined ? (typeof window !== "undefined" && typeof window.BarcodeDetector === "function") : props.barcodeSupported);
   return (<div data-testid={p + "-buttons"} style={Object.assign({ display: "flex", gap: 6, flexWrap: "wrap" }, props.style)}>
     <PicButton testid={p + "-take"} icon="📷" word="Snap" aria={props.snapLabel || "Snap a photo"} capture grow={props.grow} disabled={props.disabled} onFile={function(f) { props.onFile(f, "snap"); }} />

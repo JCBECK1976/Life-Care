@@ -19,6 +19,9 @@ async function snap(page, rowText, desc, qty) {
   if (qty) await box.getByTestId("snap-qty").fill(String(qty));
   await expect(box.getByTestId("snap-qty-total")).toHaveText("= " + 80 * (qty || 1) + " kcal");
   await box.getByRole("button", { name: "Confirm", exact: true }).click();
+  const no = page.getByTestId("yesno-no");                                                             // v2.116.0 (F4): in-app Yes/No → No (don't add to the list)
+  await expect.poll(async () => (await no.count()) > 0 || (await page.getByTestId("picker-sheet").count()) === 0).toBe(true);
+  if (await no.count()) await no.click();
   await expect(page.getByTestId("picker-sheet")).toHaveCount(0);
 }
 

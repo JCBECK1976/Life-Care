@@ -27,22 +27,25 @@ test("v2.14.3: Feedback email: Edit → Save closes the form and shows a brief S
   expect(errors).toEqual([]);
 });
 
-test("v2.14.3: Send Feedback wording: Tracker always; with an address, press Send in the email app", async ({ page }) => {
+test("v2.14.3 → v2.118.0 (F6): Send Feedback wording: Tracker only, with the device details; the same with an address set", async ({ page }) => {
   const { errors } = await openApp(page); await del("feedback_email");
   await page.reload(); await expect(page.getByText("Week ", { exact: false }).first()).toBeVisible({ timeout: 20000 });
-  await page.evaluate(() => { window.open = () => null; });
+  await page.evaluate(() => { window._open = 0; window.open = () => { window._open++; return null; }; });
+  const HOW = "It's saved to the Tracker for the app owner, with your app version and device details.";
   await page.getByRole("button", { name: "💬 Send Feedback" }).click();
-  await expect(page.getByTestId("feedback-how")).toHaveText("It's saved to the Tracker for the app owner to read in the app.");
+  await expect(page.getByTestId("feedback-how")).toHaveText(HOW);
   await page.getByPlaceholder(/What were you trying to do/).fill("no email");
   await page.getByRole("button", { name: "Send Feedback", exact: true }).click();
   await expect(page.getByTestId("feedback-done")).toHaveText("✓ Saved to the Tracker for the app owner — thank you!");
   await put("feedback_email", "owner@example.com");
   await expect(page.getByTestId("feedback-done")).toHaveCount(0, { timeout: 6000 });
   await page.getByRole("button", { name: "💬 Send Feedback" }).click();
-  await expect(page.getByTestId("feedback-how")).toContainText("Press Send there to email it too: the app can't send email itself.");
+  await expect(page.getByTestId("feedback-how")).toHaveText(HOW);
   await page.getByPlaceholder(/What were you trying to do/).fill("with email");
   await page.getByRole("button", { name: "Send Feedback", exact: true }).click();
-  await expect(page.getByTestId("feedback-done")).toHaveText("✓ Saved to the Tracker for the app owner. Your email app should now be open: press Send there to email it too.");
+  await expect(page.getByTestId("feedback-done")).toHaveText("✓ Saved to the Tracker for the app owner — thank you!");
+  expect(await page.evaluate(() => window._open)).toBe(0);
   await del("feedback_email");
   expect(errors).toEqual([]);
 });
+

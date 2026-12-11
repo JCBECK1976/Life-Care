@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import fs from "node:fs";
 import crypto from "node:crypto";
 import path from "node:path";
+import { stripReviewNotes } from "./src/lib/legalStrip.js";
 
 // APP_GUIDE.md lives once, at the repo root (docs are edited on main).
 // This plugin serves it in dev and emits it next to index.html in builds,
@@ -187,14 +188,22 @@ function pwa(appEnv) {
 
 // v2.21.0: the public privacy policy page (Google Play listing) built from public/legal/privacy-notice.md, and terms.
 function legalPages() {
+  let outDirAbs = null;
   return {
     name: "legal-pages",
+    configResolved(c) { outDirAbs = path.resolve(c.root, c.build.outDir); },
     async generateBundle() {
       const { mdPage } = await import("./scripts/md-page.mjs");
       for (const [md, file, title] of [["privacy-notice.md", "privacy-policy.html", "Lifecare Companion — Privacy Notice"], ["terms-of-use.md", "terms-of-use.html", "Lifecare Companion — Terms of Use"]]) {
-        const src = fs.readFileSync(path.join(process.cwd(), "public", "legal", md), "utf8");
+        const src = stripReviewNotes(fs.readFileSync(path.join(process.cwd(), "public", "legal", md), "utf8"));
         this.emitFile({ type: "asset", fileName: file, source: mdPage(src, title) });
       }
+    },
+    // v2.113.2 (N1): the copies the app reads (dist/legal/*.md, copied from public/) lose the review notes too.
+    closeBundle() {
+      const dir = path.join(outDirAbs || path.join(process.cwd(), "dist"), "legal");
+      if (!fs.existsSync(dir)) return;
+      for (const f of fs.readdirSync(dir)) if (f.endsWith(".md")) { const p = path.join(dir, f); fs.writeFileSync(p, stripReviewNotes(fs.readFileSync(p, "utf8"))); }
     },
   };
 }

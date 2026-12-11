@@ -1,6 +1,7 @@
 import React from "react";
 import { buildFlag } from "../lib/platform.js";
-import { nativeSource } from "../lib/steps.js";
+import { nativeSource, deviceSettings, SOURCES } from "../lib/steps.js";
+import { isoDay } from "../lib/calories.js";
 import { stepsDay, stepsSetUp, stepsText, stepsWeek } from "../lib/stepsView.js";
 
 // v2.60.0 (Architect, 26 Nov "Show steps in the day"): steps on My Exercise (each day + the week) and Home → My Day.
@@ -33,6 +34,7 @@ export function StepsDay(props) {
     <span aria-hidden="true">👣</span><b style={{ marginRight: 4 }}>Steps</b>
     <span data-testid="steps-value">{d ? stepsText(d) : "—"}</span>
     {!setUp && <ConnectHint testid="steps-connect" />}
+    {props.who && <StepsReadAt who={props.who} date={props.date} style={{ flexBasis: "100%" }} />}
   </div>);
 }
 
@@ -54,4 +56,17 @@ export function StepsWeek(props) {
       </div>); })}
     </div>
   </div>);
+}
+
+/** v2.114.0 (N3c, Architect 10 Dec): under TODAY's steps, on the phone that reads them for this person: when they were read
+ *  and which apps wrote steps today. "Read from Health Connect at 12:22 · apps with steps today: this phone, Samsung Health". */
+export function StepsReadAt(props) {
+  var [, bump] = React.useState(0);
+  React.useEffect(function() { var f = function() { bump(function(x) { return x + 1; }); }; window.addEventListener("lc-steps-read", f); return function() { window.removeEventListener("lc-steps-read", f); }; }, []);
+  var st = deviceSettings();
+  if (!props.who || st.person !== props.who || (st.source !== "healthConnect" && st.source !== "healthKit") || !st.stepsReadAt) return null;
+  if (props.date !== isoDay(new Date())) return null;
+  var t = new Date(st.stepsReadAt), hh = String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
+  var o = st.stepsOrigins || [];
+  return (<div data-testid="steps-read-at" style={Object.assign({ fontSize: 10, color: "#475569" }, props.style)}>Read from {SOURCES[st.source].label} at {hh}{o.length ? " · apps with steps today: " + o.join(", ") : ""}</div>);
 }

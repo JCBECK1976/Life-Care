@@ -1,11 +1,12 @@
 import React from "react";
 import MarkdownText from "./MarkdownText.jsx";
 import { LEGAL_DOCS } from "../lib/consent.js";
+import { stripReviewNotes } from "../lib/legalStrip.js";
 // v2.16.7 P8: the pilot Privacy Notice / Terms, read in the app (replaces the old in-app Privacy Policy while pilotConsent is on).
 export default function LegalViewer(props) {
   var doc = LEGAL_DOCS[props.which];
   var [text, setText] = React.useState("");
-  React.useEffect(function() { var live = true; fetch(doc.file).then(function(r) { return r.ok ? r.text() : "Couldn't load " + doc.title + "."; }).then(function(t) { if (live) setText(t); }).catch(function() { if (live) setText("Couldn't load " + doc.title + "."); }); return function() { live = false; }; }, [doc.file, doc.title]);
+  React.useEffect(function() { var live = true; fetch(doc.file).then(function(r) { return r.ok ? r.text() : "Couldn't load " + doc.title + "."; }).then(function(t) { if (live) setText(stripReviewNotes(t)); }).catch(function() { if (live) setText("Couldn't load " + doc.title + "."); }); return function() { live = false; }; }, [doc.file, doc.title]);
   // v2.113.1: props.find opens the notice at the first heading/paragraph/list item containing that text (Connections → Health Connect part).
   var box = React.useRef(null);
   React.useEffect(function() {

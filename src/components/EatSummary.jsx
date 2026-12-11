@@ -1,5 +1,5 @@
 import React from "react";
-import { dayTable, weekToDate } from "../lib/goals.js";
+import { dayStatus, dayTable, weekToDate } from "../lib/goals.js";
 import { isoDay } from "../lib/calories.js";
 
 // v2.53.0 / v2.54.0 (Architect night batch 25 Nov, PARTS 2–3): My Eating's Week Summary and Day Summary.
@@ -103,7 +103,7 @@ export function DaySummary(props) {
     <div style={{ fontSize: 12, fontWeight: 800, color: "#0f172a" }}>Summary</div>
     <div style={{ height: 8 }} />
     <div style={{ display: "flex", gap: 8 }}>
-      <Pill testid="sum-day" ok={kcal <= t.goal.actual}>Day Calories: {n(kcal)}</Pill>
+      <Pill testid="sum-day" ok={dayStatus(p, props.date, props.doc, kcal).colour !== "red"}>Day Calories: {n(kcal)}</Pill>
       <Pill testid="sum-wtd" ok={w ? w.ok : null}>{wtdText(w)}</Pill>
     </div>
     <div style={{ marginTop: 8 }}><SummaryTable rows={[{ d: props.date, t: t }]} today={today} testid="day-sum-table" /></div>
