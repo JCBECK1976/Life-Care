@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.113.1 in prod**; beta = **v2.119.1** (PR #58, 11 Dec; release PR #59 beta→main open for the Architect); build = **v2.119.1** (`20d8c32`, 11 Dec: G4 + G5). Play internal: **versionCode 1011** (v2.112.1, run #11 from main).
+- **Version**: **v2.119.1 in prod** (PR #59, main `4556385`, 11 Dec); beta = **v2.119.1**; build = **v2.119.1** (`20d8c32`). Play internal: **versionCode 1013** (v2.119.1, run #13 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -5262,3 +5262,10 @@ Architect 10 Dec 21:55 + 21:58. Each: failing test first on the old code, then t
 - Before merging any beta→main PR that touches **sign-in/auth, payments/billing/tiers, database rules or anything deciding who can see whose data** (e.g. AuthGate, appLock, billing.js, database.rules.json, household/admin access, functions that read user data), the Architect reads those code changes line by line, not just the report and test evidence.
 - **Coder:** in every release PR description and HANDOVER entry, add a line "High-risk areas touched: none" or list the files. If any are listed, tell JC "this one needs the Architect's code review" so JC knows the merge may take longer.
 - Other releases: Architect checks evidence, decisions, checks and conflicts as before.
+### (Coder) 11 Dec 2026 — v2.119.1 live in prod; Play internal versionCode 1013
+- Main deploy 48789452495 (4556385) and 48789537797 (2039780): success. Smoke 48789703416: success: prod, beta, build all **v2.119.1** (after 0 s); data 141 keys, data_build 141 keys.
+- android-internal run 48789864566 from main (ref main, upload=true): success. versionName 2.119.1, **versionCode 1013** → internal track (completed).
+- plan.json B10DEC → Done.
+- **JC tests (phone + prod):** Settings → Privacy & your data → "AI and photo checks": turn Photo checks off (Snap/Upload/Bar Code and the Home Snap tile go, the "Photo checks are off…" note shows), then on (it asks first). Build a meal: add several items in a row; the search box stays at the top with the cursor in it. F5 (About Health Connect box) and N3 (steps match Health Connect) on the phone.
+
+**Resume point:** main @ `2039780` (+ this entry), prod v2.119.1, Play internal 1013. Done: release route and Play upload. Next: JC's test results; no open Coder work.

@@ -2021,11 +2021,11 @@
       "title": "10 Dec batch: N1 strip review notes from public legal pages, N2 consent health wording, N3 steps match Health Connect (+ read time and source apps), F1 calorie colours use the Summary goal, F2 Favourites heart on the Confirm card, F3 no scroll jump, F4 in-app Yes/No save question, F5 About Health Connect box, F6 Send Feedback tracker-only with screenshot description + device details, G4 AI and photo checks switches in Privacy & your data, G5 Build a meal keeps the search box at the top",
       "category": "Feature",
       "phase": "Before pilot users",
-      "status": "In testing",
+      "status": "Done",
       "priority": "High",
       "tokenPct": null,
       "version": "v2.119.1",
-      "notes": "Architect 10 Dec 12:35 + 13:10 + 18:55 (G1 sign-out-everywhere same-second fix, G2 smoke waits for the new version, G3 privacy sync + screenshot needs photo consent). On build (v2.113.2–v2.118.4); waiting for JC to test /build/, then one release. + 21:55/21:58 (G4 v2.119.0 c760fc6, G5 v2.119.1 20d8c32; releasing without a /build/ stop, JC decision)."
+      "notes": "Architect 10 Dec 12:35 + 13:10 + 18:55 (G1 sign-out-everywhere same-second fix, G2 smoke waits for the new version, G3 privacy sync + screenshot needs photo consent). On build (v2.113.2–v2.118.4); waiting for JC to test /build/, then one release. + 21:55/21:58 (G4 v2.119.0 c760fc6, G5 v2.119.1 20d8c32; releasing without a /build/ stop, JC decision). Released 11 Dec: prod v2.119.1 (PR #59, 4556385), Play internal versionCode 1013."
     }
   ]
 }
