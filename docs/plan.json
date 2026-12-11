@@ -2026,6 +2026,17 @@
       "tokenPct": null,
       "version": "v2.119.1",
       "notes": "Architect 10 Dec 12:35 + 13:10 + 18:55 (G1 sign-out-everywhere same-second fix, G2 smoke waits for the new version, G3 privacy sync + screenshot needs photo consent). On build (v2.113.2–v2.118.4); waiting for JC to test /build/, then one release. + 21:55/21:58 (G4 v2.119.0 c760fc6, G5 v2.119.1 20d8c32; releasing without a /build/ stop, JC decision). Released 11 Dec: prod v2.119.1 (PR #59, 4556385), Play internal versionCode 1013."
+    },
+    {
+      "id": "B11DEC",
+      "title": "11 Dec batch: Companion exercise feedback — E5 one Accept button (no Set; label shows what it saves), E6 pre-fill matches the advice (weight goes up when it says increase; Use alternative), E7 boxes follow the exercise type everywhere",
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "status": "In testing",
+      "priority": "High",
+      "tokenPct": null,
+      "version": "v2.122.0",
+      "notes": "Architect 11 Dec 21:55. E5 v2.120.0 b56780a, E6 v2.121.0 ea84426, E7 v2.122.0 9c0900a (on build). Releasing straight through (JC's standing choice)."
     }
   ]
 }

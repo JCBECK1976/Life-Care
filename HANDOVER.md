@@ -5293,3 +5293,29 @@ Evidence: docs/support/TESTER_INSTALL_AND_HEALTH_CONNECT_LOG_2026-12-11.md (read
 - **H7 Tester guide (docs/support/TESTER_GUIDE.md + PDF)**: written only from a recorded clean-account rehearsal (JC, spare Google account): opt-in link → install → sign in → Connections. Includes the Play cache remedy and the Samsung checklist.
 - Order after E5–E7: H1, H6, H4, H3 (as soon as JC sends SHA-256s), H5, H2, H7. High-risk areas: H3/H4 touch sign-in → Architect code review before merge. Same evidence rules; release route as JC's standing choice, except H3 needs JC's on-phone proof before the PR.
 - **JC actions (outside code):** send SHA-256s; complete the Play store listing (name, icon, short description) so testers don't see the package name.
+
+
+### (Coder) 11 Dec 2026 — Batch E5–E7 (exercise feedback) on build: v2.120.0–v2.122.0
+Architect 11 Dec 21:55. Each: failing tests first on v2.119.1 (17 of 17 new tests red: e.g. Tricep box 25 not 27.5, Face Pull 36 not 38, Set button present, cardio "25 min" landed in Distance), then the fix; full gate green each time.
+
+| Item | Version | Commit | Root cause / change | Tests |
+|---|---|---|---|---|
+| E5 one button | v2.120.0 | `b56780a` | The "Set" button is gone. Accept already saved the boxes (X1, 7 Dec); its label now shows them live: "Accept 27.5 kg × 8", "Accept (no target)" when empty. | `tests/v21200.spec.js` (3) |
+| E6 pre-fill matches the advice | v2.121.0 | `ea84426` | **Root cause:** the prompt allowed load changes only as ranges ("+2.5–5%", "NEVER an exact equipment weight"); a range can't become a weight, so the box fell back to last week's weight. The Companion now also returns `next` / `altNext` numbers and `loadChange`; new `src/lib/fbTarget.js` checks them (increase → more than last, decrease → less, same → same), else last × 1.05 (0.95) rounded to the exercise's step (smallest step in its history, else 2.5 kg), never equal to last; reps = bottom of the range. "Use alternative" fills the Alternative's numbers. The prompt gets a `[STEP: x kg]` per weights exercise; the words stay technical ranges. | `tests/v21210.spec.js` (5): JC's Tricep 25 → 27.5 × 8, Face Pull 36 → 38 × 10 (2 kg step), alternative 36 × 15, consistent/inconsistent AI numbers, decrease/same, the request asks for the numbers |
+| E7 fields follow the type | v2.122.0 | `9c0900a` | The boxes already used the Log form's fields, but the pre-fill put the reps suggestion into the second box whatever it was (cardio "25 min" → Distance). Now per type: weights kg/plate + reps, bodyweight reps, timed hold + stretching seconds, cardio + walking minutes + km, sports minutes. Accept label stays on one line. | `tests/v21220.spec.js` (9): one per Log type (8) feedback box → Accept → Log pre-fill, + cardio words-only |
+
+Older tests updated for the removed Set button (not skipped): v2430 and v2470 now check the advice as a hint and Accept; v21080, v2200, v2420, v2610 click Accept by test id (its name now carries the numbers).
+Screenshots (synthetic, 360 px): `docs/screens/v2122/` (E5 label; E6 Tricep, Face Pull, alternative; E7 cardio, bodyweight, plank, plate, sport).
+**High-risk areas touched: none** (exercise feedback UI, its prompt and a new pure helper; no sign-in, billing, rules or data access).
+
+**Decisions**
+- Accept with edited boxes keeps source "Companion" (as agreed 7 Dec, X1); only the label changed. Rejected: "set by you" for edits (would change E1 precedence).
+- The rules' advice (jump outside 2.5–10%, reps outside range, cardio two-at-once) stays, as a hint under the boxes while they differ from the pre-fill; no Keep my choice / Change it step. Rejected: dropping it (lost safety tip); blocking Accept on it (two steps again).
+- Direction comes from `loadChange`, else the words ("increase / add / +…%", "reduce / −…%", "same load / stay at …"); with no direction and no number the box keeps last time's weight as before.
+- Step = smallest gap between logged weights (entries and sets), else 2.5 kg; plates step by 1. Rounding is from the last weight (last + k × step), so off-grid stacks still work.
+- "Use alternative" only shows when the Alternative has numbers (structured or in its words).
+- Version per item (three gates), as the rule says.
+
+**JC tests (after release):** a weights exercise with an "increase" recommendation: the box shows more than last time and Accept says e.g. "Accept 27.5 kg × 8"; edit a number and the label follows; "Use alternative" where there's one; a cardio exercise: Duration and Distance boxes, time in Duration; Log pre-fills what you accepted.
+
+**Resume point:** build @ `9c0900a` (v2.122.0). Done: E5–E7. Next: beta backup → PR build→beta → merge → PR beta→main for the Architect.
