@@ -278,6 +278,12 @@ function SingleItem(props) {
 }
 
 /* ---------- b) Build a meal ---------- */
+/** v2.119.1 (G5): the bottom edge of anything fixed or sticky covering the top of the screen (0 if nothing). */
+function topCover() {
+  var b = 0;
+  try { document.elementsFromPoint(window.innerWidth / 2, 2).forEach(function(el) { for (var e = el; e && e !== document.body; e = e.parentElement) { var p = getComputedStyle(e).position; if (p === "fixed" || p === "sticky") { var r = e.getBoundingClientRect(); if (r.top <= 2 && r.height < window.innerHeight / 2) b = Math.max(b, r.bottom); } } }); } catch (e) { /* no elementsFromPoint */ }
+  return b;
+}
 export function MealBuilder(props) {
   var s = useSearch(props, props.available);
   var init = props.initial;
@@ -292,7 +298,14 @@ export function MealBuilder(props) {
      scroll to the new card; the same item again asks "Add another portion?" (Yes = more on the existing row). */
   var [added, setAdded] = React.useState(null);     // { i, text } — the card just added / topped up
   var [dup, setDup] = React.useState(null);         // { i, name } — waiting for Yes / No
-  React.useEffect(function() { if (!added) return; var el = document.querySelector('[data-testid="meal-comp"][data-idx="' + added.i + '"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest" }); var t = setTimeout(function() { setAdded(null); }, 3000); return function() { clearTimeout(t); }; }, [added]);
+  /* v2.119.1 (G5, Architect 10 Dec 21:58): after each add the whole add form stays usable without scrolling by hand: the
+     search box goes to the top of the screen (smoothly, below anything fixed or sticky there), the new item shows beneath
+     it, and the cursor stays in the search box for the next item. (Before: the new card was scrolled into view, so as the
+     list grew the search box was pushed off the top.) */
+  React.useEffect(function() { if (!added) return;
+    var inp = document.getElementById("meal-search"), panel = inp && inp.closest('[data-testid="meal-avail"]');
+    if (panel) { window.scrollTo({ top: Math.max(0, window.scrollY + panel.getBoundingClientRect().top - topCover() - 8), behavior: "smooth" }); try { inp.focus({ preventScroll: true }); } catch (e) { /* older browsers */ } }
+    var t = setTimeout(function() { setAdded(null); }, 3000); return function() { clearTimeout(t); }; }, [added]);
   var sameAs = function(c, it, ref) { return (ref && c.ref === ref) || (!c.ref && !ref && String(c.name).trim().toLowerCase() === String(it.name).trim().toLowerCase()); };
   var addComp = function(it, ref, patch) {
     s.setQ("");                                    // clear the search (closes the results list)
@@ -327,7 +340,7 @@ export function MealBuilder(props) {
     setReady(true);
   };
   return (<div data-testid="meal-builder" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-    <div style={Object.assign({}, box, { flex: "1 1 240px", minWidth: 0 })}>
+    <div data-testid="meal-avail" style={Object.assign({}, box, { flex: "1 1 240px", minWidth: 0 })}>
       <div style={{ fontSize: 12, fontWeight: 700, color: "#1e3a5f", marginBottom: 4 }}>Available items</div>
       <FoodSearch s={s} isJC={props.isJC} inputId="meal-search" ariaLabel="Search available items" label="" placeholder="Search my lists, common foods, UK products" prefix="+ " onPick={pickComp}
         testids={{ own: "avail-own", cat: "avail-catalogue", gen: "avail-generic", off: "avail-off" }} />
