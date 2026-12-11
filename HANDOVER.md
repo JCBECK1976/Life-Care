@@ -5256,3 +5256,9 @@ Architect 10 Dec 21:55 + 21:58. Each: failing test first on the old code, then t
 - PR #59 had one conflict: scripts/automation/smoke.mjs (main had per-environment sign-in wording `env.signIn`; beta had G2 `waitForVersion`). Resolved by keeping BOTH; merge commit 4556385 (parents main + beta). PR shows merged.
 - Deploy to GitHub Pages running. Coder: confirm prod serves v2.119.1 and smoke passes, then run the Play upload from main.
 - For the future: smoke.mjs changes should land on build→beta→main, not directly on main, to avoid this conflict.
+
+
+### (Architect) 11 Dec 2026 13:20 — Standing rule: code review for high-risk releases (JC agreed)
+- Before merging any beta→main PR that touches **sign-in/auth, payments/billing/tiers, database rules or anything deciding who can see whose data** (e.g. AuthGate, appLock, billing.js, database.rules.json, household/admin access, functions that read user data), the Architect reads those code changes line by line, not just the report and test evidence.
+- **Coder:** in every release PR description and HANDOVER entry, add a line "High-risk areas touched: none" or list the files. If any are listed, tell JC "this one needs the Architect's code review" so JC knows the merge may take longer.
+- Other releases: Architect checks evidence, decisions, checks and conflicts as before.
