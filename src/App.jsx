@@ -9,7 +9,7 @@ import { faqEntries, helpIndex, helpSections } from "./lib/faq.js";
 import React from "react";
 import { linkSessionFeedback, skipEntry } from "./lib/exerciseWhy.js";
 import { bodyNotesCtx } from "./lib/bodyNotes.js";
-import { allowedBy, consentActive, loadConsent, needsConsent } from "./lib/consent.js";
+import { allowedBy, consentActive, loadConsent, loadChoices, needsConsent } from "./lib/consent.js";
 import ConsentScreen from "./components/ConsentScreen.jsx";
 import GoalSetup from "./components/GoalSetup.jsx";
 import SetupGuide from "./components/SetupGuide.jsx";
@@ -147,6 +147,8 @@ function Dashboard() {
   /* v2.16.7 P9: consent for the person being used (only acts while the pilotConsent flag is on) */
   const [consentRec, setConsentRec] = useState(undefined);
   useEffect(function() { var live = true; setConsentRec(undefined); loadConsent(activeTab).then(function(c) { if (!live) return; window._lcConsent = c; setConsentRec(c); }); return function() { live = false; }; }, [activeTab]);
+  /* v2.119.0 (G4): this person's AI / photo switches (Settings → Privacy & your data); gated screens re-render on load */
+  useEffect(function() { var live = true; window._lcChoices = null; window._lcChoicesFor = activeTab; loadChoices(activeTab).then(function(c) { if (!live) return; window._lcChoices = c; window.dispatchEvent(new CustomEvent("lc-consent-changed")); }); return function() { live = false; }; }, [activeTab]);
   const [feedbackSent, setFeedbackSent] = useState(false);
   const [userColour, setUserColour] = useState(null); // per-user colour key, null = default
   const [showBloodForm, setShowBloodForm] = useState(false);

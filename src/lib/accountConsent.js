@@ -4,7 +4,7 @@
 // Each opt-in switches its features off when declined or withdrawn — here (the app) and in the server (aiProxy).
 import firebase, { auth } from "./firebase.js";
 import { buildFlag, APP_ID, bodyPhotosOn } from "./platform.js";
-import { LEGAL_VERSION, LEGAL_LABEL } from "./consent.js";
+import { LEGAL_VERSION, LEGAL_LABEL, choiceOff } from "./consent.js";
 import { isProtectedAccount } from "./accountGuard.js";
 import { CONSENT_NEEDS } from "../constants/tiers.js";
 
@@ -67,7 +67,11 @@ export async function saveAccountConsent(choices) {
 
 /** The consent (if any) that blocks a feature: "ai" | "photos" | "health" | "bodyBalance" | null. */
 export function consentBlocks(feature) {
-  if (!active) return null;
+  if (!active) {   // v2.119.0 (G4): the household account's per-person AI / photo switches (window._lcChoices, loaded by App)
+    var nd = NEEDS[feature] || [];
+    for (var j = 0; j < nd.length; j++) if ((nd[j] === "ai" || nd[j] === "photos") && choiceOff(typeof window !== "undefined" && window._lcChoices, nd[j])) return nd[j];
+    return null;
+  }
   var need = NEEDS[feature] || []; var c = current || {};
   for (var i = 0; i < need.length; i++) if (c[need[i]] !== true) return need[i];
   return null;

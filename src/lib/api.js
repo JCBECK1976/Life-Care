@@ -4,7 +4,7 @@ import { withAdditiveRule } from "./additives.js";
 import { withCaching } from "./caching.js";
 import { flag, viaProxy, UNAVAILABLE_MSG } from "./platform.js";
 import { planAllows, showGate, gateText } from "./myPlan.js";
-import { allowedBy } from "./consent.js";
+import { allowedBy, choiceOff } from "./consent.js";
 import { auth } from "./firebase.js";
 import firebase, { DATA_ROOT } from "./firebase.js";
 import { PRICES, addToLedger, costOf, energyFromLedger, featureOf } from "./aiUsage.js";
@@ -76,9 +76,9 @@ window.fetch = function() {
     if (url.indexOf("/v1/messages") !== -1 && typeof opts.body === "string") args[1] = Object.assign({}, opts, { body: cached(withMedicationRule(withAdditiveRule(opts.body, planFeature))) });   /* v2.81.0: + the additives fields on nutrition requests */   /* v2.31.0: + prompt caching */
     /* v2.16.3 Step 4: flag "useAiProxy" (default OFF) sends the request to the server proxy instead (EU, energy checked server-side) */
     var _self = this;
-    /* v2.16.7 P9: while pilotConsent is on, AI (and photo) requests need the person's consent */
+    /* v2.16.7 P9: while pilotConsent is on, AI (and photo) requests need the person's consent. v2.119.0 (G4): and never when the person switched AI / photo checks off */
     var _isPhoto = typeof opts.body === "string" && opts.body.indexOf('"type":"image"') >= 0;
-    if (url.indexOf("/v1/messages") !== -1 && (!allowedBy(window._lcConsent, "ai") || (_isPhoto && !allowedBy(window._lcConsent, "photos")))) {
+    if (url.indexOf("/v1/messages") !== -1 && (!allowedBy(window._lcConsent, "ai") || (_isPhoto && !allowedBy(window._lcConsent, "photos")) || (!window._lcIndividual && (choiceOff(window._lcChoices, "ai") || (_isPhoto && choiceOff(window._lcChoices, "photos")))))) {
       return Promise.resolve(new Response(JSON.stringify({ type: "error", error: { type: "consent", message: (_isPhoto ? "Photo checks" : "Companion features") + " are off in your privacy choices (Settings → Privacy & your data)" } }), { status: 200, headers: { "Content-Type": "application/json" } }));
     }
     /* v2.31.1 (Architect): per-person accounts ALWAYS go through the server (EU, never the US direct API, even before the

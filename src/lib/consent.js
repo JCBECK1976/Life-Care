@@ -23,3 +23,17 @@ export async function saveConsent(person, choices) {
 }
 /** What the request wrapper allows (only while the flag is on; otherwise everything as today). */
 export function allowedBy(c, kind) { if (!consentActive()) return true; return !!(c && c[kind]); }
+
+// v2.119.0 (G4, Architect 10 Dec 21:55): the "AI and photo checks" switches in Settings → Privacy & your data, for
+// accounts WITHOUT an account consent record (the shared household account). Stored per person in the data store
+// (consent_choices:<person>), separate from the pilot record above. No record = both on (as before). Off means off at
+// once in the app (accountConsent.consentBlocks and the request wrapper in api.js). UK GDPR Art 7(3): as easy to withdraw.
+export var CHOICES_KEY = "consent_choices:";
+export async function loadChoices(person) { try { var v = await sGet(CHOICES_KEY + person); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+export async function saveChoices(person, ch) {
+  var c = { ai: ch.ai !== false, photos: ch.ai !== false && ch.photos !== false, at: new Date().toISOString() };
+  await sSet(CHOICES_KEY + person, JSON.stringify(c));
+  return c;
+}
+/** True only when the person has switched this off (no record = on). */
+export function choiceOff(c, kind) { return !!(c && c[kind] === false); }
