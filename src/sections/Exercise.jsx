@@ -19,7 +19,7 @@ import { fromGenerated, showMeasure, measureProse, isProse, cardioHeadline } fro
 var BLANK_TYPE = { hasSets: true, metric1: "none", metric2: "none", metric1Label: "", metric2Label: "" };   // v2.49.0: no type yet → no measures
 import { companionProfileCtx } from "../lib/profileCtx.js";
 import { isCardioEx, cardioHasForm, EFFORT, effortLabel } from "../lib/cardio.js";
-import SetNextSession from "../components/SetNextSession.jsx";
+import SetNextSession, { AcceptLabel } from "../components/SetNextSession.jsx";   // v2.120.0 (E5): Accept shows what it saves
 import { aiExerciseContext, autoDerivedTarget, isSkippedEntry, makeTarget, nextTarget, prefillFrom, prefillSets, targetHeadline, userNoteTarget, userTargetPending } from "../lib/nextTarget.js";
 import { lastLine, setLine } from "../lib/sessionLines.js";   // v2.80.3 (F8)
 import OpenForm, { Field, inputStyle as openInput } from "../components/OpenForm.jsx";
@@ -1033,7 +1033,7 @@ export default function ExerciseSection({ ctx }) {
                           await saveData(nd3);
                           var el = document.getElementById("rec-" + ei + "-" + day);
                           var noteEl = document.getElementById("user-note-"+ei+"-"+day); var userNote = noteEl ? noteEl.value.trim() : ""; ex._decision = "accepted"; ex._userNote = userNote;  /* v2.20.2: the note is written once above (this used to append it a second time) */ var sfbKey = activeTab + "_" + day; var curFb = sessionFeedback[sfbKey]; if (curFb && curFb.exercises) { curFb.exercises[ei]._decision = "accepted"; setSessionFeedback(Object.assign({}, sessionFeedback)); sSet("session_feedback_all", JSON.stringify(Object.assign({}, sessionFeedback))); } if (el) { el.style.background = "#e0f2fe"; el.style.borderColor = "#86efac"; setPlainNote(el, "\u2705 Accepted — " + ex.name + " updated to " + ex.newStatus + ". Activity updated.", { fontSize: "11px", color: "#0c4a6e", fontWeight: "600", padding: "4px" }); }
-                        }} style={{ padding: "5px 14px", background: "#15803d", color: "#fff", border: "none", borderRadius: 4, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>Accept</button>
+                        }} data-testid="rec-accept" style={{ padding: "5px 14px", background: "#15803d", color: "#fff", border: "none", borderRadius: 4, fontSize: 11, fontWeight: 600, cursor: "pointer" }}><AcceptLabel k={ei + "-" + day} /></button>
                         <button onClick={function() {
                           var el = document.getElementById("rec-" + ei + "-" + day);
                           var _bfr = (data[activeTab].exercises[day] || []).find(function(e) { return sameExercise(e.name, ex.name); }); ex._before = _bfr ? JSON.parse(JSON.stringify(_bfr)) : null;   /* v2.61.0 (A2b): for Undo */ var noteEl2 = document.getElementById("user-note-"+ei+"-"+day); var userNote2 = noteEl2 ? noteEl2.value.trim() : ""; ex._decision = "declined"; ex._userNote = userNote2;

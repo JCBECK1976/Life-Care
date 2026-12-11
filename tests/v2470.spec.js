@@ -101,8 +101,7 @@ test("rowing keeps Form; My Profile has the Cardio subsection; Set my next sessi
   await page.getByRole("button", { name: /Exercise Feedback & Recommendations/ }).click();
   const box = page.getByTestId("set-next").first();
   await box.getByLabel("Duration (min)").fill("22"); await box.getByLabel("Distance (km)").fill("9");
-  await box.getByRole("button", { name: "Set", exact: true }).click();
-  await expect(box.getByTestId("set-next-advice")).toContainText("changed two things at once");
+  await expect(box.getByTestId("set-next-advice")).toContainText("changed two things at once");   // v2.120.0 (E5): a hint, no Set
   await page.setViewportSize({ width: 360, height: 800 });
   await box.scrollIntoViewIfNeeded();
   await page.locator('[id^="rec-"]').first().screenshot({ path: "test-results/v2470-shots/cardio-set-next-360.png" });
