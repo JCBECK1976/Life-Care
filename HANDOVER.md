@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.119.1 in prod** (PR #59, main `4556385`, 11 Dec); beta = **v2.119.1**; build = **v2.119.1** (`20d8c32`). Play internal: **versionCode 1013** (v2.119.1, run #13 from main).
+- **Version**: **v2.119.1 in prod** (PR #59, main `4556385`); beta = **v2.122.0** (PR #60, 11 Dec: E5–E7; release PR #61 beta→main open for the Architect); build = **v2.122.0** (`9c0900a`). Play internal: **versionCode 1013** (v2.119.1, run #13 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -5319,3 +5319,10 @@ Screenshots (synthetic, 360 px): `docs/screens/v2122/` (E5 label; E6 Tricep, Fac
 **JC tests (after release):** a weights exercise with an "increase" recommendation: the box shows more than last time and Accept says e.g. "Accept 27.5 kg × 8"; edit a number and the label follows; "Use alternative" where there's one; a cardio exercise: Duration and Distance boxes, time in Duration; Log pre-fills what you accepted.
 
 **Resume point:** build @ `9c0900a` (v2.122.0). Done: E5–E7. Next: beta backup → PR build→beta → merge → PR beta→main for the Architect.
+
+
+### (Coder) 11 Dec 2026 — Release route: beta at v2.122.0, PR #61 for the Architect
+- Beta backup 48897654557: success. PR #60 build→beta merged (`7f411ce`). Beta deploy 48898147055: success. Smoke 48898166087: prod v2.119.1, beta v2.122.0, build v2.122.0; data 145 keys, data_build 141 keys.
+- **PR #61 beta→main open** (Release v2.122.0, E5–E7), mergeable, no conflicts. **High-risk areas touched: none** (so no Architect code review needed under the 13:20 rule).
+
+**Resume point:** beta @ `7f411ce` (v2.122.0); PR #61 open. Next: after the Architect merges, check the main deploy and smoke, then android-internal (workflow 432129776, ref main, upload=true). Then H1–H7 in the Architect's order (H1, H6, H4, H3, H5, H2, H7).

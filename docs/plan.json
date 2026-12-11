@@ -2036,7 +2036,7 @@
       "priority": "High",
       "tokenPct": null,
       "version": "v2.122.0",
-      "notes": "Architect 11 Dec 21:55. E5 v2.120.0 b56780a, E6 v2.121.0 ea84426, E7 v2.122.0 9c0900a (on build). Releasing straight through (JC's standing choice)."
+      "notes": "Architect 11 Dec 21:55. E5 v2.120.0 b56780a, E6 v2.121.0 ea84426, E7 v2.122.0 9c0900a. Beta v2.122.0 (PR #60); release PR #61 open. Releasing straight through (JC's standing choice)."
     }
   ]
 }
