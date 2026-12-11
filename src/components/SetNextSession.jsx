@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { latestEntry, measureOf, getExerciseType, getExerciseTypeConfig, resolveTargetWeight, sameExercise } from "../lib/exercise.js";
 import { nextTarget, prefillFrom, userTargetPending } from "../lib/nextTarget.js";
 import { setAdvice, styleForEx } from "../lib/trainingStyle.js";
+import { suggestBoxes } from "../lib/fbTarget.js";
 
 // v2.43.0 (night batch P5e): "Set my next session" under each recommendation in the session feedback, above its note box.
 // Two boxes for the exercise's measures + Set. On Set: instant rules-based advice (a jump outside 2.5–10%, reps outside the
@@ -51,14 +52,18 @@ export default function SetNextSession(props) {
   // v2.108.0 (X1, Architect 7 Dec 21:35): in a recommendation the box starts on the Companion's numbers, so Accept with the box
   // untouched saves them. The person's own pending target still wins (E1): then the box starts on theirs.
   var init = (function() {
-    if (!ex || props.recWeight == null && props.recReps == null) return init0;
+    if (!ex || !props.rec && props.recWeight == null && props.recReps == null) return init0;
     var t = nextTarget(ex); if (t && userTargetPending(ex, t)) return init0;
     var last = latestEntry(ex.prog), o = Object.assign({}, init0);
+    // v2.121.0 (E6): the Companion's numbers, checked against its advice (else worked out from it)
+    var sg = props.rec ? suggestBoxes(ex, props.rec, "main") : null;
+    if (sg) { if (sg.m1) o.m1 = sg.m1; if (sg.m2) o.m2 = sg.m2; return o; }
     var rw = measureOf(ex).unit === "kg" ? resolveTargetWeight(props.recWeight, last ? last.w : ex.current, ex) : null, rr = parseInt(props.recReps, 10);
     if (rw) o.m1 = String(rw); if (rr) o.m2 = String(rr);
     return o;
   })();
   var [v, setV] = useState(init);
+  var altBox = ex && props.rec && props.rec.alternative !== undefined ? suggestBoxes(ex, props.rec, "alt") : null;   // E6
   var [advice, setAdviceList] = useState(null);
   var key = props.idx + "-" + day, live = ex && !ex.stopped && measureBoxes(ex).length ? acceptText(ex, v) : null;
   useEffect(function() {   // E5: the Accept label follows the boxes
@@ -87,6 +92,8 @@ export default function SetNextSession(props) {
             <input id={id} inputMode="decimal" value={v[b.key]} onChange={function(e) { var o = Object.assign({}, v); o[b.key] = e.target.value; setV(o); setAdviceList(hint(o)); }} style={box} />
           </div>); })}
       </div>
+      {altBox && <button type="button" data-testid="fb-use-alt" onClick={function() { var o = Object.assign({}, v); if (altBox.m1) o.m1 = altBox.m1; if (altBox.m2) o.m2 = altBox.m2; setV(o); setAdviceList(hint(o)); }}
+        style={{ marginTop: 6, padding: "4px 0", minHeight: 24, background: "none", border: "none", color: "#1e40af", fontSize: 11, fontWeight: 600, textDecoration: "underline", cursor: "pointer" }}>Use alternative</button>}
       {advice && <div data-testid="set-next-advice" role="status" style={{ marginTop: 6, padding: 8, background: "#fff7ed", border: "1px solid #fdba74", borderRadius: 8, fontSize: 11, color: "#7c2d12" }}>
         {advice.map(function(a, k) { return <div key={k} style={{ marginBottom: k < advice.length - 1 ? 4 : 0 }}>{a}</div>; })}
       </div>}
