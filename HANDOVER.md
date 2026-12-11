@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.113.1 in prod**; beta = **v2.113.1** (release of v2.119.1 in progress, 11 Dec); build = **v2.119.1** (`20d8c32`, 11 Dec: G4 + G5). Play internal: **versionCode 1011** (v2.112.1, run #11 from main).
+- **Version**: **v2.113.1 in prod**; beta = **v2.119.1** (PR #58, 11 Dec; release PR #59 beta→main open for the Architect); build = **v2.119.1** (`20d8c32`, 11 Dec: G4 + G5). Play internal: **versionCode 1011** (v2.112.1, run #11 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -5241,3 +5241,12 @@ Architect 10 Dec 21:55 + 21:58. Each: failing test first on the old code, then t
 **JC tests (after release, on beta/prod and the phone):** Settings → Privacy & your data → AI and photo checks: switch Photo checks off → Snap buttons and the feedback screenshot gone, the note shown; on again → the question, Yes → back. Build a meal: add several items in a row; the search box stays at the top with the new item below. Plus F5 and N3 on the phone.
 
 **Resume point:** `build` @ `20d8c32` (v2.119.1). Done: G4, G5. Next (JC: no /build/ stop): beta backup → PR build→beta (merge) → PR beta→main for the Architect → after the merge, Play upload from main.
+
+
+### (Coder) 11 Dec 2026 — Release route: beta at v2.119.1, PR #59 for the Architect
+- Beta backup run `48741732835`: success.
+- PR #58 build→beta merged (merge commit `1cb5348`). Beta deploy `48741871718`: success.
+- Smoke: the first two runs failed only because they ran before the beta deploy finished (beta still v2.113.1; G2's wait isn't on main yet). Rerun of `48742033541`: green (prod v2.113.1, beta v2.119.1, build v2.119.1, data and data_build ok).
+- **PR #59 beta→main open** (Release v2.119.1) for the Architect to merge and tag.
+
+**Resume point:** beta @ `1cb5348` (v2.119.1); PR #59 open. Next: after the Architect merges, check the main deploy and smoke, then android-internal (workflow 432129776, ref main, upload=true). Then JC tests G4, G5, F5 and N3 on the phone and beta/prod.
