@@ -54,6 +54,11 @@ export function repsLow(text) {
   return 0;
 }
 
+/** A value given with a unit in the advice ("25 min", "5.5 km"), or 0. */
+function unitIn(text, unit) { var m = new RegExp("(\\d+(?:\\.\\d+)?)\\s*" + unit + "\\b", "i").exec(String(text || "")); return m ? parseFloat(m[1]) : 0; }
+/** Seconds in the advice ("45s", "45 sec", "45 seconds"), or 0. */
+function secondsIn(text) { return unitIn(text, "(?:s|secs?|seconds?)"); }
+
 /** The boxes for a recommendation ("main") or its alternative ("alt"): { m1, m2 } (a "" measure = leave it), or null. */
 export function suggestBoxes(ex, fb, which) {
   if (!ex || !fb) return null;
@@ -74,7 +79,13 @@ export function suggestBoxes(ex, fb, which) {
     var r = num(n.reps) || repsLow(alt ? fb.alternative : fb.targetReps);
     if (r) out.m2 = String(Math.round(r));
   } else {
-    return null;   // other types: v2.122.0 (E7)
+    // v2.122.0 (E7, Architect 11 Dec 21:55): every other type gets its Log form's own fields — reps (bodyweight), seconds
+    // (holds, stretches), minutes + km (cardio, walking; sports: minutes). Before, the reps suggestion went into the second
+    // box whatever it was, so a cardio "25 min" landed in Distance.
+    var src = alt ? String(fb.alternative || "") : [fb.targetReps, fb.targetWeight, fb.recommendation].filter(Boolean).join(" · ");
+    if (u === "reps") { var rp = num(n.reps) || repsLow(alt ? fb.alternative : fb.targetReps); if (rp) out.m2 = String(Math.round(rp)); }
+    else if (u === "seconds") { var sc = num(n.seconds) || secondsIn(src) || repsLow(alt ? "" : fb.targetReps); if (sc) out.m2 = String(Math.round(sc)); }
+    else if (u === "minutes") { var mn = num(n.minutes) || unitIn(src, "min(?:utes?|s)?"), km = num(n.km) || unitIn(src, "km"); if (mn) out.m1 = fmtNum(mn); if (km) out.m2 = fmtNum(km); }
   }
   if (alt && !out.m1 && !out.m2) return null;
   return out;
