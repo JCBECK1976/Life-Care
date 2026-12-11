@@ -4,7 +4,7 @@
 // Each opt-in switches its features off when declined or withdrawn — here (the app) and in the server (aiProxy).
 import firebase, { auth } from "./firebase.js";
 import { buildFlag, APP_ID, bodyPhotosOn } from "./platform.js";
-import { LEGAL_VERSION, LEGAL_LABEL } from "./consent.js";
+import { LEGAL_VERSION, LEGAL_LABEL, choiceOff } from "./consent.js";
 import { isProtectedAccount } from "./accountGuard.js";
 import { CONSENT_NEEDS } from "../constants/tiers.js";
 
@@ -12,18 +12,15 @@ export var TERMS_VERSION = LEGAL_VERSION, PRIVACY_VERSION = LEGAL_VERSION;
 export { LEGAL_LABEL };
 export var OPTINS = [
   { k: "ai", label: "AI processing (the Companion)", hint: "What you enter and ask is sent to the AI service to give you feedback, ratings and answers. Without it the app works as manual tracking (like Bronze)." },
-  { k: "photos", label: "Photo analysis", hint: "Photos (food, labels, scales, body balance) are shrunk, analysed and then discarded, never stored. Needs AI processing." },
-  { k: "health", label: "Health sync (steps)", hint: "Read your daily step total (and, if you choose, active calories) from Health Connect / Apple Health." },
+  { k: "photos", label: "Photo analysis", hint: "Photos (food, labels, scales, body balance, feedback screenshots) are shrunk, analysed and then discarded, never stored. Needs AI processing." },
+  { k: "health", label: "Health sync (steps and weigh-ins)", hint: "Read your daily steps and one weigh-in a day (weight and body fat) from Health Connect / Apple Health, if you connect them in the phone app. Nothing else is read, and nothing is ever written there." },   // v2.113.3 (N2, Architect 10 Dec): active calories are never read (v2.111.0); weigh-ins are read when ticked, whatever useWeighIns says
   { k: "bodyBalance", label: "Body balance checks", hint: "Front, side and back photos about every 4 weeks, scored and then discarded. Needs AI processing and photo analysis." },
   // v2.30.0 (pilot features, flag usePilotFeatures): its own consent — symptoms and HRT are special category health data
   { k: "symptoms", pilot: true, label: "Symptom and HRT tracking", hint: "Record daily symptoms (0–3) and your HRT in My Health. It stays in your account (your family only sees it if you share Health). It is a record only: the Companion never gives advice about HRT or medication." },
 ];
 /** The opt-ins shown now (the symptom/HRT one only while the pilot features are on). */
 export function optins() {
-  return OPTINS.filter(function(o) { return (!o.pilot || buildFlag("usePilotFeatures")) && (o.k !== "bodyBalance" || bodyPhotosOn()); }).map(function(o) {   // v2.37.2: Body Balance hidden
-    // v2.32.0 (flag useWeighIns): health sync can also bring weigh-ins — say so before anyone agrees
-    return o.k === "health" && buildFlag("useWeighIns") ? Object.assign({}, o, { label: "Health sync (steps and weigh-ins)", hint: "Read your daily step total (and, if you choose, active calories) and — only if you switch on Import my weigh-ins — your weight and body fat from your smart scales or weight app, through Health Connect / Apple Health. Nothing is ever written there." }) : o;
-  });
+  return OPTINS.filter(function(o) { return (!o.pilot || buildFlag("usePilotFeatures")) && (o.k !== "bodyBalance" || bodyPhotosOn()); });   // v2.37.2: Body Balance hidden
 }
 export var NEEDS = CONSENT_NEEDS;   // shared with the server (constants/tiers.js)
 export var NOTE = {
@@ -70,7 +67,11 @@ export async function saveAccountConsent(choices) {
 
 /** The consent (if any) that blocks a feature: "ai" | "photos" | "health" | "bodyBalance" | null. */
 export function consentBlocks(feature) {
-  if (!active) return null;
+  if (!active) {   // v2.119.0 (G4): the household account's per-person AI / photo switches (window._lcChoices, loaded by App)
+    var nd = NEEDS[feature] || [];
+    for (var j = 0; j < nd.length; j++) if ((nd[j] === "ai" || nd[j] === "photos") && choiceOff(typeof window !== "undefined" && window._lcChoices, nd[j])) return nd[j];
+    return null;
+  }
   var need = NEEDS[feature] || []; var c = current || {};
   for (var i = 0; i < need.length; i++) if (c[need[i]] !== true) return need[i];
   return null;

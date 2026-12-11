@@ -9,7 +9,7 @@ const getKey = async (k) => { const v = await (await fetch(DB(k), { headers: H }
 const iso = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const TODAY = iso(new Date());
 
-// The stand-in: steps 9,000 + day index; active calories 300; permission answers set per test.
+// The stand-in: steps 9,000 + day index (by date: 7 days ago = 0, today = 7); active calories 300; permission answers set per test.
 async function fakeHealth(page, opts) {
   await page.addInitScript((o) => {
     localStorage.setItem("lc_flags", JSON.stringify({ useSteps: true }));
@@ -22,7 +22,9 @@ async function fakeHealth(page, opts) {
       queryAggregated: async (q) => {
         window.__hc.asked.push(q.dataType);
         const start = new Date(q.startDate), out = [];
-        for (let i = 0; i < 8; i++) { const d = new Date(start); d.setDate(d.getDate() + i); out.push({ startDate: d.toISOString(), endDate: d.toISOString(), value: q.dataType === "steps" ? 9000 + i : 300, values: {}, unit: "count" }); }
+        // v2.114.0 (N3b): the day index is by DATE (0 = 7 days ago … 7 = today), so one query per local day gets the same figures
+        const mid = new Date(); mid.setHours(0, 0, 0, 0);
+        for (let i = 0; i < 8; i++) { const d = new Date(start); d.setDate(d.getDate() + i); if (d >= new Date(q.endDate)) break; const back = Math.round((mid - new Date(d).setHours(0, 0, 0, 0)) / 864e5); out.push({ startDate: d.toISOString(), endDate: d.toISOString(), value: q.dataType === "steps" ? 9000 + 7 - back : 300, values: {}, unit: "count" }); }
         return { samples: out };
       },
       openHealthConnectSettings: async () => { window.__hc.opened = true; },

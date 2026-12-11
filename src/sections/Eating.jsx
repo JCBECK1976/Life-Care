@@ -1,6 +1,7 @@
 import MyComments from "../components/MyComments.jsx";
 import PicButtons from "../components/PicButtons.jsx";
 import { CHECKING } from "../lib/checking.js";   // v2.80.4 (F3)
+import { askYesNo, SAVE_FOR_NEXT_TIME } from "../components/YesNo.jsx";
 import FoodConfirmCard, { SAVE_NOTE } from "../components/FoodConfirmCard.jsx";   // v2.89.0 (H1)
 import { listWithCount, listWithRecheck, recheckChanged } from "../lib/listSave.js";
 import { applyPf, pfEntry, pfStart, withPf } from "../lib/defaultPortions.js";   // v2.96.0 (K2)
@@ -26,7 +27,7 @@ import { ratingsShown, ratingColor, ratingBg, ratingBorder, ratingDot, ratingLab
 import { RatingsHint } from "../components/Rating.jsx";
 
 import PlanActual, { WeekPlanActual } from "../components/PlanActual.jsx";
-import { goalKcal, kcalTargetText, personalLimits } from "../lib/goals.js";
+import { dayStatus, goalKcal, kcalTargetText, personalLimits } from "../lib/goals.js";
 import UpdateLists, { MealBuilder, ClarifyChat } from "../components/UpdateLists.jsx";
 import { portionLabel, itemNutrition, withPortionValues, itemFromReply, parseJsonReply } from "../lib/portion.js";
 import LoadingDots from "../components/LoadingDots.jsx";
@@ -90,7 +91,13 @@ export default function EatingSection({ ctx }) {
   React.useEffect(function() { if (!pickToast) return; var t = setTimeout(function() { setPickToast(null); }, 5000); return function() { clearTimeout(t); }; }, [pickToast]);
   /* v2.62.0 (30 Nov B2): arriving from the "What is this?" overlay → highlight (and scroll to) the row just added, once this person's day is loaded */
   React.useEffect(function() { var f = window._lcFlashRow; if (!f || f.who !== activeTab || mealLoading) return; window._lcFlashRow = null; setPickFlash(f.id); }, [activeTab, mealLoading]);
-  React.useEffect(function() { if (!pickFlash) return; var s1 = setTimeout(function() { var el = document.querySelector('[data-testid="picker-trigger"][data-flash="true"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: "center" }); }, 250); var t = setTimeout(function() { setPickFlash(null); }, 4000); return function() { clearTimeout(s1); clearTimeout(t); }; }, [pickFlash]);
+  React.useEffect(function() { if (!pickFlash) return; var s1 = setTimeout(function() {
+    /* v2.115.1 (F3): after an add from a row, keep that row where it was on the screen (the rows above may have grown);
+       only an add from elsewhere (the "What is this?" overlay) scrolls the row to the middle. */
+    var an = window._lcPickAnchor; window._lcPickAnchor = null;
+    var row = an && an.top != null ? document.querySelector('[data-testid="picker-trigger"][data-pk="' + an.pk + '"]') : null;
+    if (row) { var d = row.getBoundingClientRect().top - an.top; if (Math.abs(d) > 1) window.scrollBy(0, d); return; }
+    var el = document.querySelector('[data-testid="picker-trigger"][data-flash="true"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block: "center" }); }, 250); var t = setTimeout(function() { setPickFlash(null); }, 4000); return function() { clearTimeout(s1); clearTimeout(t); }; }, [pickFlash]);
   const [portionDesc, setPortionDesc] = React.useState("");
   /* v2.6.3 bulk upload: own category (D4), batch progress/retry (D3), real cancel (D5), OK message (F4) */
   const [bulkCat, setBulkCat] = React.useState("");
@@ -377,7 +384,8 @@ export default function EatingSection({ ctx }) {
                 var _cat = CATS.find(function(c0) { return c0.k === cat; });
                 if (_cat) { var _upd = withRuleRating(withSnapValues(match, portionResult)); var _ul = _cat.customs.map(function(x) { return x.id === match.id ? _upd : x; }); _cat.setCustoms(_ul); await sSet(_cat.storageKey, JSON.stringify(_ul)); parent = _upd; }
               }
-              if (!match && confirm("Save \u201c" + (pr.name || "this food") + "\u201d to your " + catLabel(cat) + " list for future selection?")) {
+              /* v2.116.0 (F4): a clear Yes / No; either way the meal is logged (No = this meal only) */
+              if (!match && await askYesNo(SAVE_FOR_NEXT_TIME, "\u201c" + (pr.name || "this food") + "\u201d \u2192 your " + catLabel(cat) + " list. Either way, it\u2019s logged for this meal.")) {
                 var cpS = Object.assign(addFields(pr), { name: pr.name || "Photo item", kcal: vals.kcal, protein: vals.protein, fat: vals.fat, satFat: vals.satFat, addedSugar: vals.addedSugar, carbs: vals.carbs, fibre: vals.fibre, salt: vals.salt, rating: pr.rating || "AMBER", itemType: "packaged", ingredients: [], source: "photo", servingSize: pr.assumed || "" });
                 var resS = await addReviewedItem(cpS, [cat], null, null, cat, "");
                 parent = resS.itemId ? (_listLookup[resS.itemId] || null) : null;
@@ -1002,7 +1010,10 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             /* v2.102.0 (L1, Architect 3 Dec 18:05): a FILLED row opens straight into the card for its CURRENT item (between the
                buttons / search and the list) — a day row as Edit Item (its own values), Set Defaults as the default's pick card
                (its remembered portion). Empty rows open with no card. Tapping another item swaps it, as before. */
-            var openRow = function() {
+            var openRow = function(e) {
+              /* v2.115.1 (F3, JC / Architect 10 Dec 13:10): remember where this row is on the screen, so after an add the page keeps
+                 it there (no jump to the middle) */
+              try { window._lcPickAnchor = { pk: pk, top: e && e.currentTarget ? e.currentTarget.getBoundingClientRect().top : null }; } catch (er) { window._lcPickAnchor = null; }
               var base = { key: pk, search: "", favOnly: false, pending: null, qty: "1" };
               if (row && value && value !== "__empty__" && value !== "__placeholder__") {
                 if (row.mode !== "defaults") { var c0 = childAt(row.day, row.slot); if (c0) { setPicker(Object.assign(base, { edit: { qty: editStart(c0).qty, res: null, desc: "", busy: false } })); return; } }
@@ -1076,7 +1087,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             var ragChg = it0 && it0._ragChanged && !it0._ragChangedSeen && ratingsShown();
             if (!open) {
               var rc = !displayName ? "#475569" : !it0 || !it0.rating ? "#0f172a" : ratingColor(it0.rating);   /* D14 */
-              return (<button type="button" data-testid="picker-trigger" data-flash={flash ? "true" : "false"} aria-label={(displayName || placeholder) + (filled ? " — tap to change" : " — tap to add")}
+              return (<button type="button" data-testid="picker-trigger" data-pk={pk} data-flash={flash ? "true" : "false"} aria-label={(displayName || placeholder) + (filled ? " — tap to change" : " — tap to add")}
                 onClick={openRow}
                 style={{width:"100%",minHeight:36,padding:"8px 10px",border:"1px solid #cbd5e1",borderRadius:8,fontSize:11,background:flash ? "#dcfce7" : "#fff",transition:"background 0.3s",cursor:"pointer",boxSizing:"border-box",display:"flex",justifyContent:"space-between",alignItems:"center",gap:6,textAlign:"left",color:"#0f172a",margin:0}}>
                 <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>{isFav(value) || (it0 && it0.parentId && isFav(it0.parentId)) ? <span aria-hidden="true" style={{ color: "#dc2626" }}>♥ </span> : null}<span data-testid="selected-item" data-rag={it0 && it0.rating && ratingsShown() ? it0.rating : ""} title={it0 && it0.ragReason ? it0.ragReason : ""} style={{ color: rc, fontWeight: it0 && it0._child ? 600 : 400 }}>{displayName || placeholder}</span>{it0 && it0.rating && displayName ? <RagCue rating={it0.rating} reason={it0.ragReason} /> : null}</span>
@@ -1111,11 +1122,16 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
               try { var r = await recheckItem(itemInfo(pending), (ps && ps.pickDesc) || "", (ps && ps.pickRes) || itemInfo(pending)); upd({ pickRes: r, pickBusy: false }); }
               catch (e) { setFormMsg(window.aiErrorMsg ? window.aiErrorMsg(e) : "Couldn't re-check just now."); setTimeout(function() { setFormMsg(""); }, 8000); upd({ pickBusy: false }); }
             };
+            /* v2.115.0 (F2, JC / Architect 10 Dec 13:10): ♡ Add to Favourites / ♥ In Favourites on the card, for Add and Edit. A
+               favourite is the LIST item (its 1-portion values), saved at once; nothing to do in Update Eating Lists. */
+            var favOf = function(id, parent) { return id && isListItem(id) ? id : parent && isListItem(parent) ? parent : null; };
+            var favCtl = function(id) { return id ? { on: isFav(id), toggle: function() { setFav(id, !isFav(id)); } } : null; };
             var confirmEl = pending ? (<div data-testid="pick-confirm-form" style={{ padding: "12px 14px" }}>
               <FoodConfirmCard info={pinfo} onAddCount={function(v) { upd({ pickRes: setUserAdditives(pinfo, v) }); }} title={(pinfo._deep ? "🔎 " : "") + pinfo.name} qty={qty} setQty={setQty}
                 drink={/^dr/.test(row.slot)} limits={personalLimits(data && data[activeTab])} desc={(ps && ps.pickDesc) || ""} setDesc={function(v) { upd({ pickDesc: v }); }} busy={!!(ps && ps.pickBusy)}
                 onConfirm={confirm} onRecheck={recheckPick} onCancel={function() { upd({ pending: null, pickRes: null, pickDesc: "", saveList: false }); }} cancelLabel="Back to the list"
                 saveList={!!(ps && ps.saveList)} setSaveList={isListItem(pending.id) ? function(v) { upd({ saveList: v }); } : null} note={isListItem(pending.id) ? SAVE_NOTE : null}
+                fav={favCtl(favOf(pending.id, pending.parentId))}
                 ids={{ card: "pick-card", result: "pick-result", values: "pick-values", confirm: "pick-confirm", recheck: "pick-recheck", qty: "pick-qty" }} />
             </div>) : null;
             /* v2.97.0 (K1, Architect 3 Dec 10:45): Edit Item = the SAME card in the SAME slot above the list, pre-filled with the
@@ -1145,6 +1161,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                   drink={/^dr/.test(row.slot)} limits={personalLimits(data && data[activeTab])} desc={ed.desc || ""} setDesc={function(v) { updEdit({ desc: v }); }} busy={!!ed.busy}
                   onConfirm={saveEdit} confirmLabel="Save" onRecheck={recheckEdit} onCancel={function() { upd({ edit: null }); }} cancelLabel="Cancel" onDanger={removeEdit}
                   saveList={!!ed.saveList} setSaveList={editList ? function(v) { updEdit({ saveList: v }); } : null} note={editList ? SAVE_NOTE : null}
+                  fav={favCtl(favOf(ec.parentId, null))}
                   ids={{ card: "edit-card", result: "edit-result", values: "edit-values", confirm: "edit-save", recheck: "edit-recheck", qty: "edit-qty", danger: "edit-remove" }} />
               </div>);
             }
@@ -1400,7 +1417,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             <button key="week" onClick={function(){setEatDay("week"); setEatDayEyeOpen(false); setEatDayChartOpen(false); setEatWeekEyeOpen(false); setCopyDayOpen(false); setCopyWeekOpen(false);}} style={{flex:1,padding:"6px 2px",border:"none",borderRadius:6,fontSize:10,fontWeight:600,cursor:"pointer",background:eatDay==="week"?"#fff":"transparent",color:eatDay==="week"?"#0f172a":"rgba(255,255,255,0.9)",lineHeight:1.2}}>Week</button>
             {DAYS.map(function(d) {
               var dk = getDayKcal(d);
-              return (<button key={d} onClick={function() { setEatDay(d); setEatDayEyeOpen(false); setEatDayChartOpen(false); setEatWeekEyeOpen(false); setCopyDayOpen(false); setCopyWeekOpen(false); }} style={{ flex: 1, padding: "6px 2px", border: "none", borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", background: eatDay === d ? "#fff" : "transparent", color: eatDay === d ? "#0f172a" : "rgba(255,255,255,0.9)", lineHeight: 1.2 }}><div>{DAY_LABELS[d]}</div>{dk > 0 && (function() { var over = dk > (isJC ? 2200 : 1900), sel = eatDay === d; /* v2.56.1 (night batch 25 Nov P6, WCAG 1.4.3): light green/red on the dark bar, dark green/red on the white selected tab — 4.5:1 either way */ return <div data-testid="tab-kcal" data-over={over ? "1" : "0"} style={{ fontSize: 8, fontWeight: 700, color: over ? (sel ? "#b91c1c" : "#fecaca") : (sel ? "#15803d" : "#bbf7d0") }}>{dk}</div>; })()}</button>);
+              return (<button key={d} onClick={function() { setEatDay(d); setEatDayEyeOpen(false); setEatDayChartOpen(false); setEatWeekEyeOpen(false); setCopyDayOpen(false); setCopyWeekOpen(false); }} style={{ flex: 1, padding: "6px 2px", border: "none", borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", background: eatDay === d ? "#fff" : "transparent", color: eatDay === d ? "#0f172a" : "rgba(255,255,255,0.9)", lineHeight: 1.2 }}><div>{DAY_LABELS[d]}</div>{dk > 0 && (function() { var ds = dayStatus(data && data[activeTab], dateOf(weekStart, d), weekChildren, dk), over = ds.colour === "red", sel = eatDay === d; /* v2.114.1 (F1): the Summary's goal (with Exercise Benefit), not a fixed 2,200 / 1,900 */ if (ds.colour === "none") return <div data-testid="tab-kcal" data-over="" style={{ fontSize: 8, fontWeight: 700, color: sel ? "#0f172a" : "#fff" }}>{dk}</div>; /* v2.56.1 (night batch 25 Nov P6, WCAG 1.4.3): light green/red on the dark bar, dark green/red on the white selected tab — 4.5:1 either way */ return <div data-testid="tab-kcal" data-over={over ? "1" : "0"} style={{ fontSize: 8, fontWeight: 700, color: over ? (sel ? "#b91c1c" : "#fecaca") : (sel ? "#15803d" : "#bbf7d0") }}>{dk}</div>; })()}</button>);
             })}
           </div>
 

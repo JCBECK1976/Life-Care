@@ -149,7 +149,7 @@ const trackerAll = async () => (await (await fetch("http://127.0.0.1:9000/data/t
 const clearTracker = () => fetch("http://127.0.0.1:9000/data/tracker.json?ns=life-care-app-64d04-default-rtdb", { method: "DELETE", headers: { Authorization: "Bearer owner" } });
 const openTracker = async (page) => { await page.locator("button").nth(1).click(); const t = page.getByTestId("tracker"); await t.getByRole("button", { name: /📝 Tracker/ }).click(); return t; };
 
-test("item 10: Send Feedback also saves a Feedback/New tracker entry (masked account, no images); the email still opens", async ({ page }) => {
+test("item 10: Send Feedback also saves a Feedback/New tracker entry (masked account, no images); v2.118.0 (F6): no email, even with an address set", async ({ page }) => {
   const { errors } = await openApp(page); await clearTracker();
   await fetch("http://127.0.0.1:9000/data/feedback_email.json?ns=life-care-app-64d04-default-rtdb", { method: "PUT", headers: { Authorization: "Bearer owner" }, body: JSON.stringify("owner@example.com") });   // v2.14.1: an admin setting
   await page.evaluate(() => { window._mailto = []; window.open = (u) => { window._mailto.push(String(u)); return null; }; });
@@ -162,7 +162,7 @@ test("item 10: Send Feedback also saves a Feedback/New tracker entry (masked acc
   expect(e).toMatchObject({ category: "Feedback", status: "New", kind: "feature", person: "jc", text: "Please add a water tracker", env: "prod", source: "feedback" });
   expect(e.version).toMatch(/^v2\.(1[4-9]|[2-9]\d|[1-9]\d\d)\./);   // v2.100.0: three-digit minor versions too expect(e.created).toMatch(/^\d{4}-\d\d-\d\dT/);
   expect(e.account).toMatch(/^.\*\*\*@.\*\*\*\..+$/);                                    // masked, never the address
-  await expect.poll(() => page.evaluate(() => window._mailto.length)).toBe(1);           // existing email behaviour kept (to the admin setting)
+  expect(await page.evaluate(() => window._mailto.length)).toBe(0);                      // v2.118.0 (F6): tracker only, the email option is gone
   expect(errors).toEqual([]);
 });
 

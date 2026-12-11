@@ -3,6 +3,7 @@
 import { chromium } from "playwright";
 import fs from "node:fs";
 import { adminDb, counts, requireSecret } from "./common.mjs";
+import { waitForVersion } from "./deployedVersion.mjs";   // v2.118.3 (G2): wait for Pages to serve the new version
 requireSecret("FIREBASE_SERVICE_ACCOUNT");
 const SITE = process.env.SITE_URL || "https://jcbeck1976.github.io/Life-Care/";
 // The sign-in button's wording differs by environment: /build/ has useAccounts on ("Continue with Google"), prod and beta
@@ -20,9 +21,9 @@ for (const env of ENVS) {
     const res = await page.goto(url, { waitUntil: "networkidle", timeout: 45000 });
     if (!res || !res.ok()) { ok = false; errors.push("HTTP " + (res && res.status())); }
     await page.getByText(env.signIn).first().waitFor({ timeout: 20000 });
-    const html = await (await fetch(url)).text(); const js = (html.match(/assets\/index-[\w-]+\.js/) || [])[0];
-    if (js) { const src = await (await fetch(url + js)).text(); version = (src.match(/"(v\d+\.\d+\.\d+)"/) || [])[1] || "?"; }
-    if (expected[env.name] && version !== expected[env.name]) { ok = false; errors.push(`version ${version}, expected ${expected[env.name]}`); }
+    const w = await waitForVersion(url, expected[env.name], { fetchText: async (u) => (await fetch(u, { cache: "no-store" })).text() });
+    version = w.version + (w.waitedMs ? ` (after ${Math.round(w.waitedMs / 1000)} s)` : "");
+    if (!w.ok) { ok = false; errors.push(`version ${w.version}, expected ${expected[env.name]} (waited ${Math.round(w.waitedMs / 1000)} s)`); }
   } catch (e) { ok = false; errors.push(String(e.message).slice(0, 120)); }
   if (errors.length) ok = false;
   if (!ok) failed++;

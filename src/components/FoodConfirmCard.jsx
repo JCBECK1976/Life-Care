@@ -70,6 +70,7 @@ export default function FoodConfirmCard(props) {
         {props.showRecheck !== false && <button type="button" data-testid={ids.recheck} disabled={props.busy} onClick={props.onRecheck} style={muted}>{props.busy ? CHECKING : "↻ Re-check"}</button>}
         <button type="button" onClick={props.onCancel} style={muted}>{props.cancelLabel || "Cancel"}</button>
       </div>
+      {props.fav && !none && <button type="button" data-testid="card-fav" aria-pressed={props.fav.on ? "true" : "false"} onClick={props.fav.toggle} style={Object.assign({}, muted, { width: "100%", marginTop: 6, background: props.fav.on ? "#fff1f2" : "#fff", borderColor: props.fav.on ? "#fecdd3" : "#cbd5e1" })}><span aria-hidden="true" style={{ color: "#dc2626" }}>{props.fav.on ? "♥" : "♡"}</span> {props.fav.on ? "In Favourites" : "Add to Favourites"}</button>}{/* v2.115.0 (F2): one tap, straight from the card */}
       {props.onDanger && <button type="button" data-testid={ids.danger || "card-remove"} onClick={props.onDanger} style={Object.assign({}, muted, { width: "100%", marginTop: 6, color: "#b91c1c", borderColor: "#fecaca", background: "#fff" })}>{props.dangerLabel || "🗑 Remove from this meal"}</button>}{/* v2.97.0 (K1): Edit Item keeps Remove */}
       {!none && <div data-testid="card-note" style={{ marginTop: 6, fontSize: 11, color: "#475569" }}>{props.note || CARD_NOTE}</div>}
     </div>
