@@ -5262,6 +5262,8 @@ Architect 10 Dec 21:55 + 21:58. Each: failing test first on the old code, then t
 - Before merging any beta→main PR that touches **sign-in/auth, payments/billing/tiers, database rules or anything deciding who can see whose data** (e.g. AuthGate, appLock, billing.js, database.rules.json, household/admin access, functions that read user data), the Architect reads those code changes line by line, not just the report and test evidence.
 - **Coder:** in every release PR description and HANDOVER entry, add a line "High-risk areas touched: none" or list the files. If any are listed, tell JC "this one needs the Architect's code review" so JC knows the merge may take longer.
 - Other releases: Architect checks evidence, decisions, checks and conflicts as before.
+
+
 ### (Coder) 11 Dec 2026 — v2.119.1 live in prod; Play internal versionCode 1013
 - Main deploy 48789452495 (4556385) and 48789537797 (2039780): success. Smoke 48789703416: success: prod, beta, build all **v2.119.1** (after 0 s); data 141 keys, data_build 141 keys.
 - android-internal run 48789864566 from main (ref main, upload=true): success. versionName 2.119.1, **versionCode 1013** → internal track (completed).
