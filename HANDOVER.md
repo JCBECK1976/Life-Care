@@ -5250,3 +5250,9 @@ Architect 10 Dec 21:55 + 21:58. Each: failing test first on the old code, then t
 - **PR #59 beta→main open** (Release v2.119.1) for the Architect to merge and tag.
 
 **Resume point:** beta @ `1cb5348` (v2.119.1); PR #59 open. Next: after the Architect merges, check the main deploy and smoke, then android-internal (workflow 432129776, ref main, upload=true). Then JC tests G4, G5, F5 and N3 on the phone and beta/prod.
+
+
+### (Architect) 11 Dec 2026 13:20 — PR #59 (v2.119.1) merged to main (4556385)
+- PR #59 had one conflict: scripts/automation/smoke.mjs (main had per-environment sign-in wording `env.signIn`; beta had G2 `waitForVersion`). Resolved by keeping BOTH; merge commit 4556385 (parents main + beta). PR shows merged.
+- Deploy to GitHub Pages running. Coder: confirm prod serves v2.119.1 and smoke passes, then run the Play upload from main.
+- For the future: smoke.mjs changes should land on build→beta→main, not directly on main, to avoid this conflict.
