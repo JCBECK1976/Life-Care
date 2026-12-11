@@ -23,11 +23,12 @@ for (const choice of ["Accept", "Decline"]) test(`${choice} then Undo: back to u
   await page.getByRole("button", { name: "▼ Show Feedback" }).first().click();
   await page.getByRole("button", { name: /Exercise Feedback & Recommendations/ }).click();
   await expect(page.getByRole("button", { name: /🗑 remove/i })).toHaveCount(0);                       // never a delete here
-  await page.getByRole("button", { name: choice, exact: true }).click();
+  const btn = () => choice === "Accept" ? page.getByTestId("rec-accept") : page.getByRole("button", { name: choice, exact: true });   // v2.120.0 (E5): Accept shows what it saves
+  await btn().click();
   if (choice === "Accept") await expect.poll(async () => (await get("dashboard:data")).jc.exercises[D][0].status).toBe("reduce");
   await page.getByTestId("rec-undo").click();
   await expect(page.getByTestId("rec-undo")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: choice, exact: true })).toBeVisible();               // undecided again
+  await expect(btn()).toBeVisible();                                                                // undecided again
   await expect.poll(async () => (await get("dashboard:data")).jc.exercises[D].map((e) => e.name + ":" + e.status)).toEqual(["Chest Press:consolidating", "Bicep Curl:consolidating"]);   // as it was, nothing deleted
   expect(errors).toEqual([]);
 });
