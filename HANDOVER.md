@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.112.1 in prod** (released 8 Dec 2026, PR #54 merge `b130b04`); beta = **v2.112.1**; build = **v2.113.0** (`c210247`, 9 Dec: Connections wording pass). Play internal: **versionCode 1011** (v2.112.1, run #11 from main).
+- **Version**: **v2.113.1 in prod**; beta = **v2.113.1** (release of v2.119.1 in progress, 11 Dec); build = **v2.119.1** (`20d8c32`, 11 Dec: G4 + G5). Play internal: **versionCode 1011** (v2.112.1, run #11 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -5217,3 +5217,27 @@ JC on /build/ (screenshot): Settings → "Privacy & your data — JC" shows only
 ### (Architect) 10 Dec 2026 21:58 — G5 build-meal scroll; JC: release without a /build/ stop
 - **G5 Build-meal scroll (replaces F3's approach).** F3's "hold position" doesn't work: as items are added, the list grows and pushes the search/type box off the top of the screen. Required behaviour: after each add, the whole add form is usable without manual scrolling: search box in view at the top, the newly added item visible beneath it. Do NOT freeze the scroll; scroll the search box into view (smooth, top of viewport, allowing for the sticky header) after each add and keep focus there so the user can type the next item. Test at phone size (412×915) with 6 adds in a row: after every add, search box fully visible and the last-added item visible.
 - **JC decision (no users yet):** after G4 + G5 pass their tests and full gates, do NOT stop for JC. Go straight on: beta backup → PR build→beta → merge → PR beta→main, then tell JC it's ready for the Architect to merge. After the Architect merges: Play upload from main. JC then tests everything on beta/prod and the phone; any issues become fixes.
+
+
+### (Coder) 11 Dec 2026 — G4 + G5 built (v2.119.0, v2.119.1); release route started
+Architect 10 Dec 21:55 + 21:58. Each: failing test first on the old code, then the fix; full gate green.
+
+**G4 report (where the switches were):** the AI and photo-analysis switches existed only in "🔐 My privacy choices", a separate card shown just for individual accounts on /build/ (flag `useOnboarding`). The shared household account never had a consent record, so it had no switches and nothing could be turned off; my G3 note ("switch photo analysis off in Privacy & your data") was wrong for JC's account.
+
+| Item | Version · commit | Fix | Tests |
+|---|---|---|---|
+| **G4** AI and photo checks | v2.119.0 · `c760fc6` | New block in Privacy & your data (`AiPhotoChoices.jsx`), every account. Companion AI feedback + Photo checks (food, barcodes, menus, scales, body, health items, feedback screenshots; "Photos are analysed, then deleted. Never stored."). Off works at once: Snap/Upload/Bar Code buttons, the Home Snap tile and the feedback screenshot give way to "Photo checks are off…"; AI off stops every AI call and turns photos off. On again asks (Yes/No) with the onboarding wording. | `tests/v21190.spec.js` (4): red 4/4 on old code; green 3× in a row; 177 related tests green |
+| **G5** Build a meal scroll | v2.119.1 · `20d8c32` | After each add the search box ("Available items") is smooth-scrolled to the top (allowing for anything fixed/sticky at the top; there is none on this screen today), the new ingredient shows beneath it, the cursor stays in the search box. Before: the new card was scrolled into view, so the search box left the top. | `tests/v21191.spec.js`: 412×915, 6 adds. Old code: red at add 1 (search box at 488 px). New: search box at 38 px after every add, items 1–6 fully visible beneath; 64 Build-a-meal tests green |
+
+**Decisions**
+- **G4 storage for the household account:** per person in the data store (`consent_choices:<person>`), because the live database rules allow the household account to write only under `data`/`data_build` (rules unchanged). No record = both on, as before. Kept separate from the old pilot `consent:<person>` record so an old pilot choice can't switch anything off by surprise. Client-side only for the household account (the server already exempts it). Individual accounts change their existing account consent, so the server enforces it too.
+- **G4 off hides the photo buttons** in `PicButtons` (every Snap/Upload/Bar Code set) and the Home Snap tile, replaced by the usual note; before, individual accounts saw the buttons and got the note only on tapping.
+- **APP_GUIDE avoids the word "AI"** in the new bullet ("Companion and photo checks"): Help's FAQ search shows guide lines outside the allowed privacy areas, and the no-"AI" test (v2560) caught it. The Settings block itself is inside Privacy & your data, where "AI" is allowed.
+- **G5 vs F3:** F3 (v2.115.1) changed the My Eating day rows, not Build a meal; it is left as it is. G5 fixes Build a meal.
+- **Visual baseline `settings.png` updated, approved by JC 11 Dec (this session).** Diff checked row by row: the new block, the masked version box width, and the Connections card wording from an earlier version (previously within tolerance). Nothing else.
+
+**Screenshots (synthetic):** `docs/screens/v2119/privacy-ai-photo.png` (G4), `docs/screens/v2119/build-meal-after-6-adds-412.png` (G5).
+
+**JC tests (after release, on beta/prod and the phone):** Settings → Privacy & your data → AI and photo checks: switch Photo checks off → Snap buttons and the feedback screenshot gone, the note shown; on again → the question, Yes → back. Build a meal: add several items in a row; the search box stays at the top with the new item below. Plus F5 and N3 on the phone.
+
+**Resume point:** `build` @ `20d8c32` (v2.119.1). Done: G4, G5. Next (JC: no /build/ stop): beta backup → PR build→beta (merge) → PR beta→main for the Architect → after the merge, Play upload from main.
