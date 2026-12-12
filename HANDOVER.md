@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.122.0 in prod** (PR #61, main `6345cc9`, 12 Dec); beta = **v2.122.0**; build = **v2.127.0** (H1–H5, 12 Dec; H3/H4 need the Architect's code review). Play internal: **versionCode 1014** (v2.122.0, run 48973687677 from main).
+- **Version**: **v2.122.0 in prod** (PR #61, main `6345cc9`, 12 Dec); beta = **v2.122.0**; build = **v2.128.0** (H1–H6 except H3 part 2 and H7, 12 Dec; H3/H4 need the Architect's code review). Play internal: **versionCode 1014** (v2.122.0, run 48973687677 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -5357,3 +5357,26 @@ Screenshots (synthetic, 360 px): `docs/screens/v2123/` (steps line), `v2124/` (n
 **JC actions:** (1) Play Console → Test and release → App integrity → App signing: send the **SHA-256** of the app-signing key(s) and the upload key (fingerprints aren't secret; they go into a public file). (2) Complete the Play store listing.
 
 **Resume point:** build @ `d6a4435` (v2.127.0). Done: H1, H6, H4, H3 part 1, H5. Next: H2 (Having problems? chat), then H3 part 2 (`node scripts/make-assetlinks.mjs <SHA256…>` once JC sends them; JC runs Deploy hosting; proof on JC's phone before the PR). H7 waits for JC's recorded rehearsal.
+
+
+### (Coder) 12 Dec 2026 — H2 Having problems? Chat with your Companion (v2.128.0)
+- **v2.128.0 `d1ea7ad` on build**, full gate green. **Root cause / gap:** a tester stuck on Health Connect had no help inside the app; the normal chat sends the whole health context and knows nothing about the Connections screen.
+- **Change:** Settings → Connections (Android) has **Having problems? Chat with your Companion** under Details (and inside the H5 orange box). It opens the Companion chat in a help mode:
+  - the system prompt (`src/lib/supportChat.js`) holds the job, "ONE step at a time", "ask for a screenshot when it helps", the support log §4 checklist and the Details lines, and nothing else about the person (no profile, meals, meds, bloods, notes; the only health value is today's step total);
+  - its own thread, kept in memory until the app reloads (not saved); closing the chat leaves help mode;
+  - the box starts filled with "My steps aren't coming through. Can you walk me through it?";
+  - **Add a screenshot** sends one image with the next message; hidden (with the usual note) when photo checks are off;
+  - same AI consent rules: feature `chat`, so the plan/consent gate in ChatPanel and the request wrapper apply; with Companion features off no call is made. Model claude-sonnet-4-6.
+- **Tests:** `v21280` (2): prompt holds Details + checklist and none of the health context; messages carry history and the screenshot; closing leaves help mode; consent off → no call; no button on the web. Red on the old code: 2 failed (no button). Related: 152 chat + Connections tests passed.
+- Screenshots (synthetic, 360 px): `docs/screens/v2128/` (help chat open, after a reply with a screenshot).
+- **High-risk areas touched: none** (chat UI, a new prompt helper, Connections button; no sign-in, billing, rules or data access; nothing new is stored). The batch as a whole still needs the Architect's code review for H3/H4.
+
+**Decisions**
+- Help mode uses its own prompt and thread instead of the normal chat's. Rejected: adding the diagnostics to the normal chat prompt (would send all health context and mix histories, against "no health values beyond today's step total").
+- Help thread in memory only. Rejected: saving it with `qa_history` (nothing new stored; diagnostics aren't kept).
+- Screenshot only on request from the person (a button), photo consent applies like every other photo. Rejected: a text-only help chat (the brief asks for screenshots when needed).
+- Closing the chat always leaves help mode, so the floating chat button opens the normal chat.
+
+**JC tests (on the phone, after release):** Settings → Connections → Having problems? Chat with your Companion → Send: the reply should give one step; add a screenshot of Health Connect and send; close and open the normal chat: it's the usual one.
+
+**Resume point:** build @ `d1ea7ad` (v2.128.0). Done: H1, H6, H4, H3 part 1, H5, H2. Next: H3 part 2 when JC sends the three SHA-256s (`node scripts/make-assetlinks.mjs …`, JC runs Deploy hosting, proof on JC's phone), then the release route with the Architect's code review (H3/H4 sign-in). H7 waits for JC's recorded rehearsal.
