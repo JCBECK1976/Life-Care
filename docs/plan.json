@@ -2043,11 +2043,11 @@
       "title": "12 Dec batch H1–H7 (tester install + Health Connect log): H1 steps line date/time only, apps in Details with friendly names; H6 no '(set by you)' in notes; H4 sign-in says which email; H3 sign-in link opens the app (App Links + Open in the Lifecare app button); H5 'no steps on this phone yet' + checklist; H2 Having problems? chat with the Companion; H7 tester guide",
       "category": "Feature",
       "phase": "Before pilot users",
-      "status": "In progress",
+      "status": "In testing",
       "priority": "High",
       "tokenPct": null,
-      "version": "v2.128.0",
-      "notes": "Architect 11 Dec 23:15. H1 v2.123.0 a88fe3f, H6 v2.124.0 883a329, H4 v2.125.0 fe7c8dc, H3 part 1 v2.126.0 49e7032, H5 v2.127.0 d6a4435, H2 v2.128.0 d1ea7ad. H3 part 2 (assetlinks.json) waits for JC's three SHA-256s; proof on JC's phone before the PR. H7 needs JC's recorded clean-account rehearsal. H3/H4 touch sign-in → Architect code review before merge."
+      "version": "v2.128.1",
+      "notes": "Architect 11 Dec 23:15. H1 v2.123.0 a88fe3f, H6 v2.124.0 883a329, H4 v2.125.0 fe7c8dc, H3 part 1 v2.126.0 49e7032, H5 v2.127.0 d6a4435, H2 v2.128.0 d1ea7ad. Architect review 12 Dec 13:55: approved; H3a fix v2.128.1 0286010. Beta v2.128.1 (PR #62); release PR #63 open. H3 part 2 (assetlinks.json) waits for JC's three SHA-256s; proof on JC's phone before the PR. H7 needs JC's recorded clean-account rehearsal. H3/H4 touch sign-in → Architect code review before merge."
     }
   ]
 }

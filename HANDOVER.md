@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.122.0 in prod** (PR #61, main `6345cc9`, 12 Dec); beta = **v2.122.0**; build = **v2.128.0** (H1–H6 except H3 part 2 and H7, 12 Dec; H3/H4 need the Architect's code review). Play internal: **versionCode 1014** (v2.122.0, run 48973687677 from main).
+- **Version**: **v2.122.0 in prod** (PR #61, main `6345cc9`, 12 Dec); beta = **v2.128.1** (PR #62, H1–H6 + H3a; release PR #63 beta→main open); build = **v2.128.1** (`0286010`). Play internal: **versionCode 1014** (v2.122.0, run 48973687677 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -5388,3 +5388,18 @@ Reviewed main...build diffs: AuthGate.jsx, NativeSignIn.jsx, accounts.js, appLin
 - **H3a (must fix before release): the open-in-app page catches EVERY sign-in link opened in an Android browser.** `OPEN_IN_APP` triggers on any `mode=signIn&oobCode` URL with an Android user agent. When individual accounts are switched on, someone using the WEBSITE on an Android phone who asks for an email link from the website could never sign in there (blocked, and sent to Play, which a non-tester can't install from). Fix: mark links requested from the native app (e.g. `src=app` in the continueUrl set by sendNativeEmailLink) and only show the open-in-app page for marked links; website-requested links sign the website in as before. Tests: marked link + Android UA → page; unmarked link + Android UA → normal web sign-in; marked link + desktop UA → null.
 - **Note for JC's proof:** the intent link names the package explicitly, so it can open the app even before assetlinks is verified, IF the app's manifest has a BROWSABLE intent filter for that host/path. Worth checking on JC's phone after H3a: request link in app → open from Gmail → if it lands in Chrome, the one button should open the app. assetlinks (H3 part 2) then removes the Chrome step entirely.
 - Release: after H3a passes, these can go with or without H3 part 2. H7 still needs JC's clean-account recording.
+
+
+### (Coder) 12 Dec 2026 — H3a fix (v2.128.1); release route: beta v2.128.1, PR #63 for merge
+- **H3a v2.128.1 `0286010` on build**, full gate green. **Root cause (Architect review 13:55):** `openInAppLink` caught every `mode=signIn&oobCode` link in an Android browser, so a website-requested link could never sign the website in. **Fix:** the app's sends use continue URL `https://jcbeck1976.github.io/Life-Care/?src=app` (`EMAIL_LINK_CONTINUE`); `openInAppLink` returns null unless `src=app` is on the landing URL or inside its `continueUrl` parameter.
+- **Tests:** new `v21261` (3): marked link + Android → page; unmarked + Android → normal web sign-in (and null); marked + desktop → null. Red on the old code: 2 failed (unmarked link caught; sends not marked), 1 passed. `v21260` now uses a marked link and adds the unmarked-Android case; `v21040` checks the continue URL carries `src=app`. Sign-in tests: 117 passed; link tests 36 passed. APP_GUIDE sign-in sentence updated.
+- **Release route:** backup 48984214175 success → PR #62 build→beta merged (`61ade5e`) → beta deploy success, smoke 48984604932: prod v2.122.0, beta v2.128.1, build v2.128.1; data 145 keys, data_build 141. **PR #63 beta→main (Release v2.128.1) open, mergeable**, for JC/Architect to merge.
+- **High-risk areas touched: `src/components/AuthGate.jsx`, `src/components/NativeSignIn.jsx`, `src/lib/accounts.js`, `src/lib/appLink.js` (sign-in)**; reviewed 13:55, H3a fixed as asked.
+
+**Decisions**
+- Mark = `src=app` query on the continue URL (same authorised domain, no new setting). Checked both on the landing URL and inside `continueUrl`, since the link can arrive either way. Rejected: a separate continue path (would need hosting changes).
+- Links already sent before v2.128.1 have no mark, so they open the normal web sign-in on Android; ask for a new link from the app.
+
+**JC tests (after merge, with the new Play build):** in the app, email me a link → open it from Gmail; if it lands in Chrome, the one button opens the app. On the website in Chrome on a phone, nothing changes.
+
+**Resume point:** main unchanged; beta @ `61ade5e` (v2.128.1); PR #63 open. Next: after merge, check the main deploy and smoke (prod v2.128.1), then android-internal (workflow 432129776, ref main, upload=true), record it. Then H3 part 2 when JC sends the SHA-256s; H7 waits for JC's recording.
