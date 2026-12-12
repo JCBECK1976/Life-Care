@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.119.1 in prod** (PR #59, main `4556385`); beta = **v2.122.0** (PR #60, 11 Dec: E5–E7; release PR #61 beta→main open for the Architect); build = **v2.122.0** (`9c0900a`). Play internal: **versionCode 1013** (v2.119.1, run #13 from main).
+- **Version**: **v2.122.0 in prod** (PR #61, main `6345cc9`, 12 Dec); beta = **v2.122.0**; build = **v2.127.0** (H1–H5, 12 Dec; H3/H4 need the Architect's code review). Play internal: **versionCode 1014** (v2.122.0, run 48973687677 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -5331,3 +5331,29 @@ Screenshots (synthetic, 360 px): `docs/screens/v2122/` (E5 label; E6 Tricep, Fac
 ### (Architect) 12 Dec 2026 11:00 — PR #61 (v2.122.0, E5–E7) merged (6345cc9)
 - Checked: 16 files, none in sign-in/billing/rules/data-access paths (high-risk: none confirmed), checks green, no conflicts. E6 root cause (prompt forbade exact weights) noted.
 - Coder: check prod, Play upload from main, then H1–H7 in order.
+
+
+### (Coder) 12 Dec 2026 — Prod v2.122.0 checked, Play 1014; H1, H6, H4, H3 part 1, H5 on build (v2.123.0–v2.127.0)
+- **Prod:** main `68e6a73` serves v2.122.0; deploy 48972434787 and smoke 48972441242 green. **Play internal:** android-internal run 48973687677 from main: v2.122.0, **versionCode 1014**, uploaded to internal (completed).
+- Batch H1–H7 (Architect 11 Dec 23:15; evidence `docs/support/TESTER_INSTALL_AND_HEALTH_CONNECT_LOG_2026-12-11.md`), in the order given. Each one: failing test on the old code first, then the fix, then the full gate (lint, the whole Playwright suite, functions) via `scripts/ship.sh`.
+
+| Item | Version | Commit | Root cause / change | Tests (red on old code) |
+|---|---|---|---|---|
+| H1 steps line | v2.123.0 | `a88fe3f` | **Root cause:** the line printed the raw Health Connect origin ids and the apps list; the phone's own records come as `com.android.healthconnect.phone.<hash>`, which no name matched. Now the line ends "(Health Connect · 23:04)"; the apps moved to Connections → Details with friendly names ("This phone", Samsung Health, Fitbit, Garmin Connect, Huawei Health, Mi Fitness, Strava, Withings, Oura; unknown ids kept). | `v21230` (2). Red: line read "Read from Health Connect at 10:56 · apps with steps today: com.android.healthconnect.phone.4f7a2c9e1b, Samsung Health". `v21140` updated to the new wording. Shared stand-in `tests/hc-mock.js`. |
+| H6 notes box | v2.124.0 | `883a329` | **Root cause:** notes were shown exactly as stored, and the stored text carries "(set by you)" / "(set by you, Wk20)" because the target parser reads it. Now stripped on display only (`showNotes` / `dropSetBy` in `src/lib/exercise.js`): yellow notes box, second notes box, "Notes from last session", the week note; the "next session" line drops its source too. Stored notes unchanged. | `v21240`. Red: "…9×3 (set by you); Progression: 8 kg (set by you, Wk20)". `v2370` (2 asserts) now check no "(set by". |
+| H4 which email | v2.125.0 | `fe7c8dc` | **Root cause:** nothing told a tester which email to use. Phone and web sign-in say "Use the email your household uses for Lifecare." (only while personal accounts are off); a refusal says "This isn't the email your household uses for Lifecare." with one **Try again** button. | `v21250` (3). Red: 3 failed. `auth`, `v2802` text updated. |
+| H3 part 1 browser fallback | v2.126.0 | `49e7032` | **Root cause:** App Links aren't verified (no assetlinks.json is published for the domain), so Android opens the sign-in link in Chrome, and the web app then signed in there. Now an Android browser that opens a sign-in link shows one big **Open in the Lifecare app** button (an `intent://` link to the same `/__/auth/action` path the app already claims, falling back to the Play listing) and does not sign in on the web. `openInAppLink` in `src/lib/appLink.js`; `OpenInApp` in `AuthGate.jsx`. | `v21260` (2). Red: 1 failed (web sign-in ran). |
+| H5 no steps yet | v2.127.0 | `d6a4435` | **Root cause:** when steps are allowed and read but Health Connect has none from any app today (the tester's Samsung Health had its health-data consent off), Connections just said Connected. Now an orange box: "Health Connect has no steps on this phone yet" with the four Samsung checks. | `v21270` (2). Red: box not found. |
+
+Screenshots (synthetic, 360 px): `docs/screens/v2123/` (steps line), `v2124/` (notes box), `v2125/` (phone sign-in, refusal), `v2126/` (Open in the Lifecare app), `v2127/` (no steps box).
+**High-risk areas touched: `src/components/AuthGate.jsx`, `src/components/NativeSignIn.jsx`, `src/lib/accounts.js`, `src/lib/appLink.js` (sign-in, H3/H4) → this batch needs the Architect's code review before merge.** H1, H6, H5 touch none.
+
+**Decisions**
+- H1: the kcal part stays on the steps line; the read-at "(source · hh:mm)" is appended. The phone's own id (any `com.android.healthconnect.phone…`) and the old "android"/"this phone" names all read "This phone". Rejected: hiding unknown apps (the developer needs them in Details).
+- H6: strip on display only. Rejected: rewriting stored notes (the parser for user targets needs the marker; no data change without asking).
+- H4: the hint shows only while personal accounts are off (once they're on, any email can sign up).
+- H3: the intent link targets `life-care-app-64d04.firebaseapp.com/__/auth/action`, which the manifest already claims with autoVerify, and keeps only the sign-in parameters. Shown only on an Android browser with a sign-in link (mode=signIn + oobCode); desktop and iPhone are unchanged. Rejected: a web sign-in fallback (the Architect said no).
+
+**JC actions:** (1) Play Console → Test and release → App integrity → App signing: send the **SHA-256** of the app-signing key(s) and the upload key (fingerprints aren't secret; they go into a public file). (2) Complete the Play store listing.
+
+**Resume point:** build @ `d6a4435` (v2.127.0). Done: H1, H6, H4, H3 part 1, H5. Next: H2 (Having problems? chat), then H3 part 2 (`node scripts/make-assetlinks.mjs <SHA256…>` once JC sends them; JC runs Deploy hosting; proof on JC's phone before the PR). H7 waits for JC's recorded rehearsal.

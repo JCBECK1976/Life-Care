@@ -2036,7 +2036,18 @@
       "priority": "High",
       "tokenPct": null,
       "version": "v2.122.0",
-      "notes": "Architect 11 Dec 21:55. E5 v2.120.0 b56780a, E6 v2.121.0 ea84426, E7 v2.122.0 9c0900a. Beta v2.122.0 (PR #60); release PR #61 open. Releasing straight through (JC's standing choice)."
+      "notes": "Architect 11 Dec 21:55. E5 v2.120.0 b56780a, E6 v2.121.0 ea84426, E7 v2.122.0 9c0900a. Beta v2.122.0 (PR #60). Released 12 Dec: prod v2.122.0 (PR #61, 6345cc9), Play internal versionCode 1014."
+    },
+    {
+      "id": "B12DEC-H",
+      "title": "12 Dec batch H1–H7 (tester install + Health Connect log): H1 steps line date/time only, apps in Details with friendly names; H6 no '(set by you)' in notes; H4 sign-in says which email; H3 sign-in link opens the app (App Links + Open in the Lifecare app button); H5 'no steps on this phone yet' + checklist; H2 Having problems? chat with the Companion; H7 tester guide",
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "status": "In progress",
+      "priority": "High",
+      "tokenPct": null,
+      "version": "v2.127.0",
+      "notes": "Architect 11 Dec 23:15. H1 v2.123.0 a88fe3f, H6 v2.124.0 883a329, H4 v2.125.0 fe7c8dc, H3 part 1 v2.126.0 49e7032, H5 v2.127.0 d6a4435. H3 part 2 (assetlinks.json) waits for JC's three SHA-256s; proof on JC's phone before the PR. H2 next. H7 needs JC's recorded clean-account rehearsal. H3/H4 touch sign-in → Architect code review before merge."
     }
   ]
 }
