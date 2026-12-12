@@ -13,6 +13,9 @@ import { isNative, nativeSignIn } from "./native.js";
 import { findSignInLink } from "./signInLink.js";
 
 export function accountsOn() { return buildFlag("useAccounts"); }
+/** v2.125.0 (H4, Architect 11 Dec 23:15): shown on the sign-in screens (and a refusal) while personal accounts are off, so
+ *  only the household's account opens the data. A tester typed her own Gmail and was refused with no word on which to use. */
+export var HOUSEHOLD_EMAIL_HINT = "Use the email your household uses for Lifecare.";
 export function storeOf(uid) { return "apps/" + APP_ID + "/users/" + uid + "/data"; }   // v2.28.0: the person's areas
 export function familyRootOf(uid, hid) { return hid ? "apps/" + APP_ID + "/households/" + hid + "/shared" : "apps/" + APP_ID + "/users/" + uid + "/shared"; }
 
@@ -117,7 +120,7 @@ export var NATIVE_EMAIL_LINK = true;
 export function nativeEmailLinkOn() { return NATIVE_EMAIL_LINK && nativeSignIn(); }
 /** Where the email's link would open if tapped (the web app; an authorised domain). Pasting it into the app is the way. */
 export var ANDROID_PACKAGE = "com.companionappsstudio.lifecare";
-export var EMAIL_LINK_CONTINUE = "https://jcbeck1976.github.io/Life-Care/";
+export var EMAIL_LINK_CONTINUE = "https://jcbeck1976.github.io/Life-Care/?src=app";   // v2.128.1 (H3a): src=app marks links the phone app asked for
 /* v2.108.1 (P1, Architect 7 Dec 22:50): "Sign in" did nothing visible on JC's phone. Each send is remembered (email, time,
    how many) so the paste step survives Android restarting the app while the person is in the mail app, and the Details
    can say which email is the newest (each send makes the earlier links stop working). */
