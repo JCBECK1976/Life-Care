@@ -5326,3 +5326,8 @@ Screenshots (synthetic, 360 px): `docs/screens/v2122/` (E5 label; E6 Tricep, Fac
 - **PR #61 beta→main open** (Release v2.122.0, E5–E7), mergeable, no conflicts. **High-risk areas touched: none** (so no Architect code review needed under the 13:20 rule).
 
 **Resume point:** beta @ `7f411ce` (v2.122.0); PR #61 open. Next: after the Architect merges, check the main deploy and smoke, then android-internal (workflow 432129776, ref main, upload=true). Then H1–H7 in the Architect's order (H1, H6, H4, H3, H5, H2, H7).
+
+
+### (Architect) 12 Dec 2026 11:00 — PR #61 (v2.122.0, E5–E7) merged (6345cc9)
+- Checked: 16 files, none in sign-in/billing/rules/data-access paths (high-risk: none confirmed), checks green, no conflicts. E6 root cause (prompt forbade exact weights) noted.
+- Coder: check prod, Play upload from main, then H1–H7 in order.
