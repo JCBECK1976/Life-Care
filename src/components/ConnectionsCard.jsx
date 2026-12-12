@@ -176,6 +176,8 @@ export default function ConnectionsCard(props) {
   };
 
   /* the latest reading on the person's record, in words */
+  // v2.127.0 (H5): steps are allowed and a read ran, but Health Connect returned no steps today and no app wrote any
+  var noSteps = !ios && applied.steps && chosen.steps && allowedItem(ITEMS[0], hc.granted) && !!st.stepsReadAt && !Number(st.stepsToday) && !(st.stepsOrigins || []).length;
   var latest = function(k) {
     var rec = st.person && (window._lcData || data) && (window._lcData || data)[st.person]; if (!rec) return "";
     if (k === "steps") { var da = rec.dailyActivity || {}; var ds = Object.keys(da).filter(function(d) { return da[d] && da[d].steps > 0; }).sort(); var d = ds[ds.length - 1]; return d ? dayWords(d) + ", " + Number(da[d].steps).toLocaleString("en-GB") + " steps" : ""; }
@@ -274,6 +276,18 @@ export default function ConnectionsCard(props) {
       </div>
     </div>
 
+    {/* v2.127.0 (H5, Architect 11 Dec 23:15): steps allowed and read, but Health Connect has none today (a tester's Samsung
+        Health hadn't shared anything: its health-data consent was off) → say so, with the short checklist */}
+    {noSteps && <div data-testid="conn-no-steps" role="status" style={{ marginTop: 8, padding: 10, borderRadius: 8, background: "#fff7ed", border: "1px solid #fdba74", fontSize: 12, color: "#7c2d12", lineHeight: 1.5 }}>
+      <h3 style={{ margin: "0 0 4px", fontSize: 13, color: "#7c2d12" }}>Health Connect has no steps on this phone yet</h3>
+      <div>Lifecare is allowed to read your steps, but no app has shared any with Health Connect today. If you use Samsung Health:</div>
+      <ol style={{ margin: "4px 0 0", paddingLeft: 20 }}>
+        <li>Samsung Health → Settings → Privacy: turn on <b>Consent to the processing of health and wellness data</b>.</li>
+        <li>Health Connect → App permissions → Samsung Health: allow it to <b>write Steps</b>.</li>
+        <li>Phone Settings → Apps → Samsung Health → Battery: <b>Unrestricted</b> (and not in Sleeping apps).</li>
+        <li>Open Samsung Health once, then come back and tap <b>Apply</b> (step 4). The first share can take a while.</li>
+      </ol>
+    </div>}
     {fail && <div role="alert" data-testid="conn-error" style={{ marginTop: 8, padding: 10, borderRadius: 8, background: "#fef2f2", border: "1px solid #fecaca", fontSize: 12, color: "#7f1d1d", lineHeight: 1.5 }}>
       <b>{fail.title}</b> You can allow it in {store} yourself: open it → App permissions → Lifecare Companion → allow {fail.allow}. Then come back here.
       {!ios && <div><button type="button" data-testid="conn-error-open-hc" onClick={openHC} style={Object.assign({}, btn, { marginTop: 6 })}>Open Health Connect settings</button></div>}
