@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { APP_VERSION } from "../constants/version.js";
 import { usePlan, planAllows } from "../lib/myPlan.js";
 import { GatePrompt } from "./PlanGate.jsx";
-import { HC_PLAY_URL, SOURCES, availability, withTimeout, deviceSettings, getHealth, nativeSource, peopleOf, removeDays, saveDeviceSettings, syncSteps } from "../lib/steps.js";
+import { HC_PLAY_URL, SOURCES, availability, withTimeout, deviceSettings, getHealth, nativeSource, originName, peopleOf, removeDays, saveDeviceSettings, syncSteps } from "../lib/steps.js";
 import { WEIGH_TYPES, removeWeighIns, syncWeighIns } from "../lib/weighIns.js";
 import { isoDay } from "../lib/calories.js";
 import LegalViewer from "./LegalViewer.jsx";
@@ -198,7 +198,7 @@ export default function ConnectionsCard(props) {
     "Chosen: " + (typesOf(chosen).join(", ") || "nothing") + " · Reading now: " + (ITEMS.filter(function(it) { return applied[it.k]; }).map(function(it) { return it.k; }).join(", ") || "nothing"),
     "Last checked: " + (hc.at ? new Date(hc.at).toTimeString().slice(0, 8) : "not yet"),
     // v2.114.0 (N3c): the last steps read: when, today's total (Health Connect's own, priority applied) and the apps with steps today
-    "Steps read: " + (st.stepsReadAt ? new Date(st.stepsReadAt).toTimeString().slice(0, 5) + " · today " + (st.stepsToday != null ? Number(st.stepsToday).toLocaleString("en-GB") : "—") + " · apps with steps today: " + ((st.stepsOrigins || []).join(", ") || "none") : "not yet"),
+    "Steps read: " + (st.stepsReadAt ? new Date(st.stepsReadAt).toTimeString().slice(0, 5) + " · today " + (st.stepsToday != null ? Number(st.stepsToday).toLocaleString("en-GB") : "—") + " · apps with steps today: " + ((st.stepsOrigins || []).map(originName).join(", ") || "none")   /* v2.123.0 (H1): friendly names, also for names stored before */ : "not yet"),
   ].concat(log.current.map(function(l) { return "· " + l; })).concat(["App: " + APP_VERSION + " · " + (window.Capacitor && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : native)]);
 
   return (<div data-testid="connections" style={card}>
