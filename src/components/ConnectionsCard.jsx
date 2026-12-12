@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { APP_VERSION } from "../constants/version.js";
 import { usePlan, planAllows } from "../lib/myPlan.js";
 import { GatePrompt } from "./PlanGate.jsx";
-import { HC_PLAY_URL, SOURCES, availability, withTimeout, deviceSettings, getHealth, nativeSource, peopleOf, removeDays, saveDeviceSettings, syncSteps } from "../lib/steps.js";
+import { openSupportChat } from "../lib/supportChat.js";
+import { HC_PLAY_URL, SOURCES, availability, withTimeout, deviceSettings, getHealth, nativeSource, originName, peopleOf, removeDays, saveDeviceSettings, syncSteps } from "../lib/steps.js";
 import { WEIGH_TYPES, removeWeighIns, syncWeighIns } from "../lib/weighIns.js";
 import { isoDay } from "../lib/calories.js";
 import LegalViewer from "./LegalViewer.jsx";
@@ -176,6 +177,8 @@ export default function ConnectionsCard(props) {
   };
 
   /* the latest reading on the person's record, in words */
+  // v2.127.0 (H5): steps are allowed and a read ran, but Health Connect returned no steps today and no app wrote any
+  var noSteps = !ios && applied.steps && chosen.steps && allowedItem(ITEMS[0], hc.granted) && !!st.stepsReadAt && !Number(st.stepsToday) && !(st.stepsOrigins || []).length;
   var latest = function(k) {
     var rec = st.person && (window._lcData || data) && (window._lcData || data)[st.person]; if (!rec) return "";
     if (k === "steps") { var da = rec.dailyActivity || {}; var ds = Object.keys(da).filter(function(d) { return da[d] && da[d].steps > 0; }).sort(); var d = ds[ds.length - 1]; return d ? dayWords(d) + ", " + Number(da[d].steps).toLocaleString("en-GB") + " steps" : ""; }
@@ -198,9 +201,10 @@ export default function ConnectionsCard(props) {
     "Chosen: " + (typesOf(chosen).join(", ") || "nothing") + " · Reading now: " + (ITEMS.filter(function(it) { return applied[it.k]; }).map(function(it) { return it.k; }).join(", ") || "nothing"),
     "Last checked: " + (hc.at ? new Date(hc.at).toTimeString().slice(0, 8) : "not yet"),
     // v2.114.0 (N3c): the last steps read: when, today's total (Health Connect's own, priority applied) and the apps with steps today
-    "Steps read: " + (st.stepsReadAt ? new Date(st.stepsReadAt).toTimeString().slice(0, 5) + " · today " + (st.stepsToday != null ? Number(st.stepsToday).toLocaleString("en-GB") : "—") + " · apps with steps today: " + ((st.stepsOrigins || []).join(", ") || "none") : "not yet"),
+    "Steps read: " + (st.stepsReadAt ? new Date(st.stepsReadAt).toTimeString().slice(0, 5) + " · today " + (st.stepsToday != null ? Number(st.stepsToday).toLocaleString("en-GB") : "—") + " · apps with steps today: " + ((st.stepsOrigins || []).map(originName).join(", ") || "none")   /* v2.123.0 (H1): friendly names, also for names stored before */ : "not yet"),
   ].concat(log.current.map(function(l) { return "· " + l; })).concat(["App: " + APP_VERSION + " · " + (window.Capacitor && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : native)]);
 
+  var help = function() { openSupportChat(detailLines.join("\n")); };
   return (<div data-testid="connections" style={card}>
     <div style={title}>🔗 Connections</div>
     <div style={small}>Read your steps and weigh-ins from {store} on this phone, in four steps.</div>
@@ -274,6 +278,19 @@ export default function ConnectionsCard(props) {
       </div>
     </div>
 
+    {/* v2.127.0 (H5, Architect 11 Dec 23:15): steps allowed and read, but Health Connect has none today (a tester's Samsung
+        Health hadn't shared anything: its health-data consent was off) → say so, with the short checklist */}
+    {noSteps && <div data-testid="conn-no-steps" role="status" style={{ marginTop: 8, padding: 10, borderRadius: 8, background: "#fff7ed", border: "1px solid #fdba74", fontSize: 12, color: "#7c2d12", lineHeight: 1.5 }}>
+      <h3 style={{ margin: "0 0 4px", fontSize: 13, color: "#7c2d12" }}>Health Connect has no steps on this phone yet</h3>
+      <div>Lifecare is allowed to read your steps, but no app has shared any with Health Connect today. If you use Samsung Health:</div>
+      <ol style={{ margin: "4px 0 0", paddingLeft: 20 }}>
+        <li>Samsung Health → Settings → Privacy: turn on <b>Consent to the processing of health and wellness data</b>.</li>
+        <li>Health Connect → App permissions → Samsung Health: allow it to <b>write Steps</b>.</li>
+        <li>Phone Settings → Apps → Samsung Health → Battery: <b>Unrestricted</b> (and not in Sleeping apps).</li>
+        <li>Open Samsung Health once, then come back and tap <b>Apply</b> (step 4). The first share can take a while.</li>
+      </ol>
+      <button type="button" data-testid="conn-no-steps-chat" onClick={help} style={Object.assign({}, btn, { marginTop: 6 })}>Having problems? Chat with your Companion</button>
+    </div>}
     {fail && <div role="alert" data-testid="conn-error" style={{ marginTop: 8, padding: 10, borderRadius: 8, background: "#fef2f2", border: "1px solid #fecaca", fontSize: 12, color: "#7f1d1d", lineHeight: 1.5 }}>
       <b>{fail.title}</b> You can allow it in {store} yourself: open it → App permissions → Lifecare Companion → allow {fail.allow}. Then come back here.
       {!ios && <div><button type="button" data-testid="conn-error-open-hc" onClick={openHC} style={Object.assign({}, btn, { marginTop: 6 })}>Open Health Connect settings</button></div>}
@@ -281,6 +298,8 @@ export default function ConnectionsCard(props) {
     {msg && <div role="status" aria-live="polite" data-testid="conn-msg" style={{ marginTop: 8, fontSize: 12, color: "#0f172a" }}>{msg}</div>}
     <details data-testid="conn-details-box" open={!!fail} style={{ marginTop: 6, fontSize: 12, color: "#475569" }}><summary style={{ cursor: "pointer", minHeight: 32, display: "flex", alignItems: "center" }}>Details</summary>
       <pre data-testid="conn-details" style={{ whiteSpace: "pre-wrap", fontSize: 11, margin: "4px 0 0", color: "#0f172a" }}>{detailLines.join("\n")}</pre></details>
+    {/* v2.128.0 (H2): help from the Companion, one step at a time, with the Details above (no other health data) */}
+    {!ios && !noSteps && <div><button type="button" data-testid="conn-help-chat" onClick={help} style={Object.assign({}, btn, { marginTop: 6 })}>Having problems? Chat with your Companion</button></div>}
     {legal && <LegalViewer which="privacy" find="From Health Connect" onClose={function() { setLegal(false); }} />}
   </div>);
 }

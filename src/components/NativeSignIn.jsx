@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { APP_VERSION } from "../constants/version.js";
 import { appInfo, listenAppLinks } from "../lib/native.js";
 import { appLinkFor } from "../lib/appLink.js";
-import { sendNativeEmailLink, completePastedLink, savedLinkEmail, linkSent, linkFacts } from "../lib/accounts.js";
+import { sendNativeEmailLink, completePastedLink, savedLinkEmail, linkSent, linkFacts, accountsOn, HOUSEHOLD_EMAIL_HINT } from "../lib/accounts.js";
 
 /* v2.109.0 (Architect 8 Dec 09:40, SIGN-IN REDESIGN — pilot standard): the phone app's sign-in screen.
    A1 no Google here (Play's quantum-ready signing key isn't accepted by Google Sign-In; the website keeps Google).
@@ -87,6 +87,8 @@ export default function NativeSignIn({ onLookAround }) {
     <section data-testid="native-sign-in" aria-labelledby="native-sign-in-h" style={{ width: "100%", maxWidth: 360, display: "flex", flexDirection: "column", alignItems: "center", gap: 12, padding: "0 16px", boxSizing: "border-box" }}>
       <img src={import.meta.env.BASE_URL + "brand/app-logo-640.webp"} alt="Lifecare Companion" width="160" height="160" />
       <h1 id="native-sign-in-h" style={{ fontSize: 22, lineHeight: 1.25, color: navy, margin: "4px 0 4px", textAlign: "center" }}>Sign in or create your account</h1>
+      {/* v2.125.0 (H4, Architect 11 Dec 23:15): while there is only the household account, say which email to use */}
+      {!accountsOn() && <p data-testid="household-email-hint" style={{ margin: 0, fontSize: 15, color: "#334155", textAlign: "center" }}>{HOUSEHOLD_EMAIL_HINT}</p>}
 
       {view === "ask" && <form onSubmit={send} style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
         <label htmlFor="native-email" style={{ fontSize: 15, fontWeight: 600, color: "#334155" }}>Enter your email address</label>

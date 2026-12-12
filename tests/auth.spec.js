@@ -36,8 +36,8 @@ test("an account without access gets the denied screen with 'Use a different acc
   await mockAnthropic(page);
   await gotoSignedIn(page, "other");
   await expect(page.getByTestId("access-denied")).toBeVisible({ timeout: 20000 });
-  await expect(page.getByText("This account isn't your household account.")).toBeVisible();
-  await page.getByRole("button", { name: "Use a different account" }).click();
+  await expect(page.getByText("This isn't the email your household uses for Lifecare.")).toBeVisible();   // v2.125.0 (H4)
+  await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByTestId("sign-in")).toBeVisible();
   expect(errors).toEqual([]);
 });

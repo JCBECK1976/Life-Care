@@ -1,7 +1,7 @@
 // v2.37.0 (Architect brief 23 Nov, PART 2): the reasons behind each exercise target, a status for every exercise,
 // last week's Companion feedback, and Skip. Rules only (no AI). The progression rules themselves are unchanged (the
 // Architect and JC revisit them at the week reset) — this module explains them.
-import { getExerciseType, parseReps, fmtReps, latestEntry, measureOf, wkNum, sameExercise, tidyNotes, skippedWeek } from "./exercise.js";
+import { getExerciseType, parseReps, fmtReps, latestEntry, measureOf, wkNum, sameExercise, showNotes, skippedWeek } from "./exercise.js";
 import { targetHeadline } from "./nextTarget.js";
 import { isCardioEx } from "./cardio.js";
 
@@ -70,7 +70,7 @@ export function skipCheckIn(ex) {
 
 /** The progression note the person or the app wrote for a week ("Wk18: next weight 70 kg (set by you)"). */
 export function weekNote(ex, wk) {
-  var t = tidyNotes((ex && ex.notes) || ""); if (!t) return "";
+  var t = showNotes((ex && ex.notes) || ""); if (!t) return "";   // v2.124.0 (H6): shown without "(set by you)"
   var re = new RegExp("\\bWk" + wk + "\\b");
   return t.split("; ").filter(function(x) { return re.test(x); }).join("; ");
 }
