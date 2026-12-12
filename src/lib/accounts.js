@@ -120,7 +120,7 @@ export var NATIVE_EMAIL_LINK = true;
 export function nativeEmailLinkOn() { return NATIVE_EMAIL_LINK && nativeSignIn(); }
 /** Where the email's link would open if tapped (the web app; an authorised domain). Pasting it into the app is the way. */
 export var ANDROID_PACKAGE = "com.companionappsstudio.lifecare";
-export var EMAIL_LINK_CONTINUE = "https://jcbeck1976.github.io/Life-Care/";
+export var EMAIL_LINK_CONTINUE = "https://jcbeck1976.github.io/Life-Care/?src=app";   // v2.128.1 (H3a): src=app marks links the phone app asked for
 /* v2.108.1 (P1, Architect 7 Dec 22:50): "Sign in" did nothing visible on JC's phone. Each send is remembered (email, time,
    how many) so the paste step survives Android restarting the app while the person is in the mail app, and the Details
    can say which email is the newest (each send makes the earlier links stop working). */

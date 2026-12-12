@@ -13,7 +13,7 @@ test("H3: a sign-in link opened in Chrome on Android → one big 'Open in the Li
   const page = await browser.newPage({ userAgent: ANDROID, viewport: { width: 360, height: 800 } });
   const errors = []; page.on("pageerror", (e) => errors.push(e.message));
   await mockAnthropic(page);
-  await page.goto("./?" + Q);
+  await page.goto("./?src=app&" + Q);   // v2.128.1 (H3a): a link the app asked for
   const box = page.getByTestId("open-in-app");
   await expect(box).toBeVisible({ timeout: 20000 });
   const btn = box.getByRole("link", { name: "Open in the Lifecare app" });
@@ -35,7 +35,7 @@ test("H3: a sign-in link opened in Chrome on Android → one big 'Open in the Li
 });
 
 test("H3: not on Android (or not a sign-in link) → the website as before", async ({ browser }) => {
-  for (const [ua, url] of [[undefined, "./?" + Q], [ANDROID, "./"]]) {
+  for (const [ua, url] of [[undefined, "./?src=app&" + Q], [ANDROID, "./"], [ANDROID, "./?" + Q]]) {   // v2.128.1: + a website link on Android
     const page = await browser.newPage(ua ? { userAgent: ua } : {});
     await mockAnthropic(page);
     await page.goto(url);

@@ -26,10 +26,18 @@ export function isAuthAppLink(url, extraHosts) { return !!appLinkFor(url, extraH
    doesn't sign the website in. Not installed → Play's page for the app. Null anywhere else. Pure; tested on its own. */
 export var LC_PACKAGE = "com.companionappsstudio.lifecare";
 export var LC_PLAY_URL = "https://play.google.com/store/apps/details?id=" + LC_PACKAGE;
+/* v2.128.1 (H3a): a link the phone app asked for carries src=app in its continue URL (accounts.js EMAIL_LINK_CONTINUE): on the
+   landing page itself, or inside the continueUrl parameter of the firebaseapp.com action link. */
+function fromApp(q) {
+  if (q.get("src") === "app") return true;
+  var c = q.get("continueUrl"); if (!c) return false;
+  try { return new URL(c).searchParams.get("src") === "app"; } catch (e) { return false; }
+}
 export function openInAppLink(href, userAgent) {
   if (!/\bAndroid\b/i.test(String(userAgent || ""))) return null;
   var u; try { u = new URL(String(href || "")); } catch (e) { return null; }
   var q = u.searchParams; if (q.get("mode") !== "signIn" || !q.get("oobCode")) return null;
+  if (!fromApp(q)) return null;   // v2.128.1 (H3a, Architect 12 Dec 13:55): only links the app asked for; the website's sign the website in
   var keep = new URLSearchParams();
   ["apiKey", "oobCode", "mode", "lang", "continueUrl"].forEach(function(k) { if (q.get(k) != null) keep.set(k, q.get(k)); });
   return "intent://" + AUTH_LINK_HOSTS[0] + PATHS[0] + "?" + keep.toString() + "#Intent;scheme=https;package=" + LC_PACKAGE + ";S.browser_fallback_url=" + encodeURIComponent(LC_PLAY_URL) + ";end";
