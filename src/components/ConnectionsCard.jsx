@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { APP_VERSION } from "../constants/version.js";
 import { usePlan, planAllows } from "../lib/myPlan.js";
 import { GatePrompt } from "./PlanGate.jsx";
+import { openSupportChat } from "../lib/supportChat.js";
 import { HC_PLAY_URL, SOURCES, availability, withTimeout, deviceSettings, getHealth, nativeSource, originName, peopleOf, removeDays, saveDeviceSettings, syncSteps } from "../lib/steps.js";
 import { WEIGH_TYPES, removeWeighIns, syncWeighIns } from "../lib/weighIns.js";
 import { isoDay } from "../lib/calories.js";
@@ -203,6 +204,7 @@ export default function ConnectionsCard(props) {
     "Steps read: " + (st.stepsReadAt ? new Date(st.stepsReadAt).toTimeString().slice(0, 5) + " · today " + (st.stepsToday != null ? Number(st.stepsToday).toLocaleString("en-GB") : "—") + " · apps with steps today: " + ((st.stepsOrigins || []).map(originName).join(", ") || "none")   /* v2.123.0 (H1): friendly names, also for names stored before */ : "not yet"),
   ].concat(log.current.map(function(l) { return "· " + l; })).concat(["App: " + APP_VERSION + " · " + (window.Capacitor && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : native)]);
 
+  var help = function() { openSupportChat(detailLines.join("\n")); };
   return (<div data-testid="connections" style={card}>
     <div style={title}>🔗 Connections</div>
     <div style={small}>Read your steps and weigh-ins from {store} on this phone, in four steps.</div>
@@ -287,6 +289,7 @@ export default function ConnectionsCard(props) {
         <li>Phone Settings → Apps → Samsung Health → Battery: <b>Unrestricted</b> (and not in Sleeping apps).</li>
         <li>Open Samsung Health once, then come back and tap <b>Apply</b> (step 4). The first share can take a while.</li>
       </ol>
+      <button type="button" data-testid="conn-no-steps-chat" onClick={help} style={Object.assign({}, btn, { marginTop: 6 })}>Having problems? Chat with your Companion</button>
     </div>}
     {fail && <div role="alert" data-testid="conn-error" style={{ marginTop: 8, padding: 10, borderRadius: 8, background: "#fef2f2", border: "1px solid #fecaca", fontSize: 12, color: "#7f1d1d", lineHeight: 1.5 }}>
       <b>{fail.title}</b> You can allow it in {store} yourself: open it → App permissions → Lifecare Companion → allow {fail.allow}. Then come back here.
@@ -295,6 +298,8 @@ export default function ConnectionsCard(props) {
     {msg && <div role="status" aria-live="polite" data-testid="conn-msg" style={{ marginTop: 8, fontSize: 12, color: "#0f172a" }}>{msg}</div>}
     <details data-testid="conn-details-box" open={!!fail} style={{ marginTop: 6, fontSize: 12, color: "#475569" }}><summary style={{ cursor: "pointer", minHeight: 32, display: "flex", alignItems: "center" }}>Details</summary>
       <pre data-testid="conn-details" style={{ whiteSpace: "pre-wrap", fontSize: 11, margin: "4px 0 0", color: "#0f172a" }}>{detailLines.join("\n")}</pre></details>
+    {/* v2.128.0 (H2): help from the Companion, one step at a time, with the Details above (no other health data) */}
+    {!ios && !noSteps && <div><button type="button" data-testid="conn-help-chat" onClick={help} style={Object.assign({}, btn, { marginTop: 6 })}>Having problems? Chat with your Companion</button></div>}
     {legal && <LegalViewer which="privacy" find="From Health Connect" onClose={function() { setLegal(false); }} />}
   </div>);
 }

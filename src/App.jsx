@@ -40,6 +40,7 @@ import { pillAfterLog } from "./lib/pills.js";
 import { calcWeek, countStatus, fbIcon, fmtDate, getWeekDates, mealKey, sBg, sColor, sLabel } from "./lib/utils.js";
 import { sGet, sSet, sScan } from "./lib/storage.js";
 import { handleApiError } from "./lib/api.js";
+import { askSupport } from "./lib/supportChat.js";
 import { planAllows } from "./lib/myPlan.js";
 import { useStepsSync } from "./lib/steps.js";
 import { BodyCard, FullChart } from "./components/charts.jsx";
@@ -130,6 +131,10 @@ function Dashboard() {
   const [qaOpen, setQaOpen] = useState(false);
   useEffect(() => { window._lcChatOpen = qaOpen; }, [qaOpen]);   // v2.14.0 item 9: AI usage per feature
   const [helpOpen, setHelpOpen] = useState(false);
+  const [support, setSupport] = useState(null);   // v2.128.0 (H2): the chat's Connections help mode ({ details }); its own thread, kept until the app reloads
+  const [supportHist, setSupportHist] = useState([]);
+  const [supportShot, setSupportShot] = useState(null);
+  useEffect(function() { var on = function(e) { setSupport({ details: (e.detail && e.detail.details) || "" }); setHelpOpen(false); setQaOpen(true); }; window.addEventListener("lc-support-chat", on); return function() { window.removeEventListener("lc-support-chat", on); }; }, []);
   const [helpLoading, setHelpLoading] = useState(false);
   const [helpMsg, setHelpMsg] = useState("");
   const [helpHistory, setHelpHistory] = useState({});
@@ -1782,6 +1787,15 @@ function Dashboard() {
     if (qaLoading) return;
     setQaLoading(true);
     setQaMsg("Sending question...");
+    if (support) {   /* v2.128.0 (H2): help mode: only the Connections details and the checklist go to the Companion */
+      try {
+        var sAns = await askSupport({ question: question, details: support.details, history: supportHist, image: supportShot });
+        var sShot = !!supportShot;
+        setSupportHist(function(h) { return h.concat([{ q: question, a: sAns, shot: sShot, ts: Date.now(), when: new Date().toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) }]); });
+        setSupportShot(null); if (el) el.value = ""; setQaMsg("");
+      } catch (sErr) { setQaMsg(sErr && sErr.api ? sErr.message : "Error: " + String((sErr && sErr.message) || sErr).substring(0, 100)); }
+      setQaLoading(false); return;
+    }
     try {
       var prof = p.profile || {};
       var who = (prof.name || activeTab) + " (" + (prof.sex || "") + ", " + (calcAge(prof.dob) || prof.age || "") + ")";
@@ -2003,7 +2017,7 @@ function Dashboard() {
 
       {/* Ask a Question overlay panel */}
       <ErrorBoundary name="HelpPanel"><HelpPanel ctx={{ accentBorder, accentChatUser, activeTab, askHelp, helpHistory, helpLoading, helpMsg, helpOpen, setHelpOpen, setShowHelpHistory, showHelpHistory }} /></ErrorBoundary>
-      <ErrorBoundary name="ChatPanel"><ChatPanel ctx={{ accentBorder, accentChatUser, activeTab, askQuestion, qaHistory, qaLoading, qaMsg, qaOpen, setQaOpen, setShowQaHistory, showQaHistory }} /></ErrorBoundary>
+      <ErrorBoundary name="ChatPanel"><ChatPanel ctx={{ accentBorder, accentChatUser, activeTab, askQuestion, qaHistory, qaLoading, qaMsg, qaOpen, setQaOpen, setShowQaHistory, showQaHistory, support, setSupport, supportHist, supportShot, setSupportShot }} /></ErrorBoundary>
 
       {/* Global review overlay — for day view add forms when manage lists is closed */}
       <ErrorBoundary name="ReviewItemOverlay"><ReviewItemOverlay ctx={{ accentBtnBorder, accentBtnLight, cameraPreview, formMsg, manageListsOpen, reviewCategories, reviewSideType, section, setAddingSlotDay, setAddingSlotKey, setCameraPreview, setFormMsg, setReviewCategories, setReviewSideType }} /></ErrorBoundary>
