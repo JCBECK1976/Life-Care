@@ -19,3 +19,18 @@ export function appLinkFor(url, extraHosts) {
   return link;
 }
 export function isAuthAppLink(url, extraHosts) { return !!appLinkFor(url, extraHosts); }
+
+/* v2.126.0 (H3 part 1, Architect 11 Dec 23:15): a tester's sign-in link opened in Chrome and signed the WEBSITE in. On an
+   Android phone's browser, a sign-in link (the web app's URL with mode=signIn&oobCode=…) is turned into an Android intent link
+   for the Lifecare package, to the same Firebase action link the app claims (above); the page shows one button with it and
+   doesn't sign the website in. Not installed → Play's page for the app. Null anywhere else. Pure; tested on its own. */
+export var LC_PACKAGE = "com.companionappsstudio.lifecare";
+export var LC_PLAY_URL = "https://play.google.com/store/apps/details?id=" + LC_PACKAGE;
+export function openInAppLink(href, userAgent) {
+  if (!/\bAndroid\b/i.test(String(userAgent || ""))) return null;
+  var u; try { u = new URL(String(href || "")); } catch (e) { return null; }
+  var q = u.searchParams; if (q.get("mode") !== "signIn" || !q.get("oobCode")) return null;
+  var keep = new URLSearchParams();
+  ["apiKey", "oobCode", "mode", "lang", "continueUrl"].forEach(function(k) { if (q.get(k) != null) keep.set(k, q.get(k)); });
+  return "intent://" + AUTH_LINK_HOSTS[0] + PATHS[0] + "?" + keep.toString() + "#Intent;scheme=https;package=" + LC_PACKAGE + ";S.browser_fallback_url=" + encodeURIComponent(LC_PLAY_URL) + ";end";
+}

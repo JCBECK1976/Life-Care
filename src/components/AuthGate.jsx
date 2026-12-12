@@ -7,6 +7,7 @@ import LookAroundBar from "./LookAroundBar.jsx";
 import NativeSignIn from "./NativeSignIn.jsx";
 import { maskEmail } from "../lib/tracker.js";
 import { lookAroundAvailable, startLookAround, stopLookAround } from "../lib/lookAround.js";
+import { openInAppLink } from "../lib/appLink.js";
 import { accountsOn, HOUSEHOLD_EMAIL_HINT, prepareAccount, sendEmailLink, completeEmailLink, appleSignIn, nativeEmailLinkOn, setSignInMethod } from "../lib/accounts.js";
 
 // v2.6.0: nothing reads or writes the database until a Google account is signed in and has access.
@@ -14,6 +15,9 @@ const btn = { marginTop: 16, padding: "12px 20px", border: "none", borderRadius:
 const isDenied = (e) => /permission[_ ]denied/i.test(String((e && (e.code || e.message)) || e));
 
 export function signOut() { nativeSignOut(); setSignInMethod(""); return auth.signOut(); }
+
+// v2.126.0 (H3): a sign-in link opened in a browser on an Android phone → "Open in the Lifecare app" (worked out once per load)
+const OPEN_IN_APP = (function() { try { return isNative() ? null : openInAppLink(location.href, navigator.userAgent); } catch (e) { return null; } })();
 
 export default function AuthGate({ children }) {
   const [s, setS] = useState({ phase: "checking" }); // checking | signedOut | ok | denied | error
@@ -29,7 +33,7 @@ export default function AuthGate({ children }) {
   useEffect(() => {
     auth.getRedirectResult().catch((e) => setMsg("Sign-in didn't work: " + (e.message || e)));
     /* v2.25.0: coming back from an email sign-in link */
-    if (accountsOn()) completeEmailLink(async () => window.prompt("Which email address did you use?")).catch((e) => setMsg("That sign-in link didn't work: " + (e.message || e)));
+    if (accountsOn() && !OPEN_IN_APP) completeEmailLink(async () => window.prompt("Which email address did you use?")).catch((e) => setMsg("That sign-in link didn't work: " + (e.message || e)));
     return auth.onAuthStateChanged(async (user) => {
       if (!user) { setS({ phase: "signedOut" }); return; }
       setS({ phase: "checking" });
@@ -64,6 +68,7 @@ export default function AuthGate({ children }) {
     }
   };
 
+  if (OPEN_IN_APP) return <OpenInApp href={OPEN_IN_APP} />;   // v2.126.0 (H3): never signs the website in from the phone's browser
   if (s.phase === "ok") return <AppLockGate user={s.user}>{children}</AppLockGate>;
   if (s.phase === "look") return (<>{children}<div style={{ height: 56 }} aria-hidden="true" /><LookAroundBar onSignIn={function() { stopLookAround(); setS({ phase: "signedOut" }); }} /></>);   // v2.74.0 (D)   // v2.33.0: app lock (flag useAppLock)
   if (s.phase === "checking") return <LoadingScreen />;
@@ -98,6 +103,17 @@ export default function AuthGate({ children }) {
         : <button style={{ ...btn, background: "#64748b" }} onClick={signOut}>Sign out</button>}
     </div>
   );
+}
+
+/* v2.126.0 (H3, Architect 11 Dec 23:15): the sign-in link was opened in the phone's browser: one big button that opens it in
+   the Lifecare app (Android intent link to the app's package; Play's page if the app isn't installed). */
+function OpenInApp({ href }) {
+  return (<div className="boot" data-testid="open-in-app">
+    <img src={import.meta.env.BASE_URL + "brand/app-logo-640.webp"} alt="Lifecare Companion" width="160" height="160" />
+    <p style={{ fontSize: 17, fontWeight: 700, color: "#1e3a5f", margin: "8px 0 4px", textAlign: "center" }}>This sign-in link is for the Lifecare app</p>
+    <a href={href} style={{ ...btn, display: "block", width: "100%", maxWidth: 320, boxSizing: "border-box", minHeight: 56, padding: "16px 20px", fontSize: 18, textAlign: "center", textDecoration: "none" }}>Open in the Lifecare app</a>
+    <p style={{ fontSize: 13, color: "#475569", maxWidth: 320, textAlign: "center" }}>It opens the app on this phone and signs you in there.</p>
+  </div>);
 }
 
 /* v2.25.0 (flag useAccounts): Email link and Apple, plus the desktop hint. */
