@@ -82,7 +82,7 @@ test("My Profile → My training style: focus and pace per person, and per exerc
   expect(errors).toEqual([]);
 });
 
-test("session feedback: one primary + an alternative; Set my next session gives advice, Keep my choice → the one target (card = Log pre-fill)", async ({ page }) => {
+test("session feedback: one primary + an alternative; Set my next session gives advice (a hint since v2.120.0), Accept → the one target (card = Log pre-fill)", async ({ page }) => {
   const { errors } = await openApp(page);
   const fb = { ["jc_" + D]: { summary: "Good", nextSession: "", _feedbackWeek: 0, _generatedAt: "now", exercises: [{ name: "Chest Press", verdict: "Clean 12s.", icon: "star", newStatus: "move up", recommendation: "Add 2.5–5% and restart at 12 reps", alternative: "Stay and build to 15 first — slower, but more reps in the bank" }] } };
   await seed(page, [PRESS([E(CW - 1, 40, "12x3")])], fb);
@@ -95,15 +95,15 @@ test("session feedback: one primary + an alternative; Set my next session gives 
   expect(order[0]).toBeLessThan(order[1]);                                                 // above the note box
   await box.getByLabel("Weight (kg)").fill("46");
   await box.getByLabel("Reps").fill("12");
-  await box.getByRole("button", { name: "Set", exact: true }).click();
+  // v2.120.0 (E5): no Set / Keep my choice — the advice is a hint, and Accept saves exactly the boxes
   await expect(box.getByTestId("set-next-advice")).toContainText("about 15% more");
   await page.setViewportSize({ width: 360, height: 800 });
   await box.screenshot({ path: "test-results/v2430-shots/set-next-advice-360.png" });
-  await box.getByRole("button", { name: "Keep my choice" }).click();
-  await expect(box.getByTestId("set-next-done")).toContainText("46kg · 12×3");
+  await expect(page.getByTestId("rec-accept")).toHaveText("Accept 46 kg × 12");
+  await page.getByTestId("rec-accept").click();
+  await expect.poll(async () => (await get("dashboard:data")).jc.exercises[D][0].next).toMatchObject({ m1: "46", m2: "12" });
   const ex = (await get("dashboard:data")).jc.exercises[D][0];
-  expect(ex.next).toMatchObject({ m1: "46", m2: "12", source: "set by you" });
-  expect([ex.status, ex.statusSource]).toEqual(["move up", "set by you"]);
+  expect([ex.status, ex.statusSource]).toEqual(["move up", "Companion"]);
   await expect(page.getByTestId("ex-headline").first()).toContainText("Set for this session: 46kg × 12 × 3");   // v2.80.3 (F8)
   await expect(page.getByTestId("ex-status").first()).toHaveText("Ready to Progress");
   await page.getByRole("button", { name: "📋 Log", exact: true }).first().click();

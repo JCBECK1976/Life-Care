@@ -41,7 +41,7 @@ test("X1: Accept with the box untouched saves the Companion's numbers as the nex
   await seedFb(page, (wk) => PRESS(wk));
   await expect(m1(page)).toHaveValue("31"); await expect(m2(page)).toHaveValue("10");      // the box starts on the Companion's numbers
   await page.locator('[id^="rec-0-"]').screenshot({ path: "test-results/v21080-shots/x1-box-before-accept-360.png" });
-  await page.getByRole("button", { name: "Accept", exact: true }).click();
+  await page.getByTestId("rec-accept").click();
   await expect.poll(async () => (await stored()).next).toMatchObject({ m1: "31", m2: "10", source: "Companion" });
   await expect(page.getByTestId("set-next-done")).toHaveCount(0);                            // no separate Set step
   await expect(page.getByTestId("ex-headline").first()).toHaveText("Set for this session: 31kg × 10 × 3");
@@ -54,7 +54,7 @@ test("X1: Accept with the box edited saves the edited numbers (set by Your Compa
   await openApp(page);
   await seedFb(page, (wk) => PRESS(wk));
   await m1(page).fill("30"); await m2(page).fill("11");
-  await page.getByRole("button", { name: "Accept", exact: true }).click();
+  await page.getByTestId("rec-accept").click();
   await expect.poll(async () => (await stored()).next).toMatchObject({ m1: "30", m2: "11", source: "Companion" });
   await expect(page.getByTestId("ex-headline").first()).toHaveText("Set for this session: 30kg × 11 × 3");
 });
@@ -65,7 +65,7 @@ test("X1: Accept with the box cleared saves no target — 'Nothing set', the Log
   const before = { m1: "", m2: "13", source: "Companion", setAt: "2026-12-01" };
   await seedFb(page, (wk) => PRESS(wk, { next: before }));
   await m1(page).fill(""); await m2(page).fill("");
-  await page.getByRole("button", { name: "Accept", exact: true }).click();
+  await page.getByTestId("rec-accept").click();
   await expect.poll(async () => (await stored()).status).toBe("move up");
   expect((await stored()).next).toBeUndefined();
   await expect(page.getByTestId("ex-headline").first()).toHaveText("Nothing set for this session");
@@ -75,7 +75,7 @@ test("X1: Accept with the box cleared saves no target — 'Nothing set', the Log
   await page.getByTestId("rec-undo").click();
   await expect.poll(async () => (await stored()).next).toEqual(before);                      // the exercise as it was
   expect((await stored()).status).toBe("consolidating");
-  await expect(page.getByRole("button", { name: "Accept", exact: true })).toBeVisible();     // the recommendation undecided again
+  await expect(page.getByTestId("rec-accept")).toBeVisible();     // the recommendation undecided again
   expect(errors).toEqual([]);
 });
 
@@ -85,7 +85,7 @@ test("X1: the person's own pending target still wins — the box starts on it an
   const mine = { m1: "27.5", m2: "12", source: "set by you", setAt: "2026-12-06", setWk: wk - 1 };
   await seedFb(page, (w) => PRESS(w, { next: mine }));
   await expect(m1(page)).toHaveValue("27.5"); await expect(m2(page)).toHaveValue("12");
-  await page.getByRole("button", { name: "Accept", exact: true }).click();
+  await page.getByTestId("rec-accept").click();
   await expect.poll(async () => (await stored()).status).toBe("move up");
   expect((await stored()).next).toMatchObject({ m1: "27.5", m2: "12", source: "set by you" });
 });

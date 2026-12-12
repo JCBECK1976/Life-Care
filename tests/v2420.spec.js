@@ -84,7 +84,7 @@ test("precedence: accepted Companion feedback sets the pill; the next Log save w
   await seed(page, [PRESS({ status: "move up" })]);
   await page.getByRole("button", { name: "▼ Show Feedback" }).first().click();
   await page.getByRole("button", { name: /Exercise Feedback & Recommendations/ }).click();
-  await page.getByRole("button", { name: "Accept", exact: true }).click();
+  await page.getByTestId("rec-accept").click();
   await expect.poll(async () => (await get("dashboard:data")).jc.exercises[D][0].status).toBe("reduce");
   expect((await get("dashboard:data")).jc.exercises[D][0].statusSource).toBe("Companion");
   await expect(page.getByTestId("ex-status").first()).toHaveText("Reduce");

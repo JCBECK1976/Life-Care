@@ -249,7 +249,7 @@ test("5 chain (UI): accepting 'Next increment up from 42kg' stores no invented w
   await page.getByRole("button", { name: "▼ Show Feedback" }).first().click();
   await page.getByRole("button", { name: /Exercise Feedback & Recommendations/ }).click();
   await page.locator('[id^="user-note-"]').first().fill("I'll do 45kg x 12");
-  await page.getByRole("button", { name: "Accept", exact: true }).click();
+  await page.getByTestId("rec-accept").click();
   await expect.poll(async () => (await get("dashboard:data")).jc.exercises[d][0].next).toMatchObject({ m1: "45", m2: "12", source: "set by you" });
   await expect(page.getByTestId("ex-headline").first()).toContainText("Set for this session: 45kg × 12 × 3");   // v2.80.3 (F8)
   await page.getByRole("button", { name: "📋 Log", exact: true }).first().click();
