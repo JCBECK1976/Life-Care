@@ -41,7 +41,7 @@ test("another Google account while personal accounts are off: says which account
   await expect(d).toBeVisible();
   await expect(d.getByTestId("denied-account")).toHaveText("Signed in as o***@e***.com");      // masked, never in full
   await expect(d.getByTestId("denied-account")).not.toContainText(USERS.other.email);
-  await expect(d).toContainText("isn't your household account");
+  await expect(d).toContainText("isn't the email your household uses for Lifecare");   // v2.125.0 (H4)
   await page.screenshot({ path: "test-results/v2802-shots/f2-other-account.png" });
   await d.getByTestId("denied-switch").click();                           // signs out → the sign-in screen again
   await expect(page.getByTestId("sign-in")).toBeVisible();

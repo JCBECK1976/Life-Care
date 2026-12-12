@@ -7,7 +7,7 @@ import LookAroundBar from "./LookAroundBar.jsx";
 import NativeSignIn from "./NativeSignIn.jsx";
 import { maskEmail } from "../lib/tracker.js";
 import { lookAroundAvailable, startLookAround, stopLookAround } from "../lib/lookAround.js";
-import { accountsOn, prepareAccount, sendEmailLink, completeEmailLink, appleSignIn, nativeEmailLinkOn, setSignInMethod } from "../lib/accounts.js";
+import { accountsOn, HOUSEHOLD_EMAIL_HINT, prepareAccount, sendEmailLink, completeEmailLink, appleSignIn, nativeEmailLinkOn, setSignInMethod } from "../lib/accounts.js";
 
 // v2.6.0: nothing reads or writes the database until a Google account is signed in and has access.
 const btn = { marginTop: 16, padding: "12px 20px", border: "none", borderRadius: 10, fontSize: 15, fontWeight: 700, cursor: "pointer", background: "#1e3a5f", color: "#fff" };
@@ -74,6 +74,7 @@ export default function AuthGate({ children }) {
     <div className="boot" data-testid="sign-in">
       {logo}
       <p>Sign in to use Lifecare Companion™</p>
+      {!accountsOn() && <p data-testid="household-email-hint" style={{ margin: "0 0 4px", fontSize: 14, color: "#334155" }}>{HOUSEHOLD_EMAIL_HINT}</p>}{/* v2.125.0 (H4) */}
       <button style={btn} onClick={function() { signIn(); }}>{accountsOn() ? "Continue with Google" : "Sign in with Google"}</button>
       {accountsOn() && <MoreSignIn setMsg={setMsg} />}
       {lookAroundAvailable() && <button type="button" data-testid="look-around" style={{ ...btn, background: "#fff", color: "#1e3a5f", border: "1px solid #1e3a5f", marginTop: 10 }} onClick={function() { startLookAround(); setS({ phase: "look" }); }}>👀 Look around first</button>}
@@ -87,12 +88,13 @@ export default function AuthGate({ children }) {
       {/* v2.80.2 (F2): never a dead end — say which account is signed in (masked) and go straight back to the account
           picker. Personal accounts aren't switched on, so only the household's Google account opens the household data. */}
       <p role="alert" style={{ color: "#b91c1c", fontWeight: 700 }}>
-        {s.phase === "denied" ? "This account isn't your household account." : "Couldn't reach your data: " + s.error}
+        {s.phase === "denied" ? "This isn't the email your household uses for Lifecare." : "Couldn't reach your data: " + s.error}
       </p>
       {s.phase === "denied" && <p data-testid="denied-account" style={{ fontSize: 13, color: "#334155", margin: "0 0 4px" }}>Signed in as <strong>{maskEmail(s.user && s.user.email) || "another account"}</strong></p>}
-      {s.phase === "denied" && <p style={{ fontSize: 12, color: "#475569", margin: "0 0 10px" }}>{s.individual ? "Personal accounts aren't switched on yet. " : ""}Sign in with the Google account your household uses for Lifecare.</p>}
+      {/* v2.125.0 (H4, Architect 11 Dec 23:15): plain words, which email to use, ONE button to try again */}
+      {s.phase === "denied" && <p style={{ fontSize: 14, color: "#334155", margin: "0 0 10px" }}>{s.individual ? "Personal accounts aren't switched on yet. " : ""}<span data-testid="household-email-hint">{HOUSEHOLD_EMAIL_HINT}</span></p>}
       {s.phase === "error" && <button style={btn} onClick={() => window.location.reload()}>Try again</button>}
-      {s.phase === "denied" ? <button data-testid="denied-switch" style={btn} onClick={signOut}>Use a different account</button>
+      {s.phase === "denied" ? <button data-testid="denied-switch" style={btn} onClick={signOut}>Try again</button>
         : <button style={{ ...btn, background: "#64748b" }} onClick={signOut}>Sign out</button>}
     </div>
   );
