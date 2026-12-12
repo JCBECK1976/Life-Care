@@ -286,7 +286,7 @@ Tape measurements in cm (e.g. chest, waist, hips, arms, thighs).
 6. **My Companion Session Feedback**.
 
 ### An exercise card
-- **Name** and your **next target** (e.g. 45kg · 12×3 — the same numbers the Log form fills in), or **Next session: to be set** (no numbers) if no target is set, plus the exercise type if not weights. A target comes from you ("set by you") or from your Companion's feedback you accepted; the app never invents a weight. If an older target was worked out by the app, the card says **→ Set my next session** instead. The card shows **Set for this session: 12 × 3** (or "Nothing set for this session") and **Last session (week N): …**; it doesn't say who set the target (v2.106.0, to keep the card compact). The Log form does.
+- **Name** and your **next target** (e.g. 45kg · 12×3 — the same numbers the Log form fills in), or **Next session: to be set** (no numbers) if no target is set, plus the exercise type if not weights. A target comes from you or from your Companion's feedback you accepted. Notes don't show who set a target (no "(set by you)"). If an older target was worked out by the app, the card says **→ Set my next session** instead. The card shows **Set for this session: 12 × 3** (or "Nothing set for this session") and **Last session (week N): …**; it doesn't say who set the target (v2.106.0, to keep the card compact). The Log form does.
 - Weeks saved with nothing in them (0 kg, 0 reps) count as **Skipped**: shown greyed, left out of charts and progression.
 - **Status pill** on every exercise — one of three, worked out each time you **Log**, for the following week:
   | Pill | Meaning |

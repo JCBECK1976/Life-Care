@@ -280,6 +280,11 @@ export function tidyNotes(notes) {
   segs(notes).forEach(function(x) { var k = x.toLowerCase(); if (!seen[k]) { seen[k] = 1; out.push(x); } });
   return out.join("; ");
 }
+/** v2.124.0 (H6, Architect 11 Dec 23:15; agreed 7 Dec, X2): notes as SHOWN: tidied, without "(set by you)" / "(set by
+ *  you, WkN)" / "(set by Your Companion)". The stored note keeps them: nextTarget.js reads the person's own target back from
+ *  "WkN: next session … (set by you)". */
+export function dropSetBy(text) { return String(text == null ? "" : text).replace(/\s*\(set by (?:you|your companion)(?:,\s*Wk\d+)?\)/gi, ""); }
+export function showNotes(notes) { return dropSetBy(tidyNotes(notes)); }
 /** The week's progression note, replaced (never appended): drops that week's "WkN accepted: …", "Progression: … (set by
  *  you, WkN)" and "WkN: next …" segments, then adds `line`. Other notes are kept (tidied). */
 export function setWeekNote(notes, wk, line) {
