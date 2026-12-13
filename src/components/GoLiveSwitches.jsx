@@ -11,6 +11,7 @@ var INFO = {
   useTiers: ["Plans", "Bronze / Silver / Gold / Platinum Family, gating and Settings → My Plan."],
   useOnboarding: ["Onboarding + consent", "18+, Terms/Privacy and the separate choices for new accounts."],
   useSteps: ["Steps from Health Connect", "Settings → 🔗 Connections in the Android app."],
+  useWeighIns: ["Weigh-ins from Health Connect", "My Body → Weigh In: smart scales and imported weigh-ins in the Android app."],   // v2.129.0 (A2, Architect 13 Dec 18:10)
   showBuyEnergy: ["Buying", "Upgrade and the £5 top-up through Google Play."],
 };
 export default function GoLiveSwitches() {
