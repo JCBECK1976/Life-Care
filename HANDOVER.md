@@ -5481,3 +5481,11 @@ JC saved the default store listing draft (app name "Lifecare Companion", short +
 **JC test (on the phone, screenshots):** uninstall and reinstall Lifecare from Play (or update it) → in the app, Email me a sign-in link → tap the link in Gmail: it should open the app directly (no Chrome) and sign in. Optional: Android Settings → Apps → Lifecare Companion → Open by default → "Supported web addresses" should list life-care-app-64d04.firebaseapp.com as verified.
 
 **Resume point:** main @ this commit. Next: JC's phone proof → record it (H3 done). H7 waits for JC's recorded clean-account rehearsal. Play listing: nothing more needed (JC).
+
+
+### (Architect) 13 Dec 2026 17:25 — H3 PROVEN on JC's phone
+- FIREBASE_DEPLOY_SERVICE_ACCOUNT created by JC (service account functions-deployer, roles per GO_LIVE_CHECKLIST step 21; key only in the `production` environment secret; local file deleted). `production` now has Required reviewer JCBECK1976 (github-pages environment unchanged).
+- Deploy hosting (assetlinks): run #2 dry run green, run #3 real green.
+- JC's phone (v2.128.1, versionCode 1015, reinstalled): signed out → Email me a sign-in link → tapped the link in Gmail → **opened straight in the Lifecare app, signed in. No Chrome, no copy/paste.**
+- Note: reinstalling kept him signed in (Android auto-backup restores the app's sign-in). Fine for users; for the H7 rehearsal use a clean Google account.
+- Coder: confirm Google's Digital Asset Links check, record it. The FIREBASE_DEPLOY_SERVICE_ACCOUNT also unblocks B4 (Deploy functions + rules) for the go-live switches.
