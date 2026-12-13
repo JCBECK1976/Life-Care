@@ -38,3 +38,16 @@ First real install on a second household phone (Samsung Galaxy S21, Android, Sam
 5. Open Samsung Health once; Health Connect → Data and access should then show Steps. First share can be delayed.
 6. Health Connect → Data and access → Steps → Data sources and priority: preferred source at the top.
 7. Lifecare → Settings → Connections → Apply.
+
+## 5. Follow-up 13 Dec (second phone)
+- **Steps:** Samsung Health started sharing with Health Connect on its own about two days after its consent switch was turned on. Lifecare then read them with one Apply. Lesson: the first share can take a long time; say so plainly.
+- **Weigh-ins:** Fitdays had Health Connect access ("Allowed") but had never written anything: Health Connect → Data and access showed no Weight at all. Fix: **in the Fitdays app itself**, switch on its Health Connect sync (Fitdays → Me/Settings → Health Connect / third-party sync, allow Weight and Body fat). Access in Health Connect alone is not enough.
+- **Shared scales:** the scales send each reading to whichever phone has the scales app open nearby. In a household, a reading can land on the wrong person's phone (and so in the wrong person's Health Connect). Each person needs their own profile in the scales app, and should weigh with their own phone nearby.
+
+## 6. Weigh-in checklist (for the Companion and the tester guide)
+1. Scales app (e.g. Fitdays) installed on **your** phone, signed in to **your** profile.
+2. In the scales app: switch on its **Health Connect** sync and allow **Weight** (and Body fat).
+3. Health Connect → App permissions → the scales app: write Weight / Body fat ON.
+4. Weigh with your own phone nearby and the scales app open; check the reading is in the scales app.
+5. Health Connect → Data and access → Weight should now show it.
+6. Lifecare → Settings → Connections → Apply.
