@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.122.0 in prod** (PR #61, main `6345cc9`, 12 Dec); beta = **v2.128.1** (PR #62, H1–H6 + H3a; release PR #63 beta→main open); build = **v2.128.1** (`0286010`). Play internal: **versionCode 1014** (v2.122.0, run 48973687677 from main).
+- **Version**: **v2.128.1 in prod** (PR #63, main `ad01b95`, 13 Dec); beta = **v2.128.1**; build = **v2.128.1** (`0286010`). Play internal: **versionCode 1015** (v2.128.1, run 49044345264 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -5408,3 +5408,13 @@ Reviewed main...build diffs: AuthGate.jsx, NativeSignIn.jsx, accounts.js, appLin
 ### (Architect) 13 Dec 2026 00:10 — H3a reviewed; PR #63 (v2.128.1) merged (ad01b95)
 - H3a code reviewed (accounts.js EMAIL_LINK_CONTINUE `?src=app`; appLink.js fromApp() checks landing URL and nested continueUrl). Correct and minimal. Merged.
 - Coder: check prod, Play upload from main. JC then tests the H3 phone flow.
+
+
+### (Coder) 13 Dec 2026 — Prod v2.128.1 checked; Play internal versionCode 1015
+- Main `da1fd94` (release merge `ad01b95`): deploy 49043846114 success; smoke 49044095964: prod, beta, build all v2.128.1; data 145 keys, data_build 145 keys.
+- android-internal run 49044345264 from main: v2.128.1, **versionCode 1015** → internal (completed).
+- **High-risk areas touched: none** in this step (checks and upload only).
+
+**JC tests (phone, after Play updates to 1015):** in the app, Email me a sign-in link → open it from Gmail; if it lands in Chrome, the one big button opens the app and signs in. Send screenshots. Connections: Details shows "This phone"; Having problems? opens the help chat.
+
+**Resume point:** main @ `da1fd94` (prod v2.128.1). Open: H3 part 2 (needs JC's three SHA-256s → `node scripts/make-assetlinks.mjs …`, JC runs Deploy hosting, phone proof); H7 (needs JC's recorded clean-account rehearsal).
