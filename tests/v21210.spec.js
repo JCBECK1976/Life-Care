@@ -7,7 +7,7 @@ import { seedFb, field, accept, stored, logValues, E, put, D } from "./fbnext-he
 // "Increase load by 2.5–5%, bring reps back to 10–12×3" showed 36 kg × 10. The Companion now also returns numbers; the app
 // checks them against the advice (increase → more than last, decrease → less, same → same). Missing or inconsistent → last
 // × 1.05 rounded UP to the exercise's step (smallest step in its history, else 2.5 kg), never equal to last; reps = bottom
-// of the suggested range. An Alternative with numbers gets a "Use alternative" link that fills the boxes with them.
+// of the suggested range. (An Alternative with numbers had a "Use alternative" link; removed in v2.130.0, K6.)
 const TRICEP = (wk) => ({ name: "Tricep Pushdown", exType: "weights", status: "consolidating", current: "25kg", reps: "12x3", sets: 3, prog: [E(wk - 3, 20, 12), E(wk - 2, 22.5, 12), E(wk - 1, 25, 12)] });
 const FACE = (wk) => ({ name: "Face Pull", exType: "weights", status: "consolidating", current: "36kg", reps: "12x3", sets: 3, prog: [E(wk - 3, 32, 12), E(wk - 2, 34, 12), E(wk - 1, 36, 12)] });
 const T_REC = { name: "Tricep Pushdown", verdict: "12s clean at 25 kg.", icon: "arrow", newStatus: "ready to progress", recommendation: "Increase load by 2.5–5%, drop reps back to around 8–9×3", alternative: "", targetWeight: "+2.5–5%", targetReps: "8–9x3" };
@@ -27,20 +27,14 @@ test("E6: JC's Tricep Pushdown case — 'increase' with no numbers pre-fills mor
   expect(errors).toEqual([]);
 });
 
-test("E6: JC's Face Pull case — more than 36 kg (38 kg, its 2 kg step) × 10; 'Use alternative' fills 36 kg × 15", async ({ page }) => {
+test("E6: JC's Face Pull case — more than 36 kg (38 kg, its 2 kg step) × 10", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await openApp(page);
   await seedFb(page, (wk) => [FACE(wk)], [F_REC]);
   await expect(field(page, 0, "m1")).toHaveValue("38");
   await expect(field(page, 0, "m2")).toHaveValue("10");
   await page.locator('[id^="rec-0-"]').screenshot({ path: "test-results/v21210-shots/e6-face-pull-360.png" });
-  await page.getByTestId("fb-use-alt").click();
-  await expect(field(page, 0, "m1")).toHaveValue("36");
-  await expect(field(page, 0, "m2")).toHaveValue("15");
-  await expect(accept(page)).toHaveText("Accept 36 kg × 15");
-  await page.locator('[id^="rec-0-"]').screenshot({ path: "test-results/v21210-shots/e6-face-pull-alternative-360.png" });
-  await accept(page).click();
-  await expect.poll(async () => (await stored()).next).toMatchObject({ m1: "36", m2: "15" });
+  // v2.130.0 (K6): "Use alternative" was removed; typing the alternative's numbers and Accept is in tests/v21300.spec.js
 });
 
 test("E6: the Companion's own numbers are used when they match the advice; replaced when they don't", async ({ page }) => {
