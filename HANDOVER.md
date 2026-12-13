@@ -5470,3 +5470,14 @@ JC saved the default store listing draft (app name "Lifecare Companion", short +
 **JC actions:** (1) Make the deploy key (GO_LIVE_CHECKLIST steps 21–24: service account `functions-deployer`, JSON key, GitHub → Settings → Environments → `production` → secret `FIREBASE_DEPLOY_SERVICE_ACCOUNT`, delete the downloaded file), then rerun Deploy hosting (dry run, then real). (2) Upload the graphics as the README says.
 
 **Resume point:** main @ this commit. Next: after JC's real hosting run, check Google's Digital Asset Links API and record it; then JC's phone proof. H7 waits for JC's recording.
+
+
+### (Coder) 13 Dec 2026 — H3 part 2: assetlinks.json live and verified by Google
+- JC made the deploy key (`FIREBASE_DEPLOY_SERVICE_ACCOUNT`) and ran **Deploy hosting (assetlinks)**: run #2 49135222176 dry run success; **run #3 49135989869 real, success** (main `5f8b2f7`): "release complete", and the step "Check the live file matches" passed: `✓ Live: https://life-care-app-64d04.firebaseapp.com/.well-known/assetlinks.json matches the repo`.
+- **Google Digital Asset Links API** (`statements:list`, source `https://life-care-app-64d04.firebaseapp.com`, relation `handle_all_urls`): 3 statements for `com.companionappsstudio.lifecare`, fingerprints F6:9B…85:DA, 0B:CA…6D:38, 73:60…C1:4E. `assetlinks:check` → **`"linked": true` for each of the three**. (Before the deploy: `ERROR_CODE_FETCH_ERROR`, 404.)
+- No new app build needed (manifest in versionCode 1015 already has autoVerify for this host). Android verifies at install/update.
+- **High-risk areas touched: none** (checks only).
+
+**JC test (on the phone, screenshots):** uninstall and reinstall Lifecare from Play (or update it) → in the app, Email me a sign-in link → tap the link in Gmail: it should open the app directly (no Chrome) and sign in. Optional: Android Settings → Apps → Lifecare Companion → Open by default → "Supported web addresses" should list life-care-app-64d04.firebaseapp.com as verified.
+
+**Resume point:** main @ this commit. Next: JC's phone proof → record it (H3 done). H7 waits for JC's recorded clean-account rehearsal. Play listing: nothing more needed (JC).
