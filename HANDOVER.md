@@ -5454,3 +5454,19 @@ JC saved the default store listing draft (app name "Lifecare Companion", short +
   - 4–6 phone screenshots (9:16, at least 1080×1920): Home, My Exercise (with Companion feedback), My Eating day, My Body, Connections, chat. **Synthetic test data only** (no real names, emails or health values of JC/Becks); check each before committing.
   - Tell JC the exact file names and where to drag each in Play Console → Store listings → default listing → Graphics.
 - Can be done alongside H3 part 2. No release needed.
+
+
+### (Coder) 13 Dec 2026 — S1 store graphics; H3 part 2 deploy blocked on the deploy key
+- **S1 (Architect 15:42):** `docs/store/graphics/`: `app-icon-512.png` (512×512 RGBA, = launcher icon `public/brand/icon-512.png`), `feature-graphic-1024x500.png` (logo + "Lifecare Companion" + "Your health, exercise and eating companion", app header navy #0f172a→#1e293b), six phone screenshots 1080×1920: home, exercise feedback (Companion check-in + Set my next session), eating day, body, Connections, chat. README in the folder says where each goes.
+  - **Synthetic only:** fixture with "JC"/"Becks" → "Alex"/"Sam", the "Synthetic …" placeholders replaced by made-up wording, made-up lunches/dinners, signed-in display name "Alex Demo" (emulator only). Each image checked: no real names, emails or health values. The feedback shot is framed to leave out the "Generated … for JC" line (from the person key) and the footer copyright line (owner's full name).
+  - Screenshot script and store seed kept outside the repo (scratch); the temporary spec was deleted, nothing on build changed.
+- **H3 part 2:** JC's run 49129538316 of "Deploy hosting (assetlinks)" failed at "Check the deploy secret is set": `FIREBASE_DEPLOY_SERVICE_ACCOUNT is not set`. The file check passed. "Deploy functions + rules" has never run either, so the key was never made (GO_LIVE_CHECKLIST steps 21–24). Google's Digital Asset Links API still gets 404 for the file.
+- **High-risk areas touched: none** (images and docs only).
+
+**Decisions**
+- Six screenshots (Play allows 2–8), the Architect's list in order. Rejected: a second exercise shot (the feedback shot already shows the session).
+- Footer and "for JC" kept out of frame rather than changing the app (no app change for store images).
+
+**JC actions:** (1) Make the deploy key (GO_LIVE_CHECKLIST steps 21–24: service account `functions-deployer`, JSON key, GitHub → Settings → Environments → `production` → secret `FIREBASE_DEPLOY_SERVICE_ACCOUNT`, delete the downloaded file), then rerun Deploy hosting (dry run, then real). (2) Upload the graphics as the README says.
+
+**Resume point:** main @ this commit. Next: after JC's real hosting run, check Google's Digital Asset Links API and record it; then JC's phone proof. H7 waits for JC's recording.
