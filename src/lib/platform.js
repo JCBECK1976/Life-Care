@@ -9,7 +9,7 @@ export function flag(name) {
   if (remote[name] === true) return true;
   try { var f = JSON.parse(localStorage.getItem("lc_flags") || "{}"); return f[name] === true; } catch (e) { return false; }
 }
-export var GO_LIVE_ORDER = ["useAiProxy", "useAccounts", "useTiers", "useOnboarding", "useSteps", "showBuyEnergy"];
+export var GO_LIVE_ORDER = ["useAiProxy", "useAccounts", "useTiers", "useOnboarding", "useSteps", "useWeighIns", "showBuyEnergy"];   // v2.129.0 (A2): + weigh-ins after steps
 /** Read the switches once at start-up (gives up after 3 s so the app never waits on it). */
 export function loadRemoteFlags(db) {
   return Promise.race([
