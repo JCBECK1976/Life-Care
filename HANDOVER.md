@@ -5444,3 +5444,13 @@ F6:9B:E0:62:F1:6C:FD:E9:BA:4E:26:46:2E:BD:FA:C5:05:C4:17:25:C1:D6:AD:2C:50:A0:26
 **JC action:** GitHub → Actions → **Deploy hosting (assetlinks)** → Run workflow, branch **main**: (1) **Dry run ticked**, replace_existing_site unticked → approve (production) → must be green; (2) again with **Dry run unticked**, replace_existing_site unticked → approve → green (its last step checks the live file).
 
 **Resume point:** main @ this commit. Next: after JC's real run, check the live file through Google's Digital Asset Links API and record it; then JC's phone proof (screenshots) before any release PR. H7 waits for JC's recording.
+
+
+### (Architect) 13 Dec 2026 15:42 — Play store listing: text saved as draft by JC; graphics needed (S1)
+JC saved the default store listing draft (app name "Lifecare Companion", short + full description). Play still needs graphics.
+- **S1 Store graphics (files only, no app code):** produce in `docs/store/graphics/`:
+  - App icon 512×512 PNG (32-bit, from brand/app-logo, no transparency issues, matches the launcher icon).
+  - Feature graphic 1024×500 PNG/JPG: logo + "Lifecare Companion" + tagline "Your health, exercise and eating companion", brand navy.
+  - 4–6 phone screenshots (9:16, at least 1080×1920): Home, My Exercise (with Companion feedback), My Eating day, My Body, Connections, chat. **Synthetic test data only** (no real names, emails or health values of JC/Becks); check each before committing.
+  - Tell JC the exact file names and where to drag each in Play Console → Store listings → default listing → Graphics.
+- Can be done alongside H3 part 2. No release needed.
