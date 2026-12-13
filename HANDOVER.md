@@ -5497,3 +5497,11 @@ JC saved the default store listing draft (app name "Lifecare Companion", short +
 - **High-risk areas touched: none** (record only).
 
 **Resume point:** main @ this commit; prod v2.128.1, Play internal 1015. Open: H7 (JC recording). The deploy key now exists, which unblocks B4 (Deploy functions + rules) when the Architect schedules it.
+
+
+### (Architect) 13 Dec 2026 18:10 — B4 rules LIVE; admin entry via a one-click workflow (A1); weigh-ins switch missing (A2)
+- JC ran Deploy functions + rules, target **rules**: dry run green, real green. Live rules confirmed in the console (platform/admins + publicFlags present).
+- The admin entry (platform/admins/<household uid> = true) could not be added reliably by hand in the console (nested add is too fiddly; it didn't save). JC must not be asked to do console data edits again.
+- **A1 (small, workflow only):** new workflow "Make me admin (go-live switches)", manual, main only, `production` environment (JC approves), using FIREBASE_DEPLOY_SERVICE_ACCOUNT via firebase-admin. Input: none; it sets exactly `platform/admins/3iEIfsbZlaUMwUiGY6Lro4jAQef1 = true` (boolean) and nothing else, then reads it back and prints "admin: true". Dry-run option that only reads. This is JC's approved write, not the Coder writing live data. Don't print the UID in public logs beyond what's already in the rules file.
+- **A2:** the Go-live switches list has no switch for useWeighIns (My Body weigh-ins panel). Add it as its own row with the same rules (boolean under publicFlags).
+- Tell JC: one workflow to run + approve, then tick switch 5 on the phone.
