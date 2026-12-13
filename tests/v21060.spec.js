@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { openApp, tab } from "./helpers.js";
 
 // v2.106.0 (E2 + E3, Architect 7 Dec 14:50):
-//  E2 — the exercise CARD says "Set for this session: 12 × 3" with NO "(set by …)" (keeps the card compact); who set it
+//  E2 — the exercise CARD says "Set for this session: 25kg × 12 × 3" (v2.129.3 K2: with the weight) with NO "(set by …)" (keeps the card compact); who set it
 //       still shows in the Log form.
 //  E3 — the Log form header, top to bottom: "Logging for JC" → (editing only) the amber "✏️ Editing this week's log (week N)"
 //       → "Log: <exercise>" → a line space → a yellow box (the "Notes from last session" style) with two lines and a small
@@ -31,10 +31,10 @@ test("E2: the card shows the target with no '(set by …)'; the Log still says w
   await page.setViewportSize({ width: 360, height: 800 });
   const { errors } = await openApp(page); const wk = await weekNow(page);
   await seed(page, base(wk, { next: { m1: "", m2: "12", source: "Companion", setAt: "2026-12-06" } }));
-  await expect(page.getByTestId("ex-headline").first()).toHaveText("Set for this session: 12 × 3");
+  await expect(page.getByTestId("ex-headline").first()).toHaveText("Set for this session: 25kg × 12 × 3");
   await page.getByTestId("ex-headline").first().locator("xpath=ancestor::*[starts-with(@id,'ex-')][1]").screenshot({ path: "test-results/v21060-shots/e2-card-360.png" });
   await openLog(page);
-  await expect(page.getByTestId("log-set-line")).toHaveText("Set for this session: 12 × 3"); // v2.108.0 (X2): no "(set by …)" on the Log form either
+  await expect(page.getByTestId("log-set-line")).toHaveText("Set for this session: 25kg × 12 × 3"); // v2.108.0 (X2): no "(set by …)" on the Log form either
   expect(errors).toEqual([]);
 });
 

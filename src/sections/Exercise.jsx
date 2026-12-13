@@ -21,7 +21,7 @@ import { companionProfileCtx } from "../lib/profileCtx.js";
 import { isCardioEx, cardioHasForm, EFFORT, effortLabel } from "../lib/cardio.js";
 import SetNextSession, { AcceptLabel } from "../components/SetNextSession.jsx";
 import { weightStep } from "../lib/fbTarget.js";   // v2.121.0 (E6): the step the Companion rounds to   // v2.120.0 (E5): Accept shows what it saves
-import { aiExerciseContext, autoDerivedTarget, isSkippedEntry, makeTarget, nextTarget, prefillFrom, prefillSets, targetHeadline, userNoteTarget, userTargetPending } from "../lib/nextTarget.js";
+import { aiExerciseContext, autoDerivedTarget, isSkippedEntry, lastWeight, makeTarget, nextTarget, prefillFrom, prefillSets, targetHeadline, userNoteTarget, userTargetPending } from "../lib/nextTarget.js";
 import { lastLine, setLine } from "../lib/sessionLines.js";   // v2.80.3 (F8)
 import OpenForm, { Field, inputStyle as openInput } from "../components/OpenForm.jsx";
 import { btnAction, btnActionLg, btnDelete, btnEdit, btnFilledOn, btnLog, btnMuted, btnOpen, btnP, btnProgress, btnS, inputStyle, labelStyle } from "../constants/styles.js";
@@ -1022,10 +1022,10 @@ export default function ExerciseSection({ ctx }) {
                                 if (!_b1 && !_b2) { delete dayExs3[di3].next; delete dayExs3[di3].progressionValue; delete dayExs3[di3].progressionSetWk; isUserOverride = false;
                                   if (userNoteTarget(dayExs3[di3])) dayExs3[di3].notes = setWeekNote(dayExs3[di3].notes, currentWeek, "Wk" + currentWeek + " accepted: no target set"); }
                                 else if (_keep3 && String(_cur3.m1 || "") === _b1 && String(_cur3.m2 || "") === _b2) { if (_cur3.fromNote) { dayExs3[di3].next = makeTarget(_cur3.m1, _cur3.m2, "set by you"); dayExs3[di3].next.setWk = _cur3.setWk; } }
-                                else dayExs3[di3].next = makeTarget(_b1, _b2, "Companion");
+                                else dayExs3[di3].next = makeTarget(_w3 && !_b1 && _b2 ? lastWeight(dayExs3[di3]) : _b1, _b2, "Companion");   /* v2.129.3 (K2): never reps-only for a weights exercise */
                               }
                               else if (_keep3) { if (_cur3.fromNote) { dayExs3[di3].next = makeTarget(_cur3.m1, _cur3.m2, "set by you"); dayExs3[di3].next.setWk = _cur3.setWk; } }
-                              else if (_m1 || _m2) { dayExs3[di3].next = makeTarget(_m1, _m2, isUserOverride ? "set by you" : "Companion"); if (isUserOverride) dayExs3[di3].next.setWk = currentWeek; }
+                              else if (_m1 || _m2) { dayExs3[di3].next = makeTarget(_w3 && !_m1 && _m2 ? lastWeight(dayExs3[di3]) : _m1, _m2, isUserOverride ? "set by you" : "Companion"); if (isUserOverride) dayExs3[di3].next.setWk = currentWeek; }
                               dayExs3[di3].current = newW;
                               dayExs3[di3].reps = newR;
                               dayExs3[di3]._userOverride = isUserOverride;
@@ -1056,7 +1056,7 @@ export default function ExerciseSection({ ctx }) {
                                   var nW2 = wM2 ? wM2[1] + "kg" : origW4;
                                   var nR2 = rM2 ? rM2[1] + "x3" : origR4;
                                   dayExs4[di4].target = nW2 + " x " + nR2;
-                                  dayExs4[di4].next = makeTarget(wM2 ? wM2[1] : "", rM2 ? rM2[1] : "", "set by you"); dayExs4[di4].next.setWk = currentWeek;   // v2.41.0: their own numbers
+                                  dayExs4[di4].next = makeTarget(wM2 ? wM2[1] : ((function(u) { return u === "kg" || u === "plate"; })(measureOf(dayExs4[di4]).unit) && rM2 ? lastWeight(dayExs4[di4]) : ""), rM2 ? rM2[1] : "", "set by you");   /* v2.129.3 (K2) */ dayExs4[di4].next.setWk = currentWeek;   // v2.41.0: their own numbers
                                   dayExs4[di4].current = nW2;
                                   dayExs4[di4].reps = nR2;
                                   isUserOverride4 = true;

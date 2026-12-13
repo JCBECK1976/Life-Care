@@ -29,7 +29,7 @@ const sets = async (page) => page.locator('[data-testid="log-sets"] input[type="
 const base = (wk, extra) => Object.assign({ name: "Seated Cable Row", exType: "weights", status: "consolidating", current: "42kg", reps: "12x3", sets: 3,
   prog: [{ wk: wk - 2, w: "40kg", r: "12x3" }, { wk: wk - 1, sets: [{ w: "42", r: "10" }, { w: "42", r: "10" }, { w: "42", r: "9" }], w: "42kg", r: "10,10,9" }] }, extra || {});
 const NEXT = { weight: { m1: "45", m2: "" }, reps: { m1: "", m2: "12" }, both: { m1: "45", m2: "12" } };
-const HEAD = { weight: "45kg", reps: "12 × 3", both: "45kg × 12 × 3" };   // v2.80.3 (F8): "Set for this session: … (set by …)"
+const HEAD = { weight: "45kg", reps: "42kg × 12 × 3", both: "45kg × 12 × 3" };   // v2.129.3 (K2): a reps-only target shows the last logged weight (42 kg)   // v2.80.3 (F8): "Set for this session: … (set by …)"
 const FILL = { weight: ["45", "10"], reps: ["42", "12"], both: ["45", "12"] };   // a blank measure → last session's
 
 for (const who of ["set by you", "Companion"]) for (const kind of Object.keys(NEXT)) test(`target ${kind}, ${who}: card, Log pre-fill and line agree`, async ({ page }) => {
