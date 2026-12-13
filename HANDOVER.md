@@ -5429,3 +5429,18 @@ F6:9B:E0:62:F1:6C:FD:E9:BA:4E:26:46:2E:BD:FA:C5:05:C4:17:25:C1:D6:AD:2C:50:A0:26
 ```
 - Put ALL three in `sha256_cert_fingerprints`. Also cross-check against the upload key fingerprint in the Play upload run log; if it isn't one of these three, add it too and say so.
 - Then: build assetlinks.json, tell JC exactly which workflow to run ("Deploy hosting (assetlinks)") with the exact inputs, verify the file is served at the domain the email link uses (curl output in HANDOVER), and run Google's Digital Asset Links check. Then JC's on-phone proof (screenshots) BEFORE any release PR. If verification needs a new app build, say so.
+
+
+### (Coder) 13 Dec 2026 — H3 part 2: assetlinks.json on main; JC to run Deploy hosting
+- `hosting/.well-known/assetlinks.json` made with `node scripts/make-assetlinks.mjs` from the Architect's three fingerprints (F6:9B…85:DA, 0B:CA…6D:38, 73:60…C1:4E); `--check` passes (package `com.companionappsstudio.lifecare`, 3 fingerprints).
+- **Upload-key cross-check:** the run log doesn't print the fingerprint (it goes to the run summary, not readable here), and the AAB artifact host is blocked from this session. Indirect proof: Play accepted versionCode 1015 (run 49044345264), signed with the repo's upload key, so that key is the upload certificate Play lists, which is among the three Play's copy button gave. Nothing added.
+- **No new app build needed:** the manifest on main (in 1015) already has `autoVerify="true"` for `life-care-app-64d04.firebaseapp.com` `/__/auth/action` (and `/__/auth/links`). Android verifies at install/update, so after the deploy JC reinstalls (or updates) the app once.
+- **Before the deploy:** Google Digital Asset Links API (`statements:list`, source `https://life-care-app-64d04.firebaseapp.com`) → `ERROR_CODE_FETCH_ERROR`, 404 for `/.well-known/assetlinks.json`.
+- **High-risk areas touched: none** (a public proof file on Firebase Hosting; no app code, sign-in code, rules or data).
+
+**Decisions**
+- Committed straight to main: `hosting/` isn't in the app bundle and "Deploy hosting (assetlinks)" runs only from main (hosting/README.md step 2). Rejected: build → beta → main (two PRs for a file the app doesn't load).
+
+**JC action:** GitHub → Actions → **Deploy hosting (assetlinks)** → Run workflow, branch **main**: (1) **Dry run ticked**, replace_existing_site unticked → approve (production) → must be green; (2) again with **Dry run unticked**, replace_existing_site unticked → approve → green (its last step checks the live file).
+
+**Resume point:** main @ this commit. Next: after JC's real run, check the live file through Google's Digital Asset Links API and record it; then JC's phone proof (screenshots) before any release PR. H7 waits for JC's recording.
