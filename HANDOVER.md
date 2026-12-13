@@ -5545,3 +5545,7 @@ JC saved the default store listing draft (app name "Lifecare Companion", short +
 ### (Architect) 13 Dec 2026 21:40 — PR #65 (v2.129.0) code-reviewed and merged (284ddf9)
 - make-admin.yml: manual, main only, production environment (JC approves), dry run default, key in temp file (umask 077) removed always(). make-admin.mjs writes exactly platform/admins/<LOCKED_UIDS[0]> = true, reads back, UID scrubbed from errors. Matches A1. A2 row + GO_LIVE_ORDER fine.
 - Coder: check prod, Play upload, then tell JC the workflow is ready.
+
+
+### (Architect) 13 Dec 2026 21:42 — Go-live switch 5 ON
+- JC ran "Make me admin" REAL (run #2, green = read back true). On the phone, switch 5 (useSteps) ticked and stayed on. Switch 6 (useWeighIns) to tick once v2.129.0 reaches the phone via Play.
