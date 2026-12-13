@@ -3,7 +3,7 @@
 //   2. "Last session (week N): <what was logged>", or "No previous session"
 // Cardio: the same two lines in min / km. Pure (no React, no data access): the card, the Log form and the tests share it.
 import { isProse, measureOf, setsDiffer } from "./exercise.js";
-import { nextTarget } from "./nextTarget.js";
+import { nextTarget, isSkippedEntry } from "./nextTarget.js";
 import { isCardioEx } from "./cardio.js";
 
 var first = function(v) { var m = /\d+(?:[.,]\d+)?/.exec(String(v == null ? "" : v)); return m ? m[0].replace(",", ".") : ""; };
@@ -25,7 +25,16 @@ export function targetText(ex, t) {
 }
 /** Line 1: what is set for this session. v2.106.0 (E2) dropped "(set by …)" on the card; v2.108.0 (X2, Architect 7 Dec 21:35)
  *  everywhere — who set it is no longer shown. `name` and `card` are kept so callers don't change. */
-export function setLine(ex, name, card) {
+export function setLine(ex, name, card, wkEntry) {
+  /* v2.129.2 (K1, Architect 13 Dec 22:00): a week already LOGGED keeps the target it was logged against (stored with the
+     entry as `tg`); a target accepted afterwards is for the next session. An entry logged before v2.129.2 has no `tg`, so
+     the newer target is shown as "Next session", never as this session's. */
+  if (wkEntry && !isSkippedEntry(wkEntry)) {
+    var tg = wkEntry.tg, tgTxt = tg && (has(tg.m1) || has(tg.m2)) ? targetText(ex, tg) : "";
+    if (tgTxt) return "Set for this session: " + tgTxt;
+    var nt = nextTarget(ex), ntTxt = nt ? targetText(ex, nt) : "";
+    return ntTxt ? "Next session: " + ntTxt : "Nothing set for this session";
+  }
   var t = nextTarget(ex), txt = t ? targetText(ex, t) : "";
   if (!txt) return "Nothing set for this session";
   return "Set for this session: " + txt;   // v2.108.0 (X2): no "(set by …)" on the Log form either (it wrapped onto 2 lines)

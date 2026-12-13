@@ -956,7 +956,9 @@ function Dashboard() {
             otEx.prog[otExistIdx].note = otState.comment || "";
             otEx.prog[otExistIdx].fullRange = otState.fullRange; otEx.prog[otExistIdx].goodForm = otState.goodForm; delete otEx.prog[otExistIdx].skipped;   // v2.129.1 (K5)
           } else {
+            var _otTg = nextTarget(otEx);   // v2.129.2 (K1): the target the other person's session was logged against
             otEx.prog.push({ wk: otWk, w: otW, r: otReps, sets: setsToSave(otState.sets), note: otState.comment || "", fullRange: otState.fullRange, goodForm: otState.goodForm });
+            if (_otTg) otEx.prog[otEx.prog.length - 1].tg = { m1: String(_otTg.m1 == null ? "" : _otTg.m1), m2: String(_otTg.m2 == null ? "" : _otTg.m2) };
           }
           otEx.current = otW; otEx.reps = otReps;
           otEx.notes = otState.comment || "";
@@ -1051,6 +1053,7 @@ function Dashboard() {
       const wStr = w + "kg";
       const wk = parseInt(logWeek) || calcWeek(data.config.trainingStart);
       ex.prog.push({ wk, w: wStr, r: repsStr, sets: _sets, note: logComment.trim() || "", fullRange: logFullRange, goodForm: logGoodForm }); _cardioMark(ex.prog[ex.prog.length - 1]);
+      if (_tgBefore) ex.prog[ex.prog.length - 1].tg = { m1: String(_tgBefore.m1 == null ? "" : _tgBefore.m1), m2: String(_tgBefore.m2 == null ? "" : _tgBefore.m2) };   // v2.129.2 (K1): the target this session was logged against
       ex.current = wStr; ex.reps = repsStr;
       // Status and target deferred to AI feedback
       ex.status = pillAfterLog(logOverride, logSets, { range: logFullRange, form: logGoodForm, effort: logEffort, plan: _planBefore }, _tgBefore, ex); ex.statusSource = "rules";   // v2.42.0: worked out on every save
