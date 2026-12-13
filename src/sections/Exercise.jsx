@@ -349,7 +349,7 @@ export default function ExerciseSection({ ctx }) {
                 </details>); })()}
               {/* v2.40.0 (night batch P2c): one small line — range + why */}
               {(function() { var st = displayStatus(ex, autoStatus), why = whyLine(ex, st), rl = rangeLabel(ex); return (why || rl) ? <div data-testid="log-why" style={{ fontSize: 10, color: "#475569", marginBottom: 6, lineHeight: 1.4 }}>{rl && <b style={{ color: "#334155" }}>{rl} · </b>}{why}</div> : null; })()}
-              {prev && <button onClick={() => { setEditPrev(!editPrev); if (!editPrev) { window._lcEditWk = prev.wk; setLogSets(logSetsFrom(prev, 3)); setLogWeek(String(prev.wk)); setLogFullRange(prev.fullRange || ""); setLogGoodForm(prev.goodForm || ""); setLogComment(prev.note || ""); } else { setLogSets(logSetsFrom(prev, 3).map(function(x) { return { w: x.w, r: "" }; })); window._lcEditWk = null; setLogWeek(String(currentWeek)); setLogFullRange(""); setLogGoodForm(""); setLogComment(""); } }} style={editPrev ? Object.assign({}, btnLog, { background: "#f1f5f9", color: "#334155", border: "1px solid #cbd5e1", marginBottom: 8 }) : { ...btnST, marginBottom: 8, fontSize: 11, background: "#f1f5f9" }}>{editPrev ? "Cancel Edit — Log New Instead" : "Edit Previous Entry"}</button>}   {/* v2.108.0 (X4): Cancel Edit = My Eating's grey Cancel/Re-check colours at the card's Log button size */}
+              {prev && <button onClick={() => { setEditPrev(!editPrev); setLogSkipped(false); /* v2.129.1 (K5): the form shows the week it is on */ if (!editPrev) { window._lcEditWk = prev.wk; setLogSets(logSetsFrom(prev, 3)); setLogWeek(String(prev.wk)); setLogFullRange(prev.fullRange || ""); setLogGoodForm(prev.goodForm || ""); setLogComment(prev.note || ""); } else { setLogSets(logSetsFrom(prev, 3).map(function(x) { return { w: x.w, r: "" }; })); window._lcEditWk = null; setLogWeek(String(currentWeek)); setLogFullRange(""); setLogGoodForm(""); setLogComment(""); } }} style={editPrev ? Object.assign({}, btnLog, { background: "#f1f5f9", color: "#334155", border: "1px solid #cbd5e1", marginBottom: 8 }) : { ...btnST, marginBottom: 8, fontSize: 11, background: "#f1f5f9" }}>{editPrev ? "Cancel Edit — Log New Instead" : "Edit Previous Entry"}</button>}   {/* v2.108.0 (X4): Cancel Edit = My Eating's grey Cancel/Re-check colours at the card's Log button size */}
               <div style={{ marginBottom: 8 }}><label htmlFor="log-week" style={labelStyle}>Week</label><input id="log-week" type="number" inputMode="numeric" value={logWeek} onChange={e => setLogWeek(e.target.value)} style={{ ...inputStyle, width: 80 }} /></div>
               <div data-testid="log-sets" aria-disabled={logSkipped || undefined} style={{ opacity: logSkipped ? 0.45 : 1 }}>
               {(() => { var exTypeName = ex.exType || getExerciseType(ex.name); var etc = getExerciseTypeConfig(exTypeName); var numSets = ex.sets || 3; var showM1 = etc.metric1 !== "none"; var m1ph = etc.metric1Label ? etc.metric1Label.replace(/\s*\(.*\)/,"") : "value"; var m2ph = etc.metric2Label ? etc.metric2Label.replace(/\s*\(.*\)/,"") : "value"; var showM2 = etc.metric2 !== "none"; var setsLabel = etc.hasSets ? "Sets" : "Log"; return (<div><div style={{ fontSize: 11, fontWeight: 600, color: "#475569", marginBottom: 6 }}>{etc.hasSets ? setsLabel + " (" + (showM1 ? m1ph : "") + (showM1 && showM2 ? " × " : "") + (showM2 ? m2ph : "") + ")" : "Log (" + (showM1 ? m1ph : "") + (showM1 && showM2 ? " / " : "") + (showM2 ? m2ph : "") + ")"}</div>
@@ -417,8 +417,8 @@ export default function ExerciseSection({ ctx }) {
                       var _origState = window._dualLogState[activeTab] && window._dualLogState[activeTab]._orig ? window._dualLogState[activeTab]._orig : null;
                       var _curSets = logSets.map(function(s) { return s.w + "x" + s.r; }).join(",");
                       var _wasEdited = true;
-                      if (_origState) { _wasEdited = _origState.sets !== _curSets || _origState.comment !== logComment; }
-                      window._dualLogState[activeTab] = { sets: logSets.map(function(s) { return { w: s.w, r: s.r }; }), comment: logComment, override: logOverride, week: logWeek, fullRange: logFullRange, goodForm: logGoodForm, _edited: _wasEdited };
+                      if (_origState) { _wasEdited = _origState.sets !== _curSets || _origState.comment !== logComment || !!_origState.skipped !== !!logSkipped; }   /* v2.129.1 (K5): ticking/unticking Skipped is an edit */
+                      window._dualLogState[activeTab] = { sets: logSets.map(function(s) { return { w: s.w, r: s.r }; }), comment: logComment, override: logOverride, week: logWeek, fullRange: logFullRange, goodForm: logGoodForm, skipped: !!logSkipped, _edited: _wasEdited };   /* v2.129.1 (K5): each person's own Skipped box */
                       // Switch tab
                       setActiveTab(tab);
                       loadUserSettings(tab); /* the person being logged becomes the fully active person */
@@ -431,7 +431,9 @@ export default function ExerciseSection({ ctx }) {
                         setLogWeek(st.week || "");
                         setLogFullRange(st.fullRange || "");
                         setLogGoodForm(st.goodForm || "");
+                        setLogSkipped(!!st.skipped);
                       } else {
+                        setLogSkipped(false);
                         // Load from other person's exercise data — check current week first
                         var otherEx = data[tab] && data[tab].exercises && data[tab].exercises[logEx.day] ? data[tab].exercises[logEx.day][logEx.idx] : null;
                         if (otherEx) {
@@ -447,11 +449,11 @@ export default function ExerciseSection({ ctx }) {
                             setLogComment(ocComment);
                             setLogWeek(String(otherCurWk));
                             setLogOverride("standard");
-                            var ocFR = otherCurEntry.fullRange || ""; var ocGF = otherCurEntry.goodForm || "";
+                            var ocFR = otherCurEntry.fullRange || ""; var ocGF = otherCurEntry.goodForm || ""; var ocSk = !!otherCurEntry.skipped; setLogSkipped(ocSk);   /* v2.129.1 (K5) */
                             setLogFullRange(ocFR); setLogGoodForm(ocGF);
                             // Record original state for edit detection
                             if (!window._dualLogState) window._dualLogState = {};
-                            window._dualLogState[tab] = { sets: ocSets, comment: ocComment, override: "standard", week: String(otherCurWk), fullRange: ocFR, goodForm: ocGF, _edited: false, _orig: { sets: ocSets.map(function(s){return s.w+"x"+s.r;}).join(","), comment: ocComment } };
+                            window._dualLogState[tab] = { sets: ocSets, comment: ocComment, override: "standard", week: String(otherCurWk), fullRange: ocFR, goodForm: ocGF, _edited: false, skipped: ocSk, _orig: { skipped: ocSk, sets: ocSets.map(function(s){return s.w+"x"+s.r;}).join(","), comment: ocComment } };
                           } else {
                             // No current week data — load from last entry as before
                             var otherLast = previousEntry(otherEx.prog, otherCurWk); // D23
@@ -471,8 +473,8 @@ export default function ExerciseSection({ ctx }) {
                     }} />
                 </div>
               </div>
-              <FloatingSave targetId="log-actions" onClick={saveLog} disabled={!logSets[0].r} label={editPrev ? "Update" : "Save"} />{/* v2.20.0: Save stays reachable on the long log form */}
-              <div id="log-actions" data-testid="log-actions" style={{ display: "flex", gap: 8, marginTop: 10 }}><button onClick={saveLog} disabled={!logSets[0].r} style={{ ...btnP(!!logSets[0].r), flex: 1 }}>{editPrev ? "Update" : "Save"}</button><button onClick={() => setLogEx(null)} style={btnS}>Cancel</button></div>
+              <FloatingSave targetId="log-actions" onClick={saveLog} disabled={!logSkipped && !logSets[0].r} label={editPrev ? "Update" : "Save"} />{/* v2.20.0: Save stays reachable on the long log form */}
+              <div id="log-actions" data-testid="log-actions" style={{ display: "flex", gap: 8, marginTop: 10 }}><button onClick={saveLog} disabled={!logSkipped && !logSets[0].r} style={{ ...btnP(logSkipped || !!logSets[0].r), flex: 1 }}>{editPrev ? "Update" : "Save"}</button><button onClick={() => setLogEx(null)} style={btnS}>Cancel</button></div>
               <p style={{ fontSize: 9, color: "#475569", textAlign: "center", margin: "8px 0 0", fontStyle: "italic", lineHeight: 1.3 }}>It's important to track accurate and honest information for your companion to give you the most appropriate feedback</p>
             </div>);
           })()}
