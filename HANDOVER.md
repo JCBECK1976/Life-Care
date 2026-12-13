@@ -5560,3 +5560,9 @@ Evidence: JC screenshots 13 Dec 21:20–21:32 (Week 22, Sunday, JC).
 - **K5 Skipped session must save on any save/update.** Ticking "Skipped this session" when editing a previous entry and tapping Update didn't stick (later showed unticked, while the Companion had acknowledged it once). Any Save/Update writes the skipped flag exactly as shown; the card shows "Skipped"; the Companion's next feedback reflects it. Tests: new log skipped; edit → tick skipped → Update; edit → untick → Update; each read back after reload.
 - **K6 Remove "Use alternative".** JC: nothing visibly happened and it isn't wanted. Keep: boxes pre-filled from the advice, editable, Accept saves exactly what's in the boxes. The alternative text can stay as text.
 - Same evidence rules (failing test first, synthetic screenshots). High-risk: none expected (K4 adds chat summaries to the person's own prompts; state data sent in HANDOVER). JC's standing choice: release route after full gates; tell JC when the PR is ready.
+
+
+### (Architect) 13 Dec 2026 22:05 — Correction to K1–K6: K3 WITHDRAWN
+JC corrected: the first screenshot (purple, wk22 Sunday card: Leg Extension 56kg, Standing Calf Raise 63kg, Seated Cable Row 49kg) is **Becks'** tab; JC logged 63 / 77 / 63kg. The feedback numbers were correct. **K3 is withdrawn**, don't build it.
+- K1 stands, with Becks' card as the evidence (her wk22 Sunday card changed to the accepted targets 69kg × 10 × 3 and 55kg × 10 × 3 for the session just logged).
+- K2, K4, K5, K6 unchanged. JC: K5 (skipped not saving) is the main bug; the rest worked well.
