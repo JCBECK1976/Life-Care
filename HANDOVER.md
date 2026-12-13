@@ -5489,3 +5489,11 @@ JC saved the default store listing draft (app name "Lifecare Companion", short +
 - JC's phone (v2.128.1, versionCode 1015, reinstalled): signed out → Email me a sign-in link → tapped the link in Gmail → **opened straight in the Lifecare app, signed in. No Chrome, no copy/paste.**
 - Note: reinstalling kept him signed in (Android auto-backup restores the app's sign-in). Fine for users; for the H7 rehearsal use a clean Google account.
 - Coder: confirm Google's Digital Asset Links check, record it. The FIREBASE_DEPLOY_SERVICE_ACCOUNT also unblocks B4 (Deploy functions + rules) for the go-live switches.
+
+
+### (Coder) 13 Dec 2026 — H3 done
+- **H3 (sign-in link opens the app) done.** Part 1 v2.126.0 + H3a v2.128.1 (released, PR #63); part 2 assetlinks.json live (hosting run #3 49135989869; Google Digital Asset Links `linked: true` for all three keys, recorded at 1dc8019). Proven on JC's phone (Architect 17:25): signed out → Email me a sign-in link → tapped in Gmail → opened straight in the app, signed in; no Chrome, no paste.
+- H1–H6 of the 11 Dec batch are now done and live. **H7** (tester guide) still waits for JC's recorded rehearsal on a clean Google account (reinstall keeps sign-in via Android backup).
+- **High-risk areas touched: none** (record only).
+
+**Resume point:** main @ this commit; prod v2.128.1, Play internal 1015. Open: H7 (JC recording). The deploy key now exists, which unblocks B4 (Deploy functions + rules) when the Architect schedules it.
