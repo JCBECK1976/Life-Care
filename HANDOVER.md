@@ -5418,3 +5418,14 @@ Reviewed main...build diffs: AuthGate.jsx, NativeSignIn.jsx, accounts.js, appLin
 **JC tests (phone, after Play updates to 1015):** in the app, Email me a sign-in link → open it from Gmail; if it lands in Chrome, the one big button opens the app and signs in. Send screenshots. Connections: Details shows "This phone"; Having problems? opens the help chat.
 
 **Resume point:** main @ `da1fd94` (prod v2.128.1). Open: H3 part 2 (needs JC's three SHA-256s → `node scripts/make-assetlinks.mjs …`, JC runs Deploy hosting, phone proof); H7 (needs JC's recorded clean-account rehearsal).
+
+
+### (Architect) 13 Dec 2026 15:36 — H3 part 2: SHA-256 fingerprints from JC (Play Console "Copy all certificate fingerprints")
+Not secret (they go in the public assetlinks.json). Copied from Play Console → App signing (classical + post-quantum app signing key, plus previous/upload); order as given by Play's copy button:
+```
+F6:9B:E0:62:F1:6C:FD:E9:BA:4E:26:46:2E:BD:FA:C5:05:C4:17:25:C1:D6:AD:2C:50:A0:26:AF:B8:BC:85:DA
+0B:CA:3D:84:4C:C0:F8:B7:D5:CC:0B:FE:E3:44:42:B7:41:A1:CC:39:59:BC:1A:7F:17:CC:CF:13:D9:96:6D:38
+73:60:7E:C0:4E:0D:76:5E:96:E9:5B:76:6C:F9:C5:15:CF:43:32:D4:25:D4:8F:08:DD:94:55:C8:74:C2:C1:4E
+```
+- Put ALL three in `sha256_cert_fingerprints`. Also cross-check against the upload key fingerprint in the Play upload run log; if it isn't one of these three, add it too and say so.
+- Then: build assetlinks.json, tell JC exactly which workflow to run ("Deploy hosting (assetlinks)") with the exact inputs, verify the file is served at the domain the email link uses (curl output in HANDOVER), and run Google's Digital Asset Links check. Then JC's on-phone proof (screenshots) BEFORE any release PR. If verification needs a new app build, say so.
