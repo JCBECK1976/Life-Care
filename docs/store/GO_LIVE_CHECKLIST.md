@@ -53,7 +53,7 @@
 30c. **JC (J23)** — GitHub → Settings → Secrets and variables → Actions → **New repository secret** `GOOGLE_SERVICES_JSON` → paste the whole file → delete the downloaded file.
 30d. **JC (J23)** — For testing a **debug** build only: run it once, copy the "debug secret" it logs (Android Studio Logcat, tag DebugAppCheckProvider) → Firebase → App Check → the Android app → ⋮ → **Manage debug tokens** → add it. (Release builds from Play need nothing extra.)
 30e. **Check:** Firebase → App Check → the Android app shows requests after testers use the Play build. Leave **unenforced** until section E.
-31. **JC** — Realtime Database → Data → add `platform/admins/<your account's user ID>` = `true`, for the account that will flip the switches (find the ID under Authentication → Users). Ask the Architect if unsure.
+31. **JC** — GitHub → Actions → **Make me admin (go-live switches)** (v2.129.0) → branch main, dry run ticked → approve → expect `admin: false`; run again with dry run unticked → approve → expect `admin: true`. No console edits.
 
 **Deploy (dry run first):**
 32. **JC** — Tell the Coder "prepare the rules release". **Coder** opens a PR that copies `database.rules.next.json` into `database.rules.json` (reviewed like any release; the daily rules check then compares against it).
@@ -87,6 +87,7 @@ Settings → **🚦 Go-live switches** (only the admin account sees it). Each sw
 | 49 | **Plans** (`useTiers`) | JC, after 48 | My Plan shows; the shared/admin accounts stay all-on; a test account on Bronze sees "… is part of Silver." | Untick: everything on for everyone |
 | 50 | **Onboarding + consent** (`useOnboarding`) | JC, after 49 | A brand-new test account gets 18+ → Terms → choices → goal setup; you and Becks are never asked | Untick: no onboarding (consent already given is kept) |
 | 51 | **Steps from Health Connect** (`useSteps`) | JC, after 50 and the Health Connect declaration is approved (step 12) | Android app → Settings → Connect my steps → steps appear on Home | Untick: steps stop syncing (stored totals kept) |
+| 51a | **Weigh-ins from Health Connect** (`useWeighIns`, v2.129.0) | JC, after 51 | Android app → My Body → Weigh In shows imported weigh-ins | Untick: the weigh-ins panel is hidden (stored weigh-ins kept) |
 | 52 | **Buying** (`showBuyEnergy`) | JC, after J22 and a licence-tester purchase works | Licence tester: Upgrade → Google Play test purchase → My Plan shows the plan; top-up adds Energy | Untick: buttons hidden; subscriptions keep running in Play |
 
 ## F. The first pilot test user

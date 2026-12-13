@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.128.1 in prod** (PR #63, main `ad01b95`, 13 Dec); beta = **v2.128.1**; build = **v2.128.1** (`0286010`). Play internal: **versionCode 1015** (v2.128.1, run 49044345264 from main).
+- **Version**: **v2.128.1 in prod** (PR #63, main `ad01b95`, 13 Dec); beta = **v2.129.0** (PR #64, `daf669e`); build = **v2.129.0** (`3273e21`). Release PR #65 (v2.129.0) waits for the Architect's code review. Play internal: **versionCode 1015** (v2.128.1, run 49044345264 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -5505,3 +5505,38 @@ JC saved the default store listing draft (app name "Lifecare Companion", short +
 - **A1 (small, workflow only):** new workflow "Make me admin (go-live switches)", manual, main only, `production` environment (JC approves), using FIREBASE_DEPLOY_SERVICE_ACCOUNT via firebase-admin. Input: none; it sets exactly `platform/admins/3iEIfsbZlaUMwUiGY6Lro4jAQef1 = true` (boolean) and nothing else, then reads it back and prints "admin: true". Dry-run option that only reads. This is JC's approved write, not the Coder writing live data. Don't print the UID in public logs beyond what's already in the rules file.
 - **A2:** the Go-live switches list has no switch for useWeighIns (My Body weigh-ins panel). Add it as its own row with the same rules (boolean under publicFlags).
 - Tell JC: one workflow to run + approve, then tick switch 5 on the phone.
+
+
+### (Coder) 13 Dec 2026 — v2.129.0: A1 "Make me admin" workflow + A2 weigh-ins switch (beta; release PR #65)
+- **A1:** `.github/workflows/make-admin.yml` "Make me admin (go-live switches)" + `scripts/make-admin.mjs`.
+  - Manual only; runs only from main; `production` environment, so JC approves each run.
+  - Uses FIREBASE_DEPLOY_SERVICE_ACCOUNT through firebase-admin.
+  - Sets exactly `platform/admins/<household uid> = true` (boolean), reads it back and prints `admin: true`; exits red if the read-back isn't true.
+  - The `dry_run` input is ticked by default and only reads (prints `admin: false/true`).
+  - The uid comes from `functions/src/config.js` (`LOCKED_UIDS[0]`), so it isn't written anywhere new; errors are scrubbed of it.
+  - The key file is written with umask 077 and removed in an `if: always()` step.
+- **A2:** go-live switch 6 **Weigh-ins from Health Connect** (`useWeighIns`), right after Steps. `GO_LIVE_ORDER` is in `src/lib/platform.js`; the label is in `GoLiveSwitches.jsx` INFO.
+- **Root cause:** A1: nothing existed to write the admin entry except a console edit. A2: `useWeighIns` was missing from `GO_LIVE_ORDER`, so it had no row.
+- **Tests:**
+  - `functions/test/make-admin.test.mjs` (emulator): the dry run writes nothing; the real run writes only that boolean; the output never contains the uid. Red before the script: "Cannot find module".
+  - `tests/v21290.spec.js`: switch row 6 sets `publicFlags.useWeighIns` (red before the change); the flag shows the weigh-ins panel; workflow file checks.
+  - `tests/v2270.spec.js` label list updated.
+  - Full gate green on 3273e21. Backup 49146997973 ok. PR #64 build→beta merged `daf669e`.
+  - The first beta smoke (49147368693) failed: beta still showed v2.128.1. That was a race: the deploy beta triggered ran 5 s after the merge and built the old beta. A fresh main deploy (49148100965) gave smoke 49148217236 green.
+- **Screens:** none new (the switch list is an admin screen; covered by the v21290 test).
+- **Docs:** `docs/LLD.md` (make-admin row); `docs/store/GO_LIVE_CHECKLIST.md`: step 31 now uses the workflow, not a console edit, and row 51a is the weigh-ins switch; `APP_GUIDE.md` switch order (shipped with the source); plan.json item GL-A.
+
+**Decisions**
+- A1 + A2 ship as one version: A1 has no app code. Rejected: two versions, which would mean two releases for one go-live step.
+- Weigh-ins goes in as row 6, after Steps, so "switch 5" (Steps) keeps its number for JC. Rejected: putting it at the end, after Buying (weigh-ins depends on Health Connect like steps does).
+- The workflow takes no uid input. It reads the uid from the existing config, so no typing and no new copy of the uid. Rejected: a uid input, which could be mistyped and would put the uid in the run's inputs.
+- The dry run is the default, so a run started by accident writes nothing.
+
+- **High-risk areas touched: `scripts/make-admin.mjs`, `.github/workflows/make-admin.yml`** (they write live data when JC runs the workflow). **This one needs the Architect's code review** before PR #65 is merged.
+
+**JC, after PR #65 is merged** (no console edits):
+1. GitHub → Actions → **Make me admin (go-live switches)** → Run workflow → branch **main**, **dry run ticked** → approve the `production` deployment. Expect `admin: false`.
+2. Run it again with **dry run unticked** → approve. Expect `admin: true`.
+3. On the phone: Settings → 🚦 Go-live switches → tick **switch 5 (Steps from Health Connect)**. Weigh-ins is now switch 6, for later.
+
+**Resume point:** build `3273e21` (v2.129.0), beta `daf669e`, release PR #65 open (beta→main). Next: the Architect reviews and merges #65 → I check the main deploy and smoke → android-internal upload (432129776, ref main) → record → tell JC the workflow is ready (steps above). H7 still waits for JC's recording.
