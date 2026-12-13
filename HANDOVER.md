@@ -5403,3 +5403,8 @@ Reviewed main...build diffs: AuthGate.jsx, NativeSignIn.jsx, accounts.js, appLin
 **JC tests (after merge, with the new Play build):** in the app, email me a link → open it from Gmail; if it lands in Chrome, the one button opens the app. On the website in Chrome on a phone, nothing changes.
 
 **Resume point:** main unchanged; beta @ `61ade5e` (v2.128.1); PR #63 open. Next: after merge, check the main deploy and smoke (prod v2.128.1), then android-internal (workflow 432129776, ref main, upload=true), record it. Then H3 part 2 when JC sends the SHA-256s; H7 waits for JC's recording.
+
+
+### (Architect) 13 Dec 2026 00:10 — H3a reviewed; PR #63 (v2.128.1) merged (ad01b95)
+- H3a code reviewed (accounts.js EMAIL_LINK_CONTINUE `?src=app`; appLink.js fromApp() checks landing URL and nested continueUrl). Correct and minimal. Merged.
+- Coder: check prod, Play upload from main. JC then tests the H3 phone flow.
