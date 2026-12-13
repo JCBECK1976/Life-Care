@@ -132,9 +132,16 @@ export async function readDays(health, activeCalories, now) {
 }
 
 /** v2.114.0 (N3c): friendly names for the apps that wrote steps into Health Connect / Apple Health. */
+// v2.123.0 (H1, Architect 11 Dec 23:15): "This phone" for the phone's own records — on the tester's Samsung, Health Connect
+// gives them the id com.android.healthconnect.phone.<hash>, which was shown raw — and more known apps by name.
 var ORIGIN_NAMES = { "com.sec.android.app.shealth": "Samsung Health", "com.google.android.apps.fitness": "Google Fit", "com.fitdays.fitdays": "Fitdays",
-  "com.google.android.apps.healthdata": "this phone", "android": "this phone", "com.apple.health": "this phone" };
-export function originName(id) { return ORIGIN_NAMES[id] || id; }
+  "com.fitbit.FitbitMobile": "Fitbit", "com.garmin.android.apps.connectmobile": "Garmin Connect", "com.huawei.health": "Huawei Health",
+  "com.mi.health": "Mi Fitness", "com.xiaomi.wearable": "Mi Fitness", "com.strava": "Strava", "com.withings.wiscale2": "Withings",
+  "com.ouraring.oura": "Oura", "this phone": "This phone", "com.google.android.apps.healthdata": "This phone", "android": "This phone", "com.apple.health": "This phone" };
+export function originName(id) {
+  if (/^com\.android\.healthconnect\.phone(\.|$)/.test(String(id || ""))) return "This phone";
+  return ORIGIN_NAMES[id] || id;
+}
 /** v2.114.0 (N3c): which apps wrote step records today (a list for the person to see; the total above is Health Connect's own,
  *  with its priority order applied, so not every app listed counts towards it). Never throws: [] if it can't tell. */
 export async function stepOrigins(health, now) {

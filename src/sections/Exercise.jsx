@@ -8,7 +8,7 @@ import { calcWeek, fbIcon, sBg, sColor, sLabel, setPlainNote } from "../lib/util
 import { buildExProfileInfo, getMoodContext } from "../lib/aiContext.js";
 import { sSet } from "../lib/storage.js";
 import { scrollOnMount } from "../lib/scrollIntoView.js";
-import { applyNextValue, displayCurrent, latestEntry, measureOf, parseProgressionValue, progressionNote, progressionRange, resolveTargetWeight, setWeekNote, tidyNotes } from "../lib/exercise.js";
+import { applyNextValue, displayCurrent, latestEntry, measureOf, parseProgressionValue, progressionNote, progressionRange, resolveTargetWeight, setWeekNote, showNotes, dropSetBy, tidyNotes } from "../lib/exercise.js";
 import { attachCompanion, companionFromSession, sameExercise, setCompanionDecision, entrySets, findWeekIdx, previousEntry, fmtEntry, fmtReps, getExerciseType, getExerciseTypeConfig, logSetsFrom, parseReps, setsDiffer, setsToSave, syncAfterProgChange, weightLabel } from "../lib/exercise.js";
 import React from "react";
 import { displayStatus, whyLine, rangeLabel, skipEntry, skipCheckIn, weekFeedback, weekNote, isSkipped } from "../lib/exerciseWhy.js";
@@ -312,11 +312,11 @@ export default function ExerciseSection({ ctx }) {
                         {!ex.stopped && <button onClick={function(){setSelectedEx({day:day,idx:i});openLogForm(day,i);}} style={btnLog}>📋 Log</button>}
                         </div>
                       </div>
-                      {ex.notes && <div data-testid="ex-notes" style={{ fontSize: 10, color: "#92400e", background: "#fef3c7", padding: "3px 6px", borderRadius: 4, marginTop: 6 }}>📋 {tidyNotes(ex.notes)}</div>}
+                      {ex.notes && <div data-testid="ex-notes" style={{ fontSize: 10, color: "#92400e", background: "#fef3c7", padding: "3px 6px", borderRadius: 4, marginTop: 6 }}>📋 {showNotes(ex.notes)}</div>}
                       {measureProse(ex) && <div data-testid="ex-plan-note" style={{ fontSize: 10, color: "#92400e", background: "#fef3c7", padding: "3px 6px", borderRadius: 4, marginTop: 4 }}>📋 Plan: {measureProse(ex)}</div>}   {/* v2.49.0 (P1c): words from an older plan, shown as a note */}
                     
                     {selectedEx&&selectedEx.day===day&&selectedEx.idx===i&&(<div ref={scrollOnMount} data-testid="ex-progress-panel" style={{marginTop:10,padding:12,background:accentLight,borderRadius:8,border:"1px solid "+accentBorder,width:"100%"}}>
-                      {(function() { var _nx = prefillFrom(ex, latestEntry(ex.prog)); var _mu = measureOf(ex).unit; return _nx ? <div data-testid="progress-next" style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f", marginBottom: 8 }}>Next session: {targetHeadline(ex) || (_mu === "kg" ? _nx.w + " kg × " + _nx.r : _nx.r + " " + _mu)} ({_nx.source})</div> : null; })()}
+                      {(function() { var _nx = prefillFrom(ex, latestEntry(ex.prog)); var _mu = measureOf(ex).unit; return _nx ? <div data-testid="progress-next" style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f", marginBottom: 8 }}>Next session: {targetHeadline(ex) || (_mu === "kg" ? _nx.w + " kg × " + _nx.r : _nx.r + " " + _mu)}</div> : null; })()}
                       {ex.stopped ? <div style={{fontSize:11,color:"#475569",background:"#f1f5f9",padding:"8px 10px",borderRadius:6,textAlign:"center"}}>⏸ Stopped — view only. Restart in Exercise Settings to log again.</div> : <button onClick={function() { openLogForm(day, i); }} style={btnActionLg}>📋 Log {ex.name}</button>}
                       {logEx && logEx.day === day && logEx.idx === i && (() => {
             const ex = p.exercises[logEx.day] && p.exercises[logEx.day][logEx.idx]; if (!ex) return null;
@@ -335,7 +335,7 @@ export default function ExerciseSection({ ctx }) {
               </div>
               {prevComment && (<div style={{ padding: 8, background: "#fef3c7", borderRadius: 8, marginBottom: 8, border: "1px solid #fcd34d" }}>
                 <div style={{ fontSize: 10, fontWeight: 700, color: "#92400e", marginBottom: 3 }}>📋 NOTES FROM LAST SESSION</div>
-                <div style={{ fontSize: 11, color: "#92400e", lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{prevComment}</div>
+                <div style={{ fontSize: 11, color: "#92400e", lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{dropSetBy(prevComment)}</div>
               </div>)}
               {/* v2.40.0 (night batch P2b): last week's Companion feedback for this exercise — yellow, hidden every time the form opens */}
               {(function() { var lc = prev && (prev.companion || companionFromSession(sessionFeedback, activeTab, logEx.day, ex.name, prev.wk)); if (!lc || !(lc.recommendation || lc.verdict)) return null;
@@ -484,7 +484,7 @@ export default function ExerciseSection({ ctx }) {
                       <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>{ex.name}</div>
                       {ex.status && (function() { var _pp = PILLS[pillOf(ex.status)]; return <span style={{ fontSize: 10, fontWeight: 600, color: _pp.color, background: _pp.bg, padding: "2px 8px", borderRadius: 20, border: "1px solid " + _pp.color + "40" }}>{_pp.label}</span>; })()}
                     </div>
-                    {ex.notes && <div style={{ fontSize: 10, color: "#92400e", background: "#fef3c7", padding: "4px 8px", borderRadius: 4, marginBottom: 6 }}>{tidyNotes(ex.notes)}</div>}
+                    {ex.notes && <div style={{ fontSize: 10, color: "#92400e", background: "#fef3c7", padding: "4px 8px", borderRadius: 4, marginBottom: 6 }}>{showNotes(ex.notes)}</div>}
                     {(() => { var _etc = getExerciseTypeConfig(ex.exType || getExerciseType(ex.name)); var _h1 = _etc.metric1 !== "none" ? _etc.metric1Label.replace(/\s*\(.*\)/,"").toUpperCase() : ""; var _h2 = _etc.metric2 !== "none" ? _etc.metric2Label.replace(/\s*\(.*\)/,"").toUpperCase() : ""; return (<div style={{ display: "flex", gap: 6, padding: "3px 0", marginBottom: 2, fontSize: 9, color: "#475569", fontWeight: 600 }}>
                       <span style={{ width: 40 }}>WEEK</span>{_h1 && <span style={{ width: 55 }}>{_h1}</span>}{_h2 && <span style={{ width: 65 }}>{_h2}</span>}<span style={{ flex: 1 }}></span>
                     </div>); })()}

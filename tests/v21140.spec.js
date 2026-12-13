@@ -98,11 +98,11 @@ test("shows when it was read and which apps wrote steps today (today's line and 
   await openApp(page);
   await exercise(page);
   const r = todayLine(page).getByTestId("steps-read-at");
-  await expect(r).toHaveText(/^Read from Health Connect at \d\d:\d\d · apps with steps today: this phone, Samsung Health$/);
+  await expect(r).toHaveText(/^\(Health Connect · \d\d:\d\d\)$/);   // v2.123.0 (H1): only where and when; the apps are in Details
   await todayLine(page).scrollIntoViewIfNeeded();
   await page.screenshot({ path: "test-results/v21140-shots/exercise-read-at-360.png" });
   await page.locator('button[title="Settings"]').first().click();
   const c = page.getByTestId("connections"); await c.scrollIntoViewIfNeeded();
-  await expect(c.getByTestId("conn-details")).toContainText(/Steps read: \d\d:\d\d · today 3,944 · apps with steps today: this phone, Samsung Health/);
+  await expect(c.getByTestId("conn-details")).toContainText(/Steps read: \d\d:\d\d · today 3,944 · apps with steps today: This phone, Samsung Health/);
   await expect(c.getByTestId("conn-step1-priority")).toHaveText("If more than one app counts your steps (the phone at the top is usually the most complete): see About Health Connect above.");   // v2.117.0 (F5): shortened
 });

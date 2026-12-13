@@ -33,7 +33,7 @@ test("rules: range, a status for every exercise ('Building back up' below range)
   const three = { name: "Leg Curl", prog: [{ wk: 1, w: "20kg", r: "12x3" }, skipEntry({}, 2), skipEntry({}, 3), skipEntry({}, 4)] };
   expect([skipStreak(three.prog), skipCheckIn(three)]).toEqual([3, expect.stringMatching(/skipped Leg Curl three weeks running — that's fine/)]);
   expect(skipCheckIn({ name: "x", prog: [skipEntry({}, 1), { wk: 2, w: "1kg", r: "1" }, skipEntry({}, 3)] })).toBe("");
-  expect(weekNote({ notes: "keep the back flat; Wk17: next weight 65 kg (set by you)" }, 17)).toBe("Wk17: next weight 65 kg (set by you)");
+  expect(weekNote({ notes: "keep the back flat; Wk17: next weight 65 kg (set by you)" }, 17)).toBe("Wk17: next weight 65 kg");   // v2.124.0 (H6): shown without "(set by you)"
 });
 
 test("last week's feedback + linking unlinked recommendations to their week and exercise (counts only)", () => {
@@ -72,7 +72,8 @@ test("Open a week: 'Your Companion said (week N)' or 'No Companion feedback reco
   const f = page.getByTestId("prog-open-form");
   await expect(f.getByTestId("entry-companion")).toContainText("Your Companion said (week " + (CW - 1) + ")");
   await expect(f.getByTestId("entry-companion-decision")).toContainText("✓ Accepted");
-  await expect(f.getByTestId("entry-progression-note")).toContainText("next weight 29 kg (set by you)");
+  await expect(f.getByTestId("entry-progression-note")).toContainText("next weight 29 kg");   // v2.124.0 (H6): shown without "(set by you)"
+  await expect(f.getByTestId("entry-progression-note")).not.toContainText("(set by");
   await f.getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: "Open week " + (CW - 2) }).click();
   await expect(page.getByTestId("prog-open-form").getByTestId("entry-companion-none")).toContainText("No Companion feedback recorded this week.");

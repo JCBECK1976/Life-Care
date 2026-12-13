@@ -33,8 +33,8 @@ export function StepsDay(props) {
   return (<div data-testid={props.testid || "steps-day"} style={Object.assign({ fontSize: 11, color: "#334155", display: "flex", alignItems: "center", flexWrap: "wrap", gap: 2 }, props.style)}>
     <span aria-hidden="true">👣</span><b style={{ marginRight: 4 }}>Steps</b>
     <span data-testid="steps-value">{d ? stepsText(d) : "—"}</span>
+    {props.who && <StepsReadAt who={props.who} date={props.date} style={{ marginLeft: 4 }} />}
     {!setUp && <ConnectHint testid="steps-connect" />}
-    {props.who && <StepsReadAt who={props.who} date={props.date} style={{ flexBasis: "100%" }} />}
   </div>);
 }
 
@@ -58,8 +58,9 @@ export function StepsWeek(props) {
   </div>);
 }
 
-/** v2.114.0 (N3c, Architect 10 Dec): under TODAY's steps, on the phone that reads them for this person: when they were read
- *  and which apps wrote steps today. "Read from Health Connect at 12:22 · apps with steps today: this phone, Samsung Health". */
+/** v2.114.0 (N3c, Architect 10 Dec): on TODAY's steps, on the phone that reads them for this person: when they were read.
+ *  v2.123.0 (H1, Architect 11 Dec 23:15): only where and when, on the same line: "(Health Connect · 23:04)". The apps that
+ *  wrote steps today are in Settings → Connections → Details. */
 export function StepsReadAt(props) {
   var [, bump] = React.useState(0);
   React.useEffect(function() { var f = function() { bump(function(x) { return x + 1; }); }; window.addEventListener("lc-steps-read", f); return function() { window.removeEventListener("lc-steps-read", f); }; }, []);
@@ -67,6 +68,5 @@ export function StepsReadAt(props) {
   if (!props.who || st.person !== props.who || (st.source !== "healthConnect" && st.source !== "healthKit") || !st.stepsReadAt) return null;
   if (props.date !== isoDay(new Date())) return null;
   var t = new Date(st.stepsReadAt), hh = String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
-  var o = st.stepsOrigins || [];
-  return (<div data-testid="steps-read-at" style={Object.assign({ fontSize: 10, color: "#475569" }, props.style)}>Read from {SOURCES[st.source].label} at {hh}{o.length ? " · apps with steps today: " + o.join(", ") : ""}</div>);
+  return (<span data-testid="steps-read-at" style={Object.assign({ fontSize: 10, color: "#475569" }, props.style)}>({SOURCES[st.source].label} · {hh})</span>);
 }

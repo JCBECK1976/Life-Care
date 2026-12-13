@@ -35,7 +35,7 @@ test("phone app: email me a link → paste the link from the email → signed in
   await expect(box.getByTestId("native-email-link")).toContainText("press and hold");
   await page.screenshot({ path: "test-results/v21040-shots/s2-step2-360.png" });
   const link = await lastLink(USERS.jc.email);
-  expect(link).toContain("continueUrl=" + encodeURIComponent("https://jcbeck1976.github.io/Life-Care/"));
+  expect(link).toContain("continueUrl=" + encodeURIComponent("https://jcbeck1976.github.io/Life-Care/?src=app"));   // v2.128.1 (H3a): marked as asked for by the app
   // Gmail wraps links in a redirect — paste it the way a copy from the mail app gives it
   await box.getByLabel("Paste the sign-in link").fill("https://www.google.com/url?q=" + encodeURIComponent(link) + "&sa=D");
   await box.getByTestId("native-link-signin").click();
