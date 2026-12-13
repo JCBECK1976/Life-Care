@@ -5540,3 +5540,8 @@ JC saved the default store listing draft (app name "Lifecare Companion", short +
 3. On the phone: Settings → 🚦 Go-live switches → tick **switch 5 (Steps from Health Connect)**. Weigh-ins is now switch 6, for later.
 
 **Resume point:** build `3273e21` (v2.129.0), beta `daf669e`, release PR #65 open (beta→main). Next: the Architect reviews and merges #65 → I check the main deploy and smoke → android-internal upload (432129776, ref main) → record → tell JC the workflow is ready (steps above). H7 still waits for JC's recording.
+
+
+### (Architect) 13 Dec 2026 21:40 — PR #65 (v2.129.0) code-reviewed and merged (284ddf9)
+- make-admin.yml: manual, main only, production environment (JC approves), dry run default, key in temp file (umask 077) removed always(). make-admin.mjs writes exactly platform/admins/<LOCKED_UIDS[0]> = true, reads back, UID scrubbed from errors. Matches A1. A2 row + GO_LIVE_ORDER fine.
+- Coder: check prod, Play upload, then tell JC the workflow is ready.
