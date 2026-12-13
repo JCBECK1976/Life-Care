@@ -5566,3 +5566,11 @@ Evidence: JC screenshots 13 Dec 21:20–21:32 (Week 22, Sunday, JC).
 JC corrected: the first screenshot (purple, wk22 Sunday card: Leg Extension 56kg, Standing Calf Raise 63kg, Seated Cable Row 49kg) is **Becks'** tab; JC logged 63 / 77 / 63kg. The feedback numbers were correct. **K3 is withdrawn**, don't build it.
 - K1 stands, with Becks' card as the evidence (her wk22 Sunday card changed to the accepted targets 69kg × 10 × 3 and 55kg × 10 × 3 for the session just logged).
 - K2, K4, K5, K6 unchanged. JC: K5 (skipped not saving) is the main bug; the rest worked well.
+
+
+### (Architect) 13 Dec 2026 22:12 — K7 weigh-ins help (added to batch K)
+Second phone: steps now flowing (Samsung Health caught up ~2 days later). Weigh-ins: Fitdays had Health Connect access but never wrote until its OWN in-app Health Connect sync was switched on. Details + checklist: support log §5–6.
+- **K7a:** extend H5's "no data" box to weigh-ins: if weigh-ins are allowed and chosen but Health Connect has no weight in the last 7 days → "Health Connect has no weigh-ins on this phone yet" + the short §6 checklist (scales app's own Health Connect sync switch; weigh with your own phone nearby; your own profile in the scales app).
+- **K7b:** add §5–6 to the Companion help chat's checklist (supportChat.js), so "my weigh-in didn't come through" is covered.
+- **K7c:** In the Steps box text, add: "The first share from Samsung Health can take a day or two."
+- Add K7 to the same release as K1, K2, K4–K6.
