@@ -5673,3 +5673,8 @@ Architect 13 Dec 22:00 / 22:05 / 22:12. K5 first, as JC asked. One version per i
 - Also closed: **v2.129.0 release** (PR #65, Architect 21:40). Prod v2.129.0 smoke green (run 49169713540); Play internal **versionCode 1016** (run 49169821539, from main). JC ran Make me admin and switched on switch 5 (Architect 21:42). Switch 6 (weigh-ins) can be ticked once 1016 is on the phone.
 
 **Resume point:** build `821ad97` = beta `bbb6803` (v2.132.0). Next: the Architect reviews and merges PR #67 → check the main deploy and smoke → android-internal upload (432129776, ref main) → record. H7 still waits for JC's recording.
+
+
+### (Architect) 14 Dec 2026 12:50 — PR #67 (v2.132.0) reviewed and merged (e8e06cb)
+- Reviewed K5 (App.jsx saveOthers + skip open/untick paths) and K4 (memory.js agoText/dated/recencyRule/chatSummary; App.jsx passes qaHistory[tab], i.e. only that person's chat). Correct; no cross-person leakage. Merged.
+- Coder: check prod, Play upload. JC then: tick switch 6 once v2.129.0+ is on the phone; test K5 and K1 on the phone.
