@@ -3,6 +3,7 @@
 // Architect and JC revisit them at the week reset) — this module explains them.
 import { getExerciseType, parseReps, fmtReps, latestEntry, measureOf, wkNum, sameExercise, showNotes, skippedWeek } from "./exercise.js";
 import { targetHeadline } from "./nextTarget.js";
+import { repsList } from "./sessionLines.js";
 import { isCardioEx } from "./cardio.js";
 
 var num = function(v) { var m = /-?\d+(?:[.,]\d+)?/.exec(String(v == null ? "" : v)); return m ? parseFloat(m[0].replace(",", ".")) : 0; };
@@ -57,7 +58,9 @@ export function whyLine(ex, status) {
     if (status === "reduce") return "Ease back a step and rebuild until it feels About right.";
     return t ? "Keep it here: reach " + t + " and when it feels Easy or About right, move up." : "Keep it steady until it feels Easy or About right, then add a little time (no more than 10% a week).";
   }
-  if (status === "move up") return "Range and form Good and you hit " + (t ? t : reps ? rr.hi + " reps on every set" : "your target") + ": move up a small step (about 2.5–10% more load) and restart reps at the bottom of your range.";
+  /* v2.129.3 (K2): "you hit" names the reps that were LOGGED (never the new target; never a weight — technical ranges only) */
+  var _le = latestEntry(ex.prog), _hr = _le ? repsList(_le.r) : [], hit = !_hr.length ? "" : _hr.every(function(x) { return x === _hr[0]; }) ? _hr[0] + " × " + _hr.length : _hr.join(", ");
+  if (status === "move up") return "Range and form Good and you hit " + (hit ? hit : reps ? rr.hi + " reps on every set" : "your target") + ": move up a small step (about 2.5–10% more load) and restart reps at the bottom of your range.";
   if (status === "reduce") return "Drop the load a step (about 5–10%) and rebuild with Good range and form.";
   if (t) return "Keep this load: reach " + t + " on every set with Good range and form, then move up.";
   return reps ? "Build towards " + rr.hi + " reps on every set with Good range and form, then move up." : "Keep it steady until it feels comfortable with Good range and form.";

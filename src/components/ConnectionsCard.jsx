@@ -185,6 +185,14 @@ export default function ConnectionsCard(props) {
     var wi = rec.weighIns || {}; var ws = Object.keys(wi).filter(function(x) { return wi[x] && wi[x].kg; }).sort(); var w = ws[ws.length - 1];
     return w ? dayWords(w) + ", " + wi[w].kg + " kg" + (wi[w].fatPct != null ? " · " + wi[w].fatPct + "% fat" : "") + (wi[w].source ? " (from " + wi[w].source + ")" : "") : "";
   };
+  // v2.132.0 (K7a, Architect 13 Dec 22:12): weigh-ins allowed, chosen and read, but Health Connect has had no weight for 7 days
+  // (a tester's Fitdays had access but never wrote until its OWN Health Connect sync was switched on — support log §5–6)
+  var weighedLately = function() {
+    var rec = st.person && (window._lcData || data) && (window._lcData || data)[st.person]; var wi = (rec && rec.weighIns) || {};
+    var from = new Date(); from.setHours(0, 0, 0, 0); from.setDate(from.getDate() - 6); var cut = isoDay(from);
+    return Object.keys(wi).some(function(d) { return d >= cut && wi[d] && wi[d].kg; });
+  };
+  var noWeigh = !ios && applied.weighins && chosen.weighins && allowedItem(ITEMS[1], hc.granted) && !!st.weighLastSync && !weighedLately();
   var result = function(it) {
     var r = res[it.k];
     if (!r && applied[it.k] && chosen[it.k] && hc.granted) r = allowedItem(it, hc.granted) ? { ok: true } : { ok: false, text: "Not allowed in " + store + " yet.", fix: "allow" };
@@ -287,9 +295,20 @@ export default function ConnectionsCard(props) {
         <li>Samsung Health → Settings → Privacy: turn on <b>Consent to the processing of health and wellness data</b>.</li>
         <li>Health Connect → App permissions → Samsung Health: allow it to <b>write Steps</b>.</li>
         <li>Phone Settings → Apps → Samsung Health → Battery: <b>Unrestricted</b> (and not in Sleeping apps).</li>
-        <li>Open Samsung Health once, then come back and tap <b>Apply</b> (step 4). The first share can take a while.</li>
+        <li>Open Samsung Health once, then come back and tap <b>Apply</b> (step 4). The first share from Samsung Health can take a day or two.</li>{/* v2.132.0 (K7c) */}
       </ol>
       <button type="button" data-testid="conn-no-steps-chat" onClick={help} style={Object.assign({}, btn, { marginTop: 6 })}>Having problems? Chat with your Companion</button>
+    </div>}
+    {noWeigh && <div data-testid="conn-no-weighins" role="status" style={{ marginTop: 8, padding: 10, borderRadius: 8, background: "#fff7ed", border: "1px solid #fdba74", fontSize: 12, color: "#7c2d12", lineHeight: 1.5 }}>
+      <h3 style={{ margin: "0 0 4px", fontSize: 13, color: "#7c2d12" }}>Health Connect has no weigh-ins on this phone yet</h3>
+      <div>Lifecare is allowed to read your weigh-ins, but no app has shared one with Health Connect in the last 7 days. If you use smart scales (for example Fitdays):</div>
+      <ol style={{ margin: "4px 0 0", paddingLeft: 20 }}>
+        <li>In the scales app itself, switch on <b>its own Health Connect sync</b> and allow <b>Weight</b> (and Body fat). Access in Health Connect alone isn't enough.</li>
+        <li>Weigh with <b>your own phone nearby</b> and the scales app open, then check the reading is in the scales app.</li>
+        <li>Use <b>your own profile</b> in the scales app: shared scales send each reading to whichever phone is nearby.</li>
+        <li>Then come back and tap <b>Apply</b> (step 4).</li>
+      </ol>
+      <button type="button" data-testid="conn-no-weighins-chat" onClick={help} style={Object.assign({}, btn, { marginTop: 6 })}>Having problems? Chat with your Companion</button>
     </div>}
     {fail && <div role="alert" data-testid="conn-error" style={{ marginTop: 8, padding: 10, borderRadius: 8, background: "#fef2f2", border: "1px solid #fecaca", fontSize: 12, color: "#7f1d1d", lineHeight: 1.5 }}>
       <b>{fail.title}</b> You can allow it in {store} yourself: open it → App permissions → Lifecare Companion → allow {fail.allow}. Then come back here.
@@ -299,7 +318,7 @@ export default function ConnectionsCard(props) {
     <details data-testid="conn-details-box" open={!!fail} style={{ marginTop: 6, fontSize: 12, color: "#475569" }}><summary style={{ cursor: "pointer", minHeight: 32, display: "flex", alignItems: "center" }}>Details</summary>
       <pre data-testid="conn-details" style={{ whiteSpace: "pre-wrap", fontSize: 11, margin: "4px 0 0", color: "#0f172a" }}>{detailLines.join("\n")}</pre></details>
     {/* v2.128.0 (H2): help from the Companion, one step at a time, with the Details above (no other health data) */}
-    {!ios && !noSteps && <div><button type="button" data-testid="conn-help-chat" onClick={help} style={Object.assign({}, btn, { marginTop: 6 })}>Having problems? Chat with your Companion</button></div>}
+    {!ios && !noSteps && !noWeigh && <div><button type="button" data-testid="conn-help-chat" onClick={help} style={Object.assign({}, btn, { marginTop: 6 })}>Having problems? Chat with your Companion</button></div>}
     {legal && <LegalViewer which="privacy" find="From Health Connect" onClose={function() { setLegal(false); }} />}
   </div>);
 }

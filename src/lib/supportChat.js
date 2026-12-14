@@ -10,8 +10,19 @@ export var HC_CHECKLIST = [
   "Samsung Health → Settings → Privacy: \"Consent to the processing of health and wellness data\" ON.",
   "Health Connect → App permissions → Samsung Health → write Steps (and Weight) ON.",
   "Phone Settings → Apps → Samsung Health → Battery \"Unrestricted\"; not in Sleeping / Deep sleeping apps.",
-  "Open Samsung Health once; Health Connect → Data and access should then show Steps. The first share can be delayed.",
+  "Open Samsung Health once; Health Connect → Data and access should then show Steps. The first share from Samsung Health can take a day or two.",
   "Health Connect → Data and access → Steps → Data sources and priority: the preferred source at the top.",
+  "Lifecare → Settings → Connections → Apply.",
+];
+
+/* v2.132.0 (K7b, Architect 13 Dec 22:12): weigh-ins — support log §5–6 (Fitdays had Health Connect access but never wrote
+   anything until its OWN Health Connect sync was switched on; shared scales send a reading to whichever phone is nearby). */
+export var WEIGH_CHECKLIST = [
+  "Scales app (e.g. Fitdays) installed on your own phone, signed in to your own profile.",
+  "In the scales app: switch on its own Health Connect sync and allow Weight (and Body fat). Access in Health Connect alone is not enough.",
+  "Health Connect → App permissions → the scales app: write Weight / Body fat ON.",
+  "Weigh with your own phone nearby and the scales app open; check the reading is in the scales app (shared scales send it to whichever phone is nearby).",
+  "Health Connect → Data and access → Weight should now show it.",
   "Lifecare → Settings → Connections → Apply.",
 ];
 
@@ -24,13 +35,14 @@ export function openSupportChat(details) {
 
 /** The system prompt: the job, the rules, the checklist and the diagnostics. Nothing else about the person. */
 export function supportSystem(details) {
-  return "You are the Lifecare Companion, helping someone get their step count from Samsung Health through Health Connect into the Lifecare app on their Android phone. "
+  return "You are the Lifecare Companion, helping someone get their step count (from Samsung Health) or their weigh-ins (from their smart scales app) through Health Connect into the Lifecare app on their Android phone. "
     + "Walk them through it ONE step at a time: give a single step, say exactly where to tap, then stop and wait for them to say it's done or what they see. "
     + "Use the diagnostics below to skip steps that are clearly already fine, and start from the first step that could be the problem. "
     + "If seeing their screen would help, ask them to add a screenshot with the \"Add a screenshot\" button under the message box, then tell them what to tap next from what you see. "
     + "Keep each reply short (under 80 words), plain and friendly, in British English. Stay on this topic: no health or medical advice. "
-    + "When the steps show up in Lifecare, say so and finish.\n\n"
-    + "Checklist (from what worked on real phones):\n" + HC_CHECKLIST.map(function(s, i) { return (i + 1) + ". " + s; }).join("\n")
+    + "When the steps or the weigh-in show up in Lifecare, say so and finish.\n\n"
+    + "Steps checklist (from what worked on real phones):\n" + HC_CHECKLIST.map(function(s, i) { return (i + 1) + ". " + s; }).join("\n")
+    + "\n\nWeigh-in checklist (for \"my weigh-in didn't come through\"):\n" + WEIGH_CHECKLIST.map(function(s, i) { return (i + 1) + ". " + s; }).join("\n")
     + "\n\nDiagnostics from Lifecare → Settings → Connections → Details (no health readings beyond today's step total):\n" + String(details || "");
 }
 

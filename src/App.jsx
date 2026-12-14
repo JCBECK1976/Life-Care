@@ -20,7 +20,7 @@ import { removeOldGoogleTokens, stripOldCalorieSettings } from "./lib/cleanup.js
 import { refreshRatingsOnce } from "./lib/refreshRatings.js";
 import { offProduct, offToItem, portionLabel, migrateList } from "./lib/portion.js";
 import { searchOffRaw } from "./lib/off.js";
-import { apiTurns, historyBlock, qaToMessages, sharedContext } from "./lib/memory.js";
+import { apiTurns, chatSummary, dated, historyBlock, qaToMessages, recencyRule, sharedContext } from "./lib/memory.js";
 import LoadingDots from "./components/LoadingDots.jsx";
 import firebase, { DATA_ROOT } from "./lib/firebase.js";
 import ChatThread from "./components/ChatThread.jsx";
@@ -915,7 +915,8 @@ function Dashboard() {
       setLogGoodForm(currentWkEntry.goodForm || "");
       setEditPrev(true);
     } else {
-      setLogComment(""); setEditPrev(false);
+      var _cwSkip = _cwi >= 0 && ex.prog[_cwi].skipped ? ex.prog[_cwi] : null;   // v2.129.1 (K5): a skipped week opens ticked, with its reason
+      setLogComment(_cwSkip ? (_cwSkip.note || "") : ""); setEditPrev(false); setLogSkipped(!!_cwSkip);
       setLogFullRange(""); setLogGoodForm(""); // D12: always start unselected
     }
     setLogStatus("");
@@ -929,6 +930,56 @@ function Dashboard() {
     // Also check for exercise notes and latest prog entry note
     if (ex.notes) setPrevComment(function(prev) { return prev ? prev + "\n" + ex.notes : ex.notes; });
     if (last && last.note) setPrevComment(function(prev) { return prev ? prev + "\nPrev session: " + last.note : last.note; });
+  };
+  /* v2.129.1 (K5): the other people edited on the Log form's person tabs — moved out of saveLog so a Skipped save uses it too.
+     A person whose Skipped box was ticked gets a skipped week (no Form/Range needed); unticked clears a skip. */
+  const saveOthers = function(nd, day, idx, _savedFor, _notSaved) {
+    var otherTabs = Object.keys(window._dualLogState).filter(function(t) { return t !== activeTab; });
+    for (var oti = 0; oti < otherTabs.length; oti++) {
+      var ot = otherTabs[oti];
+      var otState = window._dualLogState[ot];
+      if (otState && otState.skipped && otState._edited) { var skEx = nd[ot] && nd[ot].exercises && nd[ot].exercises[day] ? nd[ot].exercises[day][idx] : null; if (skEx && !skEx.stopped) { var skW = parseInt(otState.week || logWeek) || calcWeek(data.config.trainingStart); skEx.prog = (skEx.prog || []).filter(function(e) { return (parseInt(e.wk, 10) || 0) !== skW; }).concat([skipEntry(skEx, skW, otState.comment)]); _savedFor.push(personName(nd, ot)); } continue; }
+      var _hasEntry = otState && otState._edited && otState.sets && otState.sets[0] && otState.sets[0].w && otState.sets[0].r;
+      if (_hasEntry && !(otState.goodForm && otState.fullRange)) { _notSaved.push(personName(nd, ot)); continue; }
+      if (_hasEntry) {
+        var otEx = nd[ot] && nd[ot].exercises && nd[ot].exercises[day] ? nd[ot].exercises[day][idx] : null;
+        if (otEx && !otEx.stopped) {
+          _savedFor.push(personName(nd, ot));
+          var otW = otState.sets[0].w + "kg";
+          var otReps = fmtReps(otState.sets.map(function(s) { return parseInt(s.r) || 0; }));
+          var otWk = parseInt(otState.week || logWeek) || calcWeek(data.config.trainingStart);
+          var otExistIdx = findWeekIdx(otEx.prog, otWk); // D23
+          if (otExistIdx >= 0) {
+            otEx.prog[otExistIdx].w = otW;
+            otEx.prog[otExistIdx].r = otReps;
+            otEx.prog[otExistIdx].sets = setsToSave(otState.sets);
+            otEx.prog[otExistIdx].note = otState.comment || "";
+            otEx.prog[otExistIdx].fullRange = otState.fullRange; otEx.prog[otExistIdx].goodForm = otState.goodForm; delete otEx.prog[otExistIdx].skipped;   // v2.129.1 (K5)
+          } else {
+            var _otTg = nextTarget(otEx);   // v2.129.2 (K1): the target the other person's session was logged against
+            otEx.prog.push({ wk: otWk, w: otW, r: otReps, sets: setsToSave(otState.sets), note: otState.comment || "", fullRange: otState.fullRange, goodForm: otState.goodForm });
+            if (_otTg) otEx.prog[otEx.prog.length - 1].tg = { m1: String(_otTg.m1 == null ? "" : _otTg.m1), m2: String(_otTg.m2 == null ? "" : _otTg.m2) };
+          }
+          otEx.current = otW; otEx.reps = otReps;
+          otEx.notes = otState.comment || "";
+          var otOverride = otState.override || "standard";
+          // Status and target deferred to AI feedback
+          otEx.status = "";
+          delete otEx.target;
+          // Sync parent-level context (notes) for other person — each day keeps its own session data
+          ["sunday", "monday", "friday"].filter(function(od2) { return od2 !== day; }).forEach(function(od2) {
+            var odExs2 = nd[ot].exercises[od2] || [];
+            for (var si2 = 0; si2 < odExs2.length; si2++) {
+              if (odExs2[si2].name === otEx.name) {
+                odExs2[si2].notes = otEx.notes || "";
+                if (otEx.progressionNotes) odExs2[si2].progressionNotes = otEx.progressionNotes;
+                break;
+              }
+            }
+          });
+        }
+      }
+    }
   };
   const saveLog = async () => {
     if (!logEx || !data) return;
@@ -947,8 +998,10 @@ function Dashboard() {
       ex.prog = (ex.prog || []).filter(function(e) { return (parseInt(e.wk, 10) || 0) !== skWk; }).concat([skipEntry(ex, skWk, logComment)]);
       setLogNeedChoice(""); setLogSkipped(false);
       var skY = window.scrollY; setLogEx(null); setSelectedEx(null); requestAnimationFrame(function() { window.scrollTo(0, skY); });
+      var _skFor = [], _skNot = [];   // v2.129.1 (K5): the other person on the person tabs is saved too, exactly as their form showed
+      if (window._dualLogState) { saveOthers(nd, day, idx, _skFor, _skNot); window._dualLogState = {}; }
       await saveData(nd);
-      setFormMsg("✓ " + ex.name + ": skipped this session — that's fine"); setTimeout(function() { setFormMsg(""); }, 3000);
+      setFormMsg("✓ " + ex.name + ": skipped this session — that's fine" + (_skFor.length ? " · saved for " + _skFor.join(" and ") : "") + (_skNot.length ? " · " + _skNot.join(", ") + " not saved (Form and Range not chosen)" : "")); setTimeout(function() { setFormMsg(""); }, 4000);
       return;
     }
     // D12: Form and Range must be chosen (for everyone being saved from this form)
@@ -967,6 +1020,7 @@ function Dashboard() {
       prev.wk = parseInt(logWeek) || prev.wk;
       prev.note = logComment.trim() || prev.note || "";
       prev.fullRange = logFullRange; prev.goodForm = logGoodForm; prev.sets = _sets; _cardioMark(prev);
+      delete prev.skipped;   // v2.129.1 (K5): the box was unticked, so the week is logged, not skipped
       ex.current = prev.w; ex.reps = prev.r;
       // Status and target deferred to AI feedback
       ex.status = pillAfterLog(logOverride, logSets, { range: logFullRange, form: logGoodForm, effort: logEffort, plan: _planBefore }, _tgBefore, ex); ex.statusSource = "rules";   // v2.42.0: worked out on every save
@@ -999,6 +1053,7 @@ function Dashboard() {
       const wStr = w + "kg";
       const wk = parseInt(logWeek) || calcWeek(data.config.trainingStart);
       ex.prog.push({ wk, w: wStr, r: repsStr, sets: _sets, note: logComment.trim() || "", fullRange: logFullRange, goodForm: logGoodForm }); _cardioMark(ex.prog[ex.prog.length - 1]);
+      if (_tgBefore) ex.prog[ex.prog.length - 1].tg = { m1: String(_tgBefore.m1 == null ? "" : _tgBefore.m1), m2: String(_tgBefore.m2 == null ? "" : _tgBefore.m2) };   // v2.129.2 (K1): the target this session was logged against
       ex.current = wStr; ex.reps = repsStr;
       // Status and target deferred to AI feedback
       ex.status = pillAfterLog(logOverride, logSets, { range: logFullRange, form: logGoodForm, effort: logEffort, plan: _planBefore }, _tgBefore, ex); ex.statusSource = "rules";   // v2.42.0: worked out on every save
@@ -1024,49 +1079,7 @@ function Dashboard() {
     // otherwise their entry is treated as untouched and not saved (no block). Confirmation names both.
     var _savedFor = [personName(nd, activeTab)], _notSaved = [];
     if (window._dualLogState) {
-      var otherTabs = Object.keys(window._dualLogState).filter(function(t) { return t !== activeTab; });
-      for (var oti = 0; oti < otherTabs.length; oti++) {
-        var ot = otherTabs[oti];
-        var otState = window._dualLogState[ot];
-        var _hasEntry = otState && otState._edited && otState.sets && otState.sets[0] && otState.sets[0].w && otState.sets[0].r;
-        if (_hasEntry && !(otState.goodForm && otState.fullRange)) { _notSaved.push(personName(nd, ot)); continue; }
-        if (_hasEntry) {
-          var otEx = nd[ot] && nd[ot].exercises && nd[ot].exercises[day] ? nd[ot].exercises[day][idx] : null;
-          if (otEx && !otEx.stopped) {
-            _savedFor.push(personName(nd, ot));
-            var otW = otState.sets[0].w + "kg";
-            var otReps = fmtReps(otState.sets.map(function(s) { return parseInt(s.r) || 0; }));
-            var otWk = parseInt(otState.week || logWeek) || calcWeek(data.config.trainingStart);
-            var otExistIdx = findWeekIdx(otEx.prog, otWk); // D23
-            if (otExistIdx >= 0) {
-              otEx.prog[otExistIdx].w = otW;
-              otEx.prog[otExistIdx].r = otReps;
-              otEx.prog[otExistIdx].sets = setsToSave(otState.sets);
-              otEx.prog[otExistIdx].note = otState.comment || "";
-              otEx.prog[otExistIdx].fullRange = otState.fullRange; otEx.prog[otExistIdx].goodForm = otState.goodForm;
-            } else {
-              otEx.prog.push({ wk: otWk, w: otW, r: otReps, sets: setsToSave(otState.sets), note: otState.comment || "", fullRange: otState.fullRange, goodForm: otState.goodForm });
-            }
-            otEx.current = otW; otEx.reps = otReps;
-            otEx.notes = otState.comment || "";
-            var otOverride = otState.override || "standard";
-            // Status and target deferred to AI feedback
-            otEx.status = "";
-            delete otEx.target;
-            // Sync parent-level context (notes) for other person — each day keeps its own session data
-            ["sunday", "monday", "friday"].filter(function(od2) { return od2 !== day; }).forEach(function(od2) {
-              var odExs2 = nd[ot].exercises[od2] || [];
-              for (var si2 = 0; si2 < odExs2.length; si2++) {
-                if (odExs2[si2].name === otEx.name) {
-                  odExs2[si2].notes = otEx.notes || "";
-                  if (otEx.progressionNotes) odExs2[si2].progressionNotes = otEx.progressionNotes;
-                  break;
-                }
-              }
-            });
-          }
-        }
-      }
+      saveOthers(nd, day, idx, _savedFor, _notSaved);
       window._dualLogState = {};
       await saveData(nd);
     }
@@ -1565,15 +1578,16 @@ function Dashboard() {
     }
     if (excludeSection !== "bodycomp") areas.push({ label: "Body", msgs: th(mine ? bodyFeedback : bodyFbAll && bodyFbAll[tab]) });
     if (excludeSection !== "meas") areas.push({ label: "Measurements", msgs: th(mine ? measFeedback : measFbAll && measFbAll[tab]) });
-    if (excludeSection !== "qa") areas.push({ label: "Chat", msgs: qaToMessages(qaHistory && qaHistory[tab]) });
     var _shared = sharedContext(areas); if (_shared) lines.push(_shared);
+    /* v2.131.0 (K4): the person's OWN chat, last 14 days, dated (was the last two exchanges in the summary above) */
+    if (excludeSection !== "qa") { var _chat = chatSummary(qaHistory && qaHistory[tab]); if (_chat) lines.push(_chat); }
     /* Journal summary for cross-section awareness */
     if (mine && journalEntries && journalEntries.length > 0) {
       var recentJ = journalEntries.slice(0, 5);
-      var jSummary = recentJ.map(function(e) { return (e.date || "") + (e.mood !== null && e.mood !== undefined ? " [" + MOOD_LABELS[e.mood] + "]" : "") + ": " + (e.text || "").substring(0, 120); }).join(" | ");
-      lines.push("Journal (recent): " + jSummary);
+      var jSummary = recentJ.map(function(e) { return (e.date ? dated(e.date) : "") + (e.mood !== null && e.mood !== undefined ? " [" + MOOD_LABELS[e.mood] + "]" : "") + ": " + (e.text || "").substring(0, 120); }).join(" | ");
+      lines.push("Journal (latest entries, each dated — older than 2 weeks is background): " + jSummary);   // v2.131.0 (K4): was "Journal (recent)" with only the date
     }
-    return lines.length > 0 ? "\n\nCROSS-SECTION CONTEXT (recent conversations from other feedback areas — use to connect the dots):\n" + lines.join("\n") : "";
+    return "\n\n" + recencyRule() + (lines.length > 0 ? "\n\nCROSS-SECTION CONTEXT (recent conversations from other feedback areas — use to connect the dots):\n" + lines.join("\n") : "");   // v2.131.0 (K4): every Companion prompt carries the date + recency rule
   };
 
   // ─── ONBOARDING/PROFILE CONTEXT FOR AI FEEDBACK ───

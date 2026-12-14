@@ -21,7 +21,7 @@ import { companionProfileCtx } from "../lib/profileCtx.js";
 import { isCardioEx, cardioHasForm, EFFORT, effortLabel } from "../lib/cardio.js";
 import SetNextSession, { AcceptLabel } from "../components/SetNextSession.jsx";
 import { weightStep } from "../lib/fbTarget.js";   // v2.121.0 (E6): the step the Companion rounds to   // v2.120.0 (E5): Accept shows what it saves
-import { aiExerciseContext, autoDerivedTarget, isSkippedEntry, makeTarget, nextTarget, prefillFrom, prefillSets, targetHeadline, userNoteTarget, userTargetPending } from "../lib/nextTarget.js";
+import { aiExerciseContext, autoDerivedTarget, isSkippedEntry, lastWeight, makeTarget, nextTarget, prefillFrom, prefillSets, targetHeadline, userNoteTarget, userTargetPending } from "../lib/nextTarget.js";
 import { lastLine, setLine } from "../lib/sessionLines.js";   // v2.80.3 (F8)
 import OpenForm, { Field, inputStyle as openInput } from "../components/OpenForm.jsx";
 import { btnAction, btnActionLg, btnDelete, btnEdit, btnFilledOn, btnLog, btnMuted, btnOpen, btnP, btnProgress, btnS, inputStyle, labelStyle } from "../constants/styles.js";
@@ -298,7 +298,7 @@ export default function ExerciseSection({ ctx }) {
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontWeight: 600, fontSize: 13, cursor: "pointer", marginBottom: 3, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }} onClick={function() { var curType=ex.exType||getExerciseType(ex.name);var tc=getExerciseTypeConfig(curType);var curM2=(ex.reps||tc.defaultM2).replace(/x\d+$/,"");setSelectedEx({day:day,idx:i});setAddExConfirm({name:ex.name,type:curType,sets:ex.sets||3,m1:ex.current||tc.defaultM1,m2:curM2,progression:ex.progressionNotes||"Double progression: build reps to target then increase weight.",notes:ex.notes||"",exerciseGuide:ex.exerciseGuide||"",prePostGuide:ex.prePostGuide||"",isCustom:false,_editMode:true,_editDay:day,_editIdx:i});setAddExOpen(false); }}>{ex.name} <span style={{ fontSize: 9, color: "#475569" }}>✎</span></div>
-                          <div style={{ color: "#475569", fontSize: 11, fontWeight: 500 }}><span data-testid="ex-headline">{setLine(ex, personName(data, activeTab), true)}</span>{ex.exType && ex.exType !== "weights" && <span style={{fontSize:9,color:"#475569",marginLeft:6}}>{EXERCISE_TYPES[ex.exType] ? EXERCISE_TYPES[ex.exType].label : ""}</span>}</div>
+                          <div style={{ color: "#475569", fontSize: 11, fontWeight: 500 }}><span data-testid="ex-headline">{setLine(ex, personName(data, activeTab), true, (ex.prog || []).find(function(pp) { return parseInt(pp.wk, 10) === currentWeek; }))}</span>{ex.exType && ex.exType !== "weights" && <span style={{fontSize:9,color:"#475569",marginLeft:6}}>{EXERCISE_TYPES[ex.exType] ? EXERCISE_TYPES[ex.exType].label : ""}</span>}</div>
                           <div data-testid="ex-last" style={{ color: "#475569", fontSize: 11, fontWeight: 500, marginTop: 1 }}>{lastLine(ex, latestEntry(ex.prog))}</div>{/* v2.80.3 (F8): BOTH lines, always */}
                           {autoDerivedTarget(ex) && !ex.stopped && <div data-testid="ex-set-next" style={{ fontSize: 10, color: "#1e3a5f", marginTop: 2 }}>→ Set my next session (in My Companion Session Feedback)</div>}   {/* v2.41.0 (night batch P4b): an app-worked-out target is ignored */}
                           {!ex.stopped && (function() { var _st = pillOf(ex.status), _pl = PILLS[_st], _wkE = (ex.prog || []).find(function(pp) { return parseInt(pp.wk, 10) === currentWeek; }); /* v2.42.0 (night batch P3): three pills; older statuses shown as one of them; a greyed Skipped marker */
@@ -330,7 +330,7 @@ export default function ExerciseSection({ ctx }) {
               {/* v2.80.3 (F8): the two lines, always — what is set for this session (and by whom), and the last session.
                   v2.106.0 (E3): in a yellow box styled like "Notes from last session", a small gap between the lines */}
               <div data-testid="log-target-box" style={{ padding: 8, background: "#fef3c7", borderRadius: 8, marginBottom: 8, border: "1px solid #fcd34d" }}>
-                <div data-testid="log-set-line" style={{ fontSize: 12, fontWeight: 700, color: "#92400e", lineHeight: 1.4 }}>{setLine(ex, personName(data, activeTab))}</div>
+                <div data-testid="log-set-line" style={{ fontSize: 12, fontWeight: 700, color: "#92400e", lineHeight: 1.4 }}>{setLine(ex, personName(data, activeTab), false, editPrev && window._lcEditWk != null ? (ex.prog || []).find(function(pp) { return parseInt(pp.wk, 10) === parseInt(window._lcEditWk, 10); }) : null)}</div>{/* v2.129.2 (K1): editing a logged week shows ITS target */}
                 <div data-testid="log-last-line" style={{ fontSize: 11, fontWeight: 600, color: "#92400e", lineHeight: 1.4, marginTop: 4 }}>{lastLine(ex, prev)}</div>
               </div>
               {prevComment && (<div style={{ padding: 8, background: "#fef3c7", borderRadius: 8, marginBottom: 8, border: "1px solid #fcd34d" }}>
@@ -349,7 +349,7 @@ export default function ExerciseSection({ ctx }) {
                 </details>); })()}
               {/* v2.40.0 (night batch P2c): one small line — range + why */}
               {(function() { var st = displayStatus(ex, autoStatus), why = whyLine(ex, st), rl = rangeLabel(ex); return (why || rl) ? <div data-testid="log-why" style={{ fontSize: 10, color: "#475569", marginBottom: 6, lineHeight: 1.4 }}>{rl && <b style={{ color: "#334155" }}>{rl} · </b>}{why}</div> : null; })()}
-              {prev && <button onClick={() => { setEditPrev(!editPrev); if (!editPrev) { window._lcEditWk = prev.wk; setLogSets(logSetsFrom(prev, 3)); setLogWeek(String(prev.wk)); setLogFullRange(prev.fullRange || ""); setLogGoodForm(prev.goodForm || ""); setLogComment(prev.note || ""); } else { setLogSets(logSetsFrom(prev, 3).map(function(x) { return { w: x.w, r: "" }; })); window._lcEditWk = null; setLogWeek(String(currentWeek)); setLogFullRange(""); setLogGoodForm(""); setLogComment(""); } }} style={editPrev ? Object.assign({}, btnLog, { background: "#f1f5f9", color: "#334155", border: "1px solid #cbd5e1", marginBottom: 8 }) : { ...btnST, marginBottom: 8, fontSize: 11, background: "#f1f5f9" }}>{editPrev ? "Cancel Edit — Log New Instead" : "Edit Previous Entry"}</button>}   {/* v2.108.0 (X4): Cancel Edit = My Eating's grey Cancel/Re-check colours at the card's Log button size */}
+              {prev && <button onClick={() => { setEditPrev(!editPrev); setLogSkipped(false); /* v2.129.1 (K5): the form shows the week it is on */ if (!editPrev) { window._lcEditWk = prev.wk; setLogSets(logSetsFrom(prev, 3)); setLogWeek(String(prev.wk)); setLogFullRange(prev.fullRange || ""); setLogGoodForm(prev.goodForm || ""); setLogComment(prev.note || ""); } else { setLogSets(logSetsFrom(prev, 3).map(function(x) { return { w: x.w, r: "" }; })); window._lcEditWk = null; setLogWeek(String(currentWeek)); setLogFullRange(""); setLogGoodForm(""); setLogComment(""); } }} style={editPrev ? Object.assign({}, btnLog, { background: "#f1f5f9", color: "#334155", border: "1px solid #cbd5e1", marginBottom: 8 }) : { ...btnST, marginBottom: 8, fontSize: 11, background: "#f1f5f9" }}>{editPrev ? "Cancel Edit — Log New Instead" : "Edit Previous Entry"}</button>}   {/* v2.108.0 (X4): Cancel Edit = My Eating's grey Cancel/Re-check colours at the card's Log button size */}
               <div style={{ marginBottom: 8 }}><label htmlFor="log-week" style={labelStyle}>Week</label><input id="log-week" type="number" inputMode="numeric" value={logWeek} onChange={e => setLogWeek(e.target.value)} style={{ ...inputStyle, width: 80 }} /></div>
               <div data-testid="log-sets" aria-disabled={logSkipped || undefined} style={{ opacity: logSkipped ? 0.45 : 1 }}>
               {(() => { var exTypeName = ex.exType || getExerciseType(ex.name); var etc = getExerciseTypeConfig(exTypeName); var numSets = ex.sets || 3; var showM1 = etc.metric1 !== "none"; var m1ph = etc.metric1Label ? etc.metric1Label.replace(/\s*\(.*\)/,"") : "value"; var m2ph = etc.metric2Label ? etc.metric2Label.replace(/\s*\(.*\)/,"") : "value"; var showM2 = etc.metric2 !== "none"; var setsLabel = etc.hasSets ? "Sets" : "Log"; return (<div><div style={{ fontSize: 11, fontWeight: 600, color: "#475569", marginBottom: 6 }}>{etc.hasSets ? setsLabel + " (" + (showM1 ? m1ph : "") + (showM1 && showM2 ? " × " : "") + (showM2 ? m2ph : "") + ")" : "Log (" + (showM1 ? m1ph : "") + (showM1 && showM2 ? " / " : "") + (showM2 ? m2ph : "") + ")"}</div>
@@ -417,8 +417,8 @@ export default function ExerciseSection({ ctx }) {
                       var _origState = window._dualLogState[activeTab] && window._dualLogState[activeTab]._orig ? window._dualLogState[activeTab]._orig : null;
                       var _curSets = logSets.map(function(s) { return s.w + "x" + s.r; }).join(",");
                       var _wasEdited = true;
-                      if (_origState) { _wasEdited = _origState.sets !== _curSets || _origState.comment !== logComment; }
-                      window._dualLogState[activeTab] = { sets: logSets.map(function(s) { return { w: s.w, r: s.r }; }), comment: logComment, override: logOverride, week: logWeek, fullRange: logFullRange, goodForm: logGoodForm, _edited: _wasEdited };
+                      if (_origState) { _wasEdited = _origState.sets !== _curSets || _origState.comment !== logComment || !!_origState.skipped !== !!logSkipped; }   /* v2.129.1 (K5): ticking/unticking Skipped is an edit */
+                      window._dualLogState[activeTab] = { sets: logSets.map(function(s) { return { w: s.w, r: s.r }; }), comment: logComment, override: logOverride, week: logWeek, fullRange: logFullRange, goodForm: logGoodForm, skipped: !!logSkipped, _edited: _wasEdited };   /* v2.129.1 (K5): each person's own Skipped box */
                       // Switch tab
                       setActiveTab(tab);
                       loadUserSettings(tab); /* the person being logged becomes the fully active person */
@@ -431,7 +431,9 @@ export default function ExerciseSection({ ctx }) {
                         setLogWeek(st.week || "");
                         setLogFullRange(st.fullRange || "");
                         setLogGoodForm(st.goodForm || "");
+                        setLogSkipped(!!st.skipped);
                       } else {
+                        setLogSkipped(false);
                         // Load from other person's exercise data — check current week first
                         var otherEx = data[tab] && data[tab].exercises && data[tab].exercises[logEx.day] ? data[tab].exercises[logEx.day][logEx.idx] : null;
                         if (otherEx) {
@@ -447,11 +449,11 @@ export default function ExerciseSection({ ctx }) {
                             setLogComment(ocComment);
                             setLogWeek(String(otherCurWk));
                             setLogOverride("standard");
-                            var ocFR = otherCurEntry.fullRange || ""; var ocGF = otherCurEntry.goodForm || "";
+                            var ocFR = otherCurEntry.fullRange || ""; var ocGF = otherCurEntry.goodForm || ""; var ocSk = !!otherCurEntry.skipped; setLogSkipped(ocSk);   /* v2.129.1 (K5) */
                             setLogFullRange(ocFR); setLogGoodForm(ocGF);
                             // Record original state for edit detection
                             if (!window._dualLogState) window._dualLogState = {};
-                            window._dualLogState[tab] = { sets: ocSets, comment: ocComment, override: "standard", week: String(otherCurWk), fullRange: ocFR, goodForm: ocGF, _edited: false, _orig: { sets: ocSets.map(function(s){return s.w+"x"+s.r;}).join(","), comment: ocComment } };
+                            window._dualLogState[tab] = { sets: ocSets, comment: ocComment, override: "standard", week: String(otherCurWk), fullRange: ocFR, goodForm: ocGF, _edited: false, skipped: ocSk, _orig: { skipped: ocSk, sets: ocSets.map(function(s){return s.w+"x"+s.r;}).join(","), comment: ocComment } };
                           } else {
                             // No current week data — load from last entry as before
                             var otherLast = previousEntry(otherEx.prog, otherCurWk); // D23
@@ -471,8 +473,8 @@ export default function ExerciseSection({ ctx }) {
                     }} />
                 </div>
               </div>
-              <FloatingSave targetId="log-actions" onClick={saveLog} disabled={!logSets[0].r} label={editPrev ? "Update" : "Save"} />{/* v2.20.0: Save stays reachable on the long log form */}
-              <div id="log-actions" data-testid="log-actions" style={{ display: "flex", gap: 8, marginTop: 10 }}><button onClick={saveLog} disabled={!logSets[0].r} style={{ ...btnP(!!logSets[0].r), flex: 1 }}>{editPrev ? "Update" : "Save"}</button><button onClick={() => setLogEx(null)} style={btnS}>Cancel</button></div>
+              <FloatingSave targetId="log-actions" onClick={saveLog} disabled={!logSkipped && !logSets[0].r} label={editPrev ? "Update" : "Save"} />{/* v2.20.0: Save stays reachable on the long log form */}
+              <div id="log-actions" data-testid="log-actions" style={{ display: "flex", gap: 8, marginTop: 10 }}><button onClick={saveLog} disabled={!logSkipped && !logSets[0].r} style={{ ...btnP(logSkipped || !!logSets[0].r), flex: 1 }}>{editPrev ? "Update" : "Save"}</button><button onClick={() => setLogEx(null)} style={btnS}>Cancel</button></div>
               <p style={{ fontSize: 9, color: "#475569", textAlign: "center", margin: "8px 0 0", fontStyle: "italic", lineHeight: 1.3 }}>It's important to track accurate and honest information for your companion to give you the most appropriate feedback</p>
             </div>);
           })()}
@@ -1020,10 +1022,10 @@ export default function ExerciseSection({ ctx }) {
                                 if (!_b1 && !_b2) { delete dayExs3[di3].next; delete dayExs3[di3].progressionValue; delete dayExs3[di3].progressionSetWk; isUserOverride = false;
                                   if (userNoteTarget(dayExs3[di3])) dayExs3[di3].notes = setWeekNote(dayExs3[di3].notes, currentWeek, "Wk" + currentWeek + " accepted: no target set"); }
                                 else if (_keep3 && String(_cur3.m1 || "") === _b1 && String(_cur3.m2 || "") === _b2) { if (_cur3.fromNote) { dayExs3[di3].next = makeTarget(_cur3.m1, _cur3.m2, "set by you"); dayExs3[di3].next.setWk = _cur3.setWk; } }
-                                else dayExs3[di3].next = makeTarget(_b1, _b2, "Companion");
+                                else dayExs3[di3].next = makeTarget(_w3 && !_b1 && _b2 ? lastWeight(dayExs3[di3]) : _b1, _b2, "Companion");   /* v2.129.3 (K2): never reps-only for a weights exercise */
                               }
                               else if (_keep3) { if (_cur3.fromNote) { dayExs3[di3].next = makeTarget(_cur3.m1, _cur3.m2, "set by you"); dayExs3[di3].next.setWk = _cur3.setWk; } }
-                              else if (_m1 || _m2) { dayExs3[di3].next = makeTarget(_m1, _m2, isUserOverride ? "set by you" : "Companion"); if (isUserOverride) dayExs3[di3].next.setWk = currentWeek; }
+                              else if (_m1 || _m2) { dayExs3[di3].next = makeTarget(_w3 && !_m1 && _m2 ? lastWeight(dayExs3[di3]) : _m1, _m2, isUserOverride ? "set by you" : "Companion"); if (isUserOverride) dayExs3[di3].next.setWk = currentWeek; }
                               dayExs3[di3].current = newW;
                               dayExs3[di3].reps = newR;
                               dayExs3[di3]._userOverride = isUserOverride;
@@ -1054,7 +1056,7 @@ export default function ExerciseSection({ ctx }) {
                                   var nW2 = wM2 ? wM2[1] + "kg" : origW4;
                                   var nR2 = rM2 ? rM2[1] + "x3" : origR4;
                                   dayExs4[di4].target = nW2 + " x " + nR2;
-                                  dayExs4[di4].next = makeTarget(wM2 ? wM2[1] : "", rM2 ? rM2[1] : "", "set by you"); dayExs4[di4].next.setWk = currentWeek;   // v2.41.0: their own numbers
+                                  dayExs4[di4].next = makeTarget(wM2 ? wM2[1] : ((function(u) { return u === "kg" || u === "plate"; })(measureOf(dayExs4[di4]).unit) && rM2 ? lastWeight(dayExs4[di4]) : ""), rM2 ? rM2[1] : "", "set by you");   /* v2.129.3 (K2) */ dayExs4[di4].next.setWk = currentWeek;   // v2.41.0: their own numbers
                                   dayExs4[di4].current = nW2;
                                   dayExs4[di4].reps = nR2;
                                   isUserOverride4 = true;

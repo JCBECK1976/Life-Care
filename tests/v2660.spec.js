@@ -29,7 +29,7 @@ const sets = async (page) => page.locator('[data-testid="log-sets"] input[type="
 const base = (wk, extra) => Object.assign({ name: "Seated Cable Row", exType: "weights", status: "consolidating", current: "42kg", reps: "12x3", sets: 3,
   prog: [{ wk: wk - 2, w: "40kg", r: "12x3" }, { wk: wk - 1, sets: [{ w: "42", r: "10" }, { w: "42", r: "10" }, { w: "42", r: "9" }], w: "42kg", r: "10,10,9" }] }, extra || {});
 const NEXT = { weight: { m1: "45", m2: "" }, reps: { m1: "", m2: "12" }, both: { m1: "45", m2: "12" } };
-const HEAD = { weight: "45kg", reps: "12 × 3", both: "45kg × 12 × 3" };   // v2.80.3 (F8): "Set for this session: … (set by …)"
+const HEAD = { weight: "45kg", reps: "42kg × 12 × 3", both: "45kg × 12 × 3" };   // v2.129.3 (K2): a reps-only target shows the last logged weight (42 kg)   // v2.80.3 (F8): "Set for this session: … (set by …)"
 const FILL = { weight: ["45", "10"], reps: ["42", "12"], both: ["45", "12"] };   // a blank measure → last session's
 
 for (const who of ["set by you", "Companion"]) for (const kind of Object.keys(NEXT)) test(`target ${kind}, ${who}: card, Log pre-fill and line agree`, async ({ page }) => {
@@ -61,7 +61,7 @@ for (const kind of ["none", "both"]) test(`already logged this week (target: ${k
   const ex = base(wk, kind === "both" ? { status: "move up", next: { m1: "45", m2: "12", source: "Companion", setAt: "2026-11-29" } } : {});
   ex.prog.push({ wk, sets: [{ w: "44", r: "11" }, { w: "44", r: "11" }, { w: "44", r: "10" }], w: "44kg", r: "11,11,10" });
   await seed(page, ex);
-  await expect(page.getByTestId("ex-headline").first()).toHaveText(kind === "both" ? "Set for this session: 45kg × 12 × 3" : "Nothing set for this session");   // v2.106.0 (E2): the card has no "(set by …)"
+  await expect(page.getByTestId("ex-headline").first()).toHaveText(kind === "both" ? "Next session: 45kg × 12 × 3" : "Nothing set for this session");   // v2.106.0 (E2): the card has no "(set by …)". v2.129.2 (K1): a logged week with no target stored with it shows the target as the NEXT session
   await openLog(page);
   await expect(page.getByTestId("log-editing")).toHaveText("✏️ Editing this week's log (week " + wk + ")");
   expect(await sets(page)).toEqual(["44", "11", "44", "11", "44", "10"]);              // the logged entry, not a pre-fill

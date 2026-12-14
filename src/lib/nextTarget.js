@@ -5,7 +5,7 @@
 // what they stored (a value the person set, or a Companion target with an explicit number); targets the app worked out
 // by itself ("next increment", the next step on a stack) are IGNORED — the card says "Set my next session" instead.
 // Nothing stored is deleted or rewritten.
-import { measureOf, parseReps, wkNum, skippedWeek, logSetsFrom } from "./exercise.js";
+import { measureOf, parseReps, wkNum, skippedWeek, logSetsFrom, latestEntry } from "./exercise.js";
 
 var num = function(v) { var m = /-?\d+(?:[.,]\d+)?/.exec(String(v == null ? "" : v)); var n = m ? parseFloat(m[0].replace(",", ".")) : NaN; return isFinite(n) ? n : 0; };
 var firstRep = function(r) { var a = parseReps(r); return a.length ? a[0] : 0; };
@@ -57,7 +57,21 @@ export function userTargetPending(ex, t) {
 }
 
 /** The next target, or null. */
+/** v2.129.3 (K2, Architect 13 Dec 22:00): a weights (kg / plate) target always has its weight — a reps-only target keeps the
+ *  last logged weight (stored targets written before v2.129.3, a reps-only note). `wFilled` marks it, so the Log form still
+ *  pre-fills each set's own last weight. The stored target is never changed here. */
+export function lastWeight(ex) {
+  var e = latestEntry(ex && ex.prog); if (!e) return "";
+  var s0 = Array.isArray(e.sets) && e.sets[0] ? e.sets[0].w : e.w;
+  var m = /\d+(?:[.,]\d+)?/.exec(String(s0 == null ? "" : s0)); return m && parseFloat(m[0].replace(",", ".")) > 0 ? m[0].replace(",", ".") : "";
+}
 export function nextTarget(ex) {
+  var t = rawTarget(ex); if (!t) return t;
+  var u = measureOf(ex).unit, blank = function(v) { return v === "" || v == null; };
+  if ((u === "kg" || u === "plate") && blank(t.m1) && !blank(t.m2)) { var lw = lastWeight(ex); if (lw) return Object.assign({}, t, { m1: lw, wFilled: true }); }
+  return t;
+}
+function rawTarget(ex) {
   if (!ex) return null;
   if (ex.next && (String(ex.next.m1 || "") !== "" || String(ex.next.m2 || "") !== "")) {
     if (ex.next.source !== "set by you") { var un = userNoteTarget(ex); if (un) return un; }   // v2.105.0 (E1): the person's wins
@@ -98,7 +112,7 @@ export function targetHeadline(ex) {
 export function prefillFrom(ex, last) {
   var t = nextTarget(ex); if (!t) return null;
   var lw = last ? String(last.w || "").replace(/kg$/i, "").replace(/^Plate\s*/i, "") : "", lr = last ? String(firstRep(last.r) || "") : "";
-  return { w: t.m1 !== "" && t.m1 != null ? String(t.m1) : lw, r: t.m2 !== "" && t.m2 != null ? String(t.m2) : lr, source: t.source };
+  return { w: t.m1 !== "" && t.m1 != null && !t.wFilled ? String(t.m1) : lw, r: t.m2 !== "" && t.m2 != null ? String(t.m2) : lr, source: t.source };
 }
 /** v2.105.0 (E1): the Log form's sets from the target — each set gets the target's measure where it has one, else LAST
  *  SESSION'S value for that set (a reps-only Companion target keeps each set's last weight). Null without a target. */
@@ -108,7 +122,7 @@ export function prefillSets(ex, last, n) {
   var lw = last ? String(last.w || "").replace(/kg$/i, "").replace(/^Plate\s*/i, "") : "", lr = last ? String(firstRep(last.r) || "") : "";
   var has = function(v) { return v !== "" && v != null; };
   var out = [];
-  for (var i = 0; i < Math.max(n || 3, 3); i++) { var p = per[i] || {}; out.push({ w: has(t.m1) ? String(t.m1) : String(p.w || lw || ""), r: has(t.m2) ? String(t.m2) : String(p.r || lr || "") }); }
+  for (var i = 0; i < Math.max(n || 3, 3); i++) { var p = per[i] || {}; out.push({ w: has(t.m1) && !t.wFilled ? String(t.m1) : String(p.w || lw || ""), r: has(t.m2) ? String(t.m2) : String(p.r || lr || "") }); }
   return out;
 }
 /** A new target written by the app (Companion accept, Set my next session). */
