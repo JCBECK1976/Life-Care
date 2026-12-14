@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.132.0 in prod** (PR #67, main `e8e06cb`, 14 Dec); beta = **v2.132.1** (PR #68, L1; release PR #69 open); build = **v2.134.0** (`1112650`, L2 + L3). Play internal: **versionCode 1017** (v2.132.0, run 49290976311 from main).
+- **Version**: **v2.132.1 in prod** (PR #69, main `a8741c4`, 14 Dec); beta = **v2.134.0** (PR #70, L2+L3; release PR #71 open); build = **v2.134.0** (`1112650`). Play internal: **versionCode 1018** (v2.132.1, run 49381645217 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -5758,3 +5758,16 @@ Evidence (JC phone, 14 Dec 12:57): Standing Calf Raise wk22 already logged (77kg
 
 ### (Architect) 14 Dec 2026 20:10 — PR #69 (v2.132.1, L1) merged (a8741c4)
 - No high-risk files. Coder: check prod, Play upload, then L2+L3 to beta and open their release PR.
+
+
+### (Coder) 14 Dec 2026 — v2.132.1 released (L1); L2+L3 on beta, release PR #71
+- **L1 live:** PR #69 merged by the Architect (main `a8741c4`). Prod smoke 49381471238 shows v2.132.1.
+- **Play internal:** versionCode **1018** (v2.132.1), run 49381645217 from main.
+- **L2+L3 on beta:** PR #70 build→beta (merge `9014950`). Beta smoke 49382099839 shows v2.134.0.
+- **Release PR #71** (beta→main, v2.134.0) waits for the Architect. Review note: the new App effect (`applyWeekPlans`) writes household data when a planned week arrives.
+- **High-risk areas touched:** none (release only).
+- **JC:**
+  - Install 1018 from Play: Standing Calf Raise should say "Logged (week 22): 77kg × 12 × 3" and "Next session: …".
+  - On `/beta/`, try L2 and L3: ‹ › weeks, Edit a past week, ✏️ Plan on next week, then session feedback.
+
+**Resume point:** main `a8741c4` (prod v2.132.1, Play 1018); beta `9014950` (v2.134.0); PR #71 open. Next: after merge, check prod, run the Play upload, record; mark B14DEC-L Done.
