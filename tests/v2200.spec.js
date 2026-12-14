@@ -217,7 +217,7 @@ test("5 helpers: no stack weights from 'next increment'; explicit weights stay; 
   expect(r[3]).toBe(null); expect(r[4]).toBe(true);                                          // app-worked target ignored
   expect(r[5]).toMatchObject({ w: "47", r: "12", source: "set by you" });
   expect(r[6]).toMatchObject({ w: "22", r: "9" });                                           // Butterfly: reps-only target pre-fills (was 8)
-  expect(r[7]).toBe("9×3");
+  expect(r[7]).toBe("42kg · 9×3");   // v2.129.3 (K2): a weights target always shows its weight (the last logged, 42 kg)
   expect(r[8]).toBe("42kg"); expect(r[9]).toBe(47);
 });
 

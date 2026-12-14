@@ -63,7 +63,6 @@ export default function SetNextSession(props) {
     return o;
   })();
   var [v, setV] = useState(init);
-  var altBox = ex && props.rec && props.rec.alternative !== undefined ? suggestBoxes(ex, props.rec, "alt") : null;   // E6
   var [advice, setAdviceList] = useState(null);
   var key = props.idx + "-" + day, live = ex && !ex.stopped && measureBoxes(ex).length ? acceptText(ex, v) : null;
   useEffect(function() {   // E5: the Accept label follows the boxes
@@ -92,8 +91,7 @@ export default function SetNextSession(props) {
             <input id={id} inputMode="decimal" value={v[b.key]} onChange={function(e) { var o = Object.assign({}, v); o[b.key] = e.target.value; setV(o); setAdviceList(hint(o)); }} style={box} />
           </div>); })}
       </div>
-      {altBox && <button type="button" data-testid="fb-use-alt" onClick={function() { var o = Object.assign({}, v); if (altBox.m1) o.m1 = altBox.m1; if (altBox.m2) o.m2 = altBox.m2; setV(o); setAdviceList(hint(o)); }}
-        style={{ marginTop: 6, padding: "4px 0", minHeight: 24, background: "none", border: "none", color: "#1e40af", fontSize: 11, fontWeight: 600, textDecoration: "underline", cursor: "pointer" }}>Use alternative</button>}
+      {/* v2.130.0 (K6, Architect 13 Dec 22:00): "Use alternative" removed — the alternative stays as text above; the boxes are what Accept saves */}
       {advice && <div data-testid="set-next-advice" role="status" style={{ marginTop: 6, padding: 8, background: "#fff7ed", border: "1px solid #fdba74", borderRadius: 8, fontSize: 11, color: "#7c2d12" }}>
         {advice.map(function(a, k) { return <div key={k} style={{ marginBottom: k < advice.length - 1 ? 4 : 0 }}>{a}</div>; })}
       </div>}
