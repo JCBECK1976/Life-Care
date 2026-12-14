@@ -5771,3 +5771,10 @@ Evidence (JC phone, 14 Dec 12:57): Standing Calf Raise wk22 already logged (77kg
   - On `/beta/`, try L2 and L3: ‹ › weeks, Edit a past week, ✏️ Plan on next week, then session feedback.
 
 **Resume point:** main `a8741c4` (prod v2.132.1, Play 1018); beta `9014950` (v2.134.0); PR #71 open. Next: after merge, check prod, run the Play upload, record; mark B14DEC-L Done.
+
+
+### (Architect) 14 Dec 2026 21:25 — L1b: no "Next session" on the week just logged (Architect error in L1)
+JC's design was: once a session is logged, show what was logged, nothing about next session. I wrongly added "plus Next session if a target exists" to L1. Evidence (JC phone, v2.132.1, Mon wk22, before any Companion feedback): Chest Press "Logged (week 22): 70kg × 12 × 3 / Next session: 70kg × 10 × 3"; Lat Pulldown "Skipped (week 22) / Next session: 56kg × 12 × 3". These "next" values look like the target the session was logged AGAINST (old entries have no stored tg), shown as if it were next week's: misleading.
+- **L1b:** on a logged/skipped week, the card and the Log form show ONLY "Logged (week N): …" or "Skipped (week N)". No "Next session" line on that week. The next target appears only on the following week (L2 future week "Planned: …") and on next week's card when it arrives.
+- Check: no target is ever presented as "next" unless it came from Accept (feedback) or the user's own Set/Plan. Test: log wk N with no feedback → card shows only "Logged"; accept feedback → wk N card unchanged, wk N+1 shows "Planned: <accepted>".
+- Fold into the L2/L3 release (same PR). Same evidence rules.
