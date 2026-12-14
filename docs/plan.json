@@ -2079,8 +2079,8 @@
       "status": "In progress",
       "priority": "High",
       "tokenPct": null,
-      "version": "v2.132.1",
-      "notes": "Architect 14 Dec 13:05. L1 v2.132.1 092bb73, beta via PR #68, release PR #69 with the Architect. L2, L3 next."
+      "version": "v2.134.0",
+      "notes": "Architect 14 Dec 13:05. L1 v2.132.1 092bb73, beta via PR #68, release PR #69 with the Architect. L2, L3 next. L2 v2.133.0 fe98b89, L3 v2.134.0 1112650 on build (full gates green); held until PR #69 merges, then build→beta and a release PR."
     }
   ]
 }

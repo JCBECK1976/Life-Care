@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.132.0 in prod** (PR #67, main `e8e06cb`, 14 Dec); beta = **v2.132.1** (PR #68, L1; release PR #69 open); build = **v2.132.1** (`092bb73`). Play internal: **versionCode 1017** (v2.132.0, run 49290976311 from main).
+- **Version**: **v2.132.0 in prod** (PR #67, main `e8e06cb`, 14 Dec); beta = **v2.132.1** (PR #68, L1; release PR #69 open); build = **v2.134.0** (`1112650`, L2 + L3). Play internal: **versionCode 1017** (v2.132.0, run 49290976311 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -5719,3 +5719,38 @@ Evidence (JC phone, 14 Dec 12:57): Standing Calf Raise wk22 already logged (77kg
 - **JC on the phone** once released: Standing Calf Raise card says "Logged (week 22): 77kg × 12 × 3" and "Next session: 77kg × 13 × 3"; Log → edit week 22 shows the same in the yellow box.
 
 **Resume point:** build `092bb73` (v2.132.1), beta `4c3c122`, release PR #69 waits for the Architect. Next: after merge, prod smoke + Play upload; then L2 (week ‹ › in My Exercise) and L3 (plan ahead) on build.
+
+
+### (Coder) 14 Dec 2026 — v2.133.0 L2 week ‹ › and v2.134.0 L3 plan ahead in My Exercise (build)
+- **L2 (v2.133.0, build `fe98b89`):** My Exercise has **‹ Week N ›** with the dates, the same control and look as My Eating (`components/WeekNav.jsx`, Eating's styles). The week is local to My Exercise (`exWkOff`), so My Eating's week doesn't move and My Exercise always opens on this week.
+  - **Past weeks:** "Logged (week N): …" / "Skipped (week N)" / "Not logged (week N)", that week's Companion feedback (`ex-week-fb` from the entry's `companion`, else the stored session feedback for that week), and **✏️ Edit** (opens the Log form for that week; "✏️ Editing the log for week N"; Edit Previous Entry hidden).
+  - **Future weeks (8 ahead):** "Planned: …" from the accepted target, else carried forward from the last session; no Log.
+  - Add Exercise, session feedback and the week's steps show on this week only.
+- **L3 (v2.134.0, build `1112650`):** on a future week:
+  - **✏️ Plan** (the same boxes as Set my next session) changes the planned target, which later future weeks carry forward;
+  - **🗑 Remove from the plan** and **+ Add to week N's plan** each offer **Just this week** / **This week and after**; **↩ Undo** reverses a removal.
+  - Stored per person in `p.weekPlans[wk][day] = { t, add, rm }` (`lib/weekPlan.js`, `components/PlanAhead.jsx`).
+  - **When the week arrives** (App effect, `applyWeekPlans`, once per week, retried until stored): the planned target becomes `ex.next` ("set by you"); added exercises join the day ("just this week" ones stop the week after, log kept); "this week and after" removals stop the exercise; "just this week" removals set `planOutWk` (card "Not in this week's plan", no Log).
+  - Logs are never changed.
+  - The session feedback prompt gets rule 10, "THE PERSON'S PLAN FOR THE COMING WEEKS", for that day and asks the Companion to say what the plan is.
+- **Tests:**
+  - `tests/v21330.spec.js` (4, L2): week nav; past (Logged / Skipped / Not logged, feedback, Edit); edit a past week updates only that entry; future Planned plus 4 ahead.
+  - `tests/v21340.spec.js` (5, L3): plan target; remove just this week / after plus Undo; add just this week / after; arrival; Companion prompt.
+  - **Red:** L2 4 of 4 failed on v2.132.1 (no week control); L3 5 of 5 failed on v2.133.0 (no Plan button; arrival not applied; prompt had no plan). Full gates green for both.
+- **Screens (synthetic, 360 px, cropped above the footer):** `docs/screens/l2l3-14dec/`: current, past, past-edit box, future week; plan panel, future added, future removed, week arrived.
+- **Decisions:**
+  - Week state is local to My Exercise rather than App's shared `weekOff`. Sharing would move My Eating's week, and Eating resets it anyway.
+  - The control is a new `WeekNav` with Eating's exact look. Eating's own header was not swapped, to avoid touching My Eating in this batch.
+  - Past-week Edit reuses the Log form.
+  - Future range is 8 weeks (the spec says at least 4).
+  - A plan applies when its week arrives, not before, so this week's target is untouched by plans for later weeks.
+  - "Just this week" add/remove uses `planOnlyWk` / `planOutWk` on the exercise. Stopping keeps its history; nothing is deleted.
+  - Rejected: writing Skipped entries for planned-out weeks, because that would add logs the person didn't make.
+- **High-risk areas touched:** none. The App effect writes only `weekPlans`, exercise `next`/`stopped`/`planOnlyWk`/`planOutWk` and new exercises, all through `saveData`; no rules, sign-in or stored-log changes.
+- **JC to test on `/build/` then `/beta/`:**
+  - My Exercise ‹ ›: last week shows what you logged plus Edit; next week shows Planned.
+  - On next week: ✏️ Plan a target, add one exercise and remove one (Just this week).
+  - Ask the Companion for session feedback this week: it should mention the plan.
+- **Release:** backup 49308960098 succeeded. Held on build: L1's release PR #69 (beta→main) is still open, and merging build→beta now would add L2/L3 to it. Once #69 is merged: PR build→beta (v2.134.0), beta smoke, then release PR beta→main for the Architect.
+
+**Resume point:** build `1112650` (v2.134.0: L1+L2+L3); beta `4c3c122` (v2.132.1); PR #69 open (L1). Next: after #69 merges, check prod and run the Play upload for L1, then PR build→beta for L2/L3 → beta smoke → release PR → tell JC.
