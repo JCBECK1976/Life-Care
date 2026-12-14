@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.132.0 in prod** (PR #67, main `e8e06cb`, 14 Dec); beta = **v2.132.0**; build = **v2.132.0** (`821ad97`). Play internal: **versionCode 1017** (v2.132.0, run 49290976311 from main).
+- **Version**: **v2.132.0 in prod** (PR #67, main `e8e06cb`, 14 Dec); beta = **v2.132.1** (PR #68, L1; release PR #69 open); build = **v2.132.1** (`092bb73`). Play internal: **versionCode 1017** (v2.132.0, run 49290976311 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -5707,3 +5707,15 @@ Evidence (JC phone, 14 Dec 12:57): Standing Calf Raise wk22 already logged (77kg
 
 ### (Architect) 14 Dec 2026 13:05 — Go-live switch 6 ON
 - JC ticked switch 6 (useWeighIns) on the phone: "✓ On: Weigh-ins from Health Connect". Switches 5 and 6 are on; 1–4 and 7 off.
+
+
+### (Coder) 14 Dec 2026 — v2.132.1 L1: a logged week says "Logged" + "Next session" (release PR #69)
+- **Root cause:** `setLine` showed "Logged" only when the week's entry had `tg` (K1, v2.129.2). JC's wk22 Calf Raise entry predates `tg`, so the card fell back to the target, and his phone was still on v2.128.1 (before K1), which always said "Set for this session".
+- **Fix (v2.132.1, build `092bb73`):** `lib/sessionLines.js` `weekEntry(ex, wk)` + `nextLine(ex)`; `setLine` with a week entry → "Logged (week N): 77kg × 12 × 3" or "Skipped (week N)", with or without `tg`. Card: headline + "Next session: …" (none if no target). Log form yellow box when editing that week: the same (or "Nothing set for the next session"). Not logged: "Set for this session" + "Last session (week N-1)" as before.
+- **Tests:** `tests/v21321.spec.js` (4): JC's case without `tg` (card + Log form), with `tg`, Skipped, not logged. **Red on v2.132.0:** 3 failed, 1 passed (without `tg` showed "Next session: 77kg × 13 × 3" as the headline; with `tg` and Skipped showed "Set for this session"). Superseded assertions updated in `v21292` and `v2660` (logged week now "Logged (week N)…" + "Next session…"). Full gate green; beta smoke 49297894017 v2.132.1.
+- **Screens (synthetic, element crops, no footer):** `docs/screens/l1-14dec/` (card logged, Log box editing), 360 px.
+- **Decisions:** L1 shipped alone (JC: "release it on its own if quick"). "Next session" uses the one target (`nextTarget`); no change to stored logs. Rejected: keeping the K1 `tg`-only branch (misses older entries).
+- **High-risk areas touched:** none (display only).
+- **JC on the phone** once released: Standing Calf Raise card says "Logged (week 22): 77kg × 12 × 3" and "Next session: 77kg × 13 × 3"; Log → edit week 22 shows the same in the yellow box.
+
+**Resume point:** build `092bb73` (v2.132.1), beta `4c3c122`, release PR #69 waits for the Architect. Next: after merge, prod smoke + Play upload; then L2 (week ‹ › in My Exercise) and L3 (plan ahead) on build.

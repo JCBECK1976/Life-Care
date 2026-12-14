@@ -2070,6 +2070,17 @@
       "tokenPct": null,
       "version": "v2.132.0",
       "notes": "Architect 13 Dec 22:00/22:05/22:12. K5 v2.129.1 8aaf967, K1 v2.129.2 8966ed5, K2 v2.129.3 89e731a, K6 v2.130.0 b492086, K4 v2.131.0 8ad1dfc, K7 v2.132.0 821ad97. Beta v2.132.0 (PR #66). Release PR #67 with the Architect. Architect review 14 Dec 12:50 (K4, K5). Released 14 Dec: PR #67 (e8e06cb), prod v2.132.0, Play internal 1017."
+    },
+    {
+      "id": "B14DEC-L",
+      "title": "14 Dec batch L: L1 logged week shows Logged + Next session, L2 week navigation in My Exercise, L3 plan ahead on future weeks",
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "status": "In progress",
+      "priority": "High",
+      "tokenPct": null,
+      "version": "v2.132.1",
+      "notes": "Architect 14 Dec 13:05. L1 v2.132.1 092bb73, beta via PR #68, release PR #69 with the Architect. L2, L3 next."
     }
   ]
 }
