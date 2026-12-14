@@ -5703,3 +5703,7 @@ Evidence (JC phone, 14 Dec 12:57): Standing Calf Raise wk22 already logged (77kg
 - **L3 Plan ahead.** On a future week: change a planned target (same boxes as Set my next session), add an exercise ("+ Add Exercise" from the existing exercise list) and remove one, with a choice "Just this week" / "This week and after". Stored as a per-week plan; when the week arrives, the plan becomes that week's session. The Companion's feedback must take the plan into account (say what it is).
 - Design note: reuse My Eating's week navigation component and data pattern; no change to logs already stored. Synthetic screenshots of past, current and future week at phone size before the gate.
 - Same evidence rules; high-risk: none expected. JC's standing choice: release route after full gates; tell JC when the PR is ready.
+
+
+### (Architect) 14 Dec 2026 13:05 — Go-live switch 6 ON
+- JC ticked switch 6 (useWeighIns) on the phone: "✓ On: Weigh-ins from Health Connect". Switches 5 and 6 are on; 1–4 and 7 off.
