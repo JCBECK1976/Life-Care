@@ -277,6 +277,13 @@ Tape measurements in cm (e.g. chest, waist, hips, arms, thighs).
 
 ## 5. My Exercise
 
+### Week ‹ ›
+At the top, **‹ Week 22 ›** with the dates, the same as in My Eating (v2.133.0). It opens on this week.
+- **‹ Past weeks:** each exercise shows what you logged that week (**Logged (week 21): 70kg × 12 × 3**), **Skipped (week 21)** or **Not logged (week 21)**, and your Companion's feedback for that week. **✏️ Edit** opens the Log form for that week (or lets you log it now).
+- **This week:** as below.
+- **› Future weeks** (up to 8 ahead): each exercise shows **Planned: 77kg × 13 × 3** — the target you accepted, or else your last session carried forward. There's no Log button until that week arrives.
+- Adding exercises and the session feedback are on this week only.
+
 ### Day tabs
 **Sun Mon Tue Wed Thu Fri Sat** — each day shows that day's session. The current day opens by default from My Day.
 

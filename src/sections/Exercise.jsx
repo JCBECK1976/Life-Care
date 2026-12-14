@@ -4,7 +4,7 @@ import { deleteExercise } from "../lib/recentlyDeleted.js";
 import FloatingSave from "../components/FloatingSave.jsx";
 import { DEFAULT_EXERCISES, EXERCISE_DATABASE, EXERCISE_TYPES } from "../constants/exercise.js";
 import LoadingDots from "../components/LoadingDots.jsx";
-import { calcWeek, fbIcon, sBg, sColor, sLabel, setPlainNote } from "../lib/utils.js";
+import { calcWeek, fmtDate, fbIcon, sBg, sColor, sLabel, setPlainNote } from "../lib/utils.js";
 import { buildExProfileInfo, getMoodContext } from "../lib/aiContext.js";
 import { sSet } from "../lib/storage.js";
 import { scrollOnMount } from "../lib/scrollIntoView.js";
@@ -22,7 +22,8 @@ import { isCardioEx, cardioHasForm, EFFORT, effortLabel } from "../lib/cardio.js
 import SetNextSession, { AcceptLabel } from "../components/SetNextSession.jsx";
 import { weightStep } from "../lib/fbTarget.js";   // v2.121.0 (E6): the step the Companion rounds to   // v2.120.0 (E5): Accept shows what it saves
 import { aiExerciseContext, autoDerivedTarget, isSkippedEntry, lastWeight, makeTarget, nextTarget, prefillFrom, prefillSets, targetHeadline, userNoteTarget, userTargetPending } from "../lib/nextTarget.js";
-import { lastLine, nextLine, setLine, weekEntry } from "../lib/sessionLines.js";   // v2.80.3 (F8)
+import { lastLine, nextLine, notLoggedLine, plannedLine, setLine, weekEntry } from "../lib/sessionLines.js";
+import WeekNav from "../components/WeekNav.jsx";   // v2.133.0 (L2)   // v2.80.3 (F8)
 import OpenForm, { Field, inputStyle as openInput } from "../components/OpenForm.jsx";
 import { btnAction, btnActionLg, btnDelete, btnEdit, btnFilledOn, btnLog, btnMuted, btnOpen, btnP, btnProgress, btnS, inputStyle, labelStyle } from "../constants/styles.js";
 import { FullChart } from "../components/charts.jsx";
@@ -51,12 +52,25 @@ export default function ExerciseSection({ ctx }) {
   React.useEffect(function() { window.dispatchEvent(new Event("lc-steps-refresh")); }, []);   // v2.114.0 (N3b): opening My Exercise re-reads steps (at most once a minute)
   const [exToast, setExToast] = React.useState(null);   // v2.20.2: { text, undo } — "✓ Next weight set: 70 kg" with Undo for ~5 s
   React.useEffect(function() { if (!exToast) return; var t = setTimeout(function() { setExToast(null); }, 5000); return function() { clearTimeout(t); }; }, [exToast]);
+  const [exWkOff, setExWkOff] = React.useState(0);   // v2.133.0 (L2): the week being viewed, relative to this week (local: My Eating's week is not moved)
   const [openProg, setOpenProg] = React.useState(null); // { day, exIdx, progIdx, editing, draft, msg }
 
           const allExNames = [...DEFAULT_EXERCISES, ...customExercises].sort();
           const days = Object.keys(p.exercises);
           const dayLabels = { sunday: "Sunday", monday: "Monday", tuesday: "Tuesday", wednesday: "Wednesday", thursday: "Thursday", friday: "Friday", saturday: "Saturday" };
           const currentWeek = calcWeek(data.config.trainingStart);
+          /* v2.133.0 (L2, Architect 14 Dec 13:05): week ‹ › — past weeks show what was logged + Edit, future weeks "Planned: …" (no Log) */
+          const viewWk = Math.max(1, currentWeek + exWkOff), wkPast = viewWk < currentWeek, wkFuture = viewWk > currentWeek, WK_AHEAD = 8;
+          const viewLabel = (function() { var a = new Date(2026, 6, 19); a.setDate(a.getDate() + (viewWk - 1) * 7); var b = new Date(a); b.setDate(a.getDate() + 6); return fmtDate(a) + " – " + fmtDate(b); })();
+          const goWeek = function(d) { setLogEx(null); setSelectedEx(null); setEditPrev(false); window._lcEditWk = null; setExWkOff(function(o) { return Math.min(WK_AHEAD, Math.max(1 - currentWeek, o + d)); }); };
+          const wkLine = function(ex) { if (wkFuture) return plannedLine(ex, null, latestEntry(ex.prog)); var e = weekEntry(ex, viewWk); return wkPast && !e ? notLoggedLine(viewWk) : setLine(ex, personName(data, activeTab), true, e); };
+          /* Edit on a past week: the Log form for THAT week — its entry (or Skipped) loaded, or empty to log it now */
+          const editWeek = function(day, i) {
+            var ex = p.exercises[day][i], e = weekEntry(ex, viewWk);
+            setSelectedEx({ day: day, idx: i }); openLogForm(day, i); setLogWeek(String(viewWk));
+            if (e && !isSkippedEntry(e)) { window._lcEditWk = viewWk; setLogSets(logSetsFrom(e, 3)); setLogComment(e.note || ""); setLogFullRange(e.fullRange || ""); setLogGoodForm(e.goodForm || ""); setLogSkipped(false); setEditPrev(true); }
+            else { window._lcEditWk = null; setEditPrev(false); setLogSkipped(!!e); setLogComment(e ? e.note || "" : ""); setLogFullRange(""); setLogGoodForm(""); }
+          };
           const addExerciseToDay = async (day, name) => {
             const nd = JSON.parse(JSON.stringify(data));
             if (!nd[activeTab].exercises) nd[activeTab].exercises = {}; if (!nd[activeTab].exercises[day]) nd[activeTab].exercises[day] = []; nd[activeTab].exercises[day].push({ name, current: "0kg", reps: "0×3", status: "building", prog: [] });
@@ -248,21 +262,17 @@ export default function ExerciseSection({ ctx }) {
             setSelectedEx(null);
           };
           return (<div key={"ex-"+activeTab}>
-          {/* Week header — centred like Eating */}
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-            <div style={{ width: 36 }}></div>
-            {exToast && <div role="status" aria-live="polite" data-testid="ex-toast" style={{ position: "fixed", left: 12, right: 12, bottom: "calc(84px + env(safe-area-inset-bottom))", zIndex: 1200, maxWidth: 456, margin: "0 auto", display: "flex", alignItems: "center", gap: 12, padding: "10px 14px", borderRadius: 10, background: "#166534", color: "#fff", fontSize: 13, fontWeight: 700, boxShadow: "0 6px 20px rgba(0,0,0,0.25)" }}>
-              <span style={{ flex: 1, minWidth: 0 }}>{exToast.text}</span>
-              {exToast.undo && <button type="button" onClick={function() { var u = exToast.undo; setExToast(null); if (u) u(); }} style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid #fff", background: "transparent", color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Undo</button>}
-            </div>}
-            <div style={{ textAlign: "center" }}><div role="heading" aria-level={2} style={{ fontSize: 16, fontWeight: 800 }}>Week {currentWeek}</div><div style={{ fontSize: 10, color: "#475569" }}>{weekLabel}</div></div>
-            <div style={{ width: 36 }}></div>
-          </div>
+          {/* Week header — v2.133.0 (L2): ‹ › like My Eating */}
+          {exToast && <div role="status" aria-live="polite" data-testid="ex-toast" style={{ position: "fixed", left: 12, right: 12, bottom: "calc(84px + env(safe-area-inset-bottom))", zIndex: 1200, maxWidth: 456, margin: "0 auto", display: "flex", alignItems: "center", gap: 12, padding: "10px 14px", borderRadius: 10, background: "#166534", color: "#fff", fontSize: 13, fontWeight: 700, boxShadow: "0 6px 20px rgba(0,0,0,0.25)" }}>
+            <span style={{ flex: 1, minWidth: 0 }}>{exToast.text}</span>
+            {exToast.undo && <button type="button" onClick={function() { var u = exToast.undo; setExToast(null); if (u) u(); }} style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid #fff", background: "transparent", color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Undo</button>}
+          </div>}
+          <WeekNav wk={viewWk} label={viewLabel} headingId="ex-week-heading" onPrev={viewWk > 1 ? function() { goWeek(-1); } : null} onNext={viewWk < currentWeek + WK_AHEAD ? function() { goWeek(1); } : null} />
           
           
           
           {/* Day Cards */}
-          <StepsWeek p={p} />{/* v2.60.0: the week's steps (with the steps feature) */}
+          {!wkPast && !wkFuture && <StepsWeek p={p} />}{/* v2.60.0: the week's steps (with the steps feature) */}
           
 
           <div style={{ display: "flex", gap: 0, background: accentMid, borderRadius: "8px 8px 0 0", padding: 2, marginBottom: 0 }}>
@@ -276,7 +286,7 @@ export default function ExerciseSection({ ctx }) {
             return (<div key={day} style={{ marginBottom: 16 }}>
                                           <div style={{ background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", overflow: "hidden" }}>
                 <div role="heading" aria-level={3} style={{ padding: "8px 12px 0", fontSize: 13, fontWeight: 800, color: "#0f172a" }}>{label}</div>
-                {(function() { var ws = new Date(); ws.setHours(12, 0, 0, 0); ws.setDate(ws.getDate() - ws.getDay()); var dt = new Date(ws); dt.setDate(ws.getDate() + ["sunday","monday","tuesday","wednesday","thursday","friday","saturday"].indexOf(day)); if (stepsShown()) return <StepsDay p={p} who={activeTab} date={dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0")} style={{ padding: "2px 12px 0" }} />;   /* v2.60.0: the steps line (— / connection hint) */ var key = dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0"); var a = p.dailyActivity && p.dailyActivity[key]; return a && a.steps != null ? <div data-testid="day-steps" style={{ padding: "2px 12px 0", fontSize: 11, color: "#334155" }}>👣 {Number(a.steps).toLocaleString("en-GB")} steps{a.source ? " (" + a.source + ")" : ""}<StepsReadAt who={activeTab} date={key} /></div> : null; })() /* v2.17.1: steps from Google/Apple Health on this day */}
+                {(function() { var ws = new Date(); ws.setHours(12, 0, 0, 0); ws.setDate(ws.getDate() - ws.getDay() + exWkOff * 7); if (wkFuture) return null; var dt = new Date(ws); dt.setDate(ws.getDate() + ["sunday","monday","tuesday","wednesday","thursday","friday","saturday"].indexOf(day)); if (stepsShown()) return <StepsDay p={p} who={activeTab} date={dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0")} style={{ padding: "2px 12px 0" }} />;   /* v2.60.0: the steps line (— / connection hint) */ var key = dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0"); var a = p.dailyActivity && p.dailyActivity[key]; return a && a.steps != null ? <div data-testid="day-steps" style={{ padding: "2px 12px 0", fontSize: 11, color: "#334155" }}>👣 {Number(a.steps).toLocaleString("en-GB")} steps{a.source ? " (" + a.source + ")" : ""}<StepsReadAt who={activeTab} date={key} /></div> : null; })() /* v2.17.1: steps from Google/Apple Health on this day */}
                 {/* ACTIVITY TAB */}
                 {dv === "activity" && (<div>
                 <div style={{ background: accentLight, borderRadius: 8, padding: "4px 12px 12px", margin: 8, border: "1px solid " + accentBorder }}>
@@ -298,10 +308,12 @@ export default function ExerciseSection({ ctx }) {
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontWeight: 600, fontSize: 13, cursor: "pointer", marginBottom: 3, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }} onClick={function() { var curType=ex.exType||getExerciseType(ex.name);var tc=getExerciseTypeConfig(curType);var curM2=(ex.reps||tc.defaultM2).replace(/x\d+$/,"");setSelectedEx({day:day,idx:i});setAddExConfirm({name:ex.name,type:curType,sets:ex.sets||3,m1:ex.current||tc.defaultM1,m2:curM2,progression:ex.progressionNotes||"Double progression: build reps to target then increase weight.",notes:ex.notes||"",exerciseGuide:ex.exerciseGuide||"",prePostGuide:ex.prePostGuide||"",isCustom:false,_editMode:true,_editDay:day,_editIdx:i});setAddExOpen(false); }}>{ex.name} <span style={{ fontSize: 9, color: "#475569" }}>✎</span></div>
-                          <div style={{ color: "#475569", fontSize: 11, fontWeight: 500 }}><span data-testid="ex-headline">{setLine(ex, personName(data, activeTab), true, weekEntry(ex, currentWeek))}</span>{ex.exType && ex.exType !== "weights" && <span style={{fontSize:9,color:"#475569",marginLeft:6}}>{EXERCISE_TYPES[ex.exType] ? EXERCISE_TYPES[ex.exType].label : ""}</span>}</div>
-                          {(function() { var _l2 = weekEntry(ex, currentWeek) ? nextLine(ex) : lastLine(ex, latestEntry(ex.prog)); return _l2 ? <div data-testid="ex-last" style={{ color: "#475569", fontSize: 11, fontWeight: 500, marginTop: 1 }}>{_l2}</div> : null; })()}{/* v2.132.1 (L1): a logged week → "Next session" */}{/* v2.80.3 (F8): BOTH lines, always */}
-                          {autoDerivedTarget(ex) && !ex.stopped && <div data-testid="ex-set-next" style={{ fontSize: 10, color: "#1e3a5f", marginTop: 2 }}>→ Set my next session (in My Companion Session Feedback)</div>}   {/* v2.41.0 (night batch P4b): an app-worked-out target is ignored */}
-                          {!ex.stopped && (function() { var _st = pillOf(ex.status), _pl = PILLS[_st], _wkE = (ex.prog || []).find(function(pp) { return parseInt(pp.wk, 10) === currentWeek; }); /* v2.42.0 (night batch P3): three pills; older statuses shown as one of them; a greyed Skipped marker */
+                          <div style={{ color: "#475569", fontSize: 11, fontWeight: 500 }}><span data-testid="ex-headline">{wkLine(ex)}</span>{ex.exType && ex.exType !== "weights" && <span style={{fontSize:9,color:"#475569",marginLeft:6}}>{EXERCISE_TYPES[ex.exType] ? EXERCISE_TYPES[ex.exType].label : ""}</span>}</div>
+                          {(function() { var _l2 = wkPast || wkFuture ? "" : weekEntry(ex, currentWeek) ? nextLine(ex) : lastLine(ex, latestEntry(ex.prog)); return _l2 ? <div data-testid="ex-last" style={{ color: "#475569", fontSize: 11, fontWeight: 500, marginTop: 1 }}>{_l2}</div> : null; })()}{/* v2.132.1 (L1): a logged week → "Next session" */}{/* v2.80.3 (F8): BOTH lines, always */}
+                          {wkPast && (function() { var _we = weekEntry(ex, viewWk), _c = _we && (_we.companion || companionFromSession(sessionFeedback, activeTab, day, ex.name, viewWk)); if (!_c || !(_c.verdict || _c.recommendation)) return null; /* v2.133.0 (L2): that week's Companion feedback */
+                            return <div data-testid="ex-week-fb" style={{ fontSize: 10, color: "#1e3a5f", background: "#eff6ff", padding: "3px 6px", borderRadius: 4, marginTop: 4, lineHeight: 1.4 }}>💬 Companion (week {viewWk}): {[_c.verdict, _c.recommendation].filter(Boolean).join(" — ")}{_c.decision ? " (" + (_c.decision === "rejected" ? "declined" : _c.decision) + ")" : ""}</div>; })()}
+                          {autoDerivedTarget(ex) && !ex.stopped && !wkPast && !wkFuture && <div data-testid="ex-set-next" style={{ fontSize: 10, color: "#1e3a5f", marginTop: 2 }}>→ Set my next session (in My Companion Session Feedback)</div>}   {/* v2.41.0 (night batch P4b): an app-worked-out target is ignored */}
+                          {!ex.stopped && (function() { var _st = pillOf(ex.status), _pl = PILLS[_st], _wkE = (ex.prog || []).find(function(pp) { return parseInt(pp.wk, 10) === viewWk; }); /* v2.42.0 (night batch P3): three pills; older statuses shown as one of them; a greyed Skipped marker */
                             return (<div style={{ marginTop: 3 }} data-derived-status={!ex.status ? "1" : undefined}>
                               <span data-testid="ex-status" style={{ fontSize: 9, fontWeight: 600, color: _pl.color, background: _pl.bg, padding: "2px 7px", borderRadius: 20, whiteSpace: "nowrap", border: "1px solid " + _pl.color + "40" }}>{_pl.label}</span>
                               {isSkippedEntry(_wkE) && <span data-testid="ex-skipped-pill" style={{ marginLeft: 4, fontSize: 9, fontWeight: 600, color: SKIPPED_PILL.color, background: SKIPPED_PILL.bg, padding: "2px 7px", borderRadius: 20, border: "1px solid #cbd5e1" }}>Skipped</span>}
@@ -309,7 +321,8 @@ export default function ExerciseSection({ ctx }) {
                         </div>
                         <div style={{display:"flex",flexDirection:"column",gap:4,flexShrink:0,alignItems:"flex-end"}}>
                         <button onClick={function(){if(selectedEx&&selectedEx.day===day&&selectedEx.idx===i){setSelectedEx(null);setLogEx(null);}else{setSelectedEx({day:day,idx:i});setLogEx(null);}}} aria-label={(selectedEx&&selectedEx.day===day&&selectedEx.idx===i?"Close ":"")+(ex.name||"exercise")+" progress"} aria-expanded={!!(selectedEx&&selectedEx.day===day&&selectedEx.idx===i)} style={selectedEx&&selectedEx.day===day&&selectedEx.idx===i?btnFilledOn:btnProgress}>{selectedEx&&selectedEx.day===day&&selectedEx.idx===i?"✕ Progress":"👁 Progress"}</button>
-                        {!ex.stopped && <button onClick={function(){setSelectedEx({day:day,idx:i});openLogForm(day,i);}} style={btnLog}>📋 Log</button>}
+                        {!ex.stopped && !wkPast && !wkFuture && <button onClick={function(){setSelectedEx({day:day,idx:i});openLogForm(day,i);}} style={btnLog}>📋 Log</button>}
+                        {!ex.stopped && wkPast && <button aria-label={"Edit week " + viewWk} onClick={function(){ editWeek(day, i); }} style={btnLog}>✏️ Edit</button>}{/* v2.133.0 (L2) */}
                         </div>
                       </div>
                       {ex.notes && <div data-testid="ex-notes" style={{ fontSize: 10, color: "#92400e", background: "#fef3c7", padding: "3px 6px", borderRadius: 4, marginTop: 6 }}>📋 {showNotes(ex.notes)}</div>}
@@ -317,13 +330,13 @@ export default function ExerciseSection({ ctx }) {
                     
                     {selectedEx&&selectedEx.day===day&&selectedEx.idx===i&&(<div ref={scrollOnMount} data-testid="ex-progress-panel" style={{marginTop:10,padding:12,background:accentLight,borderRadius:8,border:"1px solid "+accentBorder,width:"100%"}}>
                       {(function() { var _nx = prefillFrom(ex, latestEntry(ex.prog)); var _mu = measureOf(ex).unit; return _nx ? <div data-testid="progress-next" style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f", marginBottom: 8 }}>Next session: {targetHeadline(ex) || (_mu === "kg" ? _nx.w + " kg × " + _nx.r : _nx.r + " " + _mu)}</div> : null; })()}
-                      {ex.stopped ? <div style={{fontSize:11,color:"#475569",background:"#f1f5f9",padding:"8px 10px",borderRadius:6,textAlign:"center"}}>⏸ Stopped — view only. Restart in Exercise Settings to log again.</div> : <button onClick={function() { openLogForm(day, i); }} style={btnActionLg}>📋 Log {ex.name}</button>}
+                      {ex.stopped ? <div style={{fontSize:11,color:"#475569",background:"#f1f5f9",padding:"8px 10px",borderRadius:6,textAlign:"center"}}>⏸ Stopped — view only. Restart in Exercise Settings to log again.</div> : wkPast || wkFuture ? null : <button onClick={function() { openLogForm(day, i); }} style={btnActionLg}>📋 Log {ex.name}</button>}
                       {logEx && logEx.day === day && logEx.idx === i && (() => {
             const ex = p.exercises[logEx.day] && p.exercises[logEx.day][logEx.idx]; if (!ex) return null;
             const prev = previousEntry(ex.prog, currentWeek); // D23: latest logged week before the current week
             return (<div ref={logFormRef} style={{ background: "#fff", borderRadius: 12, border: "2px solid " + accent, padding: 14, marginTop: 10, marginBottom: 14 }}>
               {/* v2.66.0 (A3): this week already logged → an unmistakable "editing" line. v2.108.0 (X3, Architect 7 Dec 21:35): at the very top, a small gap, then "Logging for" */}
-              {editPrev && window._lcEditWk != null ? <div data-testid="log-editing" role="status" style={{ fontSize: 12, fontWeight: 800, color: "#92400e", background: "#fef3c7", border: "2px solid #f59e0b", borderRadius: 6, padding: "6px 8px", marginBottom: 8 }}>✏️ Editing this week's log (week {window._lcEditWk})</div>
+              {editPrev && window._lcEditWk != null ? <div data-testid="log-editing" role="status" style={{ fontSize: 12, fontWeight: 800, color: "#92400e", background: "#fef3c7", border: "2px solid #f59e0b", borderRadius: 6, padding: "6px 8px", marginBottom: 8 }}>{window._lcEditWk === currentWeek ? "✏️ Editing this week's log (week " + window._lcEditWk + ")" : "✏️ Editing the log for week " + window._lcEditWk}</div>
                 : null}
               <div data-testid="log-for" style={{ fontSize: 11, fontWeight: 700, color: accent, marginBottom: 2 }}>Logging for {personName(data, activeTab)}</div>
               <div data-testid="log-title" style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}>Log: {ex.name}</div>
@@ -349,7 +362,7 @@ export default function ExerciseSection({ ctx }) {
                 </details>); })()}
               {/* v2.40.0 (night batch P2c): one small line — range + why */}
               {(function() { var st = displayStatus(ex, autoStatus), why = whyLine(ex, st), rl = rangeLabel(ex); return (why || rl) ? <div data-testid="log-why" style={{ fontSize: 10, color: "#475569", marginBottom: 6, lineHeight: 1.4 }}>{rl && <b style={{ color: "#334155" }}>{rl} · </b>}{why}</div> : null; })()}
-              {prev && <button onClick={() => { setEditPrev(!editPrev); setLogSkipped(false); /* v2.129.1 (K5): the form shows the week it is on */ if (!editPrev) { window._lcEditWk = prev.wk; setLogSets(logSetsFrom(prev, 3)); setLogWeek(String(prev.wk)); setLogFullRange(prev.fullRange || ""); setLogGoodForm(prev.goodForm || ""); setLogComment(prev.note || ""); } else { setLogSets(logSetsFrom(prev, 3).map(function(x) { return { w: x.w, r: "" }; })); window._lcEditWk = null; setLogWeek(String(currentWeek)); setLogFullRange(""); setLogGoodForm(""); setLogComment(""); } }} style={editPrev ? Object.assign({}, btnLog, { background: "#f1f5f9", color: "#334155", border: "1px solid #cbd5e1", marginBottom: 8 }) : { ...btnST, marginBottom: 8, fontSize: 11, background: "#f1f5f9" }}>{editPrev ? "Cancel Edit — Log New Instead" : "Edit Previous Entry"}</button>}   {/* v2.108.0 (X4): Cancel Edit = My Eating's grey Cancel/Re-check colours at the card's Log button size */}
+              {prev && !wkPast && <button onClick={() => { setEditPrev(!editPrev); setLogSkipped(false); /* v2.129.1 (K5): the form shows the week it is on */ if (!editPrev) { window._lcEditWk = prev.wk; setLogSets(logSetsFrom(prev, 3)); setLogWeek(String(prev.wk)); setLogFullRange(prev.fullRange || ""); setLogGoodForm(prev.goodForm || ""); setLogComment(prev.note || ""); } else { setLogSets(logSetsFrom(prev, 3).map(function(x) { return { w: x.w, r: "" }; })); window._lcEditWk = null; setLogWeek(String(currentWeek)); setLogFullRange(""); setLogGoodForm(""); setLogComment(""); } }} style={editPrev ? Object.assign({}, btnLog, { background: "#f1f5f9", color: "#334155", border: "1px solid #cbd5e1", marginBottom: 8 }) : { ...btnST, marginBottom: 8, fontSize: 11, background: "#f1f5f9" }}>{editPrev ? "Cancel Edit — Log New Instead" : "Edit Previous Entry"}</button>}   {/* v2.108.0 (X4): Cancel Edit = My Eating's grey Cancel/Re-check colours at the card's Log button size */}
               <div style={{ marginBottom: 8 }}><label htmlFor="log-week" style={labelStyle}>Week</label><input id="log-week" type="number" inputMode="numeric" value={logWeek} onChange={e => setLogWeek(e.target.value)} style={{ ...inputStyle, width: 80 }} /></div>
               <div data-testid="log-sets" aria-disabled={logSkipped || undefined} style={{ opacity: logSkipped ? 0.45 : 1 }}>
               {(() => { var exTypeName = ex.exType || getExerciseType(ex.name); var etc = getExerciseTypeConfig(exTypeName); var numSets = ex.sets || 3; var showM1 = etc.metric1 !== "none"; var m1ph = etc.metric1Label ? etc.metric1Label.replace(/\s*\(.*\)/,"") : "value"; var m2ph = etc.metric2Label ? etc.metric2Label.replace(/\s*\(.*\)/,"") : "value"; var showM2 = etc.metric2 !== "none"; var setsLabel = etc.hasSets ? "Sets" : "Log"; return (<div><div style={{ fontSize: 11, fontWeight: 600, color: "#475569", marginBottom: 6 }}>{etc.hasSets ? setsLabel + " (" + (showM1 ? m1ph : "") + (showM1 && showM2 ? " × " : "") + (showM2 ? m2ph : "") + ")" : "Log (" + (showM1 ? m1ph : "") + (showM1 && showM2 ? " / " : "") + (showM2 ? m2ph : "") + ")"}</div>
@@ -696,6 +709,7 @@ export default function ExerciseSection({ ctx }) {
                       {coolDownOpen && <div style={{ fontSize: 11, color: "#475569", lineHeight: 1.6, whiteSpace: "pre-wrap", marginTop: 6 }}>{p.sessionGuides[day].cooldown}</div>}
                     </div>
                   )}
+                {!wkPast && !wkFuture && <>{/* v2.133.0 (L2): adding exercises and session feedback belong to this week */}
                 <div style={{padding:"8px 0",borderTop:"1px solid #e2e8f0"}}>
                   {!addExOpen && (!addExConfirm || addExConfirm._editMode) ? (
                     <button onClick={function(){setAddExOpen(true);setAddExSearch("");setAddExConfirm(null);}} style={{...btnMuted,width:"100%",justifyContent:"center",padding:"6px 0"}}>+ Add Exercise</button>
@@ -1090,6 +1104,7 @@ export default function ExerciseSection({ ctx }) {
                     {renderThread(sessionFeedback[activeTab + "_" + day], "session", activeTab + "-" + day, function(updatedFb) { updateSessionFb(updatedFb, activeTab + "_" + day); }, activeTab + "_" + day)}
                   </div>)}
                 </div>
+                </>}
                 </div>
 
                 </div>)}
