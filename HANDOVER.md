@@ -5789,3 +5789,12 @@ Works the same for Bronze (manual logging, no Companion) and Silver+ (Companion)
 5. **L3 Plan:** a target the user sets themselves on a future week counts like an accepted one (that's the Bronze route to set targets).
 - L2 future weeks: show "Planned: …" only where 4 or 5 applies; otherwise show the exercise with "No target set" (and the Plan button). Remove any carry-forward of old targets.
 - Tests for each of 1–5, Bronze (no AI) and Silver paths. Fold into the L2/L3 release.
+
+
+### (Architect) 14 Dec 2026 21:40 — M1: tidy the weigh-ins panel (seen live after switch 6 on)
+Evidence (JC phone, My Body → Weigh In, wk22): a big green "Weigh-ins from your scales" list of every Fitdays import (Sat 12 Dec, 5 Dec, 28 Nov, 21 Nov, 14 Nov), most with "Also recorded — your typed weigh-in for week N is the one used." JC: "why has all this junk appeared?" It reads as clutter and the duplicate notes as errors. Pilot principle: finished, not debug-looking.
+- **Remove the list panel.** Imported weigh-ins simply feed My Body Stats like a typed one (one per week, as now).
+- Under the Weight tile, one small line for the reading in use: "From Fitdays · Sat 12 Dec, 10:03" (or "Typed by you · Sat 12 Dec"). Nothing else.
+- When a typed and an imported weigh-in exist for the same week: keep the typed one (current rule), silently. No "Also recorded" messages anywhere.
+- History stays available in the Weight → Progress view (each point can show its source on tap). The "Do you use smart scales?" question and the Connections setup stay as they are.
+- Fold into the L2/L3 release PR if small; otherwise the next one. Synthetic screenshot of My Body before/after. Same evidence rules.
