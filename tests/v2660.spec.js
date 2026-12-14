@@ -61,7 +61,9 @@ for (const kind of ["none", "both"]) test(`already logged this week (target: ${k
   const ex = base(wk, kind === "both" ? { status: "move up", next: { m1: "45", m2: "12", source: "Companion", setAt: "2026-11-29" } } : {});
   ex.prog.push({ wk, sets: [{ w: "44", r: "11" }, { w: "44", r: "11" }, { w: "44", r: "10" }], w: "44kg", r: "11,11,10" });
   await seed(page, ex);
-  await expect(page.getByTestId("ex-headline").first()).toHaveText(kind === "both" ? "Next session: 45kg × 12 × 3" : "Nothing set for this session");   // v2.106.0 (E2): the card has no "(set by …)". v2.129.2 (K1): a logged week with no target stored with it shows the target as the NEXT session
+  await expect(page.getByTestId("ex-headline").first()).toHaveText("Logged (week " + wk + "): 44kg × 11, 11, 10");   // v2.132.1 (L1): a logged week says what was logged
+  if (kind === "both") await expect(page.getByTestId("ex-last").first()).toHaveText("Next session: 45kg × 12 × 3"); else await expect(page.getByTestId("ex-last")).toHaveCount(0);
+  //   // v2.106.0 (E2): the card has no "(set by …)". v2.129.2 (K1): a logged week with no target stored with it shows the target as the NEXT session
   await openLog(page);
   await expect(page.getByTestId("log-editing")).toHaveText("✏️ Editing this week's log (week " + wk + ")");
   expect(await sets(page)).toEqual(["44", "11", "44", "11", "44", "10"]);              // the logged entry, not a pre-fill
