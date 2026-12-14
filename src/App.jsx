@@ -20,7 +20,7 @@ import { removeOldGoogleTokens, stripOldCalorieSettings } from "./lib/cleanup.js
 import { refreshRatingsOnce } from "./lib/refreshRatings.js";
 import { offProduct, offToItem, portionLabel, migrateList } from "./lib/portion.js";
 import { searchOffRaw } from "./lib/off.js";
-import { apiTurns, historyBlock, qaToMessages, sharedContext } from "./lib/memory.js";
+import { apiTurns, chatSummary, dated, historyBlock, qaToMessages, recencyRule, sharedContext } from "./lib/memory.js";
 import LoadingDots from "./components/LoadingDots.jsx";
 import firebase, { DATA_ROOT } from "./lib/firebase.js";
 import ChatThread from "./components/ChatThread.jsx";
@@ -1578,15 +1578,16 @@ function Dashboard() {
     }
     if (excludeSection !== "bodycomp") areas.push({ label: "Body", msgs: th(mine ? bodyFeedback : bodyFbAll && bodyFbAll[tab]) });
     if (excludeSection !== "meas") areas.push({ label: "Measurements", msgs: th(mine ? measFeedback : measFbAll && measFbAll[tab]) });
-    if (excludeSection !== "qa") areas.push({ label: "Chat", msgs: qaToMessages(qaHistory && qaHistory[tab]) });
     var _shared = sharedContext(areas); if (_shared) lines.push(_shared);
+    /* v2.131.0 (K4): the person's OWN chat, last 14 days, dated (was the last two exchanges in the summary above) */
+    if (excludeSection !== "qa") { var _chat = chatSummary(qaHistory && qaHistory[tab]); if (_chat) lines.push(_chat); }
     /* Journal summary for cross-section awareness */
     if (mine && journalEntries && journalEntries.length > 0) {
       var recentJ = journalEntries.slice(0, 5);
-      var jSummary = recentJ.map(function(e) { return (e.date || "") + (e.mood !== null && e.mood !== undefined ? " [" + MOOD_LABELS[e.mood] + "]" : "") + ": " + (e.text || "").substring(0, 120); }).join(" | ");
-      lines.push("Journal (recent): " + jSummary);
+      var jSummary = recentJ.map(function(e) { return (e.date ? dated(e.date) : "") + (e.mood !== null && e.mood !== undefined ? " [" + MOOD_LABELS[e.mood] + "]" : "") + ": " + (e.text || "").substring(0, 120); }).join(" | ");
+      lines.push("Journal (latest entries, each dated — older than 2 weeks is background): " + jSummary);   // v2.131.0 (K4): was "Journal (recent)" with only the date
     }
-    return lines.length > 0 ? "\n\nCROSS-SECTION CONTEXT (recent conversations from other feedback areas — use to connect the dots):\n" + lines.join("\n") : "";
+    return "\n\n" + recencyRule() + (lines.length > 0 ? "\n\nCROSS-SECTION CONTEXT (recent conversations from other feedback areas — use to connect the dots):\n" + lines.join("\n") : "");   // v2.131.0 (K4): every Companion prompt carries the date + recency rule
   };
 
   // ─── ONBOARDING/PROFILE CONTEXT FOR AI FEEDBACK ───

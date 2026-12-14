@@ -81,8 +81,48 @@ export function sharedContext(areas, now) {
     var recent = stamped ? a.msgs.filter(function(m) { return m && m.ts && m.ts >= cut; }) : a.msgs.slice(-2);
     if (!recent.length) return;
     var line = a.label + ": " + clip(recent.slice(-4).map(function(m) { return (isUser(m) ? "They: " : "You: ") + clip(m.text, 110); }).join(" | "), 300);
+    var lastTs = recent[recent.length - 1].ts; if (lastTs) line += " (" + agoText(lastTs, now) + ")";   // v2.131.0 (K4)
     if (total + line.length > 1500) return;
     lines.push(line); total += line.length;
   });
   return lines.join("\n");
+}
+
+/* v2.131.0 (K4, Architect 13 Dec 22:00): recency. JC's session feedback talked about a holiday from 6 weeks earlier as if
+   recent (a sparse journal sent it as "Journal (recent)" with only its date), and missed a Squat Row swap he'd discussed in
+   the chat 3 days before (only the last two chat exchanges were kept). Every Companion prompt now says what today is, dates
+   its context items with "N days/weeks ago", and gets the person's OWN chat from the last 14 days. */
+function dayStart(ms) { var d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); }
+function toMs(t) { if (typeof t === "number") return t; var s = String(t || ""); if (/^\d{4}-\d{2}-\d{2}$/.test(s)) s += "T12:00:00"; var v = Date.parse(s); return isNaN(v) ? 0 : v; }
+/** "today", "yesterday", "3 days ago", "2 weeks ago", "3 months ago" ("" for no date). */
+export function agoText(t, now) {
+  var ms = toMs(t); if (!ms) return "";
+  var days = Math.round((dayStart(now || Date.now()) - dayStart(ms)) / DAY);
+  if (days <= 0) return "today";
+  if (days === 1) return "yesterday";
+  if (days < 14) return days + " days ago";
+  if (days < 60) return Math.round(days / 7) + " weeks ago";
+  return Math.round(days / 30) + " months ago";
+}
+/** "12 Dec (3 days ago)". */
+export function dated(t, now) {
+  var ms = toMs(t); if (!ms) return "";
+  return new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + " (" + agoText(ms, now) + ")";
+}
+/** The rule every Companion prompt carries, with today's date. */
+export function recencyRule(now) {
+  return "DATES AND RECENCY: today is " + new Date(now || Date.now()).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+    + ". Context items carry their date or how long ago they were. Treat anything older than about 2 weeks as background: don't talk about it as recent or current (a holiday 6 weeks ago is not their recent holiday) unless the person raises it themselves.";
+}
+/** The person's OWN Companion chat ({ q, a, ts } entries) from the last 14 days, dated, oldest first; the newest are kept
+ *  within ~1,500 chars. The caller passes only that person's entries. "" when there's none. */
+export function chatSummary(entries, now) {
+  var n = now || Date.now(), cut = n - SHARED_DAYS * DAY, lines = [], total = 0;
+  var recent = (entries || []).filter(function(e) { return e && e.q && e.ts && e.ts >= cut; });
+  for (var i = recent.length - 1; i >= 0; i--) {
+    var e = recent[i], line = "- " + dated(e.ts, n) + ": They asked: " + clip(e.q, 160) + (e.a ? " — You said: " + clip(e.a, 120) : "");
+    if (total + line.length > 1500) break;
+    lines.unshift(line); total += line.length + 1;
+  }
+  return lines.length ? "THEIR COMPANION CHAT (last 14 days, their own; use anything relevant to this feedback — e.g. an exercise swap they discussed — and say you've taken it into account):\n" + lines.join("\n") : "";
 }
