@@ -26,19 +26,20 @@ export function targetText(ex, t) {
 /** Line 1: what is set for this session. v2.106.0 (E2) dropped "(set by …)" on the card; v2.108.0 (X2, Architect 7 Dec 21:35)
  *  everywhere — who set it is no longer shown. `name` and `card` are kept so callers don't change. */
 export function setLine(ex, name, card, wkEntry) {
-  /* v2.129.2 (K1, Architect 13 Dec 22:00): a week already LOGGED keeps the target it was logged against (stored with the
-     entry as `tg`); a target accepted afterwards is for the next session. An entry logged before v2.129.2 has no `tg`, so
-     the newer target is shown as "Next session", never as this session's. */
-  if (wkEntry && !isSkippedEntry(wkEntry)) {
-    var tg = wkEntry.tg, tgTxt = tg && (has(tg.m1) || has(tg.m2)) ? targetText(ex, tg) : "";
-    if (tgTxt) return "Set for this session: " + tgTxt;
-    var nt = nextTarget(ex), ntTxt = nt ? targetText(ex, nt) : "";
-    return ntTxt ? "Next session: " + ntTxt : "Nothing set for this session";
+  /* v2.132.1 (L1, Architect 14 Dec 13:05; supersedes K1's display): once the week is LOGGED, never "Set for this session" —
+     say what was logged (or Skipped); the target shows on the second line as "Next session" (nextLine). */
+  if (wkEntry) {
+    var wn = parseInt(wkEntry.wk, 10) || "?";
+    return isSkippedEntry(wkEntry) ? "Skipped (week " + wn + ")" : "Logged (week " + wn + "): " + entryText(ex, wkEntry);
   }
   var t = nextTarget(ex), txt = t ? targetText(ex, t) : "";
   if (!txt) return "Nothing set for this session";
   return "Set for this session: " + txt;   // v2.108.0 (X2): no "(set by …)" on the Log form either (it wrapped onto 2 lines)
 }
+/** v2.132.1 (L1): the entry for one week (logged or skipped), or null. */
+export function weekEntry(ex, wk) { var n = parseInt(wk, 10); return ((ex && ex.prog) || []).find(function(e) { return parseInt(e.wk, 10) === n; }) || null; }
+/** v2.132.1 (L1): line 2 once the week is logged — "Next session: …", or "" with no target. */
+export function nextLine(ex) { var t = nextTarget(ex), txt = t ? targetText(ex, t) : ""; return txt ? "Next session: " + txt : ""; }
 /** What was logged in one entry, in the exercise's own units. */
 export function entryText(ex, e) {
   if (isCardioEx(ex)) {

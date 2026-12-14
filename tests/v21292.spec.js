@@ -35,8 +35,9 @@ test("log this week → accept 69 kg × 10: this week's card keeps 'Set for this
   await accept(page).click();
   await expect.poll(async () => (await ex0()).next).toMatchObject({ m1: "69", m2: "10" });
   await reopen(page);
-  // this week (already logged): unchanged
-  await expect(page.getByTestId("ex-headline").first()).toHaveText("Set for this session: 63kg × 12 × 3");
+  // this week (already logged): v2.132.1 (L1) says what was logged; the accepted target is the NEXT session
+  await expect(page.getByTestId("ex-headline").first()).toHaveText("Logged (week " + wk + "): 63kg × 15 × 3");
+  await expect(page.getByTestId("ex-last").first()).toHaveText("Next session: 69kg × 10 × 3");
   await page.screenshot({ path: "test-results/v21292-shots/logged-week-card-360.png" });
   // next week: the logged entry is last week now → the card and the Log form use the accepted target
   const after = await get("dashboard:data"); const ex = after.jc.exercises[D][0];
@@ -55,5 +56,6 @@ test("a week logged before v2.129.2 (no target stored with it) never shows the n
   dash.jc.exercises[D] = [ROW(wk, { next: { m1: "69", m2: "10", source: "Companion", setAt: "2026-12-13" }, prog: [E(wk - 1, 56, 12), E(wk, 63, 15)] })];
   await put("dashboard:data", dash);
   await reopen(page);
-  await expect(page.getByTestId("ex-headline").first()).toHaveText("Next session: 69kg × 10 × 3");
+  await expect(page.getByTestId("ex-headline").first()).toHaveText("Logged (week " + wk + "): 63kg × 15 × 3");   // v2.132.1 (L1)
+  await expect(page.getByTestId("ex-last").first()).toHaveText("Next session: 69kg × 10 × 3");
 });
