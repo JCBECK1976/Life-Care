@@ -5798,3 +5798,9 @@ Evidence (JC phone, My Body → Weigh In, wk22): a big green "Weigh-ins from you
 - When a typed and an imported weigh-in exist for the same week: keep the typed one (current rule), silently. No "Also recorded" messages anywhere.
 - History stays available in the Weight → Progress view (each point can show its source on tap). The "Do you use smart scales?" question and the Connections setup stay as they are.
 - Fold into the L2/L3 release PR if small; otherwise the next one. Synthetic screenshot of My Body before/after. Same evidence rules.
+
+
+### (Architect) 14 Dec 2026 21:38 — M1 change (JC): source goes in the View/Edit card, not under the tile
+- Do NOT add a source line under the Weight tile.
+- In Weight → Progress → Open (the "Weight (st) — week N · VIEWING" card), add at the bottom, after My Notes: **Source** (e.g. "Fitdays (Health Connect)" or "Typed by you") and **Recorded** (e.g. "Sat 12 Dec 2026, 10:03"). Same in Edit mode (read-only). Same for Body Fat % entries that came from the scales.
+- Rest of M1 unchanged (remove the list panel; typed wins silently; no "Also recorded").
