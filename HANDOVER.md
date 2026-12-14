@@ -5691,3 +5691,15 @@ Architect 13 Dec 22:00 / 22:05 / 22:12. K5 first, as JC asked. One version per i
 3. Test K1: log a session → accept a new target → this week's card keeps the old target; "Next session" shows the new one.
 
 **Resume point:** main @ this commit; prod v2.132.0, Play internal 1017. Open: JC's phone tests (K5, K1); H7 (JC's recording).
+
+
+### (Architect) 14 Dec 2026 13:05 — Batch L: logged sessions + week navigation in My Exercise (JC design)
+Evidence (JC phone, 14 Dec 12:57): Standing Calf Raise wk22 already logged (77kg × 12 × 3); the card and the Log form still say "Set for this session: 77kg × 13 × 3" (that's next week's accepted target). Likely because the wk22 entry was logged before K1 stored `tg`. JC's design supersedes the fallback anyway:
+- **L1 Once a session is logged, don't show "Set for this session".** For the week being viewed, if the exercise has a log for that week: show "Logged (week 22): 77kg × 12 × 3" (or "Skipped"), plus "Next session: …" if a target exists. Same in the Log form's yellow box when editing that week. If not logged yet: "Set for this session: …" as now. Works for entries without `tg` too.
+- **L2 Week ‹ › navigation in My Exercise, like My Eating** (same control and look as My Eating's Week header):
+  - **Past weeks:** each day's exercises with what was logged that week (or Skipped / not logged), Companion feedback for that week, and Edit (opens the Log form for that week).
+  - **Current week:** as today (with L1).
+  - **Future weeks (next week onward, at least 4 ahead):** each day's planned exercises with their planned target ("Planned: 77kg × 13 × 3", from the accepted target, else carried forward). No Log button until that week arrives.
+- **L3 Plan ahead.** On a future week: change a planned target (same boxes as Set my next session), add an exercise ("+ Add Exercise" from the existing exercise list) and remove one, with a choice "Just this week" / "This week and after". Stored as a per-week plan; when the week arrives, the plan becomes that week's session. The Companion's feedback must take the plan into account (say what it is).
+- Design note: reuse My Eating's week navigation component and data pattern; no change to logs already stored. Synthetic screenshots of past, current and future week at phone size before the gate.
+- Same evidence rules; high-risk: none expected. JC's standing choice: release route after full gates; tell JC when the PR is ready.
