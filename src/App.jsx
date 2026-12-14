@@ -8,6 +8,7 @@ import { readWeight, withKg, aiBody, unitOf, fmtWeight, weighInEntry } from "./l
 import { faqEntries, helpIndex, helpSections } from "./lib/faq.js";
 import React from "react";
 import { linkSessionFeedback, skipEntry } from "./lib/exerciseWhy.js";
+import { applyWeekPlans } from "./lib/weekPlan.js";   // v2.134.0 (L3)
 import { bodyNotesCtx } from "./lib/bodyNotes.js";
 import { allowedBy, consentActive, loadConsent, loadChoices, needsConsent } from "./lib/consent.js";
 import ConsentScreen from "./components/ConsentScreen.jsx";
@@ -486,6 +487,15 @@ function Dashboard() {
     var nd = JSON.parse(JSON.stringify(data)), counts = linkSessionFeedback(nd, sessionFeedback);
     if (Object.keys(counts).length) saveData(nd).then(function() { window._lcLinkedFeedback = counts; }); else window._lcLinkedFeedback = counts;
   }, [data, sessionFeedback]);   // eslint-disable-line react-hooks/exhaustive-deps
+  /* v2.134.0 (L3): a week planned ahead in My Exercise becomes that week's session when it arrives (once; logs never changed) */
+  const plansWkRef = useRef(0), plansBusyRef = useRef(false);
+  useEffect(() => {   // re-checked on each data change until the stored data shows it applied (another save may have raced it)
+    if (!data || !data.config || plansBusyRef.current) return; var wk = calcWeek(data.config.trainingStart); if (plansWkRef.current === wk) return;
+    var nd = JSON.parse(JSON.stringify(data)), n = 0;
+    Object.keys(nd).forEach(function(k) { var q = nd[k]; if (q && typeof q === "object" && q.exercises) n += applyWeekPlans(q, wk, function(name) { return { name: name, current: "0kg", reps: "0×3", status: "building", prog: [] }; }); });
+    if (!n) { plansWkRef.current = wk; return; }
+    plansBusyRef.current = true; Promise.resolve(saveData(nd)).finally(function() { plansBusyRef.current = false; });
+  }, [data]);   // eslint-disable-line react-hooks/exhaustive-deps
   // Scroll back to exercise after save
   useEffect(() => {
     if (scrollTarget) {

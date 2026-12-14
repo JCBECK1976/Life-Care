@@ -40,6 +40,15 @@ export function setLine(ex, name, card, wkEntry) {
 export function weekEntry(ex, wk) { var n = parseInt(wk, 10); return ((ex && ex.prog) || []).find(function(e) { return parseInt(e.wk, 10) === n; }) || null; }
 /** v2.132.1 (L1): line 2 once the week is logged — "Next session: …", or "" with no target. */
 export function nextLine(ex) { var t = nextTarget(ex), txt = t ? targetText(ex, t) : ""; return txt ? "Next session: " + txt : ""; }
+/** v2.133.0 (L2): a past week with no entry. */
+export function notLoggedLine(wk) { return "Not logged (week " + (parseInt(wk, 10) || "?") + ")"; }
+/** v2.133.0 (L2): a future week — "Planned: …" from `plan` ({ m1, m2 }, L3), else the accepted target, else carried forward
+ *  from the last logged session; "Nothing planned" when there is none. */
+export function plannedLine(ex, plan, last) {
+  var t = plan && (has(plan.m1) || has(plan.m2)) ? plan : nextTarget(ex), txt = t ? targetText(ex, t) : "";
+  if (!txt && last) txt = entryText(ex, last);
+  return txt ? "Planned: " + txt : "Nothing planned";
+}
 /** What was logged in one entry, in the exercise's own units. */
 export function entryText(ex, e) {
   if (isCardioEx(ex)) {
