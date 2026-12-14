@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.128.1 in prod** (PR #63, main `ad01b95`, 13 Dec); beta = **v2.129.0** (PR #64, `daf669e`); build = **v2.129.0** (`3273e21`). Release PR #65 (v2.129.0) waits for the Architect's code review. Play internal: **versionCode 1015** (v2.128.1, run 49044345264 from main).
+- **Version**: **v2.129.0 in prod** (PR #65, main `284ddf9`, 13 Dec); beta = **v2.132.0** (PR #66, `bbb6803`); build = **v2.132.0** (`821ad97`). Release PR #67 (batch K, v2.132.0) is with the Architect. Play internal: **versionCode 1016** (v2.129.0, run 49169821539 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -5574,3 +5574,102 @@ Second phone: steps now flowing (Samsung Health caught up ~2 days later). Weigh-
 - **K7b:** add §5–6 to the Companion help chat's checklist (supportChat.js), so "my weigh-in didn't come through" is covered.
 - **K7c:** In the Steps box text, add: "The first share from Samsung Health can take a day or two."
 - Add K7 to the same release as K1, K2, K4–K6.
+
+
+### (Coder) 14 Dec 2026 — Batch K (K1, K2, K4–K7; K3 withdrawn): v2.129.1 → v2.132.0 on beta; release PR #67
+Architect 13 Dec 22:00 / 22:05 / 22:12. K5 first, as JC asked. One version per item; each had a failing test on the old code, then the fix, then the full gate (lint, the whole Playwright suite, functions tests). Synthetic data only in tests and screenshots.
+
+- **K5 v2.129.1 (`8aaf967`) — Skipped this session saves exactly as shown.**
+  - Root cause: saving was fine; the Log form didn't show what was saved, so the next save undid it.
+    - The form always opened with the box unticked, even on a skipped week.
+    - A skipped current week opened as a new log, so any later Save replaced the skip.
+    - Unticking on Update left the old `skipped` mark.
+    - On the person tabs (JC + Becks logging together) there was one shared box, and the other person's Skipped was never saved.
+  - Fix:
+    - The form opens with the stored state: a skipped week is ticked, with its reason.
+    - Unticking clears the mark.
+    - Each person on the tabs has their own box, saved for them (`saveOthers()` moved out of `saveLog` so a Skipped save uses it too).
+    - Save/Update is enabled for a skip with no reps.
+  - Test `tests/v21291.spec.js` (5 tests), each read back after a reload:
+    - new log ticked;
+    - edit → tick → Update;
+    - skipped week → untick → Save;
+    - Edit Previous Entry → tick;
+    - person tabs.
+    - Red: 4 failed (opened unticked ×3; Becks' box shared with JC's). Edit Previous Entry passed.
+- **K1 v2.129.2 (`8966ed5`) — a target accepted after logging is for the next session.**
+  - Root cause: the card read one target per exercise (`ex.next`) whether or not this week was already logged.
+  - Fix:
+    - Each new log stores the target it was logged against (`prog[].tg`; the other person's too).
+    - A logged week's card and its edit form show that target.
+    - An entry logged before this version has no stored target, so it shows the newer target as "Next session: …", never as "Set for this session".
+  - Test `tests/v21292.spec.js`: log → real Accept 69 kg × 10 → this week's card still says 63 kg × 12 × 3; moved to next week, the card and Log form use 69 × 10.
+    - Red: after Accept the card showed "Set for this session: 69kg × 10 × 3", exactly as on Becks' phone.
+    - `v2660` assertion updated (it encoded the old rule).
+- **K2 v2.129.3 (`89e731a`) — a weights target always has its weight.**
+  - Root cause:
+    - When the Companion's advice had no explicit weight, or the weight box was cleared, Accept stored a reps-only target (`m1: ""`), so the card said "10 × 3".
+    - The "you hit …" line was built from the NEW target, not from what was logged.
+  - Fix:
+    - `nextTarget()` fills a missing weight from the last logged weight (marked `wFilled`, so the Log still pre-fills each set's own last weight).
+    - Accept and set-by-you writes store the weight.
+    - The why line names the reps that were logged ("you hit 15 × 3"). It still shows no weight: the older "technical ranges only" rule, test v2370.
+  - Test `tests/v21293.spec.js` (3). Red ×3: "Set for this session: 10 × 3"; "you hit 10×3"; stored `m1: ""`.
+  - Old assertions in `v2660`, `v21060` and `v2200` updated from "12 × 3" to "42kg × 12 × 3" and similar.
+- **K6 v2.130.0 (`b492086`) — "Use alternative" removed.**
+  - The boxes stay pre-filled and editable, Accept saves what's in them, and the alternative stays as text.
+  - Test `tests/v21300.spec.js`. Red: the button was there.
+  - The click step was removed from the `v21210` Face Pull test.
+- **K4 v2.131.0 (`8ad1dfc`) — Companion recency + one shared memory.**
+  - Root cause, from the old prompt in the red run:
+    - (a) the shared context sent the latest journal entries as "Journal (recent)" with only a date, so with a sparse journal a 6-week-old holiday read as recent;
+    - (b) the chat part of the shared memory kept only the last 2 exchanges, undated, so the Squat Row chat from 3 days earlier was dropped.
+  - Fix, in `lib/memory.js`:
+    - `recencyRule()`: today's date plus "older than about 2 weeks is background unless they raise it";
+    - `agoText()` / `dated()`;
+    - `chatSummary()`: the person's OWN chat from the last 14 days, dated, newest kept, ≤ ~1,500 chars;
+    - `sharedContext()` lines end with "(N days ago)".
+  - `getCrossSectionCtx` always carries the rule, the chat summary and dated journal lines. It is used by every Companion prompt: session, eating (day/week), Home check-in, body, measurements, health, chat and feedback replies.
+  - Test `tests/v21310.spec.js` (3): session, eating and Home prompts carry the rule and the dated Squat Row chat; nothing older than 14 days; the holiday marked "6 weeks ago"; Becks' chat never included.
+    - Red ×3: no rule; `agoText` missing.
+  - The first gate run went red only because the emulator hit its 2-hour limit mid-run (connection refused on :9000). The emulator was restarted and the gate rerun.
+- **K7 v2.132.0 (`821ad97`) — weigh-ins help** (support log §5–6).
+  - K7a: Connections shows "Health Connect has no weigh-ins on this phone yet" when weigh-ins are allowed, chosen and read but there's been no weight for 7 days. It comes with a 4-step checklist: the scales app's own Health Connect sync; your own phone nearby; your own profile; Apply.
+  - K7b: `supportChat.js` gains WEIGH_CHECKLIST, and the help chat covers weigh-ins.
+  - K7c: the steps box and the help-chat checklist say "The first share from Samsung Health can take a day or two."
+  - Test `tests/v21320.spec.js` (4). Red: the module had no WEIGH_CHECKLIST (K7b); no weigh-ins box (K7a); old "can take a while" text (K7c). "A weigh-in arriving → no box" passed, as expected.
+
+**Decisions**
+- K5:
+  - The person tabs' Skipped boxes were fixed as part of K5: it is the same rule ("writes the flag exactly as shown") and JC logs with Becks.
+  - Rejected: leaving one shared box.
+- K1:
+  - Entries without a stored target say "Next session: …" rather than guessing the old target.
+  - Rejected: inferring it from timestamps, which older entries don't have.
+- K2:
+  - The weight is filled when the target is read (fixes stored data without a migration) and stored on new writes.
+  - The why line keeps no weights (older rule, v2370) but names the logged reps.
+- K4:
+  - The rule lives in `getCrossSectionCtx`, which every Companion prompt already uses (one place).
+  - The chat summary replaces the two-exchange chat line, so nothing is duplicated.
+  - No new data types leave the app: chat was already in the shared memory, and it is still the person's own only.
+- One version per item. Not one combined version, which would break rule 4.
+
+- **High-risk areas touched:** none of the listed areas.
+  - K4 changes what goes into every Companion prompt, but only the person's own chat and journal, which were already sent.
+  - K5 restructures the Log save (`saveLog`/`saveOthers`): core data writes, covered by `exercise-log`, `people` and `v2400` plus the new tests.
+  - Architect review recommended for K5's save change and K4's prompt change.
+
+**JC test on /beta/ (or the phone after the Play upload):**
+1. Edit a logged week, tick Skipped, Update; reopen: it should show ticked and the card say Skipped. Untick, fill the sets, Update: it should be logged.
+2. Log a session, then accept the Companion's new target: this week's card keeps the old target, and "Next session" shows the new one.
+3. A reps-only target shows a weight (e.g. 10kg × 10 × 3).
+4. There's no "Use alternative" link under the feedback.
+5. Ask the Companion chat about swapping an exercise, then run session feedback: it should mention it.
+6. Settings → Connections with scales that haven't synced: the weigh-ins box appears.
+
+- Release route so far: backup 49186769814 ok. PR #66 build→beta merged as `bbb6803`; beta smoke 49187365430 shows v2.132.0. **PR #67 beta→main is open for the Architect.**
+- Screens (synthetic, footer cropped): `docs/screens/k-batch-14dec/`.
+- Also closed: **v2.129.0 release** (PR #65, Architect 21:40). Prod v2.129.0 smoke green (run 49169713540); Play internal **versionCode 1016** (run 49169821539, from main). JC ran Make me admin and switched on switch 5 (Architect 21:42). Switch 6 (weigh-ins) can be ticked once 1016 is on the phone.
+
+**Resume point:** build `821ad97` = beta `bbb6803` (v2.132.0). Next: the Architect reviews and merges PR #67 → check the main deploy and smoke → android-internal upload (432129776, ref main) → record. H7 still waits for JC's recording.

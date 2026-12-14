@@ -1,6 +1,6 @@
 {
   "about": "Single source of the plan. Published with every main deploy as /Life-Care/plan.json and loaded into Settings → 📝 Tracker. Update it whenever an item starts or finishes (Coder and Architect). tokenPct = estimated % of a weekly allowance. Statuses: New, Planned, In progress, Blocked, Done, Won't do.",
-  "updated": "2026-12-13",
+  "updated": "2026-12-14",
   "phases": [
     "Release",
     "JC actions",
@@ -2054,11 +2054,22 @@
       "title": "Go-live admin: one-click 'Make me admin' workflow (A1) + weigh-ins go-live switch (A2)",
       "category": "Feature",
       "phase": "Go-live",
-      "status": "In testing",
+      "status": "Done",
       "priority": "High",
       "tokenPct": null,
       "version": "v2.129.0",
-      "notes": "Architect 13 Dec 18:10. v2.129.0 3273e21, beta daf669e (PR #64). Release PR #65 waits for the Architect's code review (high-risk: live data write). After merge: JC runs the workflow (dry run, then real) and ticks switch 5 (Steps)."
+      "notes": "Architect 13 Dec 18:10. v2.129.0 3273e21, beta daf669e (PR #64). Release PR #65 waits for the Architect's code review (high-risk: live data write). After merge: JC runs the workflow (dry run, then real) and ticks switch 5 (Steps). Released 13 Dec: PR #65 (284ddf9), prod v2.129.0, Play internal 1016. JC ran the workflow; switch 5 on."
+    },
+    {
+      "id": "B13DEC-K",
+      "title": "13 Dec batch K: K5 skipped saves as shown, K1 accepted target is for the next session, K2 target always has its weight, K6 remove Use alternative, K4 Companion recency + own chat summary, K7 weigh-ins help (K3 withdrawn)",
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "status": "In testing",
+      "priority": "High",
+      "tokenPct": null,
+      "version": "v2.132.0",
+      "notes": "Architect 13 Dec 22:00/22:05/22:12. K5 v2.129.1 8aaf967, K1 v2.129.2 8966ed5, K2 v2.129.3 89e731a, K6 v2.130.0 b492086, K4 v2.131.0 8ad1dfc, K7 v2.132.0 821ad97. Beta v2.132.0 (PR #66). Release PR #67 with the Architect."
     }
   ]
 }
