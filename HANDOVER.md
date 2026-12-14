@@ -5778,3 +5778,14 @@ JC's design was: once a session is logged, show what was logged, nothing about n
 - **L1b:** on a logged/skipped week, the card and the Log form show ONLY "Logged (week N): …" or "Skipped (week N)". No "Next session" line on that week. The next target appears only on the following week (L2 future week "Planned: …") and on next week's card when it arrives.
 - Check: no target is ever presented as "next" unless it came from Accept (feedback) or the user's own Set/Plan. Test: log wk N with no feedback → card shows only "Logged"; accept feedback → wk N card unchanged, wk N+1 shows "Planned: <accepted>".
 - Fold into the L2/L3 release (same PR). Same evidence rules.
+
+
+### (Architect) 14 Dec 2026 21:35 — JC's exact rule for targets (supersedes L1b wording and L2 "carried forward")
+Works the same for Bronze (manual logging, no Companion) and Silver+ (Companion).
+1. **Before logging (this week):** card shows "Set for this session: …" only if a target exists for this week (accepted from feedback, or the user's own Plan/Set); otherwise "Last session (week N): …". Log pre-fills from that target, else from the last session.
+2. **After logging (this week):** "Set for this session" disappears. Card shows "Logged (week N): …" / "Skipped (week N)" and the **pill from the user's own Progression choice** on the Log form (Ready to Progress / Consolidate / …). No "Next session" line.
+3. **Following week, with no accepted feedback:** card shows "Last session (week N): …" only. No guessed or carried-forward target. Log pre-fills from the last session.
+4. **Companion feedback generated and Accepted:** the accepted values become the following week's "Set for this session: …", and that week's Log pre-fills from them. The logged week is unchanged.
+5. **L3 Plan:** a target the user sets themselves on a future week counts like an accepted one (that's the Bronze route to set targets).
+- L2 future weeks: show "Planned: …" only where 4 or 5 applies; otherwise show the exercise with "No target set" (and the Plan button). Remove any carry-forward of old targets.
+- Tests for each of 1–5, Bronze (no AI) and Silver paths. Fold into the L2/L3 release.
