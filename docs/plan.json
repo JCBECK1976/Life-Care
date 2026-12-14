@@ -2065,11 +2065,11 @@
       "title": "13 Dec batch K: K5 skipped saves as shown, K1 accepted target is for the next session, K2 target always has its weight, K6 remove Use alternative, K4 Companion recency + own chat summary, K7 weigh-ins help (K3 withdrawn)",
       "category": "Feature",
       "phase": "Before pilot users",
-      "status": "In testing",
+      "status": "Done",
       "priority": "High",
       "tokenPct": null,
       "version": "v2.132.0",
-      "notes": "Architect 13 Dec 22:00/22:05/22:12. K5 v2.129.1 8aaf967, K1 v2.129.2 8966ed5, K2 v2.129.3 89e731a, K6 v2.130.0 b492086, K4 v2.131.0 8ad1dfc, K7 v2.132.0 821ad97. Beta v2.132.0 (PR #66). Release PR #67 with the Architect."
+      "notes": "Architect 13 Dec 22:00/22:05/22:12. K5 v2.129.1 8aaf967, K1 v2.129.2 8966ed5, K2 v2.129.3 89e731a, K6 v2.130.0 b492086, K4 v2.131.0 8ad1dfc, K7 v2.132.0 821ad97. Beta v2.132.0 (PR #66). Release PR #67 with the Architect. Architect review 14 Dec 12:50 (K4, K5). Released 14 Dec: PR #67 (e8e06cb), prod v2.132.0, Play internal 1017."
     }
   ]
 }

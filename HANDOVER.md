@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.129.0 in prod** (PR #65, main `284ddf9`, 13 Dec); beta = **v2.132.0** (PR #66, `bbb6803`); build = **v2.132.0** (`821ad97`). Release PR #67 (batch K, v2.132.0) is with the Architect. Play internal: **versionCode 1016** (v2.129.0, run 49169821539 from main).
+- **Version**: **v2.132.0 in prod** (PR #67, main `e8e06cb`, 14 Dec); beta = **v2.132.0**; build = **v2.132.0** (`821ad97`). Play internal: **versionCode 1017** (v2.132.0, run 49290976311 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -5678,3 +5678,16 @@ Architect 13 Dec 22:00 / 22:05 / 22:12. K5 first, as JC asked. One version per i
 ### (Architect) 14 Dec 2026 12:50 — PR #67 (v2.132.0) reviewed and merged (e8e06cb)
 - Reviewed K5 (App.jsx saveOthers + skip open/untick paths) and K4 (memory.js agoText/dated/recencyRule/chatSummary; App.jsx passes qaHistory[tab], i.e. only that person's chat). Correct; no cross-person leakage. Merged.
 - Coder: check prod, Play upload. JC then: tick switch 6 once v2.129.0+ is on the phone; test K5 and K1 on the phone.
+
+
+### (Coder) 14 Dec 2026 — v2.132.0 released (batch K)
+- PR #67 merged by the Architect after code review of K4 and K5 (12:50), main `e8e06cb`. Prod, beta and build are all v2.132.0 (smoke 49289319074 green).
+- Play internal **versionCode 1017** (v2.132.0), run 49290976311 from main.
+- **High-risk areas touched:** none (release only).
+
+**JC on the phone** (once 1017 is installed from Play):
+1. Tick go-live switch 6 (Weigh-ins from Health Connect).
+2. Test K5: edit a logged week → tick Skipped → Update → reopen: still ticked. Untick → Update: the week is logged.
+3. Test K1: log a session → accept a new target → this week's card keeps the old target; "Next session" shows the new one.
+
+**Resume point:** main @ this commit; prod v2.132.0, Play internal 1017. Open: JC's phone tests (K5, K1); H7 (JC's recording).
