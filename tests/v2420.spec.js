@@ -12,7 +12,7 @@ const CW = currentWeek();
 const DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 const D = DAYS[new Date().getDay()];
 const PRESS = (o = {}) => ({ name: "Chest Press", exType: "weights", status: "consolidating", current: "29kg", reps: "12x3", sets: 3,
-  next: { m1: "30", m2: "12", source: "set by you", setAt: "x" }, prog: [{ wk: CW - 1, w: "29kg", r: "12x3", goodForm: "good", fullRange: "good" }], ...o });
+  next: { m1: "30", m2: "12", source: "set by you", setAt: "x", forWk: CW }, prog:   /* v2.135.0: a target for this week */ [{ wk: CW - 1, w: "29kg", r: "12x3", goodForm: "good", fullRange: "good" }], ...o });
 const GOOD = { range: "good", form: "good" };
 const sets = (w, ...r) => r.map((x) => ({ w: String(w), r: String(x) }));
 

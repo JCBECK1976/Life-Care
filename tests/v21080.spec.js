@@ -68,7 +68,7 @@ test("X1: Accept with the box cleared saves no target — 'Nothing set', the Log
   await page.getByTestId("rec-accept").click();
   await expect.poll(async () => (await stored()).status).toBe("move up");
   expect((await stored()).next).toBeUndefined();
-  await expect(page.getByTestId("ex-headline").first()).toHaveText("Nothing set for this session");
+  await expect(page.getByTestId("ex-headline").first()).toHaveText(/^Last session \(week \d+\): 29kg × 12 × 3$/);   // v2.135.0 (JC's rule 1): no target → only the last session
   await openLog(page);
   expect(await sets(page)).toEqual(["29", "12", "29", "12", "29", "12"]);
   await page.getByRole("button", { name: "📋 Log", exact: true }).first().click();           // close the form again

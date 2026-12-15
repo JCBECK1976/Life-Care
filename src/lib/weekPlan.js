@@ -7,7 +7,7 @@
 // day (a "just this week" one stops again the week after, its log kept), removed ones stop (after) or sit that week out
 // (planOutWk). Logs already stored are never changed. Pure: no React, no storage.
 import { sameExercise } from "./exercise.js";
-import { makeTarget } from "./nextTarget.js";
+import { makeTarget, nextTarget, targetForWk } from "./nextTarget.js";
 
 var has = function(v) { return v != null && String(v).trim() !== ""; };
 var wkKeys = function(p) { return Object.keys((p && p.weekPlans) || {}).map(Number).filter(function(n) { return n > 0; }).sort(function(a, b) { return a - b; }); };
@@ -47,15 +47,17 @@ export function plannedAdds(p, wk, day, list, currentWeek) {
   });
   return out;
 }
-/** The planned target for week wk: that week's own, else the latest one planned for an earlier future week (carried forward). */
-export function plannedTarget(p, wk, day, name, currentWeek) {
-  var best = null;
-  wkKeys(p).forEach(function(w) {
-    if (w > wk || (currentWeek != null && w <= currentWeek)) return;
-    var d = dayPlan(p, w, day), t = d && d.t && Object.keys(d.t).find(function(k) { return sameExercise(k, name); });
-    if (t && (has(d.t[t].m1) || has(d.t[t].m2))) best = Object.assign({ wk: w }, d.t[t]);
-  });
-  return best;
+/** The person's own planned target for week wk (v2.135.0, JC's rule 5: for that week only — nothing carried forward). */
+export function plannedTarget(p, wk, day, name) {
+  var d = dayPlan(p, wk, day), k = d && d.t && Object.keys(d.t).find(function(x) { return sameExercise(x, name); });
+  return k && (has(d.t[k].m1) || has(d.t[k].m2)) ? Object.assign({ wk: Number(wk) }, d.t[k]) : null;
+}
+/** What a future week wk shows (rules 4 and 5): the person's plan for wk, else the accepted target if it is for wk; else null. */
+export function futureTarget(p, ex, wk, day, currentWeek) {
+  var pl = plannedTarget(p, wk, day, ex.name); if (pl) return pl;
+  var t = nextTarget(ex); if (!t) return null;
+  var cw = Number(currentWeek) || 0, done = ((ex && ex.prog) || []).some(function(e) { return parseInt(e.wk, 10) === cw; });   // this week logged or skipped
+  return Math.max(targetForWk(ex, t), done ? cw + 1 : cw) === Number(wk) ? t : null;   // the next session that hasn't happened
 }
 export function setPlanTarget(p, wk, day, name, m1, m2) {
   var d = ensure(p, wk, day), k = Object.keys(d.t).find(function(x) { return sameExercise(x, name); }) || name;
@@ -108,7 +110,7 @@ export function applyWeekPlans(p, currentWeek, newEx) {
       });
       Object.keys(d.t || {}).forEach(function(name) {
         var ex = findName(list, name), t = d.t[name]; if (!ex || (!has(t.m1) && !has(t.m2))) return;
-        if (w === currentWeek || !plannedTarget(p, currentWeek, day, name, w)) { ex.next = makeTarget(t.m1, t.m2, "set by you"); ex.next.setWk = w - 1; ex.next.plan = w; n++; }
+        ex.next = makeTarget(t.m1, t.m2, "set by you"); ex.next.setWk = w - 1; ex.next.plan = w; ex.next.forWk = w; n++;   /* v2.135.0: for that week's session */
       });
     });
     wp._applied = true; n++;

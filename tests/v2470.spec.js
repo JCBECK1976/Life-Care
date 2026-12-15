@@ -60,7 +60,7 @@ async function seed(page, list, extra) {
 test("cardio Log form: 'How hard did it feel?' instead of Range/Form; saved as effort; Move Up when met and About right", async ({ page }) => {
   const { errors } = await openApp(page);
   page.on("dialog", (d) => d.accept());
-  await seed(page, [BIKE({ next: { m1: "21", m2: "", source: "set by you", setAt: "x" } })]);
+  await seed(page, [BIKE({ next: { m1: "21", m2: "", source: "set by you", setAt: "x", forWk: await page.evaluate(async () => (await import("/Life-Care/src/lib/utils.js")).calcWeek()) } })   /* v2.135.0: for this week */]);
   await tab(page, "My Exercise");
   await page.getByRole("button", { name: "📋 Log", exact: true }).first().click();
   const q = page.getByTestId("session-quality");

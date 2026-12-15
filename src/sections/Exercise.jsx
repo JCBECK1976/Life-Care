@@ -21,10 +21,10 @@ import { companionProfileCtx } from "../lib/profileCtx.js";
 import { isCardioEx, cardioHasForm, EFFORT, effortLabel } from "../lib/cardio.js";
 import SetNextSession, { AcceptLabel } from "../components/SetNextSession.jsx";
 import { weightStep } from "../lib/fbTarget.js";   // v2.121.0 (E6): the step the Companion rounds to   // v2.120.0 (E5): Accept shows what it saves
-import { aiExerciseContext, autoDerivedTarget, isSkippedEntry, lastWeight, makeTarget, nextTarget, prefillFrom, prefillSets, targetHeadline, userNoteTarget, userTargetPending } from "../lib/nextTarget.js";
+import { aiExerciseContext, autoDerivedTarget, isSkippedEntry, lastWeight, makeTarget, nextTarget, stampNext, prefillFrom, prefillSets, targetHeadline, userNoteTarget, userTargetPending } from "../lib/nextTarget.js";
 import { lastLine, nextLine, notLoggedLine, plannedLine, setLine, targetText, weekEntry } from "../lib/sessionLines.js";
 import { PlanPanel, PlanAdd } from "../components/PlanAhead.jsx";   // v2.134.0 (L3)
-import { addToPlan, planState, planText, plannedAdds, plannedTarget, removeFromPlan, setPlanTarget, undoPlan } from "../lib/weekPlan.js";
+import { addToPlan, futureTarget, planState, planText, plannedAdds, plannedTarget, removeFromPlan, setPlanTarget, undoPlan } from "../lib/weekPlan.js";
 import WeekNav from "../components/WeekNav.jsx";   // v2.133.0 (L2)   // v2.80.3 (F8)
 import OpenForm, { Field, inputStyle as openInput } from "../components/OpenForm.jsx";
 import { btnAction, btnActionLg, btnDelete, btnEdit, btnFilledOn, btnLog, btnMuted, btnOpen, btnP, btnProgress, btnS, inputStyle, labelStyle } from "../constants/styles.js";
@@ -67,14 +67,16 @@ export default function ExerciseSection({ ctx }) {
           const viewLabel = (function() { var a = new Date(2026, 6, 19); a.setDate(a.getDate() + (viewWk - 1) * 7); var b = new Date(a); b.setDate(a.getDate() + 6); return fmtDate(a) + " – " + fmtDate(b); })();
           const goWeek = function(d) { setLogEx(null); setSelectedEx(null); setPlanOpen(null); setEditPrev(false); window._lcEditWk = null; setExWkOff(function(o) { return Math.min(WK_AHEAD, Math.max(1 - currentWeek, o + d)); }); };
           const wkLine = function(ex, day) {
-            if (wkFuture) { var ps = planState(p, viewWk, day, ex.name); return ps.removed ? "Removed from week " + ps.from + "'s plan" : plannedLine(ex, plannedTarget(p, viewWk, day, ex.name, currentWeek), latestEntry(ex.prog)); }   /* v2.134.0 (L3) */
+            if (wkFuture) { var ps = planState(p, viewWk, day, ex.name); return ps.removed ? "Removed from week " + ps.from + "'s plan" : plannedLine(ex, futureTarget(p, ex, viewWk, day, currentWeek)); }   /* v2.134.0 (L3) */
             var e = weekEntry(ex, viewWk);
             if (!e && ex.planOutWk != null && Number(ex.planOutWk) === viewWk) return viewWk === currentWeek ? "Not in this week's plan" : "Not in week " + viewWk + "'s plan";   /* L3: planned out "just this week" */
-            return wkPast && !e ? notLoggedLine(viewWk) : setLine(ex, personName(data, activeTab), true, e);
+            if (wkPast && !e) return notLoggedLine(viewWk);
+            if (e) return setLine(ex, personName(data, activeTab), true, e);   /* rule 2: Logged / Skipped only */
+            return nextTarget(ex) ? setLine(ex, personName(data, activeTab), true, null) : lastLine(ex, latestEntry(ex.prog));   /* v2.135.0 rule 1/3: a target for this session, else the last session */
           };
           /* v2.134.0 (L3): plan ahead — changes go to p.weekPlans (lib/weekPlan.js); logs are never touched */
           const savePlan = async function(fn) { var nd = JSON.parse(JSON.stringify(data)); fn(nd[activeTab]); setPlanOpen(null); await saveData(nd); };
-          const planInit = function(ex, day) { var t = plannedTarget(p, viewWk, day, ex.name, currentWeek) || nextTarget(ex); if (t) return t; var pf = prefillFrom(ex, latestEntry(ex.prog)); return pf ? { m1: pf.w, m2: pf.r } : null; };
+          const planInit = function(ex, day) { var t = futureTarget(p, ex, viewWk, day, currentWeek); if (t) return t; var le = latestEntry(ex.prog); if (!le) return null; var d1 = /\d+(?:[.,]\d+)?/.exec(String(le.w || "")), d2 = /\d+/.exec(String(le.r || "")); return { m1: d1 ? d1[0] : "", m2: d2 ? d2[0] : "" }; };   /* no target: the boxes start from the last session */
           const planPrompt = function(day) {   /* L3: the Companion is told the plan and says what it is */
             var txt = planText(p, currentWeek, day, function(name, t) { var e0 = (p.exercises[day] || []).find(function(x) { return sameExercise(x.name, name); }) || { name: name }; return targetText(e0, t); });
             return txt ? "\n\n10) THE PERSON'S PLAN FOR THE COMING WEEKS (they set it themselves in My Exercise):\n" + txt + "\nTake this plan into account in your feedback and next-session advice, and say what the plan is (for example \"Your plan for week " + (currentWeek + 1) + ": …\").\n\n" : "";
@@ -324,7 +326,7 @@ export default function ExerciseSection({ ctx }) {
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontWeight: 600, fontSize: 13, cursor: "pointer", marginBottom: 3, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }} onClick={function() { var curType=ex.exType||getExerciseType(ex.name);var tc=getExerciseTypeConfig(curType);var curM2=(ex.reps||tc.defaultM2).replace(/x\d+$/,"");setSelectedEx({day:day,idx:i});setAddExConfirm({name:ex.name,type:curType,sets:ex.sets||3,m1:ex.current||tc.defaultM1,m2:curM2,progression:ex.progressionNotes||"Double progression: build reps to target then increase weight.",notes:ex.notes||"",exerciseGuide:ex.exerciseGuide||"",prePostGuide:ex.prePostGuide||"",isCustom:false,_editMode:true,_editDay:day,_editIdx:i});setAddExOpen(false); }}>{ex.name} <span style={{ fontSize: 9, color: "#475569" }}>✎</span></div>
                           <div style={{ color: "#475569", fontSize: 11, fontWeight: 500 }}><span data-testid="ex-headline">{wkLine(ex, day)}</span>{ex.exType && ex.exType !== "weights" && <span style={{fontSize:9,color:"#475569",marginLeft:6}}>{EXERCISE_TYPES[ex.exType] ? EXERCISE_TYPES[ex.exType].label : ""}</span>}</div>
-                          {(function() { var _l2 = wkPast || wkFuture ? "" : weekEntry(ex, currentWeek) ? nextLine(ex) : lastLine(ex, latestEntry(ex.prog)); return _l2 ? <div data-testid="ex-last" style={{ color: "#475569", fontSize: 11, fontWeight: 500, marginTop: 1 }}>{_l2}</div> : null; })()}{/* v2.132.1 (L1): a logged week → "Next session" */}{/* v2.80.3 (F8): BOTH lines, always */}
+                          {(function() { var _l2 = wkPast || wkFuture || weekEntry(ex, currentWeek) ? "" : nextTarget(ex) || (ex.planOutWk != null && Number(ex.planOutWk) === currentWeek) ? lastLine(ex, latestEntry(ex.prog)) : "";   /* v2.135.0 (L1b, rule 1–3): never "Next session" on a logged week */ return _l2 ? <div data-testid="ex-last" style={{ color: "#475569", fontSize: 11, fontWeight: 500, marginTop: 1 }}>{_l2}</div> : null; })()}{/* v2.132.1 (L1): a logged week → "Next session" */}{/* v2.80.3 (F8): BOTH lines, always */}
                           {wkPast && (function() { var _we = weekEntry(ex, viewWk), _c = _we && (_we.companion || companionFromSession(sessionFeedback, activeTab, day, ex.name, viewWk)); if (!_c || !(_c.verdict || _c.recommendation)) return null; /* v2.133.0 (L2): that week's Companion feedback */
                             return <div data-testid="ex-week-fb" style={{ fontSize: 10, color: "#1e3a5f", background: "#eff6ff", padding: "3px 6px", borderRadius: 4, marginTop: 4, lineHeight: 1.4 }}>💬 Companion (week {viewWk}): {[_c.verdict, _c.recommendation].filter(Boolean).join(" — ")}{_c.decision ? " (" + (_c.decision === "rejected" ? "declined" : _c.decision) + ")" : ""}</div>; })()}
                           {autoDerivedTarget(ex) && !ex.stopped && !wkPast && !wkFuture && <div data-testid="ex-set-next" style={{ fontSize: 10, color: "#1e3a5f", marginTop: 2 }}>→ Set my next session (in My Companion Session Feedback)</div>}   {/* v2.41.0 (night batch P4b): an app-worked-out target is ignored */}
@@ -362,8 +364,8 @@ export default function ExerciseSection({ ctx }) {
               {/* v2.80.3 (F8): the two lines, always — what is set for this session (and by whom), and the last session.
                   v2.106.0 (E3): in a yellow box styled like "Notes from last session", a small gap between the lines */}
               <div data-testid="log-target-box" style={{ padding: 8, background: "#fef3c7", borderRadius: 8, marginBottom: 8, border: "1px solid #fcd34d" }}>
-                <div data-testid="log-set-line" style={{ fontSize: 12, fontWeight: 700, color: "#92400e", lineHeight: 1.4 }}>{setLine(ex, personName(data, activeTab), false, editPrev && window._lcEditWk != null ? weekEntry(ex, window._lcEditWk) : null)}</div>{/* v2.132.1 (L1): editing a logged week says what was logged */}
-                <div data-testid="log-last-line" style={{ fontSize: 11, fontWeight: 600, color: "#92400e", lineHeight: 1.4, marginTop: 4 }}>{editPrev && window._lcEditWk != null && weekEntry(ex, window._lcEditWk) ? (nextLine(ex) || "Nothing set for the next session") : lastLine(ex, prev)}</div>
+                <div data-testid="log-set-line" style={{ fontSize: 12, fontWeight: 700, color: "#92400e", lineHeight: 1.4 }}>{editPrev && window._lcEditWk != null && weekEntry(ex, window._lcEditWk) ? setLine(ex, personName(data, activeTab), false, weekEntry(ex, window._lcEditWk)) : nextTarget(ex) && !(window._lcEditWk != null && window._lcEditWk !== currentWeek) ? setLine(ex, personName(data, activeTab), false, null) : lastLine(ex, prev)}</div>{/* v2.132.1 (L1): editing a logged week says what was logged */}
+                {!(editPrev && window._lcEditWk != null && weekEntry(ex, window._lcEditWk)) && nextTarget(ex) && !(window._lcEditWk != null && window._lcEditWk !== currentWeek) && <div data-testid="log-last-line" style={{ fontSize: 11, fontWeight: 600, color: "#92400e", lineHeight: 1.4, marginTop: 4 }}>{lastLine(ex, prev)}</div>}{/* v2.135.0: a logged week shows only what was logged; no target → only the last session */}
               </div>
               {prevComment && (<div style={{ padding: 8, background: "#fef3c7", borderRadius: 8, marginBottom: 8, border: "1px solid #fcd34d" }}>
                 <div style={{ fontSize: 10, fontWeight: 700, color: "#92400e", marginBottom: 3 }}>📋 NOTES FROM LAST SESSION</div>
@@ -724,12 +726,12 @@ export default function ExerciseSection({ ctx }) {
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 3 }}>{a.name}</div>
-                            <div style={{ color: "#475569", fontSize: 11, fontWeight: 500 }}><span data-testid="ex-headline">{plannedLine(stub, plannedTarget(p, viewWk, day, a.name, currentWeek), null)}</span></div>
+                            <div style={{ color: "#475569", fontSize: 11, fontWeight: 500 }}><span data-testid="ex-headline">{plannedLine(stub, plannedTarget(p, viewWk, day, a.name))}</span></div>
                             <div style={{ marginTop: 3 }}><span style={{ fontSize: 9, fontWeight: 600, color: "#1e3a5f", background: "#eff6ff", padding: "2px 7px", borderRadius: 20, border: "1px solid #bfdbfe" }}>{a.after ? "Added from week " + a.from : "Added to week " + a.from + " only"}</span></div>
                           </div>
                           <button aria-label={"Plan " + a.name} aria-expanded={planOpen === a.name} onClick={function() { setPlanOpen(planOpen === a.name ? null : a.name); }} style={btnLog}>✏️ Plan</button>
                         </div>
-                        {planOpen === a.name && <PlanPanel ex={stub} wk={viewWk} init={plannedTarget(p, viewWk, day, a.name, currentWeek)} onSave={function(m1, m2) { savePlan(function(q) { setPlanTarget(q, viewWk, day, a.name, m1, m2); }); }} onRemove={function(after) { savePlan(function(q) { removeFromPlan(q, viewWk, day, a.name, after); }); }} onClose={function() { setPlanOpen(null); }} />}
+                        {planOpen === a.name && <PlanPanel ex={stub} wk={viewWk} init={plannedTarget(p, viewWk, day, a.name)} onSave={function(m1, m2) { savePlan(function(q) { setPlanTarget(q, viewWk, day, a.name, m1, m2); }); }} onRemove={function(after) { savePlan(function(q) { removeFromPlan(q, viewWk, day, a.name, after); }); }} onClose={function() { setPlanOpen(null); }} />}
                       </div>); })}
                       <div style={{ padding: "8px 0", borderTop: "1px solid #e2e8f0" }}><PlanAdd wk={viewWk} names={allExNames.filter(function(n) { return !exList.some(function(e) { return !e.stopped && sameExercise(e.name, n); }) && !adds.some(function(a) { return sameExercise(a.name, n); }); })} onAdd={function(name, after) { savePlan(function(q) { addToPlan(q, viewWk, day, name, after); }); }} /></div>
                     </>); })()}
@@ -1074,6 +1076,7 @@ export default function ExerciseSection({ ctx }) {
                               }
                               else if (_keep3) { if (_cur3.fromNote) { dayExs3[di3].next = makeTarget(_cur3.m1, _cur3.m2, "set by you"); dayExs3[di3].next.setWk = _cur3.setWk; } }
                               else if (_m1 || _m2) { dayExs3[di3].next = makeTarget(_w3 && !_m1 && _m2 ? lastWeight(dayExs3[di3]) : _m1, _m2, isUserOverride ? "set by you" : "Companion"); if (isUserOverride) dayExs3[di3].next.setWk = currentWeek; }
+                              stampNext(dayExs3[di3]);   // v2.135.0: the accepted target is for the next session only
                               dayExs3[di3].current = newW;
                               dayExs3[di3].reps = newR;
                               dayExs3[di3]._userOverride = isUserOverride;
@@ -1105,6 +1108,7 @@ export default function ExerciseSection({ ctx }) {
                                   var nR2 = rM2 ? rM2[1] + "x3" : origR4;
                                   dayExs4[di4].target = nW2 + " x " + nR2;
                                   dayExs4[di4].next = makeTarget(wM2 ? wM2[1] : ((function(u) { return u === "kg" || u === "plate"; })(measureOf(dayExs4[di4]).unit) && rM2 ? lastWeight(dayExs4[di4]) : ""), rM2 ? rM2[1] : "", "set by you");   /* v2.129.3 (K2) */ dayExs4[di4].next.setWk = currentWeek;   // v2.41.0: their own numbers
+                                  stampNext(dayExs4[di4]);
                                   dayExs4[di4].current = nW2;
                                   dayExs4[di4].reps = nR2;
                                   isUserOverride4 = true;

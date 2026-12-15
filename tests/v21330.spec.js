@@ -11,7 +11,7 @@ const SHOTS = "test-results/v21330-shots/";
 const CALF = (wk, extra = {}) => {
   const past = E(wk - 1, 70, 12); past.companion = { verdict: "Good control", recommendation: "Add 2.5 kg next time", at: "Sun 7 Dec", decision: "accepted" };
   return { name: "Standing Calf Raise", exType: "weights", status: "consolidating", current: "77kg", reps: "12x3", sets: 3,
-    next: { m1: "77", m2: "13", source: "Companion", setAt: "2026-12-14" }, prog: [skipEntry({ sets: 3 }, wk - 3, "away"), { ...E(wk - 2, 68, 12), fullRange: "good", goodForm: "good" }, past, E(wk, 77, 12)], ...extra };
+    next: { m1: "77", m2: "13", source: "Companion", setAt: "2026-12-14", forWk: wk + 1 }, prog: [skipEntry({ sets: 3 }, wk - 3, "away"), { ...E(wk - 2, 68, 12), fullRange: "good", goodForm: "good" }, past, E(wk, 77, 12)], ...extra };
 };
 const PRESS = (wk) => ({ name: "Leg Press", exType: "weights", status: "building", current: "100kg", reps: "10x3", sets: 3, prog: [E(wk - 1, 100, 10)] });
 const reopen = async (page) => { await page.reload(); await expect(page.getByText("Week ", { exact: false }).first()).toBeVisible({ timeout: 20000 }); await tab(page, "My Exercise"); };
@@ -84,18 +84,18 @@ test("editing a past week updates only that week's entry", async ({ page }) => {
   await expect(card(page, "Standing Calf Raise").getByTestId("ex-headline")).toHaveText("Logged (week " + (wk - 2) + "): 68kg × 14 × 3");
 });
 
-test("future weeks (4 ahead): 'Planned: …' from the accepted target, else carried forward; no Log button", async ({ page }) => {
+test("future weeks (4 ahead): 'Planned: …' only on the week the accepted target is for, else 'No target set' (v2.135.0: nothing carried forward); no Log button", async ({ page }) => {
   const { errors } = await openApp(page); const wk = await weekNow(page);
   await seed(page, [CALF(wk), PRESS(wk)]);
   await page.getByRole("button", { name: "Next week" }).click();
   await expect(heading(page)).toHaveText("Week " + (wk + 1));
   await expect(card(page, "Standing Calf Raise").getByTestId("ex-headline")).toHaveText("Planned: 77kg × 13 × 3");
-  await expect(card(page, "Leg Press").getByTestId("ex-headline")).toHaveText("Planned: 100kg × 10 × 3");
+  await expect(card(page, "Leg Press").getByTestId("ex-headline")).toHaveText("No target set");   // v2.135.0 (JC's rule 3): no accepted target → nothing carried forward
   await expect(page.getByRole("button", { name: "📋 Log", exact: true })).toHaveCount(0);
   await expect(page.getByTestId("ex-last")).toHaveCount(0);
   await page.screenshot({ path: SHOTS + "l2-future-week-360.png", clip: { x: 0, y: 0, width: 360, height: 560 } });
   for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Next week" }).click();
   await expect(heading(page)).toHaveText("Week " + (wk + 4));
-  await expect(card(page, "Standing Calf Raise").getByTestId("ex-headline")).toHaveText("Planned: 77kg × 13 × 3");
+  await expect(card(page, "Standing Calf Raise").getByTestId("ex-headline")).toHaveText("No target set");   // v2.135.0: the accepted target is for week wk+1 only
   expect(errors).toEqual([]);
 });
