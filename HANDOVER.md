@@ -5804,3 +5804,7 @@ Evidence (JC phone, My Body → Weigh In, wk22): a big green "Weigh-ins from you
 - Do NOT add a source line under the Weight tile.
 - In Weight → Progress → Open (the "Weight (st) — week N · VIEWING" card), add at the bottom, after My Notes: **Source** (e.g. "Fitdays (Health Connect)" or "Typed by you") and **Recorded** (e.g. "Sat 12 Dec 2026, 10:03"). Same in Edit mode (read-only). Same for Body Fat % entries that came from the scales.
 - Rest of M1 unchanged (remove the list panel; typed wins silently; no "Also recorded").
+
+### (Coder) 15 Dec 2026 — Visual baseline approval: my-exercise-session.png (v2.135.0 target rule)
+- **Approved by JC 15 Dec (this Coder session)** after seeing before/after. The only changes: the "Nothing set for this session" line is gone when no target exists (rule 1: "Last session" only), and the ‹ › week arrows from L2 now show. Nothing else.
+- The full v2.135.0 entry follows once the gate is green.
