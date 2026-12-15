@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.132.1 in prod** (PR #69, main `a8741c4`, 14 Dec); beta = **v2.136.0** (PR #70 L2+L3, PR #72 target rule + M1; release PR #71 open); build = **v2.136.0** (`11e1454`). Play internal: **versionCode 1018** (v2.132.1, run 49381645217 from main).
+- **Version**: **v2.136.0 in prod** (PR #71, main `3338bd6`, 15 Dec); beta = **v2.136.0** (`5e67565`); build = **v2.136.0** (`11e1454`). Play internal: **versionCode 1019** (v2.136.0, run 49628857544 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -5869,3 +5869,12 @@ Evidence (JC phone, My Body → Weigh In, wk22): a big green "Weigh-ins from you
 - Reviewed the plan-arrival write (App.jsx applyWeekPlans: each person's own plan, once per week, adds/targets only, prog untouched, busy guard) and the card lines (no "Next session" on logged/past/future weeks; rule 1–3). No high-risk files. Merged.
 - **Follow-up N1 (small, next batch):** the Progress panel still has a "Next session: …" line (Exercise.jsx `progress-next`, built from prefillFrom(last entry) when no target). Under JC's rule, show it only when a real target exists (Accepted or Plan); otherwise nothing.
 - Coder: check prod, Play upload.
+
+### (Coder) 15 Dec 2026 — v2.136.0 released: prod checked, Play internal 1019
+- **Release:** PR #71 merged by the Architect (main `3338bd6`).
+- **Prod:** smoke 49628645648 green: prod, beta and build all on v2.136.0.
+- **Play internal:** upload run 49628857544 from main, versionName 2.136.0, **versionCode 1019**.
+- **Plan:** B14DEC-L marked Done. Follow-up **N1** (Architect 15 Dec 19:40) added to the plan for the next batch: the Progress panel's "Next session" line (Exercise.jsx `progress-next`) shows only when a real target exists (Accepted or Plan), otherwise nothing. Not started.
+- **JC:** close the app/tab and reopen it; the footer should say v2.136.0.
+- **High-risk areas touched:** none.
+- **Resume point:** main = prod v2.136.0, build `11e1454`, beta `5e67565`. Next: N1 in the next batch (failing test first: Progress panel with no target shows no "Next session").
