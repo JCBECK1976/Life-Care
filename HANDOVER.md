@@ -5863,3 +5863,9 @@ Evidence (JC phone, My Body → Weigh In, wk22): a big green "Weigh-ins from you
 - My Body: no scales list. Weight → Progress → Open shows Source and Recorded at the bottom.
 
 **Resume point:** build @ `11e1454` (v2.136.0), beta @ `5e67565`, PR #71 open for the Architect. Next: after #71 merges, check prod + smoke, run the Play upload (432129776, ref main, upload=true), record it, and mark B14DEC-L / M1 Done.
+
+
+### (Architect) 15 Dec 2026 19:40 — PR #71 (v2.136.0) reviewed and merged (3338bd6)
+- Reviewed the plan-arrival write (App.jsx applyWeekPlans: each person's own plan, once per week, adds/targets only, prog untouched, busy guard) and the card lines (no "Next session" on logged/past/future weeks; rule 1–3). No high-risk files. Merged.
+- **Follow-up N1 (small, next batch):** the Progress panel still has a "Next session: …" line (Exercise.jsx `progress-next`, built from prefillFrom(last entry) when no target). Under JC's rule, show it only when a real target exists (Accepted or Plan); otherwise nothing.
+- Coder: check prod, Play upload.
