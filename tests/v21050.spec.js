@@ -83,7 +83,7 @@ test("the rules: a person's target stays until a later session is logged; accept
     const ex = (prog, extra) => Object.assign({ name: "X", exType: "weights", current: "25kg", reps: "8x3", sets: 3, prog }, extra);
     const pending = ex([{ wk: 20, w: "25kg", r: "8x3" }], { next: { m1: "77", m2: "10", source: "set by you", setAt: "2026-12-01", setWk: 21 } });
     const used = ex([{ wk: 20, w: "25kg", r: "8x3" }, { wk: 22, w: "77kg", r: "10x3" }], { next: { m1: "77", m2: "10", source: "set by you", setAt: "2026-12-01", setWk: 21 } });
-    const staleNote = ex([{ wk: 22, w: "25kg", r: "8x3" }], { next: { m1: "", m2: "12", source: "Companion" }, notes: "Wk21: next session 77kg · 10×3 (set by you)" });
+    const staleNote = ex([{ wk: 22, w: "25kg", r: "8x3" }], { next: { m1: "", m2: "12", source: "Companion", setAt: "Wk22" },   /* v2.135.0: set in week 22 after its log → for week 23 */ notes: "Wk21: next session 77kg · 10×3 (set by you)" });
     return {
       pending: T.userTargetPending(pending), used: T.userTargetPending(used),
       stale: T.nextTarget(staleNote), head: T.parseHeadline("Plate 8 · 12×3"), cardio: T.parseHeadline("30 min · 5 km"),

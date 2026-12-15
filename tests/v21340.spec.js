@@ -9,7 +9,7 @@ import { get, put, E, D, weekNow } from "./fbnext-helpers.js";
 // are never changed. Synthetic data only.
 const SHOTS = "test-results/v21340-shots/";
 const CALF = (wk) => ({ name: "Standing Calf Raise", exType: "weights", status: "consolidating", current: "77kg", reps: "12x3", sets: 3,
-  next: { m1: "77", m2: "13", source: "Companion", setAt: "2026-12-14" }, prog: [E(wk - 1, 70, 12), E(wk, 77, 12)] });
+  next: { m1: "77", m2: "13", source: "Companion", setAt: "2026-12-14", forWk: wk + 1 }, prog: [E(wk - 1, 70, 12), E(wk, 77, 12)] });
 const PRESS = (wk) => ({ name: "Leg Press", exType: "weights", status: "building", current: "100kg", reps: "10x3", sets: 3, prog: [E(wk - 1, 100, 10)] });
 const reopen = async (page) => { await page.reload(); await expect(page.getByText("Week ", { exact: false }).first()).toBeVisible({ timeout: 20000 }); await tab(page, "My Exercise"); };
 async function seed(page, list, plans) { const d = await get("dashboard:data"); d.jc.exercises[D] = list; if (plans === undefined) delete d.jc.weekPlans; else d.jc.weekPlans = plans; await put("dashboard:data", d); await reopen(page); }
@@ -21,7 +21,7 @@ const plan = (page, name) => card(page, name).getByRole("button", { name: "Plan 
 
 test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 360, height: 800 }); });
 
-test("change a planned target on a future week: that week and later future weeks show it; this week and the logs are unchanged", async ({ page }) => {
+test("change a planned target on a future week: that week shows it (v2.135.0: later weeks don't); this week and the logs are unchanged", async ({ page }) => {
   const { errors } = await openApp(page); const wk = await weekNow(page);
   await seed(page, [CALF(wk), PRESS(wk)]);
   await next(page);
@@ -32,11 +32,11 @@ test("change a planned target on a future week: that week and later future weeks
   await page.getByTestId("plan-save").click();
   await expect(card(page, "Standing Calf Raise").getByTestId("ex-headline")).toHaveText("Planned: 80kg × 12 × 3");
   await next(page);
-  await expect(card(page, "Standing Calf Raise").getByTestId("ex-headline")).toHaveText("Planned: 80kg × 12 × 3");
+  await expect(card(page, "Standing Calf Raise").getByTestId("ex-headline")).toHaveText("No target set");   // v2.135.0 (rule 5): a plan is for its week only
   await prev(page, 2);
   await expect(heading(page)).toHaveText("Week " + wk);
   await expect(card(page, "Standing Calf Raise").getByTestId("ex-headline")).toHaveText("Logged (week " + wk + "): 77kg × 12 × 3");
-  await expect(card(page, "Standing Calf Raise").getByTestId("ex-last")).toHaveText("Next session: 77kg × 13 × 3");
+  await expect(card(page, "Standing Calf Raise").getByTestId("ex-last")).toHaveCount(0);   // v2.135.0 (L1b)
   const d = await get("dashboard:data"); const p = d.jc;
   expect(p.weekPlans[wk + 1][D].t["Standing Calf Raise"]).toEqual({ m1: "80", m2: "12" });
   expect(p.exercises[D][0].prog).toEqual(CALF(wk).prog);
@@ -53,7 +53,7 @@ test("remove from the plan: 'Just this week' only that week (Undo); 'This week a
   await page.getByTestId("plan-rm-week").click();
   await expect(card(page, "Leg Press").getByTestId("ex-headline")).toHaveText("Removed from week " + (wk + 1) + "'s plan");
   await next(page);
-  await expect(card(page, "Leg Press").getByTestId("ex-headline")).toHaveText("Planned: 100kg × 10 × 3");
+  await expect(card(page, "Leg Press").getByTestId("ex-headline")).toHaveText("No target set");   // v2.135.0: no accepted target → nothing carried forward
   await plan(page, "Leg Press").click();
   await page.getByTestId("plan-remove").click();
   await page.getByTestId("plan-rm-after").click();
@@ -64,7 +64,7 @@ test("remove from the plan: 'Just this week' only that week (Undo); 'This week a
   await prev(page, 3);
   await expect(heading(page)).toHaveText("Week " + (wk + 1));
   await card(page, "Leg Press").getByRole("button", { name: "Undo removing Leg Press" }).click();
-  await expect(card(page, "Leg Press").getByTestId("ex-headline")).toHaveText("Planned: 100kg × 10 × 3");
+  await expect(card(page, "Leg Press").getByTestId("ex-headline")).toHaveText("No target set");   // v2.135.0: no accepted target → nothing carried forward
   const d = await get("dashboard:data");
   expect(d.jc.weekPlans[wk + 1][D].rm).toEqual([]);
   expect(d.jc.weekPlans[wk + 2][D].rm).toEqual([{ name: "Leg Press", after: true }]);
@@ -81,7 +81,7 @@ test("add to the plan from the exercise list: 'Just this week' and 'This week an
   await page.getByTestId("plan-add-week").click();
   const added = page.getByTestId("plan-added").filter({ hasText: "Leg Curl" });
   await expect(added).toContainText("Added to week " + (wk + 1) + " only");
-  await expect(added.getByTestId("ex-headline")).toHaveText("Nothing planned");
+  await expect(added.getByTestId("ex-headline")).toHaveText("No target set");   // v2.135.0 wording
   await added.getByRole("button", { name: "Plan Leg Curl" }).click();
   await page.getByLabel("Weight (kg)").fill("30"); await page.getByLabel("Reps").fill("10");
   await page.getByTestId("plan-save").click();

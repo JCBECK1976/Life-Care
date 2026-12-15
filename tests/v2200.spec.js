@@ -234,8 +234,8 @@ test("5 chain (UI): an app-worked target is ignored — the card says 'Set my ne
   await expect(page.locator("body")).not.toContainText("Next increment up from");
   await expect(page.getByTestId("ex-set-next")).toContainText("Set my next session");
   await page.getByRole("button", { name: "📋 Log", exact: true }).nth(0).click();
-  await expect(page.getByTestId("log-last-line")).toContainText("): 42kg");   // v2.80.3 (F8)
-  await expect(page.getByTestId("log-set-line")).toHaveText("Nothing set for this session");
+  await expect(page.getByTestId("log-set-line")).toContainText("): 42kg");   // v2.135.0 (JC's rule 1): no target → only the last session
+  await expect(page.getByTestId("log-last-line")).toHaveCount(0);
   await expect(page.locator('input[placeholder="Weight"]').first()).toHaveValue("42");
   expect(errors).toEqual([]);
 });

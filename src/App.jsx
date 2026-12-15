@@ -36,7 +36,7 @@ import { btnAction, btnActionLg, btnClear, btnClose, btnDelete, btnEdit, btnMute
 import { accentVariant, hexToHsl, hslToHex } from "./lib/colour.js";
 import { buildExProfileInfo, getJournalWellbeingCtx, getMoodContext } from "./lib/aiContext.js";
 import { autoStatus, entrySets, fmtEntry, fmtReps, getExerciseType, getExerciseTypeConfig, findWeekIdx, logSetsFrom, parseReps, previousEntry, setsToSave } from "./lib/exercise.js";
-import { prefillFrom, prefillSets, aiExerciseContext, nextTarget } from "./lib/nextTarget.js";
+import { prefillFrom, prefillSets, aiExerciseContext, nextTarget, targetForWeek } from "./lib/nextTarget.js";
 import { pillAfterLog } from "./lib/pills.js";
 import { calcWeek, countStatus, fbIcon, fmtDate, getWeekDates, mealKey, sBg, sColor, sLabel } from "./lib/utils.js";
 import { sGet, sSet, sScan } from "./lib/storage.js";
@@ -997,7 +997,7 @@ function Dashboard() {
     const nd = JSON.parse(JSON.stringify(data));
     const ex = nd[activeTab].exercises[day][idx];
     var _planBefore = ex ? { w: ex.current, r: ex.reps } : null;   // v2.47.0: cardio with no target — the planned time/distance
-    var _tgBefore = ex ? nextTarget(ex) : null;   // v2.42.0 (night batch P3): the pill checks the logged sets against the ONE target
+    var _tgBefore = ex ? targetForWeek(ex, parseInt(logWeek, 10) || calcWeek(data.config.trainingStart)) : null;   // v2.135.0: the target for the week being logged (an edit keeps the one it was logged against)   // v2.42.0 (night batch P3): the pill checks the logged sets against the ONE target
     if (ex && ex.stopped) { setFormMsg("⏸ " + ex.name + " is stopped — restart it in Exercise Settings to log"); setTimeout(() => setFormMsg(""), 4000); return; }
     /* v2.40.0 (night batch P2e): "Skipped this session" — zeros marked skipped, the reason from My Notes; Form/Range not
        needed; never changes the pill or the target (status, current, reps, target untouched) */
