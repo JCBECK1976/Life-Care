@@ -101,7 +101,9 @@ test("Settings: Import my weigh-ins — asks for weight + body fat only, reads 3
   expect(errors).toEqual([]);
 });
 
-test("My Body: the weigh-ins list says where each came from; a typed weigh-in that week wins and the import shows as 'also recorded'", async ({ page }) => {
+// v2.136.0 (M1, Architect 14 Dec 21:40): the weigh-ins list and "also recorded" are gone; the typed weigh-in wins silently.
+// The source now shows in Weight → Progress → Open (tests/v21360.spec.js).
+test("My Body: a typed weigh-in that week wins silently over the import (no list, no 'also recorded')", async ({ page }) => {
   await phone(page, { device: { source: "healthConnect", person: "jc", weighIns: true }, weights: [[0, "07:00", 80.2, 21.0], [1, "07:00", 80.6, 21.2]] });
   await openApp(page);
   await expect.poll(async () => Object.keys((await dash()).jc.weighIns || {}).length).toBe(2);                 // the first import has been saved
@@ -109,8 +111,8 @@ test("My Body: the weigh-ins list says where each came from; a typed weigh-in th
   d.jc.body.weight = (d.jc.body.weight || []).filter((e) => e.wk !== wkNow).concat([{ wk: wkNow, v: 12.9 }]);   // typed this week (12st 9lb)
   await putDash(d); await page.reload(); await ready(page);
   await tab(page, "My Body");
-  await expect(page.getByTestId("weighins-list")).toContainText("from Fitdays");
-  await expect(page.getByTestId("also-recorded").first()).toContainText("your typed weigh-in for week");
+  await expect(page.getByTestId("weighins-list")).toHaveCount(0);
+  await expect(page.getByTestId("also-recorded")).toHaveCount(0);
   const after = await dash();
   expect(after.jc.body.weight.find((e) => e.wk === wkNow)).toEqual({ wk: wkNow, v: 12.9 });                      // the typed one is kept
 });
@@ -226,7 +228,7 @@ test("onboarding: after the privacy choices and the start choice (quick set-up),
   await fetch("http://127.0.0.1:9000/apps/lifecare.json" + NS, { method: "PUT", headers: H, body: "null" });
 });
 
-test("My Body shows an imported weigh-in in the app's stones (80.2 kg → 12st 8.8lb), the list in both units", async ({ page }) => {
+test("My Body shows an imported weigh-in in the app's stones (80.2 kg → 12st 8.8lb); its Open card names the source (v2.136.0: no list)", async ({ page }) => {
   await phone(page, { device: { source: "healthConnect", person: "jc", weighIns: true }, weights: [[0, "07:00", 80.2, 21.0]] });
   await openApp(page);
   await expect.poll(async () => Object.keys((await dash()).jc.weighIns || {}).length).toBe(1);
@@ -234,5 +236,8 @@ test("My Body shows an imported weigh-in in the app's stones (80.2 kg → 12st 8
   expect(d.jc.body.weight.find((e) => e.wk === wk)).toMatchObject({ v: 12.88, src: "Fitdays" });
   await page.reload(); await ready(page); await tab(page, "My Body");
   await expect(page.getByText("12st 8.8lb").first()).toBeVisible();
-  await expect(page.getByTestId("weighins-list")).toContainText("12st 8.8lb (80.2 kg)");
+  await expect(page.getByTestId("weighins-list")).toHaveCount(0);                                        // v2.136.0 (M1)
+  await page.getByTitle("View Weight detail").click();
+  await page.getByRole("button", { name: "Open week " + wk }).click();
+  await expect(page.getByTestId("body-hist-f-source")).toContainText("Fitdays (Health Connect)");
 });
