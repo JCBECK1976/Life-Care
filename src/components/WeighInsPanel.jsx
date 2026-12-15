@@ -1,18 +1,16 @@
 import React, { useState } from "react";
 import { planAllows } from "../lib/myPlan.js";
 import { deviceSettings, saveDeviceSettings, getHealth, nativeSource } from "../lib/steps.js";
-import { alsoRecorded, connectWeighIns, manualCount, stLabel, syncWeighIns, weighInsOn } from "../lib/weighIns.js";
-import { trainingWeekOf } from "../lib/calories.js";
+import { connectWeighIns, manualCount, syncWeighIns, weighInsOn } from "../lib/weighIns.js";
 import { SCALES_APPS } from "./HealthSetup.jsx";
 import { CONNECTIONS_PLACE, CONNECT_ON_PHONE, openStepsSettings } from "./StepsLine.jsx";
 
 // v2.32.0 (flag useWeighIns): My Body → Weigh In. (1) "Do you use smart scales or a weight app?" on the phone app;
-// (2) after 3 typed weigh-ins with no import, ONE gentle tip — never again once dismissed; (3) the imported readings,
-// with "also recorded" when a typed weigh-in for that week is the one used.
+// (2) after 3 typed weigh-ins with no import, ONE gentle tip — never again once dismissed. v2.136.0 (M1): the list of
+// imported readings ("also recorded") is gone; each week's source and time are at the bottom of Progress → Open.
 var card = { borderRadius: 10, padding: 12, marginBottom: 12, fontSize: 13, color: "#0f172a", lineHeight: 1.5 };
 var btn = { padding: "8px 14px", minHeight: 44, borderRadius: 8, border: "1px solid #1e3a5f", background: "#fff", color: "#1e3a5f", fontWeight: 700, fontSize: 13, cursor: "pointer" };
 var btnP = Object.assign({}, btn, { background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none" });
-var nice = function(d) { try { return new Date(d + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }); } catch (e) { return d; } };
 
 export default function WeighInsPanel({ p, data, activeTab, saveData }) {
   var [st, setSt] = useState(deviceSettings());
@@ -53,13 +51,5 @@ export default function WeighInsPanel({ p, data, activeTab, saveData }) {
       <button type="button" data-testid="scales-tip-dismiss" aria-label="Dismiss this tip" onClick={function() { setTip("scalesTip"); }} style={{ minWidth: 44, minHeight: 44, border: "none", background: "transparent", fontSize: 18, color: "#475569", cursor: "pointer" }}>×</button>
     </div>}
     {msg && <div role="status" data-testid="scales-msg" style={{ fontSize: 12, marginBottom: 8 }}>{msg}</div>}
-    {days.length > 0 && <div data-testid="weighins-list" style={Object.assign({}, card, { background: "#f0fdf4", border: "1px solid #bbf7d0" })}>
-      <div style={{ fontWeight: 700 }}>⚖️ Weigh-ins from your scales</div>
-      {days.map(function(d) { var r = p.weighIns[d]; var also = alsoRecorded(p, trainingWeekOf(new Date(d + "T12:00:00")));
-        return (<div key={d} data-testid="weighin-row" style={{ fontSize: 12, padding: "4px 0", borderTop: "1px solid #dcfce7" }}>
-          <b>{nice(d)}</b> {r.time ? "· " + r.time + " " : ""}· {stLabel(r.kg)} ({r.kg} kg){r.fatPct != null ? " · " + r.fatPct + "%" : ""} <span style={{ color: "#475569" }}>· from {r.source}</span>
-          {also && also.day === d && <div data-testid="also-recorded" style={{ color: "#475569" }}>Also recorded — your typed weigh-in for week {trainingWeekOf(new Date(d + "T12:00:00"))} is the one used.</div>}
-        </div>); })}
-    </div>}
   </div>);
 }

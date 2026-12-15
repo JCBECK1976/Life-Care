@@ -6,12 +6,12 @@
 //   came from ("from Fitdays"): data[person].weighIns["YYYY-MM-DD"] = { kg, fatPct?, source, time, at }.
 // - Every screen, chart, the rolling Katch-McArdle BMR, goals and feedback read the weekly series body.weight /
 //   body.bodyFat ([{ wk, v }], weight in the app's stone format — see stCode). Each training week gets the LATEST imported day of that week, marked
-//   { wk, v, src, day } — unless the person typed a weigh-in for that week: manual entries always win, and the import
-//   is shown as "also recorded".
+//   { wk, v, src, day } — unless the person typed a weigh-in for that week: manual entries always win (silently since
+//   v2.136.0; the "also recorded" note and the weigh-ins list are gone — source and time are in the Progress → Open card).
 // - Disconnect stops the import and can delete the imported readings; typed ones are never touched.
 import { buildFlag } from "./platform.js";
 import { planAllows } from "./myPlan.js";
-import { deviceSettings, saveDeviceSettings, getHealth, askRead } from "./steps.js";
+import { deviceSettings, saveDeviceSettings, getHealth, askRead, nativeSource } from "./steps.js";
 import { isoDay, trainingWeekOf } from "./calories.js";
 import { STONE_KG } from "./weight.js";
 
@@ -103,6 +103,22 @@ export function alsoRecorded(p, wk) {
   if (!man) return null;
   var days = Object.keys((p && p.weighIns) || {}).filter(function(d) { return trainingWeekOf(new Date(d + "T12:00:00")) === wk; }).sort();
   return days.length ? Object.assign({ day: days[days.length - 1] }, p.weighIns[days[days.length - 1]]) : null;
+}
+/** v2.136.0 (M1): where a weekly Weight / Body Fat entry came from, for the bottom of its Progress → Open card.
+ *  Imported: { source: "Fitdays (Health Connect)", recorded: "Sat 12 Dec 2026, 10:03" }. Typed: { source: "Typed by you", recorded: "" }
+ *  (a typed weigh-in stores no date). */
+export function entrySource(p, e) {
+  if (!isImported(e)) return { source: "Typed by you", recorded: "" };
+  var kind = nativeSource(); if (kind === "none") kind = deviceSettings().source;
+  var store = kind === "healthKit" ? "Apple Health" : kind === "healthConnect" ? "Health Connect" : "";
+  var recorded = "";
+  if (e.day) {
+    var t = new Date(e.day + "T12:00:00");
+    if (!isNaN(t)) recorded = t.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).replace(/,/g, "");
+    var r = p && p.weighIns && p.weighIns[e.day];
+    if (recorded && r && r.time) recorded += ", " + r.time;
+  }
+  return { source: e.src + (store ? " (" + store + ")" : ""), recorded: recorded };
 }
 /** Pure: Disconnect + delete: removes imported readings and imported weekly entries only. Returns how many days. */
 export function removeWeighIns(p) {

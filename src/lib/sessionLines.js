@@ -38,8 +38,13 @@ export function setLine(ex, name, card, wkEntry) {
 }
 /** v2.132.1 (L1): the entry for one week (logged or skipped), or null. */
 export function weekEntry(ex, wk) { var n = parseInt(wk, 10); return ((ex && ex.prog) || []).find(function(e) { return parseInt(e.wk, 10) === n; }) || null; }
-/** v2.132.1 (L1): line 2 once the week is logged — "Next session: …", or "" with no target. */
+/** v2.132.1 (L1): "Next session: …" — v2.135.0 (L1b, Architect 14 Dec 21:25): no longer shown on a logged week; kept for callers. */
 export function nextLine(ex) { var t = nextTarget(ex), txt = t ? targetText(ex, t) : ""; return txt ? "Next session: " + txt : ""; }
+/** v2.133.0 (L2): a past week with no entry. */
+export function notLoggedLine(wk) { return "Not logged (week " + (parseInt(wk, 10) || "?") + ")"; }
+/** v2.133.0 (L2) / v2.135.0 (JC's rule, 14 Dec 21:35): a future week — "Planned: …" only from a target for THAT week (accepted,
+ *  or the person's own Plan); otherwise "No target set". Nothing is carried forward. */
+export function plannedLine(ex, t) { var txt = t ? targetText(ex, t) : ""; return txt ? "Planned: " + txt : "No target set"; }
 /** What was logged in one entry, in the exercise's own units. */
 export function entryText(ex, e) {
   if (isCardioEx(ex)) {

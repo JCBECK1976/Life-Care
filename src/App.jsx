@@ -8,6 +8,7 @@ import { readWeight, withKg, aiBody, unitOf, fmtWeight, weighInEntry } from "./l
 import { faqEntries, helpIndex, helpSections } from "./lib/faq.js";
 import React from "react";
 import { linkSessionFeedback, skipEntry } from "./lib/exerciseWhy.js";
+import { applyWeekPlans } from "./lib/weekPlan.js";   // v2.134.0 (L3)
 import { bodyNotesCtx } from "./lib/bodyNotes.js";
 import { allowedBy, consentActive, loadConsent, loadChoices, needsConsent } from "./lib/consent.js";
 import ConsentScreen from "./components/ConsentScreen.jsx";
@@ -35,7 +36,7 @@ import { btnAction, btnActionLg, btnClear, btnClose, btnDelete, btnEdit, btnMute
 import { accentVariant, hexToHsl, hslToHex } from "./lib/colour.js";
 import { buildExProfileInfo, getJournalWellbeingCtx, getMoodContext } from "./lib/aiContext.js";
 import { autoStatus, entrySets, fmtEntry, fmtReps, getExerciseType, getExerciseTypeConfig, findWeekIdx, logSetsFrom, parseReps, previousEntry, setsToSave } from "./lib/exercise.js";
-import { prefillFrom, prefillSets, aiExerciseContext, nextTarget } from "./lib/nextTarget.js";
+import { prefillFrom, prefillSets, aiExerciseContext, nextTarget, targetForWeek } from "./lib/nextTarget.js";
 import { pillAfterLog } from "./lib/pills.js";
 import { calcWeek, countStatus, fbIcon, fmtDate, getWeekDates, mealKey, sBg, sColor, sLabel } from "./lib/utils.js";
 import { sGet, sSet, sScan } from "./lib/storage.js";
@@ -486,6 +487,15 @@ function Dashboard() {
     var nd = JSON.parse(JSON.stringify(data)), counts = linkSessionFeedback(nd, sessionFeedback);
     if (Object.keys(counts).length) saveData(nd).then(function() { window._lcLinkedFeedback = counts; }); else window._lcLinkedFeedback = counts;
   }, [data, sessionFeedback]);   // eslint-disable-line react-hooks/exhaustive-deps
+  /* v2.134.0 (L3): a week planned ahead in My Exercise becomes that week's session when it arrives (once; logs never changed) */
+  const plansWkRef = useRef(0), plansBusyRef = useRef(false);
+  useEffect(() => {   // re-checked on each data change until the stored data shows it applied (another save may have raced it)
+    if (!data || !data.config || plansBusyRef.current) return; var wk = calcWeek(data.config.trainingStart); if (plansWkRef.current === wk) return;
+    var nd = JSON.parse(JSON.stringify(data)), n = 0;
+    Object.keys(nd).forEach(function(k) { var q = nd[k]; if (q && typeof q === "object" && q.exercises) n += applyWeekPlans(q, wk, function(name) { return { name: name, current: "0kg", reps: "0×3", status: "building", prog: [] }; }); });
+    if (!n) { plansWkRef.current = wk; return; }
+    plansBusyRef.current = true; Promise.resolve(saveData(nd)).finally(function() { plansBusyRef.current = false; });
+  }, [data]);   // eslint-disable-line react-hooks/exhaustive-deps
   // Scroll back to exercise after save
   useEffect(() => {
     if (scrollTarget) {
@@ -987,7 +997,7 @@ function Dashboard() {
     const nd = JSON.parse(JSON.stringify(data));
     const ex = nd[activeTab].exercises[day][idx];
     var _planBefore = ex ? { w: ex.current, r: ex.reps } : null;   // v2.47.0: cardio with no target — the planned time/distance
-    var _tgBefore = ex ? nextTarget(ex) : null;   // v2.42.0 (night batch P3): the pill checks the logged sets against the ONE target
+    var _tgBefore = ex ? targetForWeek(ex, parseInt(logWeek, 10) || calcWeek(data.config.trainingStart)) : null;   // v2.135.0: the target for the week being logged (an edit keeps the one it was logged against)   // v2.42.0 (night batch P3): the pill checks the logged sets against the ONE target
     if (ex && ex.stopped) { setFormMsg("⏸ " + ex.name + " is stopped — restart it in Exercise Settings to log"); setTimeout(() => setFormMsg(""), 4000); return; }
     /* v2.40.0 (night batch P2e): "Skipped this session" — zeros marked skipped, the reason from My Notes; Form/Range not
        needed; never changes the pill or the target (status, current, reps, target untouched) */

@@ -56,6 +56,40 @@ export function userTargetPending(ex, t) {
   return !!userNoteTarget(ex);
 }
 
+/* v2.135.0 (Architect 14 Dec 21:25 L1b / 21:35, JC's exact rule — Bronze and Silver alike): a target is for ONE session.
+   It counts from Accept (Companion feedback), the person's own Set, or their Plan for a week (L3), and only until a session
+   is logged in or after the week it is for. Then it is used up: no carried-forward or guessed target. `forWk` = the week
+   it is for (stamped from v2.135.0); older targets: the week they were set (setWk, "WkN", or the date), +1 when that week
+   was already logged (Accept follows a log) unless that log was made against this very target (its `tg`). */
+var WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+export function weekOfDate(d) { var t = new Date(d); if (isNaN(t)) return 0; return Math.floor((t - new Date(2026, 6, 19)) / WEEK_MS) + 1; }
+var sameT = function(a, b) { return !!a && !!b && String(a.m1 == null ? "" : a.m1) === String(b.m1 == null ? "" : b.m1) && String(a.m2 == null ? "" : a.m2) === String(b.m2 == null ? "" : b.m2); };
+export function targetForWk(ex, t) {
+  if (!t) return 0;
+  if (t.forWk != null && t.forWk !== "") return Number(t.forWk) || 0;
+  if (t.plan != null) return Number(t.plan) || 0;
+  var s = t.setWk != null && t.setWk !== "" ? Number(t.setWk) : 0;
+  if (!s) { var m = /^Wk(\d+)/.exec(String(t.setAt || "")); s = m ? Number(m[1]) : weekOfDate(t.setAt); }
+  if (!s) return 0;
+  var e = ((ex && ex.prog) || []).find(function(p) { return wkNum(p) === s && !skippedWeek(p); });
+  return e && !(e.tg && sameT(e.tg, t)) ? s + 1 : s;
+}
+/** Not used up yet: no session logged in or after the week it is for. */
+export function targetPending(ex, t) {
+  var f = targetForWk(ex, t); if (!f) return false;
+  return !((ex && ex.prog) || []).some(function(p) { return !skippedWeek(p) && wkNum(p) >= f; });
+}
+/** Stamp a target just accepted or set with the week it is for: the session after the last one logged. */
+export function stampNext(ex) { if (ex && ex.next && (ex.next.forWk == null || ex.next.forWk === "")) ex.next.forWk = lastLoggedWk(ex) + 1; return ex; }
+/** The target a given week's session is (or was) logged against: that week's stored `tg`, else the target for it. */
+export function targetForWeek(ex, wk) {
+  var n = Number(wk), e = ((ex && ex.prog) || []).find(function(p) { return wkNum(p) === n && !skippedWeek(p); });
+  if (e && e.tg) return e.tg;
+  var t = withWeight(ex, rawTarget(ex)), f = targetForWk(ex, t); if (!t || !f || f > n) return null;
+  var used = ((ex && ex.prog) || []).filter(function(p) { return !skippedWeek(p) && wkNum(p) >= f; }).map(wkNum);
+  return !used.length || Math.min.apply(null, used) === n ? t : null;
+}
+
 /** The next target, or null. */
 /** v2.129.3 (K2, Architect 13 Dec 22:00): a weights (kg / plate) target always has its weight — a reps-only target keeps the
  *  last logged weight (stored targets written before v2.129.3, a reps-only note). `wFilled` marks it, so the Log form still
@@ -67,6 +101,11 @@ export function lastWeight(ex) {
 }
 export function nextTarget(ex) {
   var t = rawTarget(ex); if (!t) return t;
+  if (!targetPending(ex, t)) return null;   // v2.135.0: used up by a logged session (JC's rule 3)
+  return withWeight(ex, t);
+}
+function withWeight(ex, t) {
+  if (!t) return t;
   var u = measureOf(ex).unit, blank = function(v) { return v === "" || v == null; };
   if ((u === "kg" || u === "plate") && blank(t.m1) && !blank(t.m2)) { var lw = lastWeight(ex); if (lw) return Object.assign({}, t, { m1: lw, wFilled: true }); }
   return t;

@@ -34,7 +34,7 @@ const FILL = { weight: ["45", "10"], reps: ["42", "12"], both: ["45", "12"] };  
 
 for (const who of ["set by you", "Companion"]) for (const kind of Object.keys(NEXT)) test(`target ${kind}, ${who}: card, Log pre-fill and line agree`, async ({ page }) => {
   const { errors } = await openApp(page); const wk = await weekNow(page);
-  await seed(page, base(wk, { status: "move up", next: Object.assign({ source: who, setAt: "2026-11-29" }, NEXT[kind]) }));
+  await seed(page, base(wk, { status: "move up", next: Object.assign({ source: who, setAt: "2026-11-29", forWk: wk }, NEXT[kind])   /* v2.135.0: a target for this week */ }));
   const SET = "Set for this session: " + HEAD[kind] + " (set by " + (who === "Companion" ? "Your Companion" : "JC") + ")";
   await expect(page.getByTestId("ex-headline").first()).toHaveText(SET.replace(/ \(set by [^)]*\)$/, ""));   // v2.106.0 (E2): the card has no "(set by …)"
   await expect(page.getByTestId("ex-status").first()).toHaveText("Ready to Progress");
@@ -45,13 +45,13 @@ for (const who of ["set by you", "Companion"]) for (const kind of Object.keys(NE
   expect(errors).toEqual([]);
 });
 
-test("no target: the card shows 'Nothing set for this session' (no numbers); Log pre-fills last session per set", async ({ page }) => {
+test("no target: the card shows only the last session (no target numbers); Log pre-fills last session per set", async ({ page }) => {
   const { errors } = await openApp(page); const wk = await weekNow(page);
   await seed(page, base(wk));
-  await expect(page.getByTestId("ex-headline").first()).toHaveText("Nothing set for this session");
+  await expect(page.getByTestId("ex-headline").first()).toHaveText("Last session (week " + (wk - 1) + "): 42kg × 10, 10, 9");   // v2.135.0 (JC's rule, Architect 14 Dec 21:35): no target → only the last session
   await expect(page.getByTestId("ex-status").first()).toHaveText("Consolidate");
   await openLog(page);
-  await expect(page.getByTestId("log-set-line")).toHaveText("Nothing set for this session");
+  await expect(page.getByTestId("log-set-line")).toHaveText("Last session (week " + (wk - 1) + "): 42kg × 10, 10, 9");
   expect(await sets(page)).toEqual(["42", "10", "42", "10", "42", "9"]);
   expect(errors).toEqual([]);
 });
@@ -62,7 +62,7 @@ for (const kind of ["none", "both"]) test(`already logged this week (target: ${k
   ex.prog.push({ wk, sets: [{ w: "44", r: "11" }, { w: "44", r: "11" }, { w: "44", r: "10" }], w: "44kg", r: "11,11,10" });
   await seed(page, ex);
   await expect(page.getByTestId("ex-headline").first()).toHaveText("Logged (week " + wk + "): 44kg × 11, 11, 10");   // v2.132.1 (L1): a logged week says what was logged
-  if (kind === "both") await expect(page.getByTestId("ex-last").first()).toHaveText("Next session: 45kg × 12 × 3"); else await expect(page.getByTestId("ex-last")).toHaveCount(0);
+  await expect(page.getByTestId("ex-last")).toHaveCount(0);   // v2.135.0 (L1b): a logged week shows only what was logged
   //   // v2.106.0 (E2): the card has no "(set by …)". v2.129.2 (K1): a logged week with no target stored with it shows the target as the NEXT session
   await openLog(page);
   await expect(page.getByTestId("log-editing")).toHaveText("✏️ Editing this week's log (week " + wk + ")");
@@ -72,20 +72,19 @@ for (const kind of ["none", "both"]) test(`already logged this week (target: ${k
   expect(errors).toEqual([]);
 });
 
-test("mixed legacy + new data: an older typed target still counts; an app-worked target is ignored", async ({ page }) => {
+test("mixed legacy + new data: an older typed target with no week no longer counts (v2.135.0); an app-worked target is ignored", async ({ page }) => {
   const { errors } = await openApp(page); const wk = await weekNow(page);
   // older: a target the person typed (_userOverride) next to string entries and a new per-set entry
   await seed(page, base(wk, { target: "46kg x 12x3", _userOverride: true }));
-  await expect(page.getByTestId("ex-headline").first()).toHaveText("Set for this session: 46kg × 12 × 3");   // v2.106.0 (E2): the card has no "(set by …)"
+  await expect(page.getByTestId("ex-headline").first()).toHaveText("Last session (week " + (wk - 1) + "): 42kg × 10, 10, 9");   // v2.135.0: a target counts only for the session it was set for; this one has no week → not carried forward
   await openLog(page);
-  await expect(page.getByTestId("log-set-line")).toHaveText("Set for this session: 46kg × 12 × 3"); // v2.108.0 (X2): no "(set by …)" on the Log form either
-  expect((await sets(page)).slice(0, 2)).toEqual(["46", "12"]);
+  expect((await sets(page)).slice(0, 2)).toEqual(["42", "10"]);
   // older: an app-worked "next increment" target → no target
   await seed(page, base(wk, { status: "ready to move", target: "Next increment up from 42kg x 12x3", current: "Next increment up from 42kg" }));
-  await expect(page.getByTestId("ex-headline").first()).toHaveText("Nothing set for this session");
+  await expect(page.getByTestId("ex-headline").first()).toHaveText("Last session (week " + (wk - 1) + "): 42kg × 10, 10, 9");   // v2.135.0 (JC's rule, Architect 14 Dec 21:35): no target → only the last session
   await expect(page.getByTestId("ex-set-next")).toBeVisible();
   await openLog(page);
-  await expect(page.getByTestId("log-set-line")).toHaveText("Nothing set for this session");
+  await expect(page.getByTestId("log-set-line")).toHaveText("Last session (week " + (wk - 1) + "): 42kg × 10, 10, 9");
   expect(await sets(page)).toEqual(["42", "10", "42", "10", "42", "9"]);
   // older: the v2.20 "Set" value (progressionValue + progressionSetWk)
   await seed(page, base(wk, { progressionValue: 44, progressionSetWk: wk - 1 }));

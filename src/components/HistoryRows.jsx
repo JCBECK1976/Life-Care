@@ -12,6 +12,7 @@ import { hlStyle } from "../lib/highlight.js";
 //   limit     rows to show (newest first)             label    the metric's name, for titles and the confirm
 //   onSave(index, { wk, v, note })                    onRemove(index)
 //   testid    prefix for the rows' test ids
+//   source(e) optional (v2.136.0, Weight and Body Fat %): { source, recorded } shown read-only after My Notes
 export default function HistoryRows(props) {
   var entries = props.entries || []; var unit = props.unit || ""; var pre = props.testid || "hist";
   var _o = React.useState(null); var open = _o[0]; var setOpen = _o[1];   // { i, editing, draft, msg }
@@ -53,6 +54,10 @@ export default function HistoryRows(props) {
             <Field label="Week" testid={pre + "-f-wk"}>{ed ? <input aria-label="Week" type="number" value={d.wk} onChange={function(ev) { setD({ wk: ev.target.value }); }} style={Object.assign({}, inputStyle, { width: 70 })} /> : e.wk}</Field>
             <Field label={props.weight ? "Weight" : "Value" + (unit ? " (" + unit + ")" : "")} testid={pre + "-f-v"}>{ed && props.weight ? <WeightInput id={pre + "-wt"} label="Weight" kg={d.kg} unit={props.weight.unit} onUnit={props.weight.onUnit} onChange={function(k) { setD({ kg: k }); }} /> : ed ? <input aria-label="Value" type="number" step="any" value={d.v} onChange={function(ev) { setD({ v: ev.target.value }); }} style={Object.assign({}, inputStyle, { width: 90 })} /> : show(e)}</Field>
             <Field label="My Notes" testid={pre + "-f-note"}>{ed ? <textarea aria-label="My Notes" value={d.note} onChange={function(ev) { setD({ note: ev.target.value }); }} style={Object.assign({}, inputStyle, { minHeight: 40 })} /> : (e.note || <span style={{ color: "#475569" }}>—</span>)}</Field>
+            {props.source && (function() { var so = props.source(e); return (<>   {/* v2.136.0 (M1): read-only, View and Edit */}
+              <Field label="Source" testid={pre + "-f-source"}>{so.source}</Field>
+              {so.recorded && <Field label="Recorded" testid={pre + "-f-recorded"}>{so.recorded}</Field>}
+            </>); })()}
           </OpenForm>);
         })()}
       </div>);
