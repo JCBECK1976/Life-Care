@@ -2073,14 +2073,14 @@
     },
     {
       "id": "B14DEC-L",
-      "title": "14 Dec batch L: L1 logged week shows Logged + Next session, L2 week navigation in My Exercise, L3 plan ahead on future weeks",
+      "title": "14 Dec batch L: L1 logged weeks, L2 week navigation, L3 plan ahead, JC's target rule (L1b), M1 tidy weigh-ins",
       "category": "Feature",
       "phase": "Before pilot users",
       "status": "In progress",
       "priority": "High",
       "tokenPct": null,
-      "version": "v2.134.0",
-      "notes": "Architect 14 Dec 13:05. L1 v2.132.1 092bb73, beta via PR #68, release PR #69 with the Architect. L2, L3 next. L2 v2.133.0 fe98b89, L3 v2.134.0 1112650 on build (full gates green); held until PR #69 merges, then build→beta and a release PR. L1 released 14 Dec: PR #69 (a8741c4), prod v2.132.1, Play internal 1018. L2+L3 on beta (PR #70); release PR #71 with the Architect."
+      "version": "v2.136.0",
+      "notes": "Architect 14 Dec 13:05. L1 v2.132.1 092bb73, beta via PR #68, release PR #69 with the Architect. L2, L3 next. L2 v2.133.0 fe98b89, L3 v2.134.0 1112650 on build (full gates green); held until PR #69 merges, then build→beta and a release PR. L1 released 14 Dec: PR #69 (a8741c4), prod v2.132.1, Play internal 1018. L2+L3 on beta (PR #70); release PR #71 with the Architect. 15 Dec: v2.135.0 JC's target rule (Architect 21:25/21:35, 4c4b297) and v2.136.0 M1 tidy weigh-ins (Architect 21:38/21:40, 11e1454) on beta via PR #72; folded into release PR #71."
     }
   ]
 }

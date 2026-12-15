@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.132.1 in prod** (PR #69, main `a8741c4`, 14 Dec); beta = **v2.134.0** (PR #70, L2+L3; release PR #71 open); build = **v2.134.0** (`1112650`). Play internal: **versionCode 1018** (v2.132.1, run 49381645217 from main).
+- **Version**: **v2.132.1 in prod** (PR #69, main `a8741c4`, 14 Dec); beta = **v2.136.0** (PR #70 L2+L3, PR #72 target rule + M1; release PR #71 open); build = **v2.136.0** (`11e1454`). Play internal: **versionCode 1018** (v2.132.1, run 49381645217 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -5808,3 +5808,58 @@ Evidence (JC phone, My Body → Weigh In, wk22): a big green "Weigh-ins from you
 ### (Coder) 15 Dec 2026 — Visual baseline approval: my-exercise-session.png (v2.135.0 target rule)
 - **Approved by JC 15 Dec (this Coder session)** after seeing before/after. The only changes: the "Nothing set for this session" line is gone when no target exists (rule 1: "Last session" only), and the ‹ › week arrows from L2 now show. Nothing else.
 - The full v2.135.0 entry follows once the gate is green.
+
+### (Coder) 15 Dec 2026 — v2.135.0 target rule + v2.136.0 M1 tidy weigh-ins: on beta, folded into release PR #71
+**v2.135.0 (`4c4b297`): JC's exact target rule** (Architect 14 Dec 21:25 L1b / 21:35), the same for Bronze and Silver.
+- **Root cause:**
+  - L1 added "Next session" on logged weeks.
+  - L2 carried the last session forward as "Planned" on future weeks.
+  - Any undated or already-used `next` counted as "Set for this session".
+  - So a target was presented as "next" without Accept or the user's own Set/Plan.
+- **Fix:**
+  - Targets carry the week they are for: `next.forWk` is stamped on Accept (`stampNext` = last logged week + 1) and on plan arrival.
+  - Older targets are dated from setWk / "WkN" / setAt; undated → none.
+  - A target is pending until the first non-skipped log in or after that week.
+  - Card and Log follow rules 1–5. Future weeks show "Planned: …" (rule 4/5) or "No target set".
+  - `saveLog` keeps the target logged against (`targetForWeek`). Details in LLD §2 "Target model".
+- **Tests:**
+  - `tests/v21350.spec.js` (9 tests): rules 1–3 Bronze and Silver; JC's L1b case (Chest logged, Lat skipped); Silver rule 4 (Accept); Bronze rule 5 (Plan).
+  - **Red 9/9 on v2.134.0.**
+  - Superseded assertions updated (each marked v2.135.0) in 14 files: exercise-log, v21050, v21080, v21292, v21321, v21330, v21340, v2160, v2200, v2420, v2470, v2490, v2660, v2803.
+  - The first gate was red on v2160 (log-last-line → set-line) and the visual freeze. Second gate green.
+- **Visual baseline:** `my-exercise-session.png` updated, approved by JC 15 Dec (entry above). Only changes: no "Nothing set for this session" line; the L2 ‹ › arrows.
+- **Screens (synthetic, footer cropped):** `docs/screens/target-rule-15dec/`, covering rule 1 Bronze/Silver, rule 2 Bronze/Silver, L1b logged + skipped, and rule 4 next week planned.
+
+**v2.136.0 (`11e1454`): M1 tidy weigh-ins** (Architect 14 Dec 21:38 / 21:40).
+- **Change:**
+  - WeighInsPanel no longer renders the "⚖️ Weigh-ins from your scales" list or "Also recorded". The typed weigh-in wins silently. Nothing new under the Weight tile.
+  - `HistoryRows` gets an optional `source(e)` prop. Body.jsx passes `weighIns.entrySource` for Weight and Body Fat %.
+  - It shows **Source** ("Fitdays (Health Connect)" / "Typed by you") and **Recorded** ("Sat 12 Dec 2026, 10:03") after My Notes, read-only in View and Edit.
+  - The scales question and Connections are unchanged. APP_GUIDE updated.
+- **Tests:**
+  - `tests/v21360.spec.js` (4): no list/also-recorded; imported Weight Open (order after My Notes, View + Edit read-only); typed Weight "Typed by you"; Body Fat imported; My Body screenshot.
+  - **Red 3/3 on v2.135.0** (the 4th is the screenshot).
+  - v2320's two list tests updated (list → 0; source in the Open card).
+- **Visual freeze:** unchanged.
+- **Screens:** `docs/screens/m1-15dec/`: before/after My Body → Weigh In; Weight Open view and edit (imported); typed; Body Fat.
+
+**Release:**
+- Backup 49559726409 green.
+- PR #72 build → beta merged as `5e67565`.
+- Beta smoke 49560740048 green: prod v2.132.1, beta v2.136.0, build v2.136.0.
+- PR #71 retitled "Release v2.136.0 (L2+L3, target rule, M1)"; body updated.
+
+**Decisions** (Coder, implementing the Architect's rule):
+- A target is used up by the first non-skipped log in or after its week. Skipped weeks don't use it up.
+- Undated legacy targets no longer count. The alternative, treating them as current, was rejected because it shows targets nobody accepted for this week.
+- The pill is unchanged: it already follows the user's own Progression choice.
+- For a typed weigh-in, M1 shows Source only, with no Recorded row, because a typed entry stores no date. Showing "—" was rejected as noise.
+- The store name comes from the phone (or the saved Connections source). On the web with no source it shows the app name alone.
+
+**High-risk areas touched:** none. No rules, sign-in, payments or data migration. `next.forWk` is written only on Accept and on plan arrival, through saveData.
+
+**JC to test on /beta/:**
+- My Exercise: a week with no target shows "Last session" only. Log a session: only "Logged". Next week: "No target set" unless you Accept feedback or Plan.
+- My Body: no scales list. Weight → Progress → Open shows Source and Recorded at the bottom.
+
+**Resume point:** build @ `11e1454` (v2.136.0), beta @ `5e67565`, PR #71 open for the Architect. Next: after #71 merges, check prod + smoke, run the Play upload (432129776, ref main, upload=true), record it, and mark B14DEC-L / M1 Done.
