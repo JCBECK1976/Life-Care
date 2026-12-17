@@ -5989,3 +5989,10 @@ Architect 17 Dec 09:25. Each version: failing tests on the old code, then the ch
 - **High-risk areas touched:** tier gating (the new generator button uses `planAllows("autoInfo")`; "My own" hidden by `planAllows("myOwnItem")`); new AI prompts (generator, chat); Companion chat history writes. No tier tables, Firebase rules, sign-in or payments changed.
 - **For JC to test once on beta:** My Exercise → today → ✨ My Companion Generate Exercises: 3 suggestions you don't already do; More Options; Add (check the values and days, tick another day) → the card shows "Set for this session" on both days; chat ("something easy on my wrists") → a card; Exit → warm-up refreshed. "+ Add Exercise" opens the form straight away with nothing generated.
 - **Resume point:** branch `build` at `6cfcfe5` (v2.143.0). PR build → beta (#75) open, **not merged**: waits for the Architect's code review. After approval: merge, beta smoke, PR beta → main for the Architect, prod check, Play upload.
+
+
+### (Architect) 17 Dec 2026 21:50 — PR #75 (batch X, build→beta) code-reviewed and merged to beta (5f14515)
+- Tier gating: ExerciseGenerator returns null unless planAllows("autoInfo") (Silver+, follows switch 3; household full access meanwhile); "My own" tab only when planAllows("myOwnItem"), else note "My own: available on Silver"; the OwnItem route keeps its GatePrompt. Reusing the existing Silver feature key is accepted (no plan-table/server change).
+- Data: generator uses only `p` = activeTab person (profile, equipment, that person's exercises/logs/notes, their cross-section context); chat saved to qaHistory[tab]. Rules forbid medication/supplement/dose talk; Coder's test checks medication isn't sent. Equipment code check + "gym = everything" accepted.
+- Manual Add path: the old direct api.anthropic.com call removed.
+- Coder: verify beta (v2.143.0), then JC tests on /beta/, then the release PR beta→main.
