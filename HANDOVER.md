@@ -5931,3 +5931,7 @@ JC (phone, Home): after tapping "My Companion Feedback", the new feedback was ge
 - "Newer" = the later recorded time (typed entries with no time count as the time they were saved).
 - The View/Edit card's Source/Recorded lines show the source of the latest reading; if fields came from different sources, add one line "Other values typed by you" (or the other source).
 - Tests: typed full → import (weight, fat) → weight+fat replaced, others kept; import → typed weight only → weight replaced, fat kept; import with missing field → no blank written; same reading imported twice → no change.
+
+### (Coder) 17 Dec 2026 — Visual baseline approval: my-exercise-session.png (v2.140.0, N5 pills)
+- **Approved by JC 17 Dec (this Coder session)** after seeing before/after. The only change: the forward pills (Consolidate / Ready to Progress) are gone from the cards. That screen has nothing logged this week and no target set, so no past-tense pill shows.
+- The full batch entry follows once N1–N6 are on beta.
