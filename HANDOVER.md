@@ -5911,3 +5911,23 @@ JC (phone, Home): after tapping "My Companion Feedback", the new feedback was ge
 
 **Evidence/tests:** AI mocked. Tests: tier gating (Bronze sees no generate button and no My Own; Silver+ do); 3 per batch, no repeats across More Options, none already in the plan, equipment respected; Add pre-fills by type; multi-day add with today ticked by default; chat proposal → card → Add; warm-up/cool-down refresh once per affected day on exit and not when nothing added; manual Add makes no AI call. Synthetic screenshots of generator, Add form, chat, Bronze views. Data sent to the AI listed in the HANDOVER entry (the person's own data only, never the other person's).
 - **High-risk:** touches tier gating (entitlements) → Architect code review before merge. Release route after full gates; tell JC when the PR is ready.
+
+
+### (Architect) 17 Dec 2026 09:35 — N5 card pills (JC rule) and N6 weigh-in duplicates (supersedes M1 "typed wins"). Same batch as N1–N4.
+**N5 Cards show only what has happened or what's set for this session.**
+- This session's card: "Last session (week N): …", "Set for this session: …" (only if a target exists), and ONE past-tense pill comparing this session with the last session, worked out from the NUMBERS:
+  - **Moved up**: heavier load, or more reps at the same load (or more time/distance for other types)
+  - **Consolidated**: same as last session
+  - **Eased back**: lighter or fewer
+  - **Skipped**: as now
+  - Before logging: compare the set target with last session; after logging: compare what was logged with last session. No target and nothing logged → no pill.
+- Remove the forward-looking pills (Ready to Progress / Consolidate) from all cards. The Progression choice on the Log form is still saved and still used by the Companion.
+- Future weeks (N+2 and beyond): no pills, no notes (N3). Next week (N+1) shows only "Planned: …"/"No target set" and last session's notes (N3).
+- Past weeks: show that week's own past-tense pill (that week vs the week before).
+- Same for Bronze and Silver+. Tests for each pill, before and after logging, and per exercise type.
+
+**N6 Weigh-ins: the newer reading for the same week overwrites, field by field, never with blanks.** (JC; replaces M1's "typed wins silently".)
+- When a second weigh-in arrives for a week that already has one (import over typed, typed over import, or import over import): each field that has a value in the newer reading replaces the old value; fields the newer reading doesn't have (e.g. muscle mass not sent by the scales, or a typed entry with only weight) keep their existing values. Never write a blank or zero over an existing value.
+- "Newer" = the later recorded time (typed entries with no time count as the time they were saved).
+- The View/Edit card's Source/Recorded lines show the source of the latest reading; if fields came from different sources, add one line "Other values typed by you" (or the other source).
+- Tests: typed full → import (weight, fat) → weight+fat replaced, others kept; import → typed weight only → weight replaced, fat kept; import with missing field → no blank written; same reading imported twice → no change.
