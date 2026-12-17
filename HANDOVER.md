@@ -5962,3 +5962,6 @@ Architect entries 15 Dec 19:40 (N1), 17 Dec 07:20 (N2), 08:20 (N3, N4), 09:35 (N
 - Batch X started (v2.142.0 X6 first, then v2.143.0 X1–X5); entry follows when it's on build.
 - **Resume point:** build `90583e2`; X6 gate running. Next: X1–X5, then PR build → beta for the Architect's code review (tier gating).
 
+
+### (Coder) 17 Dec 2026 — Visual baseline approval: my-exercise-session.png (v2.143.0, X1 generator button)
+- **Approved by JC 17 Dec (this Coder session)** after seeing before/after (bottom of today's session, 360 px). The only change: the new "✨ My Companion Generate Exercises" button under "+ Add Exercise" (the screen is 52 px taller). The batch X entry follows once the PR is open.
