@@ -19,9 +19,9 @@ test("sections in order, all closed; three columns; then the FAQ, then Ask the C
   const ex = secs.nth(2);
   expect(await ex.locator("thead th").allTextContents()).toEqual(["Button / label", "What it does", "Where you'll see it"]);
   const names = await ex.getByTestId("hiw-name").allTextContents();
-  for (const n of ["Status pills", "Progression", "Range / Form", "Skipped this session", "Set my next session"]) expect(names).toContain(n);
-  await expect(ex.locator("tr", { hasText: "Status pills" })).toContainText("Ready to Progress");
-  await expect(ex.locator("tr", { hasText: "Status pills" })).toContainText("Skipped");
+  for (const n of ["Session pills", "Progression", "Range / Form", "Skipped this session", "Set my next session"]) expect(names).toContain(n);
+  await expect(ex.locator("tr", { hasText: "Session pills" })).toContainText("Moved up");   // v2.140.0 (N5): past-tense pills
+  await expect(ex.locator("tr", { hasText: "Session pills" })).toContainText("Skipped");
   await expect(ex.locator("tr", { hasText: "Progression" }).first()).toContainText("Standard Progression");
   await expect(ex.locator("td.hiw-w").first()).toBeVisible();                                     // wide: column 3
   expect(errors).toEqual([]);
@@ -52,7 +52,7 @@ test("search filters the rows and opens the sections that match", async ({ page 
   await page.locator("#hiw-search").fill("snap");
   const names = await page.getByTestId("hiw-name").allTextContents();
   expect(names).toContain("Snap");
-  expect(names).not.toContain("Status pills");
+  expect(names).not.toContain("Session pills");   // v2.140.0 (N5): renamed from "Status pills"
   for (const s of await page.getByTestId("hiw-section").all()) await expect(s).toHaveAttribute("open", "");
   await page.locator("#hiw-search").fill("zzzz");
   await expect(page.getByTestId("hiw-none")).toContainText('No buttons match "zzzz"');

@@ -63,12 +63,13 @@ for (const [path, source] of [["Bronze", "set by you"], ["Silver", "Companion"]]
     await logIt(page, 12, "maintain");
     await expect(head(page)).toHaveText("Logged (week " + wk + "): 72.5kg × 12 × 3");
     await expect(card(page).getByTestId("ex-last")).toHaveCount(0);
-    await expect(card(page).getByTestId("ex-status")).toHaveText("Consolidate");
+    await expect.poll(async () => (await stored()).status).toBe("consolidate");   // v2.140.0 (N5): their Progression choice is saved for the Companion…
+    await expect(card(page).getByTestId("ex-status")).toHaveText("Moved up");      // …and the card shows the past-tense pill: 72.5 × 12 vs 70 × 12
     await card(page).screenshot({ path: SHOTS + `rule2-logged-${path}-360.png` });
     await logIt(page, 12, "reduce");   // edit the same week: their own choice again
-    await expect(card(page).getByTestId("ex-status")).toHaveText("Reduce");
+    await expect.poll(async () => (await stored()).status).toBe("reduce");   // v2.140.0 (N5, JC's rule): cards no longer show forward pills; the Progression status is still saved (asserted here)
     await logIt(page, 12, "standard");  // target met, form and range Good → Ready to progress
-    await expect(card(page).getByTestId("ex-status")).toHaveText(/Ready to Progress/i);
+    await expect.poll(async () => (await stored()).status).toBe("move up");   // v2.140.0 (N5, JC's rule): cards no longer show forward pills; the Progression status is still saved (asserted here)
     await logForm(page);
     await expect(page.getByTestId("log-set-line")).toHaveText("Logged (week " + wk + "): 72.5kg × 12 × 3");
     await expect(page.getByTestId("log-last-line")).toHaveCount(0);

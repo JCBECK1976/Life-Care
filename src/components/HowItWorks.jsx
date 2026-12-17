@@ -1,13 +1,13 @@
 import React from "react";
 import { btnP, btnS, btnAction, btnEdit, btnOpen, btnSnap, btnProgress, btnLog, btnFilledOn, btnDelete, btnMuted, btnClose, btnClear } from "../constants/styles.js";
-import { PILLS, SKIPPED_PILL } from "../lib/pills.js";
+import { PAST_PILLS, SKIPPED_PILL } from "../lib/pills.js";
 import { MOOD_EMOJIS } from "../constants/mood.js";
 
 // v2.45.0 (night batch P7): sections, a 3-column table, a filtering search. v2.38.0 (Architect brief 23 Nov, PART 5a): "How Lifecare works" — the app's REAL controls (the same shared styles the
 // screens use), grouped, one plain line each, generic meanings. No AI, all plans. Shown once in onboarding (after the
 // profile, on every path) and always at the top of Help. The samples are pictures of controls, not working buttons.
 var sample = function(style, text) { return <span aria-hidden="true" style={Object.assign({}, style, { display: "inline-flex", width: "auto", cursor: "default", whiteSpace: "nowrap", margin: 0 }, style && style.width === "100%" ? { padding: "6px 12px", fontSize: 11 } : {})}>{text}</span>; };
-var pill = function(s) { var p = s === "skipped" ? SKIPPED_PILL : PILLS[s]; return <span aria-hidden="true" style={{ fontSize: 9, fontWeight: 600, color: p.color, background: p.bg, padding: "2px 7px", borderRadius: 20, whiteSpace: "nowrap", border: "1px solid " + p.color + "40" }}>{p.label}</span>; };
+var pill = function(s) { var p = s === "skipped" ? SKIPPED_PILL : PAST_PILLS[s]; return <span aria-hidden="true" style={{ fontSize: 9, fontWeight: 600, color: p.color, background: p.bg, padding: "2px 7px", borderRadius: 20, whiteSpace: "nowrap", border: "1px solid " + p.color + "40" }}>{p.label}</span>; };
 var chip = function(text, on) { return <span aria-hidden="true" style={{ display: "inline-block", padding: "3px 10px", borderRadius: 12, fontSize: 11, fontWeight: 600, background: on ? "#dcfce7" : "#fef3c7", color: on ? "#15803d" : "#b45309", border: "1px solid " + (on ? "#86efac" : "#fcd34d") }}>{text}</span>; };
 var tab = function(text, on) { return <span aria-hidden="true" style={{ display: "inline-block", padding: "4px 10px", borderRadius: 6, fontSize: 11, fontWeight: 600, background: on ? "#fff" : "transparent", color: on ? "#0f172a" : "#475569", border: "1px solid #cbd5e1" }}>{text}</span>; };
 var rag = function(c, t) { return <span aria-hidden="true" style={{ fontSize: 10, fontWeight: 700, color: c }}>{t}</span>; };
@@ -51,7 +51,7 @@ export var GUIDE = [
     [sample(btnMuted, "🍴 Add to today's eating"), "Add to today's eating", "Share a food photo from another app: it becomes a new row today, checked with Snap (Silver and up).", "When you share a photo to the app"],
   ]],
   ["Exercise", [
-    [<>{pill("move up")} {pill("consolidate")} {pill("reduce")} {pill("skipped")}</>, "Status pills", "Worked out each time you Log: Ready to Progress (Range and Form Good and you hit your target), Consolidate (keep this load and build), Reduce (drop a step). Skipped greys out a week you didn't do.", "Each exercise card"],
+    [<>{pill("up")} {pill("same")} {pill("down")} {pill("skipped")}</>, "Session pills", "How this session compares with your last one, from the numbers: Moved up (heavier, or more reps at the same weight; more time or distance), Consolidated (the same), Eased back (lighter or fewer). Before you log, it compares the target set for this session. Skipped greys out a week you didn't do. No pill on future weeks.", "Each exercise card"],
     [<>{chip("Standard Progression", true)} {chip("Maintain")} {chip("Reduce")}</>, "Progression", "In the Log form: Standard Progression lets the pill move up when you're ready; Maintain keeps it at Consolidate; Reduce sets Reduce.", "The Log form"],
     [<>{chip("Working towards")} {chip("Good", true)}</>, "Range / Form", "How the reps felt: still working towards it, or good.", "The Log form (Session Quality)"],
     [<span aria-hidden="true" style={{ fontSize: 11, color: "#334155" }}>☐ Skipped this session</span>, "Skipped this session", "Tick it in the Log form if you didn't do it. It never counts against you.", "The Log form"],
