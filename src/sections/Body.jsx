@@ -14,7 +14,7 @@ import { sSet } from "../lib/storage.js";
 import React from "react";
 import BodyBalance from "./BodyBalance.jsx";
 import PrivacyNote from "../components/PrivacyNote.jsx";
-import { scrollOnMount } from "../lib/scrollIntoView.js";
+import { scrollOnMount, revealFeedback } from "../lib/scrollIntoView.js";
 import HistoryRows from "../components/HistoryRows.jsx";
 import { entrySource } from "../lib/weighIns.js";   // v2.136.0 (M1)
 import { readWeight, withKg, latestLabel, stLabel, STONE_KG, unitOf, weighInEntry, fmtWeight } from "../lib/weight.js";
@@ -150,11 +150,11 @@ export default function BodySection({ ctx }) {
                 var txt = ""; if (result.content) { for (var ci = 0; ci < result.content.length; ci++) { if (result.content[ci].text) txt += result.content[ci].text; } }
                 if (txt) { var bfParsed = JSON.parse(txt.replace(/```json|```/g, "").trim()); if (leanMass(p.body)) { var ndR5 = JSON.parse(JSON.stringify(data)); var beforeR5 = JSON.stringify(ndR5[activeTab].calorieSettings || null); applyAiAdj(ndR5[activeTab], bfParsed.adjSuggestion); if (JSON.stringify(ndR5[activeTab].calorieSettings || null) !== beforeR5) await saveData(ndR5); } delete bfParsed.adjSuggestion; /* v2.16.2 R5: suggestion lives in calorieSettings */ bfParsed._at = new Date().toLocaleString("en-GB"); bfParsed._when = new Date().toLocaleString("en-GB"); keepMyComment(bfParsed, "body"); setBodyFeedback(bfParsed); sSet("body_feedback", JSON.stringify(Object.assign({}, bodyFbAll || {}, { [activeTab]: bfParsed }))); }
               } catch(e) { setBodyFeedback({ wins: [], tweaks: [window.isEnergyEmpty(e) ? window.energyEmptyMsg : "Error: " + String(e).substring(0, 80)], outlook: "" }); }
-              setBodyFbLoading(false);
+              setBodyFbLoading(false); setBodyFbExpanded(true); revealFeedback("body");   /* v2.137.0 (N2): open + scroll to the new feedback */
             }} disabled={bodyFbLoading} style={{ width: "100%", padding: 12, color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: bodyFbLoading ? "not-allowed" : "pointer", background: bodyFbLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", marginBottom: 6 }}>{bodyFbLoading ? React.createElement("span", null, "Generating, please wait ", React.createElement(LoadingDots)) : "My Companion Body Feedback"}</button>
             <div style={{ fontSize: 10, color: "#475569", marginBottom: 6 }}>Reviews body comp and measurements — weight trends, body fat, muscle mass, tape measurements and more — cross-referenced with your eating, activity and health data.</div>
             {bodyFeedback && bodyFeedback._at && <button onClick={function(){ setBodyFbExpanded(!bodyFbExpanded); }} style={{ width: "100%", padding: 6, background: "none", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 11, color: "#475569", cursor: "pointer", marginBottom: 6 }}>{bodyFbExpanded ? "▲ Hide Feedback" : "▼ Show Feedback"}</button>}
-            {bodyFbExpanded && bodyFeedback && bodyFeedback._at && (function() { var bfb = bodyFeedback; return React.createElement("div", { style: { marginBottom: 10 } },
+            {bodyFbExpanded && bodyFeedback && bodyFeedback._at && (function() { var bfb = bodyFeedback; return React.createElement("div", { "data-fb-new": "body", style: { marginBottom: 10 } },
               React.createElement("div", { style: { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", overflow: "hidden" } },
                 bfb._when && React.createElement("div", { style: { padding: "6px 14px", background: "#f8fafc", fontSize: 10, color: "#475569", borderBottom: "1px solid #e2e8f0" } }, "Generated ", bfb._when, " for ", isJC ? "JC" : "Becks"),
                 React.createElement("div", { style: { padding: "8px 14px", borderBottom: "1px solid #e2e8f0" } }, React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } }, React.createElement("span", { style: { fontSize: 14 } }, "⚖️"), React.createElement("span", { style: { fontSize: 11, fontWeight: 700, color: "#1e3a5f" } }, "Body Companion Check-in"))),
@@ -301,11 +301,11 @@ export default function BodySection({ ctx }) {
                 var txt = ""; if (result.content) { for (var ci = 0; ci < result.content.length; ci++) { if (result.content[ci].text) txt += result.content[ci].text; } }
                 if (txt) { var mfParsed = JSON.parse(txt.replace(/```json|```/g, "").trim()); mfParsed._at = new Date().toLocaleString("en-GB"); mfParsed._when = new Date().toLocaleString("en-GB"); keepMyComment(mfParsed, "measure"); setMeasFeedback(mfParsed); sSet("meas_feedback", JSON.stringify(Object.assign({}, measFbAll || {}, { [activeTab]: mfParsed }))); }
               } catch(e) { setMeasFeedback({ wins: [], tweaks: [window.isEnergyEmpty(e) ? window.energyEmptyMsg : "Error: " + String(e).substring(0, 80)], outlook: "" }); }
-              setMeasFbLoading(false);
+              setMeasFbLoading(false); setMeasFbExpanded2(true); revealFeedback("measure");   /* v2.137.0 (N2): open + scroll to the new feedback */
             }} disabled={measFbLoading} style={{ width: "100%", padding: 12, color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: measFbLoading ? "not-allowed" : "pointer", background: measFbLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", marginBottom: 6 }}>{measFbLoading ? React.createElement("span", null, "Generating, please wait ", React.createElement(LoadingDots)) : "My Companion Measurement Feedback"}</button>
             <div style={{ fontSize: 10, color: "#475569", marginBottom: 6 }}>Reviews tape measurements — size trends, recomposition evidence — cross-referenced with your body comp, eating, activity and health data.</div>
             {measFeedback && measFeedback._at && <button onClick={function(){ setMeasFbExpanded2(!measFbExpanded2); }} style={{ width: "100%", padding: 6, background: "none", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 11, color: "#475569", cursor: "pointer", marginBottom: 6 }}>{measFbExpanded2 ? "▲ Hide Feedback" : "▼ Show Feedback"}</button>}
-            {measFbExpanded2 && measFeedback && measFeedback._at && (function() { var mfb = measFeedback; return React.createElement("div", { style: { marginBottom: 10 } },
+            {measFbExpanded2 && measFeedback && measFeedback._at && (function() { var mfb = measFeedback; return React.createElement("div", { "data-fb-new": "measure", style: { marginBottom: 10 } },
               React.createElement("div", { style: { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", overflow: "hidden" } },
                 mfb._when && React.createElement("div", { style: { padding: "6px 14px", background: "#f8fafc", fontSize: 10, color: "#475569", borderBottom: "1px solid #e2e8f0" } }, "Generated ", mfb._when, " for ", isJC ? "JC" : "Becks"),
                 React.createElement("div", { style: { padding: "8px 14px", borderBottom: "1px solid #e2e8f0" } }, React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } }, React.createElement("span", { style: { fontSize: 14 } }, "📏"), React.createElement("span", { style: { fontSize: 11, fontWeight: 700, color: "#1e3a5f" } }, "Measurement Companion Check-in"))),

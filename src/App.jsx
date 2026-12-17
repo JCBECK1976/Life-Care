@@ -1,6 +1,7 @@
 // Lifted verbatim from the legacy single-file index.html (v1.374.2).
 // Only changes: these imports replace CDN globals, and `export default`
 // replaces the ReactDOM render call (now in main.jsx).
+import { freshFeedback, revealFeedback } from "./lib/scrollIntoView.js";
 import { withMyComment, withFinalNote, keepMyComment } from "./lib/myComments.js";
 import { takePending, noteSave, offerUndo, undoLabel } from "./lib/undo.js";
 import { addFields } from "./lib/additives.js";   // v2.81.0 (F6)
@@ -1261,7 +1262,7 @@ function Dashboard() {
       const updated = Object.assign({}, feedbackResults); updated[tab] = { good: [window.isEnergyEmpty(fbErr) ? window.energyEmptyMsg : "Error: " + String(fbErr).substring(0, 150)], opportunities: [], focus: window.isEnergyEmpty(fbErr) ? [] : ["Check debug log for details"], _when: "failed" };
       setFeedbackResults(updated);
     }
-    setFeedbackLoading(false);
+    setFeedbackLoading(false); setHomeFbExpanded(true); revealFeedback("home");   /* v2.137.0 (N2): open + scroll to the new feedback */
   };
 
   // ─── EATING DAY FEEDBACK ───
@@ -1418,7 +1419,7 @@ function Dashboard() {
       updated[tab][dayKey] = { wins: [window.isEnergyEmpty(err) ? window.energyEmptyMsg : "Error: " + String(err).substring(0, 150)], tweaks: [], outlook: window.isEnergyEmpty(err) ? "" : "Check debug log", _when: "failed" };
       setEatFbResults(updated);
     }
-    setEatFbLoading(false);
+    setEatFbLoading(false); setEatFbExpanded(true); revealFeedback("eat-day");   /* v2.137.0 (N2): open + scroll to the new feedback */
   };
 
   const generateWeekEatFeedback = async () => {
@@ -1553,7 +1554,7 @@ function Dashboard() {
       updated[tab]["week"] = { wins: [window.isEnergyEmpty(err) ? window.energyEmptyMsg : "Error: " + String(err).substring(0, 150)], tweaks: [], outlook: window.isEnergyEmpty(err) ? "" : "Check debug log", _when: "failed" };
       setEatFbResults(updated);
     }
-    setEatFbLoading(false);
+    setEatFbLoading(false); setEatFbExpanded(true); revealFeedback("eat-week");   /* v2.137.0 (N2): open + scroll to the new feedback */
   };
 
   const [qaMsg, setQaMsg] = useState("");
@@ -1963,7 +1964,7 @@ function Dashboard() {
         </div>)}
       </div>
       <div style={{ display: "flex", gap: 0, padding: "0 4px", background: "#fff", borderBottom: "1px solid #e2e8f0", overflowX: "auto" }}>
-        {SECS.map(s => (<button key={s.id} onClick={() => { setSection(s.id); setShowOnboarding(false); setSetupTab("profile"); setFbExpanded(false); setEatFbExpanded(false); setHomeFbExpanded(false); setHealthFbExpanded(false); setLogEx(null); setSelectedEx(null); setBodyView("data"); setShowBodyForm(false); setBodyMetricOpen(null); setMeasMetricOpen(null); setMeasLogKey(null); setEditMeasKey(null); setAddMeasOpen(false); setWarmUpOpen(false); setCoolDownOpen(false); setShowRecentJournal(false); setShowFullJournal(false); setHealthView("general"); }} style={{ padding: "10px 8px", border: "none", borderBottom: section === s.id ? "2.5px solid " + accent : "2.5px solid transparent", background: "none", fontSize: 11, fontWeight: section === s.id ? 700 : 500, color: section === s.id ? accent : "#475569", cursor: "pointer", whiteSpace: "nowrap" }}>{s.l}</button>))}
+        {SECS.map(s => (<button key={s.id} onClick={() => { setSection(s.id); setShowOnboarding(false); setSetupTab("profile"); setFbExpanded(false); setEatFbExpanded(false); setHomeFbExpanded(false); setHealthFbExpanded(false); [["home", setHomeFbExpanded], ["session", setFbExpanded], ["eat-day", setEatFbExpanded], ["eat-week", setEatFbExpanded], ["health", setHealthFbExpanded]].forEach(function(f) { if (freshFeedback(f[0])) { f[1](true); revealFeedback(f[0]); } });   /* v2.137.0 (N2): unseen new feedback stays open */ setLogEx(null); setSelectedEx(null); setBodyView("data"); setShowBodyForm(false); setBodyMetricOpen(null); setMeasMetricOpen(null); setMeasLogKey(null); setEditMeasKey(null); setAddMeasOpen(false); setWarmUpOpen(false); setCoolDownOpen(false); setShowRecentJournal(false); setShowFullJournal(false); setHealthView("general"); }} style={{ padding: "10px 8px", border: "none", borderBottom: section === s.id ? "2.5px solid " + accent : "2.5px solid transparent", background: "none", fontSize: 11, fontWeight: section === s.id ? 700 : 500, color: section === s.id ? accent : "#475569", cursor: "pointer", whiteSpace: "nowrap" }}>{s.l}</button>))}
       </div>
       {formMsg && <div role="status" aria-live="polite" style={{ margin: "8px 16px 0", padding: 10, borderRadius: 8, background: formMsg.startsWith("✓") ? "#e0f2fe" : "#fee2e2", color: formMsg.startsWith("✓") ? "#0c4a6e" : "#991b1b", fontSize: 12, fontWeight: 600 }}>{formMsg}</div>}
 
