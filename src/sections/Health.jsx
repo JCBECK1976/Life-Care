@@ -1,4 +1,5 @@
 import MyComments from "../components/MyComments.jsx";
+import { revealFeedback } from "../lib/scrollIntoView.js";
 import { withMyComment, keepMyComment } from "../lib/myComments.js";
 import PicButtons from "../components/PicButtons.jsx";
 import { isHealthHl, hlStyle } from "../lib/highlight.js";
@@ -218,11 +219,11 @@ export default function HealthSection({ ctx }) {
               setHealthFb(fb); sSet("health_feedback", JSON.stringify(Object.assign({}, healthFbAll || {}, { [activeTab]: fb })));
               try { await sSet("health_fb_" + activeTab, JSON.stringify(fb)); } catch(se) {}
             } catch(e) { setFormMsg(window.aiErrorMsg(e)); setTimeout(function() { setFormMsg(""); }, 10000); }
-            setHealthFbLoading(false);
+            setHealthFbLoading(false); setHealthFbExpanded(true); revealFeedback("health");   /* v2.137.0 (N2): open + scroll to the new feedback */
           }} disabled={healthFbLoading} style={{ width: "100%", padding: 12, marginTop: 14, background: healthFbLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: healthFbLoading ? "default" : "pointer" }}>{healthFbLoading ? <span>Generating<LoadingDots /></span> : "My Companion Health Feedback"}</button>
                   <button onClick={function(){setHealthFbExpanded(!healthFbExpanded);}} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:11,color:"#475569",cursor:"pointer",marginTop:4}}>{healthFbExpanded ? "▲ Hide Feedback" : "▼ Show Feedback"}</button>
 
-          {healthFbExpanded && healthFb && (<div style={{ marginTop: 10, marginBottom: 10 }}>
+          {healthFbExpanded && healthFb && (<div data-fb-new="health" style={{ marginTop: 10, marginBottom: 10 }}>
             <div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", overflow: "hidden" }}>
               <div style={{ padding: "6px 14px", background: "#f8fafc", fontSize: 10, color: "#475569", borderBottom: "1px solid #e2e8f0" }}>Generated {healthFb._generatedAt} for {isJC ? "JC" : "Becks"}</div>
               <div style={{ padding: "8px 14px", borderBottom: "1px solid #e2e8f0" }}><div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ fontSize: 14 }}>🩺</span><span style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f" }}>Health Companion Check-in</span></div></div>

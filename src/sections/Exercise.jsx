@@ -7,13 +7,13 @@ import LoadingDots from "../components/LoadingDots.jsx";
 import { calcWeek, fmtDate, fbIcon, sBg, sColor, sLabel, setPlainNote } from "../lib/utils.js";
 import { buildExProfileInfo, getMoodContext } from "../lib/aiContext.js";
 import { sSet } from "../lib/storage.js";
-import { scrollOnMount } from "../lib/scrollIntoView.js";
+import { scrollOnMount, revealFeedback } from "../lib/scrollIntoView.js";
 import { applyNextValue, displayCurrent, latestEntry, measureOf, parseProgressionValue, progressionNote, progressionRange, resolveTargetWeight, setWeekNote, showNotes, dropSetBy, tidyNotes } from "../lib/exercise.js";
 import { attachCompanion, companionFromSession, sameExercise, setCompanionDecision, entrySets, findWeekIdx, previousEntry, fmtEntry, fmtReps, getExerciseType, getExerciseTypeConfig, logSetsFrom, parseReps, setsDiffer, setsToSave, syncAfterProgChange, weightLabel } from "../lib/exercise.js";
 import React from "react";
 import { displayStatus, whyLine, rangeLabel, skipEntry, skipCheckIn, weekFeedback, weekNote, isSkipped } from "../lib/exerciseWhy.js";
 import { autoStatus } from "../lib/exercise.js";
-import { PILLS, SKIPPED_PILL, PROGRESSION, pillOf } from "../lib/pills.js";
+import { PAST_PILLS, SKIPPED_PILL, PROGRESSION, pillOf, sessionPill } from "../lib/pills.js";
 import { styleContext } from "../lib/trainingStyle.js";
 import { fromGenerated, showMeasure, measureProse, isProse, cardioHeadline } from "../lib/exerciseGen.js";
 var BLANK_TYPE = { hasSets: true, metric1: "none", metric2: "none", metric1Label: "", metric2Label: "" };   // v2.49.0: no type yet → no measures
@@ -22,7 +22,7 @@ import { isCardioEx, cardioHasForm, EFFORT, effortLabel } from "../lib/cardio.js
 import SetNextSession, { AcceptLabel } from "../components/SetNextSession.jsx";
 import { weightStep } from "../lib/fbTarget.js";   // v2.121.0 (E6): the step the Companion rounds to   // v2.120.0 (E5): Accept shows what it saves
 import { aiExerciseContext, autoDerivedTarget, isSkippedEntry, lastWeight, makeTarget, nextTarget, stampNext, prefillFrom, prefillSets, targetHeadline, userNoteTarget, userTargetPending } from "../lib/nextTarget.js";
-import { lastLine, nextLine, notLoggedLine, plannedLine, setLine, targetText, weekEntry } from "../lib/sessionLines.js";
+import { lastLine, nextLine, notesForWeek, notLoggedLine, plannedLine, setLine, targetText, weekEntry } from "../lib/sessionLines.js";
 import { PlanPanel, PlanAdd } from "../components/PlanAhead.jsx";   // v2.134.0 (L3)
 import { addToPlan, futureTarget, planState, planText, plannedAdds, plannedTarget, removeFromPlan, setPlanTarget, undoPlan } from "../lib/weekPlan.js";
 import WeekNav from "../components/WeekNav.jsx";   // v2.133.0 (L2)   // v2.80.3 (F8)
@@ -330,11 +330,10 @@ export default function ExerciseSection({ ctx }) {
                           {wkPast && (function() { var _we = weekEntry(ex, viewWk), _c = _we && (_we.companion || companionFromSession(sessionFeedback, activeTab, day, ex.name, viewWk)); if (!_c || !(_c.verdict || _c.recommendation)) return null; /* v2.133.0 (L2): that week's Companion feedback */
                             return <div data-testid="ex-week-fb" style={{ fontSize: 10, color: "#1e3a5f", background: "#eff6ff", padding: "3px 6px", borderRadius: 4, marginTop: 4, lineHeight: 1.4 }}>💬 Companion (week {viewWk}): {[_c.verdict, _c.recommendation].filter(Boolean).join(" — ")}{_c.decision ? " (" + (_c.decision === "rejected" ? "declined" : _c.decision) + ")" : ""}</div>; })()}
                           {autoDerivedTarget(ex) && !ex.stopped && !wkPast && !wkFuture && <div data-testid="ex-set-next" style={{ fontSize: 10, color: "#1e3a5f", marginTop: 2 }}>→ Set my next session (in My Companion Session Feedback)</div>}   {/* v2.41.0 (night batch P4b): an app-worked-out target is ignored */}
-                          {!ex.stopped && (function() { var _st = pillOf(ex.status), _pl = PILLS[_st], _wkE = (ex.prog || []).find(function(pp) { return parseInt(pp.wk, 10) === viewWk; }); /* v2.42.0 (night batch P3): three pills; older statuses shown as one of them; a greyed Skipped marker */
-                            return (<div style={{ marginTop: 3 }} data-derived-status={!ex.status ? "1" : undefined}>
-                              <span data-testid="ex-status" style={{ fontSize: 9, fontWeight: 600, color: _pl.color, background: _pl.bg, padding: "2px 7px", borderRadius: 20, whiteSpace: "nowrap", border: "1px solid " + _pl.color + "40" }}>{_pl.label}</span>
-                              {isSkippedEntry(_wkE) && <span data-testid="ex-skipped-pill" style={{ marginLeft: 4, fontSize: 9, fontWeight: 600, color: SKIPPED_PILL.color, background: SKIPPED_PILL.bg, padding: "2px 7px", borderRadius: 20, border: "1px solid #cbd5e1" }}>Skipped</span>}
-                            </div>); })()}
+                          {!ex.stopped && (function() { var _sp = sessionPill(ex, viewWk, currentWeek); if (!_sp) return null;   /* v2.140.0 (N5, JC's rule): ONE past-tense pill from the numbers; no forward pills */
+                            if (_sp === "skipped") return (<div style={{ marginTop: 3 }}><span data-testid="ex-skipped-pill" style={{ fontSize: 9, fontWeight: 600, color: SKIPPED_PILL.color, background: SKIPPED_PILL.bg, padding: "2px 7px", borderRadius: 20, border: "1px solid #cbd5e1" }}>Skipped</span></div>);
+                            var _pl = PAST_PILLS[_sp];
+                            return (<div style={{ marginTop: 3 }}><span data-testid="ex-status" data-pill={_sp} style={{ fontSize: 9, fontWeight: 600, color: _pl.color, background: _pl.bg, padding: "2px 7px", borderRadius: 20, whiteSpace: "nowrap", border: "1px solid " + _pl.color + "40" }}>{_pl.label}</span></div>); })()}
                         </div>
                         <div style={{display:"flex",flexDirection:"column",gap:4,flexShrink:0,alignItems:"flex-end"}}>
                         <button onClick={function(){if(selectedEx&&selectedEx.day===day&&selectedEx.idx===i){setSelectedEx(null);setLogEx(null);}else{setSelectedEx({day:day,idx:i});setLogEx(null);}}} aria-label={(selectedEx&&selectedEx.day===day&&selectedEx.idx===i?"Close ":"")+(ex.name||"exercise")+" progress"} aria-expanded={!!(selectedEx&&selectedEx.day===day&&selectedEx.idx===i)} style={selectedEx&&selectedEx.day===day&&selectedEx.idx===i?btnFilledOn:btnProgress}>{selectedEx&&selectedEx.day===day&&selectedEx.idx===i?"✕ Progress":"👁 Progress"}</button>
@@ -345,7 +344,7 @@ export default function ExerciseSection({ ctx }) {
                         {!ex.stopped && wkPast && <button aria-label={"Edit week " + viewWk} onClick={function(){ editWeek(day, i); }} style={btnLog}>✏️ Edit</button>}{/* v2.133.0 (L2) */}
                         </div>
                       </div>
-                      {ex.notes && <div data-testid="ex-notes" style={{ fontSize: 10, color: "#92400e", background: "#fef3c7", padding: "3px 6px", borderRadius: 4, marginTop: 6 }}>📋 {showNotes(ex.notes)}</div>}
+                      {notesForWeek(ex, viewWk, currentWeek) && <div data-testid="ex-notes" style={{ fontSize: 10, color: "#92400e", background: "#fef3c7", padding: "3px 6px", borderRadius: 4, marginTop: 6 }}>📋 {showNotes(notesForWeek(ex, viewWk, currentWeek))}</div>}
                       {measureProse(ex) && <div data-testid="ex-plan-note" style={{ fontSize: 10, color: "#92400e", background: "#fef3c7", padding: "3px 6px", borderRadius: 4, marginTop: 4 }}>📋 Plan: {measureProse(ex)}</div>}   {/* v2.49.0 (P1c): words from an older plan, shown as a note */}
                     
                     {wkFuture && planOpen === ex.name && !ex.stopped && <PlanPanel ex={ex} wk={viewWk} init={planInit(ex, day)} onSave={function(m1, m2) { savePlan(function(q) { setPlanTarget(q, viewWk, day, ex.name, m1, m2); }); }} onRemove={function(after) { savePlan(function(q) { removeFromPlan(q, viewWk, day, ex.name, after); }); }} onClose={function() { setPlanOpen(null); }} />}
@@ -518,7 +517,7 @@ export default function ExerciseSection({ ctx }) {
                   {exList.filter(function(x,xi){return xi===i;}).map(function(ex) { var exIdx = i; return (<div key={exIdx} style={{ marginBottom: 14, paddingBottom: 10, borderBottom: "1px solid #e2e8f0" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
                       <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>{ex.name}</div>
-                      {ex.status && (function() { var _pp = PILLS[pillOf(ex.status)]; return <span style={{ fontSize: 10, fontWeight: 600, color: _pp.color, background: _pp.bg, padding: "2px 8px", borderRadius: 20, border: "1px solid " + _pp.color + "40" }}>{_pp.label}</span>; })()}
+                      {/* v2.140.0 (N5): no forward pill in the Progress panel */}
                     </div>
                     {ex.notes && <div style={{ fontSize: 10, color: "#92400e", background: "#fef3c7", padding: "4px 8px", borderRadius: 4, marginBottom: 6 }}>{showNotes(ex.notes)}</div>}
                     {(() => { var _etc = getExerciseTypeConfig(ex.exType || getExerciseType(ex.name)); var _h1 = _etc.metric1 !== "none" ? _etc.metric1Label.replace(/\s*\(.*\)/,"").toUpperCase() : ""; var _h2 = _etc.metric2 !== "none" ? _etc.metric2Label.replace(/\s*\(.*\)/,"").toUpperCase() : ""; return (<div style={{ display: "flex", gap: 6, padding: "3px 0", marginBottom: 2, fontSize: 9, color: "#475569", fontWeight: 600 }}>
@@ -1018,10 +1017,10 @@ export default function ExerciseSection({ ctx }) {
                         // Recommendations shown to user - they accept/decline individually
                         }
                     } catch(e) { setSessionFeedback(Object.assign({}, sessionFeedback || {}, { [activeTab + "_" + day]: { exercises: [], summary: window.isEnergyEmpty(e) ? window.energyEmptyMsg : "Error: " + String(e).substring(0, 100), nextSession: "" } })); }
-                    setSessionFbLoading(false);
+                    setSessionFbLoading(false); setFbExpanded(true); revealFeedback("session");   /* v2.137.0 (N2): open + scroll to the new feedback */
                   }} disabled={sessionFbLoading} style={{ width: "100%", padding: 12, color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: sessionFbLoading ? "not-allowed" : "pointer", opacity: sessionFbLoading ? 0.7 : 1, background: sessionFbLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)" }}>{sessionFbLoading ? <span>Generating <LoadingDots /></span> : "My Companion Session Feedback"}</button>
                   <button onClick={function(){setFbExpanded(!fbExpanded);}} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:11,color:"#475569",cursor:"pointer",marginTop:4}}>{fbExpanded ? "▲ Hide Feedback" : "▼ Show Feedback"}</button>
-                  {fbExpanded && sessionFeedback && sessionFeedback[activeTab + "_" + day] && (<div style={{ marginTop: 10 }}>
+                  {fbExpanded && sessionFeedback && sessionFeedback[activeTab + "_" + day] && (<div data-fb-new="session" style={{ marginTop: 10 }}>
                     <div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", overflow: "hidden", marginBottom: 8 }}>
                     {sessionFeedback[activeTab + "_" + day]._generatedAt && <div style={{ padding: "6px 14px", background: "#f8fafc", fontSize: 10, color: "#475569", borderBottom: "1px solid #e2e8f0" }}>Generated {sessionFeedback[activeTab + "_" + day]._generatedAt} for {isJC ? "JC" : "Becks"}</div>}
                     <div style={{ padding: "8px 14px", borderBottom: "1px solid #e2e8f0" }}><div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ fontSize: 14 }}>🏋️</span><span style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f" }}>Session Companion Check-in</span></div></div>

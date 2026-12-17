@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { openApp, tab } from "./helpers.js";
 
 // v2.136.0 (Architect 14 Dec 21:38 / 21:40, M1 — tidy weigh-ins):
-//  - My Body → Weigh In has no "⚖️ Weigh-ins from your scales" list and no "Also recorded" messages; the typed weigh-in wins silently.
+//  - My Body → Weigh In has no "⚖️ Weigh-ins from your scales" list and no "Also recorded" messages; the typed weigh-in wins silently.  (v2.141.0 N6: only for typed entries saved before v2.141.0 — see v21410)
 //  - Nothing new under the Weight tile.
 //  - Weight → Progress → Open (and Body Fat %): Source and Recorded at the bottom, after My Notes, read-only in View and in Edit.
 //    Imported: "Fitdays (Health Connect)" + "Sat 12 Dec 2026, 07:00". Typed: "Typed by you" (no date is stored for a typed weigh-in).

@@ -57,7 +57,7 @@ test("v2.39.0 (night batch P1): the card is back to the beta layout — no range
   await tab(page, "My Exercise");
   await expect(page.getByText("Chest Press").first()).toBeVisible();
   for (const id of ["ex-why", "ex-skip", "last-week-fb", "ex-skipped", "ex-skip-checkin", "ex-next"]) await expect(page.getByTestId(id)).toHaveCount(0);
-  await expect(page.getByTestId("ex-status")).toHaveCount(1);
+  await expect(page.getByTestId("ex-status")).toHaveCount(0);   // v2.140.0 (N5): no target and nothing logged this week → no pill
 });
 
 test("Open a week: 'Your Companion said (week N)' or 'No Companion feedback recorded this week'", async ({ page }) => {

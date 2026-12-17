@@ -101,7 +101,7 @@ test("Settings: Import my weigh-ins — asks for weight + body fat only, reads 3
   expect(errors).toEqual([]);
 });
 
-// v2.136.0 (M1, Architect 14 Dec 21:40): the weigh-ins list and "also recorded" are gone; the typed weigh-in wins silently.
+// v2.136.0 (M1, Architect 14 Dec 21:40): the weigh-ins list and "also recorded" are gone; the typed weigh-in wins silently.  (v2.141.0 N6: still true for typed entries with no save time; newer readings now replace — see v21410)
 // The source now shows in Weight → Progress → Open (tests/v21360.spec.js).
 test("My Body: a typed weigh-in that week wins silently over the import (no list, no 'also recorded')", async ({ page }) => {
   await phone(page, { device: { source: "healthConnect", person: "jc", weighIns: true }, weights: [[0, "07:00", 80.2, 21.0], [1, "07:00", 80.6, 21.2]] });
