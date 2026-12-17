@@ -5884,3 +5884,8 @@ Evidence (JC phone, My Body → Weigh In, wk22): a big green "Weigh-ins from you
 JC (phone, Home): after tapping "My Companion Feedback", the new feedback was generated but stayed collapsed; he had to tap "▼ Show Feedback" to find it.
 - **N2:** whenever any Companion feedback is generated (Home check-in, session, eating, body, health), open its panel automatically and scroll the new feedback into view (top of the new text visible, below the sticky header). "Show/Hide" still works afterwards. Loading state stays visible while it generates.
 - Test per feedback area: tap generate → panel expanded, new text visible, no extra tap. Same evidence rules.
+
+
+### (Architect) 17 Dec 2026 08:20 — N3, N4 (next batch, with N1–N2)
+- **N3 Last-session notes only one session ahead.** Evidence (JC, v2.136.0, My Exercise wk26 = 4 weeks ahead, Monday): every exercise still shows the yellow notes box from the last logged session ("only just managed last one", "arm pain", …). Rule: the last session's notes box shows on this week's card and on the NEXT week only (the next session after the logged one). Weeks further ahead show no notes box. Past weeks show their own week's notes. Test: log wk N with a note → wk N+1 shows it; wk N+2 and beyond don't.
+- **N4 My Shop → Weekly Defaults box corners.** The "Weekly Defaults" box's corners don't match: the blue header's top corners are square while the white body's bottom corners are rounded. Make the whole box one container with the same border radius as the other cards (overflow hidden so the header follows the rounded top). Check the other list boxes on My Shop at the same time. Synthetic before/after screenshot.
