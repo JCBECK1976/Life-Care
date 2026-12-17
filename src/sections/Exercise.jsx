@@ -22,7 +22,7 @@ import { isCardioEx, cardioHasForm, EFFORT, effortLabel } from "../lib/cardio.js
 import SetNextSession, { AcceptLabel } from "../components/SetNextSession.jsx";
 import { weightStep } from "../lib/fbTarget.js";   // v2.121.0 (E6): the step the Companion rounds to   // v2.120.0 (E5): Accept shows what it saves
 import { aiExerciseContext, autoDerivedTarget, isSkippedEntry, lastWeight, makeTarget, nextTarget, stampNext, prefillFrom, prefillSets, targetHeadline, userNoteTarget, userTargetPending } from "../lib/nextTarget.js";
-import { lastLine, nextLine, notLoggedLine, plannedLine, setLine, targetText, weekEntry } from "../lib/sessionLines.js";
+import { lastLine, nextLine, notesForWeek, notLoggedLine, plannedLine, setLine, targetText, weekEntry } from "../lib/sessionLines.js";
 import { PlanPanel, PlanAdd } from "../components/PlanAhead.jsx";   // v2.134.0 (L3)
 import { addToPlan, futureTarget, planState, planText, plannedAdds, plannedTarget, removeFromPlan, setPlanTarget, undoPlan } from "../lib/weekPlan.js";
 import WeekNav from "../components/WeekNav.jsx";   // v2.133.0 (L2)   // v2.80.3 (F8)
@@ -345,7 +345,7 @@ export default function ExerciseSection({ ctx }) {
                         {!ex.stopped && wkPast && <button aria-label={"Edit week " + viewWk} onClick={function(){ editWeek(day, i); }} style={btnLog}>✏️ Edit</button>}{/* v2.133.0 (L2) */}
                         </div>
                       </div>
-                      {ex.notes && <div data-testid="ex-notes" style={{ fontSize: 10, color: "#92400e", background: "#fef3c7", padding: "3px 6px", borderRadius: 4, marginTop: 6 }}>📋 {showNotes(ex.notes)}</div>}
+                      {notesForWeek(ex, viewWk, currentWeek) && <div data-testid="ex-notes" style={{ fontSize: 10, color: "#92400e", background: "#fef3c7", padding: "3px 6px", borderRadius: 4, marginTop: 6 }}>📋 {showNotes(notesForWeek(ex, viewWk, currentWeek))}</div>}
                       {measureProse(ex) && <div data-testid="ex-plan-note" style={{ fontSize: 10, color: "#92400e", background: "#fef3c7", padding: "3px 6px", borderRadius: 4, marginTop: 4 }}>📋 Plan: {measureProse(ex)}</div>}   {/* v2.49.0 (P1c): words from an older plan, shown as a note */}
                     
                     {wkFuture && planOpen === ex.name && !ex.stopped && <PlanPanel ex={ex} wk={viewWk} init={planInit(ex, day)} onSave={function(m1, m2) { savePlan(function(q) { setPlanTarget(q, viewWk, day, ex.name, m1, m2); }); }} onRemove={function(after) { savePlan(function(q) { removeFromPlan(q, viewWk, day, ex.name, after); }); }} onClose={function() { setPlanOpen(null); }} />}

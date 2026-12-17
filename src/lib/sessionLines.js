@@ -40,6 +40,16 @@ export function setLine(ex, name, card, wkEntry) {
 export function weekEntry(ex, wk) { var n = parseInt(wk, 10); return ((ex && ex.prog) || []).find(function(e) { return parseInt(e.wk, 10) === n; }) || null; }
 /** v2.132.1 (L1): "Next session: …" — v2.135.0 (L1b, Architect 14 Dec 21:25): no longer shown on a logged week; kept for callers. */
 export function nextLine(ex) { var t = nextTarget(ex), txt = t ? targetText(ex, t) : ""; return txt ? "Next session: " + txt : ""; }
+/** v2.138.0 (N3, Architect 17 Dec 08:20): the yellow notes box for week wk (current week cw). Past weeks: that week's own
+ *  note. This week: the last session's notes (ex.notes, carried forward). Ahead: only the week straight after the last logged
+ *  session (so next week once this week is logged); further ahead, none. */
+export function notesForWeek(ex, wk, cw) {
+  var w = parseInt(wk, 10), c = parseInt(cw, 10);
+  if (w < c) { var e = weekEntry(ex, w); return e && e.note ? String(e.note) : ""; }
+  if (w === c) return (ex && ex.notes) || "";
+  var last = ((ex && ex.prog) || []).reduce(function(m, e) { var n = parseInt(e.wk, 10); return isNaN(n) ? m : Math.max(m, n); }, -Infinity);
+  return last !== -Infinity && w === last + 1 ? ((ex && ex.notes) || "") : "";
+}
 /** v2.133.0 (L2): a past week with no entry. */
 export function notLoggedLine(wk) { return "Not logged (week " + (parseInt(wk, 10) || "?") + ")"; }
 /** v2.133.0 (L2) / v2.135.0 (JC's rule, 14 Dec 21:35): a future week — "Planned: …" only from a target for THAT week (accepted,
