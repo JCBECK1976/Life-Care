@@ -56,17 +56,18 @@ test("every Log save works out the pill: met → Move Up; one set short → Cons
   const { errors } = await openApp(page);
   page.on("dialog", (d) => d.accept());
   await seed(page, [PRESS()]);
-  await expect(page.getByTestId("ex-status").first()).toHaveText("Consolidate");                   // legacy "consolidating"
+  // v2.140.0 (N5): no forward pill on the card (legacy "consolidating" is still stored)
+  await expect(page.getByText(/Ready to Progress|^Consolidate$/)).toHaveCount(0);
   let ex = await logOnce(page, {});
   expect([ex.status, ex.statusSource]).toEqual(["move up", "rules"]);
-  await expect(page.getByTestId("ex-status").first()).toHaveText("Ready to Progress");
+  // v2.140.0 (N5): the "move up" status is stored (above); the card shows no forward pill
   ex = await logOnce(page, { reps: 10 });
   expect(ex.status).toBe("consolidate");
   ex = await logOnce(page, { choice: "maintain" });
   expect(ex.status).toBe("consolidate");
   ex = await logOnce(page, { choice: "reduce" });
   expect(ex.status).toBe("reduce");
-  await expect(page.getByTestId("ex-status").first()).toHaveText("Reduce");
+  await expect.poll(async () => (await get("dashboard:data")).jc.exercises[D][0].status).toBe("reduce");   // v2.140.0 (N5, JC's rule): cards no longer show forward pills; the Progression status is still saved (asserted here)
   expect(errors).toEqual([]);
 });
 
@@ -87,7 +88,7 @@ test("precedence: accepted Companion feedback sets the pill; the next Log save w
   await page.getByTestId("rec-accept").click();
   await expect.poll(async () => (await get("dashboard:data")).jc.exercises[D][0].status).toBe("reduce");
   expect((await get("dashboard:data")).jc.exercises[D][0].statusSource).toBe("Companion");
-  await expect(page.getByTestId("ex-status").first()).toHaveText("Reduce");
+  await expect.poll(async () => (await get("dashboard:data")).jc.exercises[D][0].status).toBe("reduce");   // v2.140.0 (N5, JC's rule): cards no longer show forward pills; the Progression status is still saved (asserted here)
   const ex = await logOnce(page, {});
   expect([ex.status, ex.statusSource]).toEqual(["move up", "rules"]);
   expect(errors).toEqual([]);

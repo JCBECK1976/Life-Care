@@ -37,7 +37,7 @@ for (const who of ["set by you", "Companion"]) for (const kind of Object.keys(NE
   await seed(page, base(wk, { status: "move up", next: Object.assign({ source: who, setAt: "2026-11-29", forWk: wk }, NEXT[kind])   /* v2.135.0: a target for this week */ }));
   const SET = "Set for this session: " + HEAD[kind] + " (set by " + (who === "Companion" ? "Your Companion" : "JC") + ")";
   await expect(page.getByTestId("ex-headline").first()).toHaveText(SET.replace(/ \(set by [^)]*\)$/, ""));   // v2.106.0 (E2): the card has no "(set by …)"
-  await expect(page.getByTestId("ex-status").first()).toHaveText("Ready to Progress");
+  await expect(page.getByText("Ready to Progress")).toHaveCount(0);   // v2.140.0 (N5): no forward pill (status "move up" is still stored)
   await openLog(page);
   await expect(page.getByTestId("log-set-line")).toHaveText(SET.replace(/ \(set by [^)]*\)$/, "")); // v2.108.0 (X2): no "(set by …)" on the Log form either
   expect((await sets(page)).slice(0, 2)).toEqual(FILL[kind]);
@@ -49,7 +49,7 @@ test("no target: the card shows only the last session (no target numbers); Log p
   const { errors } = await openApp(page); const wk = await weekNow(page);
   await seed(page, base(wk));
   await expect(page.getByTestId("ex-headline").first()).toHaveText("Last session (week " + (wk - 1) + "): 42kg × 10, 10, 9");   // v2.135.0 (JC's rule, Architect 14 Dec 21:35): no target → only the last session
-  await expect(page.getByTestId("ex-status").first()).toHaveText("Consolidate");
+  await expect(page.getByTestId("ex-status")).toHaveCount(0);   // v2.140.0 (N5): no target and nothing logged → no pill
   await openLog(page);
   await expect(page.getByTestId("log-set-line")).toHaveText("Last session (week " + (wk - 1) + "): 42kg × 10, 10, 9");
   expect(await sets(page)).toEqual(["42", "10", "42", "10", "42", "9"]);

@@ -32,7 +32,10 @@ export function saveBodyStats(p, date, values) {
   var put = function(arr, ent) { var i = arr.findIndex(function(e) { return e.wk === wk; }); if (i >= 0) arr[i] = Object.assign({}, arr[i], ent); else arr.push(ent); arr.sort(function(a, b) { return a.wk - b.wk; }); };
   BODY_FIELDS.forEach(function(f) {
     var v = parseFloat(values[f[0]]); if (!isFinite(v)) return;
-    if (f[0] === "weightKg") put(p.body.weight = p.body.weight || [], weighInEntry(wk, v));
+    var typedAt = new Date().toISOString();   // v2.141.0 (N6): a photo read the person confirmed counts as typed now
+    var typed = function(arr) { var e = arr.find(function(x) { return x.wk === wk; }); if (e) { e.at = typedAt; delete e.src; delete e.day; } };
+    if (f[0] === "weightKg") { put(p.body.weight = p.body.weight || [], weighInEntry(wk, v)); typed(p.body.weight); }
+    else if (f[0] === "bodyFat") { put(p.body.bodyFat = p.body.bodyFat || [], { wk: wk, v: v }); typed(p.body.bodyFat); }
     else if (f[0] === "waist") { p.measurements = p.measurements || {}; put(p.measurements.waist = p.measurements.waist || [], { wk: wk, v: v }); }
     else put(p.body[f[0]] = p.body[f[0]] || [], { wk: wk, v: v });
     saved.push(f[0]);

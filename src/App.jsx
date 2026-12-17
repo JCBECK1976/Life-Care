@@ -1,10 +1,12 @@
 // Lifted verbatim from the legacy single-file index.html (v1.374.2).
 // Only changes: these imports replace CDN globals, and `export default`
 // replaces the ReactDOM render call (now in main.jsx).
+import { freshFeedback, revealFeedback } from "./lib/scrollIntoView.js";
 import { withMyComment, withFinalNote, keepMyComment } from "./lib/myComments.js";
 import { takePending, noteSave, offerUndo, undoLabel } from "./lib/undo.js";
 import { addFields } from "./lib/additives.js";   // v2.81.0 (F6)
 import { readWeight, withKg, aiBody, unitOf, fmtWeight, weighInEntry } from "./lib/weight.js";
+import { markTyped } from "./lib/weighIns.js";   // v2.141.0 (N6)
 import { faqEntries, helpIndex, helpSections } from "./lib/faq.js";
 import React from "react";
 import { linkSessionFeedback, skipEntry } from "./lib/exerciseWhy.js";
@@ -1101,7 +1103,7 @@ function Dashboard() {
   const saveMeasurements = async () => { if (!data) return; const wk = parseInt(measInputs.week); if (!wk) return; const nd = JSON.parse(JSON.stringify(data)); const p = nd[activeTab]; ["bicep","forearm","calf","quad","chest","waist","shoulders"].forEach(f => { const v = parseFloat(measInputs[f]); if (!isNaN(v)) { if (!p.measurements[f]) p.measurements[f] = []; const ei = p.measurements[f].findIndex(e => e.wk === wk); if (ei >= 0) p.measurements[f][ei].v = v; else p.measurements[f].push({ wk, v }); p.measurements[f].sort((a, b) => a.wk - b.wk); } }); nd.config.week = calcWeek(nd.config.trainingStart); nd.config.lastUpdate = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); if (measInputs.comment.trim()) await sSet("meas_comment:" + activeTab + ":" + wk, measInputs.comment.trim()); await saveData(nd); setShowMeasForm(false); setFormMsg("✓ Measurements saved"); setTimeout(() => setFormMsg(""), 3000); };
 
   // ─── BODY COMP FORM ───
-  const saveBodyComp = async () => { if (!data) return; const wk = parseInt(bodyInputs.week); if (!wk) return; const nd = JSON.parse(JSON.stringify(data)); const p = nd[activeTab]; ["bodyFat","muscleRate","skeletalMuscle","visceralFat","subcutFat","bmr","bodyWater","bodyAge","bmi"].forEach(f => { const v = parseFloat(bodyInputs[f]); if (!isNaN(v)) { if (!p.body[f]) p.body[f] = []; const ei = p.body[f].findIndex(e => e.wk === wk); if (ei >= 0) p.body[f][ei].v = v; else p.body[f].push({ wk, v }); p.body[f].sort((a, b) => a.wk - b.wk); } }); ["muscleMass","boneMass"].forEach(f => { if (bodyInputs[f]?.trim()) { if (!p.body[f]) p.body[f] = []; const ei = p.body[f].findIndex(e => e.wk === wk); if (ei >= 0) p.body[f][ei].v = bodyInputs[f].trim(); else p.body[f].push({ wk, v: bodyInputs[f].trim() }); p.body[f].sort((a, b) => a.wk - b.wk); } }); if (bodyInputs.weightKg > 0) { const p2 = p.body.weight = p.body.weight || []; const ei2 = p2.findIndex(e => e.wk === wk); const ent = weighInEntry(wk, bodyInputs.weightKg); if (ei2 >= 0) Object.assign(p2[ei2], ent); else p2.push(ent); p2.sort((a, b) => a.wk - b.wk); }   /* v2.32.3: st/lb or kg boxes → kg + the legacy string */
+  const saveBodyComp = async () => { if (!data) return; const wk = parseInt(bodyInputs.week); if (!wk) return; const nd = JSON.parse(JSON.stringify(data)); const p = nd[activeTab]; ["bodyFat","muscleRate","skeletalMuscle","visceralFat","subcutFat","bmr","bodyWater","bodyAge","bmi"].forEach(f => { const v = parseFloat(bodyInputs[f]); if (!isNaN(v)) { if (!p.body[f]) p.body[f] = []; const ei = p.body[f].findIndex(e => e.wk === wk); if (ei >= 0) p.body[f][ei].v = v; else p.body[f].push({ wk, v }); p.body[f].sort((a, b) => a.wk - b.wk); } }); ["muscleMass","boneMass"].forEach(f => { if (bodyInputs[f]?.trim()) { if (!p.body[f]) p.body[f] = []; const ei = p.body[f].findIndex(e => e.wk === wk); if (ei >= 0) p.body[f][ei].v = bodyInputs[f].trim(); else p.body[f].push({ wk, v: bodyInputs[f].trim() }); p.body[f].sort((a, b) => a.wk - b.wk); } }); if (bodyInputs.weightKg > 0) { const p2 = p.body.weight = p.body.weight || []; const ei2 = p2.findIndex(e => e.wk === wk); const ent = weighInEntry(wk, bodyInputs.weightKg); if (ei2 >= 0) Object.assign(p2[ei2], ent); else p2.push(ent); p2.sort((a, b) => a.wk - b.wk); } if (bodyInputs.weightKg > 0) markTyped(p.body.weight.find(e => e.wk === wk)); if (!isNaN(parseFloat(bodyInputs.bodyFat))) markTyped(p.body.bodyFat.find(e => e.wk === wk));   /* v2.141.0 (N6): typed now */   /* v2.32.3: st/lb or kg boxes → kg + the legacy string */
       else if (bodyInputs.weight?.trim()) { 
         var rawWt = bodyInputs.weight.trim();
         var wv;
@@ -1261,7 +1263,7 @@ function Dashboard() {
       const updated = Object.assign({}, feedbackResults); updated[tab] = { good: [window.isEnergyEmpty(fbErr) ? window.energyEmptyMsg : "Error: " + String(fbErr).substring(0, 150)], opportunities: [], focus: window.isEnergyEmpty(fbErr) ? [] : ["Check debug log for details"], _when: "failed" };
       setFeedbackResults(updated);
     }
-    setFeedbackLoading(false);
+    setFeedbackLoading(false); setHomeFbExpanded(true); revealFeedback("home");   /* v2.137.0 (N2): open + scroll to the new feedback */
   };
 
   // ─── EATING DAY FEEDBACK ───
@@ -1418,7 +1420,7 @@ function Dashboard() {
       updated[tab][dayKey] = { wins: [window.isEnergyEmpty(err) ? window.energyEmptyMsg : "Error: " + String(err).substring(0, 150)], tweaks: [], outlook: window.isEnergyEmpty(err) ? "" : "Check debug log", _when: "failed" };
       setEatFbResults(updated);
     }
-    setEatFbLoading(false);
+    setEatFbLoading(false); setEatFbExpanded(true); revealFeedback("eat-day");   /* v2.137.0 (N2): open + scroll to the new feedback */
   };
 
   const generateWeekEatFeedback = async () => {
@@ -1553,7 +1555,7 @@ function Dashboard() {
       updated[tab]["week"] = { wins: [window.isEnergyEmpty(err) ? window.energyEmptyMsg : "Error: " + String(err).substring(0, 150)], tweaks: [], outlook: window.isEnergyEmpty(err) ? "" : "Check debug log", _when: "failed" };
       setEatFbResults(updated);
     }
-    setEatFbLoading(false);
+    setEatFbLoading(false); setEatFbExpanded(true); revealFeedback("eat-week");   /* v2.137.0 (N2): open + scroll to the new feedback */
   };
 
   const [qaMsg, setQaMsg] = useState("");
@@ -1963,7 +1965,7 @@ function Dashboard() {
         </div>)}
       </div>
       <div style={{ display: "flex", gap: 0, padding: "0 4px", background: "#fff", borderBottom: "1px solid #e2e8f0", overflowX: "auto" }}>
-        {SECS.map(s => (<button key={s.id} onClick={() => { setSection(s.id); setShowOnboarding(false); setSetupTab("profile"); setFbExpanded(false); setEatFbExpanded(false); setHomeFbExpanded(false); setHealthFbExpanded(false); setLogEx(null); setSelectedEx(null); setBodyView("data"); setShowBodyForm(false); setBodyMetricOpen(null); setMeasMetricOpen(null); setMeasLogKey(null); setEditMeasKey(null); setAddMeasOpen(false); setWarmUpOpen(false); setCoolDownOpen(false); setShowRecentJournal(false); setShowFullJournal(false); setHealthView("general"); }} style={{ padding: "10px 8px", border: "none", borderBottom: section === s.id ? "2.5px solid " + accent : "2.5px solid transparent", background: "none", fontSize: 11, fontWeight: section === s.id ? 700 : 500, color: section === s.id ? accent : "#475569", cursor: "pointer", whiteSpace: "nowrap" }}>{s.l}</button>))}
+        {SECS.map(s => (<button key={s.id} onClick={() => { setSection(s.id); setShowOnboarding(false); setSetupTab("profile"); setFbExpanded(false); setEatFbExpanded(false); setHomeFbExpanded(false); setHealthFbExpanded(false); [["home", setHomeFbExpanded], ["session", setFbExpanded], ["eat-day", setEatFbExpanded], ["eat-week", setEatFbExpanded], ["health", setHealthFbExpanded]].forEach(function(f) { if (freshFeedback(f[0])) { f[1](true); revealFeedback(f[0]); } });   /* v2.137.0 (N2): unseen new feedback stays open */ setLogEx(null); setSelectedEx(null); setBodyView("data"); setShowBodyForm(false); setBodyMetricOpen(null); setMeasMetricOpen(null); setMeasLogKey(null); setEditMeasKey(null); setAddMeasOpen(false); setWarmUpOpen(false); setCoolDownOpen(false); setShowRecentJournal(false); setShowFullJournal(false); setHealthView("general"); }} style={{ padding: "10px 8px", border: "none", borderBottom: section === s.id ? "2.5px solid " + accent : "2.5px solid transparent", background: "none", fontSize: 11, fontWeight: section === s.id ? 700 : 500, color: section === s.id ? accent : "#475569", cursor: "pointer", whiteSpace: "nowrap" }}>{s.l}</button>))}
       </div>
       {formMsg && <div role="status" aria-live="polite" style={{ margin: "8px 16px 0", padding: 10, borderRadius: 8, background: formMsg.startsWith("✓") ? "#e0f2fe" : "#fee2e2", color: formMsg.startsWith("✓") ? "#0c4a6e" : "#991b1b", fontSize: 12, fontWeight: 600 }}>{formMsg}</div>}
 

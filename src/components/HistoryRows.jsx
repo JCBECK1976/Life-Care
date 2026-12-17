@@ -12,7 +12,7 @@ import { hlStyle } from "../lib/highlight.js";
 //   limit     rows to show (newest first)             label    the metric's name, for titles and the confirm
 //   onSave(index, { wk, v, note })                    onRemove(index)
 //   testid    prefix for the rows' test ids
-//   source(e) optional (v2.136.0, Weight and Body Fat %): { source, recorded } shown read-only after My Notes
+//   source(e) optional (v2.136.0, Weight and Body Fat %): { source, recorded, others } shown read-only after My Notes
 export default function HistoryRows(props) {
   var entries = props.entries || []; var unit = props.unit || ""; var pre = props.testid || "hist";
   var _o = React.useState(null); var open = _o[0]; var setOpen = _o[1];   // { i, editing, draft, msg }
@@ -57,6 +57,7 @@ export default function HistoryRows(props) {
             {props.source && (function() { var so = props.source(e); return (<>   {/* v2.136.0 (M1): read-only, View and Edit */}
               <Field label="Source" testid={pre + "-f-source"}>{so.source}</Field>
               {so.recorded && <Field label="Recorded" testid={pre + "-f-recorded"}>{so.recorded}</Field>}
+              {so.others && <div data-testid={pre + "-f-others"} style={{ fontSize: 11, color: "#475569", marginBottom: 6 }}>{so.others}</div>}   {/* v2.141.0 (N6) */}
             </>); })()}
           </OpenForm>);
         })()}

@@ -22,3 +22,19 @@ export function scrollOnMount(el) {
   if (!el) return;
   requestAnimationFrame(function() { requestAnimationFrame(function() { scrollPanelIntoView(el); }); });
 }
+
+// v2.137.0 (N2, Architect 17 Dec 07:20): new Companion feedback opens by itself and is scrolled into view (its top below any
+// sticky header). Called by each generator once the result is stored; waits for the panel ([data-fb-new=name]) to render.
+// Feedback that arrived while the person was on another screen stays "fresh" until it has been shown once, so coming back to
+// that screen opens it (the section tabs otherwise close every panel) — JC's case: tap, look elsewhere, come back.
+var fresh = {};
+export function freshFeedback(name) { return !!fresh[name]; }
+export function revealFeedback(name) {
+  var tries = 0; fresh[name] = true;
+  var go = function() {
+    var el = document.querySelector('[data-fb-new="' + name + '"]');
+    if (el) { delete fresh[name]; scrollPanelIntoView(el); return; }
+    if (++tries < 20) setTimeout(go, 50);
+  };
+  setTimeout(go, 30);
+}
