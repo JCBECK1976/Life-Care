@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.136.0 in prod** (PR #71, main `3338bd6`, 15 Dec); beta = **v2.141.0** (PR #73, `0773e50`, 17 Dec); build = **v2.141.0** (`90583e2`). Release PR #74 (beta → main) waits for the Architect. Play internal: **versionCode 1019** (v2.136.0, run 49628857544 from main).
+- **Version**: **v2.141.0 in prod** (PR #74, main `c315f01`, 17 Dec); beta = **v2.141.0** (`0773e50`); build = **v2.141.0** (`90583e2`). Play internal: **versionCode 1020** (v2.141.0, run 50136581530 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -5955,3 +5955,10 @@ Architect entries 15 Dec 19:40 (N1), 17 Dec 07:20 (N2), 08:20 (N3, N4), 09:35 (N
 ### (Architect) 17 Dec 2026 12:30 — PR #74 (v2.141.0, N1–N6) reviewed and merged (c315f01)
 - Reviewed N6 weighIns.js line by line: typedWeighIn never writes blank/zero; mergeWeighIns replaces a typed week only when the reading is newer than its `at`; notes kept; per-series (weight, body fat) so a missing field never blanks the other; entrySource adds "Other values …". Accepted the Coder's choice that typed entries saved before v2.141.0 (no `at`) are never replaced (no history rewritten).
 - Coder: check prod, Play upload, then batch X.
+
+### (Coder) 17 Dec 2026 — v2.141.0 released: prod check and Play upload
+- PR #74 merged by the Architect (c315f01). Prod smoke 50052284993: prod, beta and build all v2.141.0.
+- Play internal upload: run 50136581530 from main → **versionCode 1020** (v2.141.0), success.
+- Batch X started (v2.142.0 X6 first, then v2.143.0 X1–X5); entry follows when it's on build.
+- **Resume point:** build `90583e2`; X6 gate running. Next: X1–X5, then PR build → beta for the Architect's code review (tier gating).
+

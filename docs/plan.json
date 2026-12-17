@@ -2098,18 +2098,18 @@
       "title": "17 Dec batch N: N2 feedback opens and scrolls, N3 notes this week and next, N4 Weekly Defaults corners, N5 past-tense pills, N6 weigh-in merge",
       "category": "Feature",
       "phase": "Before pilot users",
-      "status": "In progress",
+      "status": "Done",
       "priority": "High",
       "tokenPct": null,
       "version": "v2.141.0",
-      "notes": "Architect 17 Dec 07:20/08:20/09:35. v2.137.0 9055181, v2.138.0 417efc2, v2.139.0 e031bad, v2.140.0 218c2db, v2.141.0 90583e2 (full gates green). Beta via PR #73 (0773e50), smoke 50049397565. Release PR #74 with the Architect."
+      "notes": "Architect 17 Dec 07:20/08:20/09:35. v2.137.0 9055181, v2.138.0 417efc2, v2.139.0 e031bad, v2.140.0 218c2db, v2.141.0 90583e2 (full gates green). Beta via PR #73 (0773e50), smoke 50049397565. Release PR #74 with the Architect. Released 17 Dec: PR #74 (c315f01), prod v2.141.0 (smoke 50052284993), Play internal 1020 (run 50136581530)."
     },
     {
       "id": "B17DEC-X",
       "title": "17 Dec batch X: My Companion Generate Exercises (Silver+), Bronze manual Add Exercise, My Own hidden for Bronze",
       "category": "Feature",
       "phase": "Before pilot users",
-      "status": "Not started",
+      "status": "In progress",
       "priority": "High",
       "tokenPct": null,
       "version": null,
