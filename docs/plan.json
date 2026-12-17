@@ -2113,7 +2113,7 @@
       "priority": "High",
       "tokenPct": null,
       "version": "v2.143.0",
-      "notes": "Architect 17 Dec 09:25. After batch N is released. High risk (tier gating): Architect code review before merge. v2.142.0 X6 79d8fd8, v2.143.0 X1–X5 6cfcfe5 (full gates green). PR #75 build → beta open for the Architect's code review (not merged)."
+      "notes": "Architect 17 Dec 09:25. After batch N is released. High risk (tier gating): Architect code review before merge. v2.142.0 X6 79d8fd8, v2.143.0 X1–X5 6cfcfe5 (full gates green). PR #75 build → beta open for the Architect's code review (not merged). On beta 17 Dec (PR #75, 5f14515, smoke 50164918565); JC testing."
     }
   ]
 }

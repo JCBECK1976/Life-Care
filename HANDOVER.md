@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.141.0 in prod** (PR #74, main `c315f01`, 17 Dec); beta = **v2.141.0** (`0773e50`); build = **v2.143.0** (`6cfcfe5`); PR #75 build → beta waits for the Architect's code review. Play internal: **versionCode 1020** (v2.141.0, run 50136581530 from main).
+- **Version**: **v2.141.0 in prod** (PR #74, main `c315f01`, 17 Dec); beta = **v2.143.0** (PR #75, `5f14515`, 17 Dec); build = **v2.143.0** (`6cfcfe5`). Play internal: **versionCode 1020** (v2.141.0, run 50136581530 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -5996,3 +5996,9 @@ Architect 17 Dec 09:25. Each version: failing tests on the old code, then the ch
 - Data: generator uses only `p` = activeTab person (profile, equipment, that person's exercises/logs/notes, their cross-section context); chat saved to qaHistory[tab]. Rules forbid medication/supplement/dose talk; Coder's test checks medication isn't sent. Equipment code check + "gym = everything" accepted.
 - Manual Add path: the old direct api.anthropic.com call removed.
 - Coder: verify beta (v2.143.0), then JC tests on /beta/, then the release PR beta→main.
+
+### (Coder) 17 Dec 2026 — Batch X on beta: v2.143.0 verified; JC to test
+- PR #75 code-reviewed and merged by the Architect (5f14515). Smoke run 50164918565: beta and build v2.143.0, prod v2.141.0.
+- **JC to test on /beta/:** My Exercise → today → ✨ My Companion Generate Exercises (3 new suggestions; More Options; Add to two days → "Set for this session"; chat → a card; Exit → warm-up refreshed); "+ Add Exercise" opens the form straight away; My Eating → Update Lists shows all three tabs for the household.
+- **Resume point:** beta `5f14515` (v2.143.0). Next: once JC says yes, the release PR beta → main for the Architect, then prod check and Play upload.
+
