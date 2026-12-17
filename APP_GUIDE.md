@@ -360,6 +360,15 @@ Weights, Bodyweight, Timed Hold, Cardio, Walking, Sports/Activity, Stretching/Mo
 - **Open a week** on a cardio exercise shows its own measures (e.g. *Log (Duration / Distance)*: 20 min · 0.8 km — no Set 1–3) and **How hard did it feel?** instead of Range and Form (Form stays for rowing and swimming).
 Search the exercise database or type a new name. Select a match or **Add custom**, then fill in the type, starting values and progression rules yourself.
 
+
+### ✨ My Companion Generate Exercises (Silver and up)
+Under **+ Add Exercise** (v2.143.0). Tap it on the day you want to add to; your Companion suggests **3 new exercises** at a time, chosen from your own profile, equipment, injuries and any pain you noted, what you already do on every day, and your recent Companion chats.
+- It never suggests an exercise you already do or one it has already shown you, only uses equipment you've listed (in your profile or set-up answers), and starts you gently. It never gives medical advice or talks about medication.
+- Each card shows the exercise, what it works, why it suits you, and starting values. **More Options** shows the next 3; later batches are less of a fit, and your Companion may show fewer (it says why) rather than suggest poor fits.
+- **Add** opens a form filled in for that exercise: type, sets, the two measures with starting values (for example weight and reps, or time and distance), progression rules and notes, all editable, plus **Days**, with the day you started from already ticked. **Add to N days** puts it on each ticked day; your first target is the starting values, so the card shows **Set for this session**.
+- **Talk it through with your Companion**: chat about what you'd like. When you settle on one, it appears in the list as a card (marked *from your chat*) for you to **Add**. The chat is saved with your Companion chats.
+- **Exit**: if you added anything, your Companion refreshes the warm-up and cool-down once for each day that got a new exercise.
+- Suggestions use Companion Energy, like other Companion features.
 ### My Companion Session Feedback
 Generate after logging a session. It includes:
 - **Session Companion Check-in** — summary of the session.

@@ -34,6 +34,7 @@ import { handleApiError } from "../lib/api.js";
 import PersonTabs, { peopleOf, personName } from "../components/PersonTabs.jsx";
 import { SheetSelect } from "../components/BottomSheet.jsx";
 import { StepsDay, StepsWeek, StepsReadAt, stepsShown } from "../components/StepsLine.jsx";
+import ExerciseGenerator from "../components/ExerciseGenerator.jsx";   // v2.143.0 (X1–X5)
 
 // Moved verbatim from Dashboard in App.jsx. It receives the Dashboard values it uses
 // (state, setters, handlers) as one `ctx` prop; state management is unchanged.
@@ -48,7 +49,7 @@ export default function ExerciseSection({ ctx }) {
     setCoolDownOpen, setCustomExercises, setDayView, setDecisionsExpanded, setEditExercise, setEditPrev, setExInfoOpen, setExerciseDay,
     setFbExpanded, setFormMsg, setLogComment, setLogEx, setLogFullRange, setLogGoodForm, setLogOverride, setLogSets, logNeedChoice, setLogNeedChoice,
     setLogWeek, setNewExName, setNewSectionName, setSelectedEx, setSessionFbLoading, setSessionFeedback, setSessionGuideLoading, setShowNewExForm,
-    setShowNewSection, setStoppedExOpen, setWarmUpOpen, stoppedExOpen, updateSessionFb, userMood, warmUpOpen, weekLabel
+    setShowNewSection, setStoppedExOpen, setWarmUpOpen, stoppedExOpen, updateSessionFb, userMood, warmUpOpen, weekLabel, saveChatEntry
   } = ctx;
   /* v2.8.0 F1: a Progress week opens in the shared "Open" form (read-only → Edit → Save, or Delete inside the form) */
   React.useEffect(function() { window.dispatchEvent(new Event("lc-steps-refresh")); }, []);   // v2.114.0 (N3b): opening My Exercise re-reads steps (at most once a minute)
@@ -126,6 +127,7 @@ export default function ExerciseSection({ ctx }) {
               if (!nd3[targetTab].sessionGuides) nd3[targetTab].sessionGuides = {};
               nd3[targetTab].sessionGuides[targetDay] = { warmup: guideData.warmup || "", cooldown: guideData.cooldown || "" };
               await saveData(nd3);
+              setSessionGuideLoading(false); return nd3;   /* v2.143.0 (X5): the caller can refresh the next day from this */
             } catch(rge) { console.error("Auto-regenerate guides failed:", rge); setFormMsg(window.isEnergyEmpty(rge) ? window.energyEmptyMsg : "✗ Could not regenerate warm-up — check API key"); setTimeout(function() { setFormMsg(""); }, 4000); }
             setSessionGuideLoading(false);
           };
@@ -863,6 +865,10 @@ export default function ExerciseSection({ ctx }) {
                       <button onClick={function(){setAddExOpen(false);setAddExSearch("");}} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:10,color:"#475569",cursor:"pointer",marginTop:4}}>Cancel</button>
                     </div>
                   )}
+                  {/* v2.143.0 (X1–X5): Silver and up — the generator; it records this day; on Exit, one warm-up refresh per day that got an exercise */}
+                  {!addExOpen && !addExConfirm && <ExerciseGenerator key={activeTab + "-" + day} p={p} tab={activeTab} day={day} data={data} saveData={saveData} currentWeek={currentWeek}
+                    getOnboardingCtx={getOnboardingCtx} getCrossSectionCtx={getCrossSectionCtx} saveChatEntry={saveChatEntry}
+                    onExit={async function(days, nd) { var cur = nd || window._lcData || data; for (var gi = 0; gi < days.length; gi++) { cur = (await regenerateSessionGuides(activeTab, days[gi], cur)) || cur; } }} />}
                   {/* Generate / Regenerate Warm-Up & Cool-Down */}
                   {exList.length > 0 && (
                     <div style={{ padding: "8px 6px 4px", borderTop: p.sessionGuides && p.sessionGuides[day] ? "none" : "1px solid #e2e8f0" }}>
