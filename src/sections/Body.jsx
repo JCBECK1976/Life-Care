@@ -16,7 +16,7 @@ import BodyBalance from "./BodyBalance.jsx";
 import PrivacyNote from "../components/PrivacyNote.jsx";
 import { scrollOnMount, revealFeedback } from "../lib/scrollIntoView.js";
 import HistoryRows from "../components/HistoryRows.jsx";
-import { entrySource } from "../lib/weighIns.js";   // v2.136.0 (M1)
+import { entrySource, markTyped } from "../lib/weighIns.js";   // v2.136.0 (M1); v2.141.0 (N6) markTyped
 import { readWeight, withKg, latestLabel, stLabel, STONE_KG, unitOf, weighInEntry, fmtWeight } from "../lib/weight.js";
 import WeightInput from "../components/WeightInput.jsx";
 import WeightFix from "../components/WeightFix.jsx";
@@ -44,7 +44,7 @@ export default function BodySection({ ctx }) {
   var [fix, setFix] = React.useState(null);   // { i, entry } — the "check this weigh-in" editor
   return (
 <div>
-          {fix && <WeightFix entry={fix.entry} unit={unit} onUnit={saveUnit} onClose={function() { setFix(null); }} onSave={async function(kg) { var nd = JSON.parse(JSON.stringify(window._lcData || data)); var arr = nd[activeTab].body.weight; arr[fix.i] = Object.assign({}, arr[fix.i], weighInEntry(arr[fix.i].wk, kg)); await saveData(nd); setFix(null); setFormMsg("✓ Weigh-in for week " + arr[fix.i].wk + " saved"); setTimeout(function() { setFormMsg(""); }, 2500); }} />}
+          {fix && <WeightFix entry={fix.entry} unit={unit} onUnit={saveUnit} onClose={function() { setFix(null); }} onSave={async function(kg) { var nd = JSON.parse(JSON.stringify(window._lcData || data)); var arr = nd[activeTab].body.weight; arr[fix.i] = markTyped(Object.assign({}, arr[fix.i], weighInEntry(arr[fix.i].wk, kg))); await saveData(nd); setFix(null); setFormMsg("✓ Weigh-in for week " + arr[fix.i].wk + " saved"); setTimeout(function() { setFormMsg(""); }, 2500); }} />}
           {/* BODY COMPOSITION CARD */}
           <div style={{ marginBottom: 16 }}>
             {/* Week header — centred like Eating */}
@@ -94,7 +94,7 @@ export default function BodySection({ ctx }) {
             {mArr.length > 0 && (<div>
               {/* v2.13.0 F9: rows = week + value + Open; edit / remove inside the Open form */}
               <HistoryRows testid="body-hist" source={bodyMetricOpen === "weight" || bodyMetricOpen === "bodyFat" ? function(e) { return entrySource(p, e); } : null} highlightWk={bodyHighlightWk(bodyMetricOpen)} label={metricLabels[bodyMetricOpen] || bodyMetricOpen} entries={mArr} limit={bodyMetricShowAll ? 999 : 4} fmt={bodyMetricOpen === "weight" ? function(e) { var rw = readWeight(e); return rw ? (rw.ambiguous ? rw.label : fmtWeight(rw.kg, unit)) : String(e.v); } : null} badge={bodyMetricOpen === "weight" ? function(e) { var rw = readWeight(e); return rw && rw.ambiguous ? "check this weigh-in" : null; } : null} onBadge={bodyMetricOpen === "weight" ? function(i, e) { setFix({ i: i, entry: e }); } : null} weight={bodyMetricOpen === "weight" ? { unit: unit, onUnit: saveUnit } : null}
-                onSave={async function(ei, patch) { var nd = JSON.parse(JSON.stringify(data)); var arr = nd[activeTab].body[bodyMetricOpen]; if (bodyMetricOpen === "weight") { patch = withKg(patch, patch.v); if (!patch.kg) delete arr[ei].kg; } Object.assign(arr[ei], patch);   /* v2.32.2: + canonical kg */ if (!patch.note) delete arr[ei].note; arr.sort(function(x, y) { return x.wk - y.wk; }); await saveData(nd); setFormMsg("✓ Week " + patch.wk + " saved"); setTimeout(function() { setFormMsg(""); }, 2000); }}
+                onSave={async function(ei, patch) { var nd = JSON.parse(JSON.stringify(data)); var arr = nd[activeTab].body[bodyMetricOpen]; if (bodyMetricOpen === "weight") { patch = withKg(patch, patch.v); if (!patch.kg) delete arr[ei].kg; } Object.assign(arr[ei], patch);   /* v2.32.2: + canonical kg */ if (!patch.note) delete arr[ei].note; if (bodyMetricOpen === "weight" || bodyMetricOpen === "bodyFat") markTyped(arr[ei]);   /* v2.141.0 (N6) */ arr.sort(function(x, y) { return x.wk - y.wk; }); await saveData(nd); setFormMsg("✓ Week " + patch.wk + " saved"); setTimeout(function() { setFormMsg(""); }, 2000); }}
                 onRemove={async function(ei) { var nd = JSON.parse(JSON.stringify(data)); nd[activeTab].body[bodyMetricOpen].splice(ei, 1); await saveData(nd); setFormMsg("✓ Removed"); setTimeout(function() { setFormMsg(""); }, 2000); }} />
               {mArr.length > 4 && <button onClick={function() { setBodyMetricShowAll(!bodyMetricShowAll); }} style={{ width: "100%", padding: 6, background: "none", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 11, color: accent, cursor: "pointer", marginTop: 6 }}>{bodyMetricShowAll ? "▲ Show less" : "▼ View more (" + (mArr.length - 4) + " entries)"}</button>}
             </div>)}

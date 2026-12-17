@@ -6,8 +6,9 @@
 //   came from ("from Fitdays"): data[person].weighIns["YYYY-MM-DD"] = { kg, fatPct?, source, time, at }.
 // - Every screen, chart, the rolling Katch-McArdle BMR, goals and feedback read the weekly series body.weight /
 //   body.bodyFat ([{ wk, v }], weight in the app's stone format — see stCode). Each training week gets the LATEST imported day of that week, marked
-//   { wk, v, src, day } — unless the person typed a weigh-in for that week: manual entries always win (silently since
-//   v2.136.0; the "also recorded" note and the weigh-ins list are gone — source and time are in the Progress → Open card).
+//   { wk, v, src, day }. v2.141.0 (N6, Architect 17 Dec 09:35): a typed weigh-in carries { at } (when it was saved); a newer
+//   reading replaces each series (weight, body fat) it has, never with a blank; older typed entries with no { at } are kept.
+//   Source and time are in the Progress → Open card, plus "Other values …" when a week's fields came from different sources.
 // - Disconnect stops the import and can delete the imported readings; typed ones are never touched.
 import { buildFlag } from "./platform.js";
 import { planAllows } from "./myPlan.js";
@@ -69,7 +70,26 @@ export function stCode(kg) {
 }
 export { stLabel } from "./weight.js";   // v2.32.2: one shared reader/labeller
 var isImported = function(e) { return !!(e && e.src); };
-/** Pure: put readings on one person; rebuild the imported weekly entries. Manual weekly entries are never changed. */
+/** v2.141.0 (N6): mark an entry as typed by the person, saved now (or at `at`). */
+export function markTyped(e, at) { if (e) { e.at = at || new Date().toISOString(); delete e.src; delete e.day; } return e; }
+/** v2.141.0 (N6): save a typed value for one series and week (vals = { v } or { v, kg }). A blank or zero is never written. */
+export function typedWeighIn(p, series, wk, vals, at) {
+  var v = vals && vals.v; if (v === "" || v == null || !(parseFloat(v) > 0)) return false;
+  p.body = p.body || {}; var arr = p.body[series] = p.body[series] || [];
+  var i = arr.findIndex(function(e) { return e.wk === wk; });
+  var ent = markTyped(Object.assign({}, i >= 0 ? arr[i] : { wk: wk }, vals), at);
+  if (i >= 0) arr[i] = ent; else arr.push(ent);
+  arr.sort(function(a, b) { return a.wk - b.wk; });
+  return true;
+}
+// a reading is newer than a typed entry when it was recorded after the entry was saved; typed entries with no time are kept
+var newerThanTyped = function(day, r, e) {
+  if (!e || !e.at) return false;
+  var t = new Date(day + "T" + (/^\d\d:\d\d$/.test(r.time || "") ? r.time : "00:00") + ":00").getTime();
+  return t > new Date(e.at).getTime();
+};
+/** Pure: put readings on one person; rebuild the imported weekly entries. A typed weekly entry is replaced only by a reading
+ *  recorded after it was saved (v2.141.0, N6); a missing value never blanks one. Notes are kept. */
 export function mergeWeighIns(p, readings, now) {
   if (!p) return false;
   p.weighIns = p.weighIns || {}; p.body = p.body || {}; p.body.weight = p.body.weight || []; p.body.bodyFat = p.body.bodyFat || [];
@@ -78,7 +98,7 @@ export function mergeWeighIns(p, readings, now) {
     var cur = p.weighIns[d], r = readings[d];
     if (!cur || cur.kg !== r.kg || cur.fatPct !== r.fatPct || cur.source !== r.source) { p.weighIns[d] = Object.assign({}, r, { at: at }); changed = true; }
   });
-  // the latest imported day of each training week → that week's value (unless a typed weigh-in exists for the week)
+  // the latest imported day of each training week → that week's value (a typed weigh-in saved later wins)
   var byWeek = {};
   Object.keys(p.weighIns).sort().forEach(function(d) { byWeek[trainingWeekOf(new Date(d + "T12:00:00"))] = d; });
   ["weight", "bodyFat"].forEach(function(series) {
@@ -87,9 +107,11 @@ export function mergeWeighIns(p, readings, now) {
       var wk = Number(wkS), d = byWeek[wkS], r = p.weighIns[d];
       var v = series === "weight" ? stCode(r.kg) : r.fatPct; if (v == null) return;   // the series' own format (stones)
       var i = arr.findIndex(function(e) { return e.wk === wk; });
-      if (i >= 0 && !isImported(arr[i])) return;   // a typed weigh-in wins
+      var typed = i >= 0 && !isImported(arr[i]);
+      if (typed && !newerThanTyped(d, r, arr[i])) return;   // a typed weigh-in saved after this reading (or before v2.141.0) wins
       var next = series === "weight" ? { wk: wk, v: v, src: r.source, day: d, kg: r.kg } : { wk: wk, v: v, src: r.source, day: d };   // v2.32.2: + canonical kg
-      if (i >= 0) { if (arr[i].v !== v || arr[i].day !== d || arr[i].src !== r.source) { arr[i] = next; changed = true; } }
+      if (i >= 0 && arr[i].note) next.note = arr[i].note;   // the week's note stays
+      if (i >= 0) { if (typed || arr[i].v !== v || arr[i].day !== d || arr[i].src !== r.source) { arr[i] = next; changed = true; } }
       else { arr.push(next); changed = true; }
     });
     arr.sort(function(a, b) { return a.wk - b.wk; });
@@ -108,17 +130,26 @@ export function alsoRecorded(p, wk) {
  *  Imported: { source: "Fitdays (Health Connect)", recorded: "Sat 12 Dec 2026, 10:03" }. Typed: { source: "Typed by you", recorded: "" }
  *  (a typed weigh-in stores no date). */
 export function entrySource(p, e) {
-  if (!isImported(e)) return { source: "Typed by you", recorded: "" };
   var kind = nativeSource(); if (kind === "none") kind = deviceSettings().source;
   var store = kind === "healthKit" ? "Apple Health" : kind === "healthConnect" ? "Health Connect" : "";
+  var label = function(x) { return isImported(x) ? x.src + (store ? " (" + store + ")" : "") : "Typed by you"; };
+  var dateOf = function(t) { return isNaN(t) ? "" : t.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).replace(/,/g, ""); };
   var recorded = "";
-  if (e.day) {
-    var t = new Date(e.day + "T12:00:00");
-    if (!isNaN(t)) recorded = t.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).replace(/,/g, "");
+  if (!isImported(e)) {   // v2.141.0 (N6): typed entries carry when they were saved
+    if (e && e.at) { var ta = new Date(e.at); recorded = dateOf(ta); if (recorded) recorded += ", " + String(ta.toTimeString()).slice(0, 5); }
+  } else if (e.day) {
+    recorded = dateOf(new Date(e.day + "T12:00:00"));
     var r = p && p.weighIns && p.weighIns[e.day];
     if (recorded && r && r.time) recorded += ", " + r.time;
   }
-  return { source: e.src + (store ? " (" + store + ")" : ""), recorded: recorded };
+  // v2.141.0 (N6): "Other values typed by you" / "Other values from …" when the week's fields came from different sources
+  var own = label(e), others = [];
+  Object.keys((p && p.body) || {}).forEach(function(k) {
+    var arr = p.body[k]; if (!Array.isArray(arr)) return;
+    arr.forEach(function(x) { if (x && x !== e && x.wk === e.wk && x.v !== "" && x.v != null) { var l = label(x); if (l !== own && others.indexOf(l) < 0) others.push(l); } });
+  });
+  var otherText = others.length ? "Other values " + others.map(function(l) { return l === "Typed by you" ? "typed by you" : "from " + l; }).join(" and ") : "";
+  return { source: own, recorded: recorded, others: otherText };
 }
 /** Pure: Disconnect + delete: removes imported readings and imported weekly entries only. Returns how many days. */
 export function removeWeighIns(p) {
