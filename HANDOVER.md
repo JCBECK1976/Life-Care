@@ -5878,3 +5878,9 @@ Evidence (JC phone, My Body → Weigh In, wk22): a big green "Weigh-ins from you
 - **JC:** close the app/tab and reopen it; the footer should say v2.136.0.
 - **High-risk areas touched:** none.
 - **Resume point:** main = prod v2.136.0, build `11e1454`, beta `5e67565`. Next: N1 in the next batch (failing test first: Progress panel with no target shows no "Next session").
+
+
+### (Architect) 17 Dec 2026 07:20 — N2: show newly generated Companion feedback (next batch, with N1)
+JC (phone, Home): after tapping "My Companion Feedback", the new feedback was generated but stayed collapsed; he had to tap "▼ Show Feedback" to find it.
+- **N2:** whenever any Companion feedback is generated (Home check-in, session, eating, body, health), open its panel automatically and scroll the new feedback into view (top of the new text visible, below the sticky header). "Show/Hide" still works afterwards. Loading state stays visible while it generates.
+- Test per feedback area: tap generate → panel expanded, new text visible, no extra tap. Same evidence rules.
