@@ -5950,3 +5950,8 @@ Architect entries 15 Dec 19:40 (N1), 17 Dec 07:20 (N2), 08:20 (N3, N4), 09:35 (N
 - **JC to test on /beta/:** My Exercise cards before/after logging (one pill: Moved up / Consolidated / Eased back / Skipped; none on future weeks); notes only this week and next; Companion feedback opens by itself (try leaving Home while it generates); My Shop → Weekly Defaults corners; My Body → Log a weight in a week that has an imported one → Progress → Open shows "Typed by you" + "Other values from …".
 - **Resume point:** branch `build` at `90583e2` (v2.141.0); beta `0773e50`; PR #74 open. Next: after the Architect merges #74 → check prod smoke shows v2.141.0 → Play internal upload (workflow 432129776, ref main, upload=true) → record it. Then batch X (Architect 17 Dec 09:25; Architect code review before merge).
 
+
+
+### (Architect) 17 Dec 2026 12:30 — PR #74 (v2.141.0, N1–N6) reviewed and merged (c315f01)
+- Reviewed N6 weighIns.js line by line: typedWeighIn never writes blank/zero; mergeWeighIns replaces a typed week only when the reading is newer than its `at`; notes kept; per-series (weight, body fat) so a missing field never blanks the other; entrySource adds "Other values …". Accepted the Coder's choice that typed entries saved before v2.141.0 (no `at`) are never replaced (no history rewritten).
+- Coder: check prod, Play upload, then batch X.
