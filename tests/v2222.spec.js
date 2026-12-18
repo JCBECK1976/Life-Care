@@ -47,7 +47,7 @@ test("Snap gate: on Bronze a photo button shows the prompt BEFORE any camera/fil
   await tab(page, "My Body");
   await page.getByTestId("body-pic-choose").click();   // v2.79.0 (E4): Snap · Upload before Log
   const d = page.getByTestId("plan-gate-dialog");
-  await expect(d).toContainText("Snap (photo checks) is part of Silver.");
+  await expect(d).toContainText("Snap (photo checks) is part of Silver, Gold and Platinum.");   // v2.144.0 (Y9)
   await expect(d).toHaveCSS("background-color", "rgb(239, 246, 255)");
   await expect(d.getByRole("button", { name: "Not now" })).toBeVisible();
   await page.waitForTimeout(500);

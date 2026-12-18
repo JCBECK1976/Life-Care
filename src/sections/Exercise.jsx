@@ -198,7 +198,7 @@ export default function ExerciseSection({ ctx }) {
           };
           /* v2.142.0 (X6, Architect 17 Dec 09:25): "+ Add Exercise" is a MANUAL form for everyone — the match (or the typed name)
              opens the form at once with its type and default sets; the person fills in the measures. No Companion call on this
-             path (v2.55.0's generated plan is gone; Silver and up use "My Companion Generate Exercises"). */
+             path (v2.55.0's generated plan is gone; Gold and up use "My Companion Generate Exercises"). */
           const startExGen = (spec) => {
             var tc = spec.type ? getExerciseTypeConfig(spec.type) : null;
             setAddExConfirm({ name: spec.name, type: spec.type || "", sets: tc ? tc.defaultSets : "", m1: "", m2: "", progression: "", notes: "", exerciseGuide: "", prePostGuide: "", isCustom: !!spec.isCustom, _spec: spec });
@@ -865,7 +865,7 @@ export default function ExerciseSection({ ctx }) {
                       <button onClick={function(){setAddExOpen(false);setAddExSearch("");}} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:10,color:"#475569",cursor:"pointer",marginTop:4}}>Cancel</button>
                     </div>
                   )}
-                  {/* v2.143.0 (X1–X5): Silver and up — the generator; it records this day; on Exit, one warm-up refresh per day that got an exercise */}
+                  {/* v2.143.0 (X1–X5): Gold and up (v2.144.0 Y7; other plans: gate prompt on tap) — the generator; it records this day; on Exit, one warm-up refresh per day that got an exercise */}
                   {!addExOpen && !addExConfirm && <ExerciseGenerator key={activeTab + "-" + day} p={p} tab={activeTab} day={day} data={data} saveData={saveData} currentWeek={currentWeek}
                     getOnboardingCtx={getOnboardingCtx} getCrossSectionCtx={getCrossSectionCtx} saveChatEntry={saveChatEntry}
                     onExit={async function(days, nd) { var cur = nd || window._lcData || data; for (var gi = 0; gi < days.length; gi++) { cur = (await regenerateSessionGuides(activeTab, days[gi], cur)) || cur; } }} />}

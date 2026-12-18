@@ -10,8 +10,6 @@ import { get, put, D, weekNow } from "./fbnext-helpers.js";
 // AI mocked; synthetic data only.
 const NS = "?ns=life-care-app-64d04-default-rtdb";
 const H = { Authorization: "Bearer owner" };
-const putPath = (path, v) => fetch("http://127.0.0.1:9000/" + path + ".json" + NS, { method: "PUT", headers: H, body: JSON.stringify(v) });
-const ME = "test-uid-member";
 const OTHER = { sunday: "monday", monday: "thursday", tuesday: "thursday", wednesday: "friday", thursday: "monday", friday: "monday", saturday: "monday" }[D];
 const CAP = (d) => d.charAt(0).toUpperCase() + d.slice(1);
 const reply = (text) => ({ status: 200, contentType: "application/json", body: JSON.stringify({ id: "m", type: "message", role: "assistant", model: "claude-sonnet-4-6", content: [{ type: "text", text: typeof text === "string" ? text : JSON.stringify(text) }], stop_reason: "end_turn", usage: { input_tokens: 10, output_tokens: 10 } }) });
@@ -179,24 +177,5 @@ test("exit: the warm-up / cool-down is refreshed once per day that got an exerci
   await expect.poll(async () => { const d = await get("dashboard:data"); return [d.jc.sessionGuides[D].warmup, d.jc.sessionGuides[OTHER].warmup]; }).toEqual(["new warm-up", "new warm-up"]);
 });
 
-async function asTier(page, tier) {
-  await putPath("apps/lifecare", { entitlements: { [ME]: { tier, source: "admin" } } });
-  await page.addInitScript(() => { localStorage.setItem("lc_flags", JSON.stringify({ useTiers: true })); });
-  const r = await openApp(page, "member");
-  await page.waitForFunction(() => window._lcPlan && window._lcPlan.loaded);
-  await tab(page, "My Exercise");
-  return r;
-}
-test.afterAll(async () => { await putPath("apps/lifecare", null); });
-
-test("tiers: Bronze has the manual '+ Add Exercise' only — no generate button; Silver has the generate button", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
-  const { errors } = await asTier(page, "bronze");
-  await expect(page.getByRole("button", { name: "+ Add Exercise", exact: true }).first()).toBeVisible();
-  await expect(page.getByTestId("exgen-open")).toHaveCount(0);
-  await page.screenshot({ path: "test-results/v21430-shots/bronze-my-exercise-360.png" });
-  await putPath("apps/lifecare", { entitlements: { [ME]: { tier: "silver", source: "admin" } } });
-  await page.evaluate(async () => { const m = await import("/Life-Care/src/lib/myPlan.js"); await m.loadPlan(); });
-  await expect(page.getByTestId("exgen-open").first()).toBeVisible();
-  expect(errors).toEqual([]);
-});
+// v2.144.0 (Y7/Y8): the tiers test (Bronze none / Silver shown) is superseded by tests/v21440.spec.js (Gold and up;
+// Bronze and Silver see the button and get the gate prompt on tap).
