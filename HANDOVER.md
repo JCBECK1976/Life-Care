@@ -6012,3 +6012,10 @@ Evidence: JC phone screenshots 18 Dec 19:29–19:35 (beta v2.143.0). The generat
 - **Y4 Text boxes sized to their content.** Pre-filled text areas grow to fit their text (no inner scroll), with a sensible max before scrolling: generator Add form (Progression Rules, My Notes), the normal Add Exercise and Log forms' notes/progression boxes, and other pre-filled textareas app-wide. Empty boxes keep their current height.
 - **Y5 Spacing in My Profile.** Add space above "My comments (optional)" under the profile summary panel (Home → My Profile → recommendations area): match the spacing used above other "My comments" boxes.
 - Same evidence rules; synthetic screenshots; visual-freeze changes need JC's OK. Then the X+Y release PR beta → main; X's tier gating already reviewed, Architect reviews Y1's profile write.
+
+
+### (Architect) 18 Dec 2026 19:48 — Y6: My Eating → "Help Me with What to Eat" (add to batch Y)
+Evidence (JC phone, v2.143.0, 19:41): the row with the text box + Snap + Upload + a fourth button overflows the card; the fourth button is cut off past the right edge.
+- **Layout:** the text box on its own full-width row; the buttons on the row below, all visible at phone width (wrap if needed). No horizontal overflow at 360 px.
+- **Wording:** add under the existing intro text: "Otherwise, just describe what you fancy eating."
+- **Description only must work:** with no place and no photo (e.g. "Something low calorie but filling", looking for Snack), it must return suitable options: from their own lists first, then general ideas that fit their targets and what's left today. Never an empty result or a "need a place/photo" refusal. Tests: description-only → at least one option shown; place-only; photo-only (mocked).
