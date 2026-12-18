@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.141.0 in prod** (PR #74, main `c315f01`, 17 Dec); beta = **v2.143.0** (PR #75, `5f14515`, 17 Dec); build = **v2.143.0** (`6cfcfe5`). Play internal: **versionCode 1020** (v2.141.0, run 50136581530 from main).
+- **Version**: **v2.141.0 in prod** (PR #74, main `c315f01`, 17 Dec); beta = **v2.143.0** (PR #75, `5f14515`, 17 Dec); build = **v2.148.0** (`1cfd788`, batch Y; PR #76 → beta and release PR #77 → main open for the Architect's code review). Play internal: **versionCode 1020** (v2.141.0, run 50136581530 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -6032,3 +6032,26 @@ Evidence (JC phone, v2.143.0, 19:41): the row with the text box + Snap + Upload 
 - **Decision (JC, via AskUserQuestion, 18 Dec):** "Yes, update them". Baselines `my-eating-day.png` and `my-eating-update-lists.png` (tests/visual-baseline) are updated for v2.148.0 (Y6). The only change is the new intro line "Otherwise, just describe what you fancy eating." in the Help Me box (+16 px page height). Rejected: keeping the old look (it would have meant dropping the line the Architect asked for).
 - Batch Y progress: v2.144.0 Y7–Y9 (860a720), v2.145.0 Y1–Y3 (39e1b5c), v2.146.0 Y4 (3e41d4b), v2.147.0 Y5 (effb10c) green on build; Y6 gating now. Full batch entry follows with the release PR.
 - **Resume point:** build at effb10c; Y6 (helpEat.js, Eating.jsx, tests/v21480.spec.js) uncommitted in Life-Care; next: update the two baselines, run ship.sh for v2.148.0, then backup → PR build→beta (Architect code review) → PR beta→main.
+
+### (Coder) 18 Dec 2026 — Batch Y (Y1–Y9) built: v2.144.0 – v2.148.0; PR #76 build → beta, release PR #77 beta → main
+Architect 18 Dec 19:45 (Y1–Y5), 19:48 (Y6), 19:58 (Y7–Y9), folded into the X release. Every version passed the full gate via scripts/ship.sh. Backup run 50401995077 succeeded. Screens (synthetic data, no footer): docs/screens/y-18dec/.
+- **v2.144.0 Y7–Y9 (860a720).** Root cause: X gated the generator on autoInfo (Silver) and hid gated buttons; `gateMessage` named only the lowest plan. Fix: `gateMessage` lists every plan that includes the feature, in both identical tiers.js copies (tables unchanged); new `myPlan.tapGate`. The generator is always shown and gated on `aiPlans` (button, batches, chat, Add), with requests tagged aiPlans. The "My own" tab is shown on every plan, with `GatePrompt` on Bronze. The WeighInsPanel and SetupGuide texts now list the plans too. Tests tests/v21440.spec.js, **red 5/5** on v2.143.0. Superseded: v2220 (wording ×5 + the Bronze My own lines), v2222 and v2230 (wording), the v21420 Bronze test and the v21430 tiers test (both replaced by v21440).
+- **v2.145.0 Y1–Y3 (39e1b5c).** "Your equipment" = My Profile → Lifestyle → "Equipment available". The code stores it in `onboarding.equipment` (not profile.equipment, which no screen writes; it is only a pre-fill fallback). An edit saves that field and the next batch uses it. Empty → it asks first ("Show suggestions" / "None (bodyweight only)"), with no AI call until answered. Focus Cardio/Resistance/Both: a FOCUS line in both prompts plus a code check (`FOCUS_TYPES`, "not your focus"). A focus change starts a fresh batch, and every shown name stays excluded. Exit at the top, and under the last-added card. Tests tests/v21450.spec.js, **red 5/5**.
+- **v2.146.0 Y4 (3e41d4b).** New lib/autoSize.js, installed in main.jsx. It wraps the textarea value setter and listens to input/focusin/added nodes. A box with text grows to min(320 px, half the screen), then scrolls; empty boxes keep their height; opt-out `data-autosize="off"`. Tests tests/v21460.spec.js, **red 3/3**. Visual freeze unchanged.
+- **v2.147.0 Y5 (effb10c).** 14 px under the My Profile summary panel; the other My comments boxes measure 14 px. Test tests/v21470.spec.js, **red** (gap 0).
+- **v2.148.0 Y6 (1cfd788).** Help Me with What to Eat: the input has its own full-width row and the picture buttons wrap below it; new intro line. `helpEatTextPrompt`: the text is a place OR a description; it sends their own category list plus what's left today (`dayStatus`) and asks for their list first. `usableHelpEat` + `helpEatFallback` give an option from their list in code after a refusal or an empty answer. Tests tests/v21480.spec.js, **red 4/6** (description, refusal, empty answer, layout/intro; place-only and photo-only passed and stay as guards). Baselines my-eating-day.png / my-eating-update-lists.png updated (+16 px, JC approved, a58d0a7).
+- **Data sent to the AI (changes):** the generator now adds the equipment box text and the focus. Help Me (text) now adds the person's own list names + kcal for that category, and "kcal left / goal / eaten today". Still only that person's data; medications are never sent by the generator.
+- **Decisions:**
+  - Equipment's one source is `onboarding.equipment`, because that is what My Profile edits. Writing profile.equipment was rejected: it would create a second, hidden copy.
+  - Generator requests are tagged aiPlans, so the server gates and charges them as planning (Y7). Keeping autoInfo/chat tags was rejected, because the server would let Silver through.
+  - One global auto-size installer for every textarea, instead of editing ~40 boxes (App.jsx can't be edited by hand).
+  - The Help Me fallback is code (their own list), so it can never be empty.
+- **High-risk areas touched:** tier gating (gateMessage in both tiers.js copies, tapGate, generator on aiPlans incl. request tag, My own tab gate on tap); the profile write (onboarding.equipment); a global textarea setter wrapper; changed AI prompts (generator focus/equipment, Help Me text). No tier tables, Firebase rules, sign-in or payments changed.
+- **JC to test (after #76 is merged to beta):**
+  - Generator: equipment box, the asking when empty, Cardio/Resistance/Both, the Exits.
+  - Text boxes growing.
+  - The My Profile spacing.
+  - Help Me with a description only ("something warm and spicy").
+  - In a Bronze/Silver preview on /build/: Generate shows "part of Gold and Platinum"; Bronze My own shows the prompt.
+- **Resume point:** build @ 1cfd788 (v2.148.0); beta @ 5f14515 (v2.143.0). PR #76 build → beta is open for the Architect's code review (not merged by the Coder). Release PR #77 beta → main is open; it picks up Y once #76 is merged. Next: once #76 is merged, check that beta shows v2.148.0 plus the smoke test, and tell JC to test; then the Architect merges #77; then check prod and run the Play upload (432129776, main, upload=true).
+

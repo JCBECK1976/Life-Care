@@ -2114,6 +2114,17 @@
       "tokenPct": null,
       "version": "v2.143.0",
       "notes": "Architect 17 Dec 09:25. After batch N is released. High risk (tier gating): Architect code review before merge. v2.142.0 X6 79d8fd8, v2.143.0 X1–X5 6cfcfe5 (full gates green). PR #75 build → beta open for the Architect's code review (not merged). On beta 17 Dec (PR #75, 5f14515, smoke 50164918565); JC testing."
+    },
+    {
+      "id": "B18DEC-Y",
+      "title": "18 Dec batch Y: generator equipment/focus/exits, Generate Exercises on Gold, gate prompts on tap with every plan listed, auto-sized text boxes, My Profile spacing, Help Me with What to Eat descriptions",
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "status": "In progress",
+      "priority": "High",
+      "tokenPct": null,
+      "version": "v2.148.0",
+      "notes": "Architect 18 Dec 19:45 (Y1–Y5), 19:48 (Y6), 19:58 (Y7–Y9). Folded into the X release. v2.144.0 Y7–Y9 860a720, v2.145.0 Y1–Y3 39e1b5c, v2.146.0 Y4 3e41d4b, v2.147.0 Y5 effb10c, v2.148.0 Y6 1cfd788. PR #76 build → beta (Architect review), release PR #77 beta → main. High risk (tier gating Y7–Y9; Y1 profile write): Architect code review before merge."
     }
   ]
 }
