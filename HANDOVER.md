@@ -6019,3 +6019,11 @@ Evidence (JC phone, v2.143.0, 19:41): the row with the text box + Snap + Upload 
 - **Layout:** the text box on its own full-width row; the buttons on the row below, all visible at phone width (wrap if needed). No horizontal overflow at 360 px.
 - **Wording:** add under the existing intro text: "Otherwise, just describe what you fancy eating."
 - **Description only must work:** with no place and no photo (e.g. "Something low calorie but filling", looking for Snack), it must return suitable options: from their own lists first, then general ideas that fit their targets and what's left today. Never an empty result or a "need a place/photo" refusal. Tests: description-only → at least one option shown; place-only; photo-only (mocked).
+
+
+### (Architect) 18 Dec 2026 19:58 — Y7–Y9: plan gating shown, not hidden; Generate Exercises is GOLD (add to batch Y)
+- **Y7 Generate Exercises moves to Gold.** JC: it is automatic planning, like Generate meals (mealGenerator) and Companion training plans (aiPlans, which already drives the warm-up/cool-down refresh X5 uses). Gate the generator (button, batches, chat, Add) on **aiPlans** instead of autoInfo. No change to the tier tables.
+- **Y8 Show gated buttons, explain on tap (replaces X6's hiding).** For plans that don't include a feature, the button stays visible (normal style) and tapping it shows the standard gate prompt instead of running: "My Companion Generate Exercises" (Bronze, Silver) and My Eating → Update Lists → "My own" tab (Bronze). Remove the small "My own: available on Silver" note (the prompt replaces it). The manual "+ Add Exercise" stays manual for everyone.
+- **Y9 Gate wording lists every plan that includes it.** gateMessage: a Silver feature → "[Feature] is part of Silver, Gold and Platinum."; a Gold feature → "[Feature] is part of Gold and Platinum."; a Platinum-only feature → "part of Platinum". Platinum family members keep "Ask [owner] about your family plan". Applies to every gate prompt in the app.
+- Tests: Bronze/Silver/Gold previews on /build/: button visible; tap → correct message per tier; Gold runs the generator; Silver taps → "part of Gold and Platinum".
+- Y8/Y9 touch tier gating → Architect code review (with the X+Y release).
