@@ -22,6 +22,18 @@ var has = function(list, name) { return (list || []).some(function(n) { return s
 export function equipmentText(p) {
   return [(p && p.profile && p.profile.equipment) || "", (p && p.onboarding && p.onboarding.equipment) || ""].filter(Boolean).join("; ");
 }
+/** v2.145.0 (Y1): the ONE equipment value the generator shows and edits — My Profile → Lifestyle → "Equipment available"
+ *  (onboarding.equipment); an older profile.equipment is only a fallback for the pre-fill. */
+export function profileEquipment(p) {
+  return String((p && p.onboarding && p.onboarding.equipment) || (p && p.profile && p.profile.equipment) || "").trim();
+}
+/** v2.145.0 (Y2): Focus → the exercise types it allows (Both = any). */
+export var FOCUS_TYPES = { Cardio: ["cardio", "walking", "sports"], Resistance: ["weights", "bodyweight", "timed_hold"] };
+export function focusOk(type, focus) { return !FOCUS_TYPES[focus] || FOCUS_TYPES[focus].indexOf(type) >= 0; }
+var focusLine = function(f) {
+  return FOCUS_TYPES[f] ? f + " — suggest ONLY these exercise types: " + FOCUS_TYPES[f].join(", ") + "." : "Both — cardio or resistance, whatever suits them best.";
+};
+var equipLine = function(e) { return !e ? "none listed — bodyweight only" : /^none$/i.test(e) ? "None (bodyweight only)" : e; };
 var GENERIC = { a: 1, an: 1, the: 1, of: 1, set: 1, pair: 1, adjustable: 1, light: 1, heavy: 1, and: 1, or: 1, with: 1 };
 var words = function(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean).map(function(w) { return w.length > 3 && /s$/.test(w) && !/ss$/.test(w) ? w.slice(0, -1) : w; }); };
 var NONE = /^(none|no equipment|bodyweight|body weight|floor|mat|exercise mat|chair|wall|step|stairs)$/i;
@@ -63,7 +75,8 @@ var METRICS = "metric1 and metric2 are PLAIN NUMBERS: metric1 = kg for weights, 
 export function batchPrompt(ctx) {
   return "EXGEN_BATCH\nYou are the person's Companion. Suggest up to 3 NEW exercises for them to add (they pressed the button on " + (ctx.day || "a day") + "'s session).\n\n" +
     "THEIR PROFILE: " + (ctx.profile || "") + (ctx.onboarding || "") + (ctx.goals ? "\n" + ctx.goals : "") +
-    "\n\nTHEIR EQUIPMENT: " + (ctx.equipment || "none listed — bodyweight only") +
+    "\n\nTHEIR EQUIPMENT: " + equipLine(ctx.equipment) +
+    "\n\nFOCUS: " + focusLine(ctx.focus) +
     "\n\nWHAT THEY DO NOW (every day):\n" + (ctx.exercises || "") +
     "\n\nALREADY SHOWN in this session (never repeat): " + ((ctx.shown || []).join(", ") || "none") +
     (ctx.cross || "") +
@@ -75,7 +88,8 @@ export function batchPrompt(ctx) {
 export function chatSystem(ctx) {
   return "EXGEN_CHAT\nYou are the person's Companion, helping them choose a new exercise to add and its starting values, in a short chat.\n\n" +
     "THEIR PROFILE: " + (ctx.profile || "") + (ctx.onboarding || "") + (ctx.goals ? "\n" + ctx.goals : "") +
-    "\n\nTHEIR EQUIPMENT: " + (ctx.equipment || "none listed — bodyweight only") +
+    "\n\nTHEIR EQUIPMENT: " + equipLine(ctx.equipment) +
+    "\n\nFOCUS: " + focusLine(ctx.focus) +
     "\n\nWHAT THEY DO NOW (every day):\n" + (ctx.exercises || "") + (ctx.cross || "") +
     "\n\n" + RULES + "\n\nWhen you and the person have settled on ONE exercise (and its starting values and days), include it as \"proposal\"; otherwise \"proposal\": null. Days are lower-case weekday names.\n" +
     METRICS + "\nReturn ONLY JSON: {\"reply\":\"your message to them\",\"proposal\":null or " + FORMAT.replace(/\}$/, ",\"days\":[\"monday\"]}") + "}";
@@ -109,7 +123,7 @@ export function parseChat(text) {
 export function checkRecs(recs, opts) {
   var keep = [], dropped = [], seen = [].concat(opts.shown || []);
   (recs || []).forEach(function(r) {
-    var why = has(opts.existing, r.name) ? "already in your plan" : has(seen, r.name) ? "already shown" : !equipmentOk(r.equipment, opts.equipment) ? "needs equipment you haven't listed" : keep.length >= (opts.max || 3) ? "more than " + (opts.max || 3) : "";
+    var why = has(opts.existing, r.name) ? "already in your plan" : has(seen, r.name) ? "already shown" : !equipmentOk(r.equipment, opts.equipment) ? "needs equipment you haven't listed" : !focusOk(r.type, opts.focus) ? "not your focus (" + opts.focus + ")" : keep.length >= (opts.max || 3) ? "more than " + (opts.max || 3) : "";
     if (why) dropped.push({ name: r.name, why: why }); else { keep.push(r); seen.push(r.name); }
   });
   return { keep: keep, dropped: dropped };

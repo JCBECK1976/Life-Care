@@ -7,11 +7,15 @@ import { buildExProfileInfo } from "../lib/aiContext.js";
 import { companionProfileCtx } from "../lib/profileCtx.js";
 import { SheetSelect } from "./BottomSheet.jsx";
 import LoadingDots from "./LoadingDots.jsx";
-import { GEN_DAYS, DAY_LABEL, batchPrompt, chatSystem, parseBatch, parseChat, checkRecs, existingNames, equipmentText, exercisesText, addFormFor, addToDays } from "../lib/exGenerator.js";
+import { GEN_DAYS, DAY_LABEL, batchPrompt, chatSystem, parseBatch, parseChat, checkRecs, existingNames, profileEquipment, exercisesText, addFormFor, addToDays } from "../lib/exGenerator.js";
 
 // v2.143.0 — X1–X5 (Architect 17 Dec 09:25, JC design): "My Companion Generate Exercises", under "+ Add Exercise".
 // v2.144.0 (Y7/Y8, Architect 18 Dec 19:58): Gold and up — planAllows("aiPlans"), and every request is sent as aiPlans so
 // the server gates it too. On other plans the button stays visible and a tap shows the standard gate prompt.
+// v2.145.0 (Y1–Y3, Architect 18 Dec 19:45): "Your equipment" at the top (My Profile → Lifestyle → "Equipment available",
+// one source: an edit saves that field and the next batch uses it; empty → it asks first, None = bodyweight only); Focus
+// Cardio / Resistance / Both (code-checked; a change starts a fresh batch, nothing shown repeats); Exit at the top and
+// under a card once it's added.
 // Batches of 3 from the person's own data; More Options for the next 3; Add opens a pre-filled form with days of the week
 // (the day the button was pressed ticked); a chat whose settled proposal becomes a card (saved to their Companion chat);
 // on Exit, if anything was added, the parent refreshes the warm-up / cool-down once per affected day.
@@ -51,25 +55,50 @@ export default function ExerciseGenerator(props) {
   var [chatBusy, setChatBusy] = React.useState(false);
   var [draft, setDraft] = React.useState("");
   var lastData = React.useRef(null);
+  var [equip, setEquip] = React.useState("");           // Y1: the box (saved to onboarding.equipment)
+  var [asking, setAsking] = React.useState(false);       // Y1: no equipment yet → ask before suggesting
+  var [focus, setFocus] = React.useState("Both");        // Y2
+  var [lastAdded, setLastAdded] = React.useState("");    // Y3: the card that shows an Exit under it
+  var shownRef = React.useRef([]);                        // every name shown this session (never repeated)
 
-  var ctxFor = function(day) {
+  var ctxFor = function(day, eq, fc) {
     var person = (window._lcData || props.data)[tab] || p;
     return { profile: buildExProfileInfo(person.profile || {}), onboarding: props.getOnboardingCtx ? props.getOnboardingCtx(tab) : "", goals: companionProfileCtx(person),
-      cross: props.getCrossSectionCtx ? props.getCrossSectionCtx(tab, "exgen") : "", exercises: exercisesText(person), equipment: equipmentText(person),
+      cross: props.getCrossSectionCtx ? props.getCrossSectionCtx(tab, "exgen") : "", exercises: exercisesText(person), equipment: eq, focus: fc,
       day: day ? day.charAt(0).toUpperCase() + day.slice(1) : "", person: person };
   };
-  var batch = async function(day, shownSoFar) {
+  // o = { eq, fc, fresh } — the equipment and focus to use (state may not have caught up yet); fresh = a new focus:
+  // the cards not added are replaced, but everything shown stays excluded
+  var batch = async function(day, o) {
+    o = o || {}; var eq = o.eq != null ? o.eq : equip, fc = o.fc || focus;
     setBusy(true); setNote(""); setMsg("");
     try {
-      var c = ctxFor(day), shown = shownSoFar.map(function(r) { return r.name; });
+      var c = ctxFor(day, eq, fc), shown = shownRef.current.slice();
       var txt = await askCompanion("aiPlans", null, [{ role: "user", content: batchPrompt(Object.assign({}, c, { shown: shown })) }], 1500);
-      var b = parseBatch(txt), ck = checkRecs(b.recs, { existing: existingNames(c.person), shown: shown, equipment: c.equipment, max: 3 });
-      setRecs(shownSoFar.concat(ck.keep));
+      var b = parseBatch(txt), ck = checkRecs(b.recs, { existing: existingNames(c.person), shown: shown, equipment: eq, focus: fc, max: 3 });
+      shownRef.current = shown.concat(ck.keep.map(function(r) { return r.name; }));
+      setRecs(function(list) { return (o.fresh ? list.filter(function(r) { return added[r.name]; }) : list).concat(ck.keep); });
       setNote(b.bad ? "Your Companion's answer couldn't be read. Try More Options." : ck.keep.length < 3 ? (b.note || "Your Companion didn't find more good fits for you right now.") : b.note);
     } catch (e) { setMsg(errText(e)); }
     setBusy(false);
   };
-  var start = function() { if (!planAllows("aiPlans")) { tapGate("aiPlans"); return; } var d = props.day; setOpen({ day: d }); setRecs([]); setAdded({}); setChat([]); setForm(null); lastData.current = null; batch(d, []); };
+  var start = function() {
+    if (!planAllows("aiPlans")) { tapGate("aiPlans"); return; }
+    var d = props.day, eq = profileEquipment((window._lcData || props.data)[tab] || p);
+    setOpen({ day: d }); setRecs([]); setAdded({}); setChat([]); setForm(null); setNote(""); setMsg(""); setLastAdded(""); lastData.current = null; shownRef.current = [];
+    setEquip(eq); setAsking(!eq); setFocus("Both");
+    if (eq) batch(d, { eq: eq, fc: "Both" });   // Y1: no equipment → ask first
+  };
+  // Y1: the box IS My Profile → Lifestyle → "Equipment available" (onboarding.equipment)
+  var saveEquip = async function(v) {
+    v = String(v || "").trim();
+    var nd = JSON.parse(JSON.stringify(window._lcData || props.data));
+    if (!nd[tab] || (nd[tab].onboarding || {}).equipment === v) return;
+    nd[tab].onboarding = Object.assign({}, nd[tab].onboarding, { equipment: v });
+    await props.saveData(nd); if (lastData.current) lastData.current = nd;
+  };
+  var answerEquip = async function(v) { setEquip(v); setAsking(false); await saveEquip(v); batch(open.day, { eq: v }); };
+  var changeFocus = function(f) { if (f === focus || busy) return; setFocus(f); if (!asking) batch(open.day, { fc: f, fresh: true }); };
   var exit = function() {
     var days = []; Object.keys(added).forEach(function(n) { added[n].forEach(function(d) { if (days.indexOf(d) < 0) days.push(d); }); });
     var nd = lastData.current; setOpen(null); setForm(null);
@@ -83,19 +112,19 @@ export default function ExerciseGenerator(props) {
     if (!did.length) { setForm(Object.assign({}, f, { err: "It's already on " + (f.days.length > 1 ? "those days" : "that day") + "." })); return; }
     await props.saveData(nd); lastData.current = nd;
     setAdded(function(a) { var o = Object.assign({}, a); o[f.recName] = (o[f.recName] || []).concat(did); return o; });
-    setForm(null); setMsg("✓ " + f.name.trim() + " added to " + did.map(function(d) { return DAY_LABEL[d]; }).join(", "));
+    setLastAdded(f.recName); setForm(null); setMsg("✓ " + f.name.trim() + " added to " + did.map(function(d) { return DAY_LABEL[d]; }).join(", "));
   };
   var send = async function() {
     var q = draft.trim(); if (!q || chatBusy) return;
     if (!planAllows("aiPlans")) { tapGate("aiPlans"); return; }
     var hist = chat.concat([{ who: "you", text: q }]); setChat(hist); setDraft(""); setChatBusy(true);
     try {
-      var c = ctxFor(open.day);
+      var c = ctxFor(open.day, equip, focus);
       var txt = await askCompanion("aiPlans", chatSystem(c), hist.map(function(m) { return { role: m.who === "you" ? "user" : "assistant", content: m.text }; }), 1000);
       var r = parseChat(txt), extra = "";
       if (r.proposal) {
-        var ck = checkRecs([r.proposal], { existing: existingNames(c.person), shown: [], equipment: c.equipment, max: 1 });
-        if (ck.keep.length) { var pr = Object.assign({}, ck.keep[0], { fromChat: true }); setRecs(function(list) { return list.filter(function(x) { return x.name !== pr.name; }).concat([pr]); }); extra = "\n(Added to the list as a card — tap Add to choose the days and confirm.)"; }
+        var ck = checkRecs([r.proposal], { existing: existingNames(c.person), shown: [], equipment: equip, focus: focus, max: 1 });
+        if (ck.keep.length) { var pr = Object.assign({}, ck.keep[0], { fromChat: true }); if (shownRef.current.indexOf(pr.name) < 0) shownRef.current = shownRef.current.concat([pr.name]); setRecs(function(list) { return list.filter(function(x) { return x.name !== pr.name; }).concat([pr]); }); extra = "\n(Added to the list as a card — tap Add to choose the days and confirm.)"; }
         else extra = "\n(Not added as a card: " + ck.dropped[0].why + ".)";
       }
       setChat(hist.concat([{ who: "companion", text: (r.reply || "…") + extra }]));
@@ -140,8 +169,27 @@ export default function ExerciseGenerator(props) {
   }
 
   return (<div data-testid="exgen-panel" style={{ marginTop: 8, padding: 10, background: "#eff6ff", borderRadius: 10, border: "1px solid #bfdbfe" }}>
-    <div style={{ fontSize: 13, fontWeight: 700, color: "#1e3a5f", marginBottom: 2 }}>✨ My Companion Generate Exercises</div>
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 2 }}>
+      <div style={{ fontSize: 13, fontWeight: 700, color: "#1e3a5f" }}>✨ My Companion Generate Exercises</div>
+      <button type="button" data-testid="exgen-exit-top" onClick={exit} style={Object.assign({}, outBtn, { flexShrink: 0, minHeight: 36, padding: "6px 12px" })}>Exit</button>
+    </div>
     <div style={{ fontSize: 11, color: "#475569", marginBottom: 8 }}>Suggestions for you, starting from {open.day.charAt(0).toUpperCase() + open.day.slice(1)}. Please check them — your Companion isn't a medical professional.</div>
+    <div data-testid="exgen-setup" style={{ background: "#fff", border: "1px solid #bfdbfe", borderRadius: 10, padding: 8, marginBottom: 8 }}>
+      <label style={lab} htmlFor="exgen-equip">Your equipment</label>
+      <textarea id="exgen-equip" value={equip} rows={1} placeholder="Tell me what equipment you have (e.g. home multi gym, dumbbells, bands)" onChange={function(e) { setEquip(e.target.value); }} onBlur={function() { if (!asking) saveEquip(equip); }} style={Object.assign({}, input, { minHeight: 40, marginBottom: 6, resize: "vertical" })} />
+      {asking && <div data-testid="exgen-equip-ask" style={{ marginBottom: 6 }}>
+        <div style={{ fontSize: 11, color: "#1e3a5f", marginBottom: 6 }}>Tell me what equipment you have first, so I only suggest exercises you can do. It's saved to My Profile.</div>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          <button type="button" disabled={!equip.trim()} onClick={function() { answerEquip(equip.trim()); }} style={Object.assign({}, genBtn, { width: "auto", flex: 1, minHeight: 40, opacity: equip.trim() ? 1 : 0.6 })}>Show suggestions</button>
+          <button type="button" onClick={function() { answerEquip("None"); }} style={Object.assign({}, outBtn, { flex: 1 })}>None (bodyweight only)</button>
+        </div>
+      </div>}
+      <div style={lab}>Focus</div>
+      <div role="group" aria-label="Focus" data-testid="exgen-focus" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 4 }}>
+        {["Cardio", "Resistance", "Both"].map(function(f) { var on = focus === f; return <button key={f} type="button" aria-pressed={on} disabled={busy && !on} onClick={function() { changeFocus(f); }}
+          style={{ minHeight: 40, padding: "6px 0", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: "pointer", border: "1px solid #1e3a5f", background: on ? "#1e3a5f" : "#fff", color: on ? "#fff" : "#1e3a5f" }}>{f}</button>; })}
+      </div>
+    </div>
     {recs.map(function(r) { var a = added[r.name]; return (<div key={r.name} data-testid="exgen-card" data-name={r.name} style={card}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "flex-start" }}>
         <div style={{ minWidth: 0 }}>
@@ -153,11 +201,12 @@ export default function ExerciseGenerator(props) {
         </div>
         <button type="button" aria-label={"Add " + r.name} onClick={function() { setMsg(""); setForm(Object.assign(addFormFor(r, open.day), { recName: r.name, err: "" })); }} style={Object.assign({}, outBtn, { flexShrink: 0 })}>Add</button>
       </div>
+      {a && lastAdded === r.name && <button type="button" data-testid="exgen-card-exit" onClick={exit} style={Object.assign({}, outBtn, { width: "100%", marginTop: 8 })}>Exit</button>}
     </div>); })}
     {busy && <div role="status" data-testid="exgen-loading" style={{ fontSize: 12, fontWeight: 600, color: "#1e3a5f", padding: 8 }}>Your Companion is choosing exercises for you <LoadingDots /></div>}
     {!busy && note && <div data-testid="exgen-note" style={{ fontSize: 11, color: "#475569", margin: "4px 0 8px" }}>{note}</div>}
     {msg && <div role="status" data-testid="exgen-msg" style={{ fontSize: 12, color: /^✓/.test(msg) ? "#15803d" : "#92400e", margin: "4px 0 8px" }}>{msg}</div>}
-    <button type="button" data-testid="exgen-more" disabled={busy} onClick={function() { batch(open.day, recs); }} style={Object.assign({}, outBtn, { width: "100%", marginBottom: 10, opacity: busy ? 0.6 : 1 })}>More Options</button>
+    {!asking && <button type="button" data-testid="exgen-more" disabled={busy} onClick={function() { batch(open.day); }} style={Object.assign({}, outBtn, { width: "100%", marginBottom: 10, opacity: busy ? 0.6 : 1 })}>More Options</button>}
     <div data-testid="exgen-chat" style={{ background: "#fff", border: "1px solid #bfdbfe", borderRadius: 10, padding: 8, marginBottom: 10 }}>
       <div style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f", marginBottom: 6 }}>💬 Talk it through with your Companion</div>
       {chat.map(function(m, i) { return <div key={i} data-testid={"exgen-chat-" + m.who} style={{ fontSize: 12, lineHeight: 1.45, whiteSpace: "pre-wrap", margin: "0 0 6px", padding: 8, borderRadius: 8, background: m.who === "you" ? "#dbeafe" : "#f8fafc", marginLeft: m.who === "you" ? 24 : 0, marginRight: m.who === "you" ? 0 : 24 }}>{m.text}</div>; })}
