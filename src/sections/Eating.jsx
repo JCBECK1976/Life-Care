@@ -14,7 +14,7 @@ import { withAdditives } from "../lib/offMatch.js";   // v2.81.0 (F6)
 import { addFields, aiAdd, decideAdditives, setUserAdditives, userCanEdit } from "../lib/additives.js";
 import Additives, { AddCell, AddTotal, AdditivesBox, AdditivesLine } from "../components/Additives.jsx";
 import NutriKey from "../components/NutriKey.jsx";
-import { helpEatPrompt } from "../lib/helpEat.js";
+import { helpEatPrompt, helpEatTextPrompt, usableHelpEat, helpEatFallback } from "../lib/helpEat.js";
 import { barcodeSupported, readBarcode, lookupBarcode } from "../lib/barcode.js";
 import NutriNum from "../components/NutriNum.jsx";
 import PhotoPick from "../components/PhotoPick.jsx";
@@ -2411,7 +2411,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             {/* Help Me with What to Eat */}
             <div style={{ background: accentVariant(accent, 88), borderRadius: 8, padding: 10, marginTop: 10, marginBottom: 10, border: "1px solid " + accentBorder }}>
               <div style={{ fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 4 }}>🍽 Help Me with What to Eat</div>
-              <div style={{ fontSize: 9, color: "#334155", marginBottom: 8, lineHeight: 1.4 }}>State or describe where you are including brand named place if available and if possible, provide an image upload of your options (i.e menu, buffet, supermarket shelves)</div>
+              <div style={{ fontSize: 9, color: "#334155", marginBottom: 8, lineHeight: 1.4 }}>State or describe where you are including brand named place if available and if possible, provide an image upload of your options (i.e menu, buffet, supermarket shelves)<div style={{ marginTop: 3 }}>Otherwise, just describe what you fancy eating.</div></div>
               {!helpEatResult ? (<div>
                 {!helpEatCat ? (<div>
                   <div style={{ fontSize: 10, fontWeight: 600, color: "#475569", marginBottom: 4 }}>What are you looking for?</div>
@@ -2423,28 +2423,29 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                     <span style={{ fontSize: 10, fontWeight: 600, color: "#475569" }}>Looking for: <span style={{ textTransform: "capitalize", color: "#1e3a5f" }}>{helpEatCat}</span></span>
                     <button onClick={function(){ setHelpEatCat(""); setHelpEatText(""); }} style={{ padding: "2px 8px", background: accentBtnLight, border: "1px solid " + accentBtnBorder, borderRadius: 4, fontSize: 10, color: "#475569", cursor: "pointer" }}>Change</button>
                   </div>
-                  <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
-                    <input value={helpEatText} onChange={function(e) { setHelpEatText(e.target.value); }} placeholder="e.g. M&S services, hotel buffet, Pizza Express..." style={{ flex: 1, padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11 }} />
+                  {/* v2.148.0 (Y6): the text box on its own full-width row; the picture buttons on the row below (wrap at 360 px) */}
+                  <input data-testid="help-eat-text" aria-label="Where you are or what you fancy" value={helpEatText} onChange={function(e) { setHelpEatText(e.target.value); }} placeholder="e.g. M&S services, hotel buffet, Pizza Express..." style={{ display: "block", width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, marginBottom: 6, minHeight: 36 }} />
+                  <div style={{ display: "flex", gap: 6, marginBottom: 6, flexWrap: "wrap" }}>
                     <PicButtons testPrefix="help" onFile={async function(f) { await window._lcHelpEatPhoto(f); }} onBarcode={async function(f) {
                         setHelpEatLoading(true);
                         try { var code = await readBarcode(f); var hit = code ? await lookupBarcode(code) : null;
                           if (hit) setHelpEatResult(Object.assign({}, hit, { category: helpEatCat, recommendation: "" })); else { setFormMsg(code ? "Barcode " + code + " isn't in Open Food Facts — checking the photo instead" : "No barcode found — checking the photo instead"); setTimeout(function() { setFormMsg(""); }, 6000); setHelpEatLoading(false); await window._lcHelpEatPhoto(f); return; }
                         } catch (be) { setFormMsg("Product lookup isn't available right now"); setTimeout(function() { setFormMsg(""); }, 6000); }
-                        setHelpEatLoading(false); }} style={{ flexWrap: "nowrap" }} />{/* v2.80.0 (E5): the app-wide Snap · Upload · Bar Code */}
+                        setHelpEatLoading(false); }} style={{ flexWrap: "wrap" }} />{/* v2.80.0 (E5): the app-wide Snap · Upload · Bar Code */}
                   </div>
                   <button onClick={async function() {
                       if (!helpEatText.trim()) return;
                       setHelpEatLoading(true);
                       try {
                         var isJC2 = activeTab === "jc";
-                        var personCtx = isJC2 ? "JC, " + kcalTargetText(data && data[activeTab]) + ", 110-130g protein, under 20g sat fat, under 25g added sugar, 30-35g fibre. Health: " + healthBrief(data && data[activeTab]) + "." : "Becks, " + kcalTargetText(data && data[activeTab]) + ", 90-110g protein, under 20g sat fat (critical), under 25g added sugar, 25-30g fibre. Health: " + healthBrief(data && data[activeTab]) + ".";
-                        var catLabel = helpEatCat;
-                        var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "snap", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 800, messages: [{ role: "user", content: "This person needs help choosing a " + catLabel + " option. They are at or considering: " + helpEatText.trim() + ". Person profile: " + personCtx + " Research what food options this place/situation typically offers and recommend the BEST suitable " + catLabel + " option. Include portion advice if relevant (e.g. 'have half portion', 'skip the side'). Classify as 'packaged' if it is a pre-made supermarket product or 'ingredient' if it is home-made/cooked from scratch. If 'ingredient', list individual ingredients needed. Return ONLY JSON: {\"name\":\"recommended food/meal name\",\"kcal\":estimated_calories,\"protein\":grams,\"fat\":total_fat_grams,\"satFat\":saturated_fat_grams,\"addedSugar\":added_sugar_grams_only_not_natural_sugars,\"carbs\":carbs_grams,\"fibre\":fibre_grams,\"salt\":salt_grams,\"rating\":\"GREAT or AMBER or RED\",\"itemType\":\"packaged or ingredient\",\"ingredients\":[\"item1\",\"item2\"] (empty array if packaged),\"recommendation\":\"2-3 sentences explaining why this is the best choice and any portion/modification advice\",\"alternatives\":\"1 sentence naming one alternative if available\"}" }] }) });
+                        /* v2.148.0 (Y6): a place OR a description; their own list first; never empty (code fallback below) */
+                        var catLabel = helpEatCat, ownHelpList = { breakfast: customBreakfasts, lunch: customLunches, dinner: customMeals, snack: customSnacks, drink: customDrinks, dessert: customDesserts }[helpEatCat] || [];
+                        var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "snap", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 800, messages: [{ role: "user", content: helpEatTextPrompt(catLabel, helpEatText, isJC2, data && data[activeTab], ownHelpList) }] }) });
                         var result = await resp.json();
                         var apiErr = handleApiError(result); if (apiErr) throw new Error(apiErr);
                         var txt = ""; if (result.content) { for (var ri = 0; ri < result.content.length; ri++) { if (result.content[ri].text) txt += result.content[ri].text; } }
-                        var jsonStr = txt.replace(/```json|```/g, "").trim(); var jsonMatch = jsonStr.match(/\{[\s\S]*\}/); if (!jsonMatch) throw new Error("No JSON found"); var info = JSON.parse(jsonMatch[0]);
-                        setHelpEatResult(await withAdditives(Object.assign(withRuleRating({ name: info.name || helpEatText, kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, addedSugar: info.addedSugar || 0, carbs: info.carbs || 0, fibre: info.fibre || 0, salt: info.salt || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], recommendation: info.recommendation || "", alternatives: info.alternatives || "", category: helpEatCat }), aiAdd(info))));
+                        var info = usableHelpEat(txt) || helpEatFallback(helpEatText, ownHelpList, catLabel, { breakfast: DEFAULT_BREAKFASTS, lunch: DEFAULT_LUNCHES, dinner: DEFAULT_DINNERS_GB }[helpEatCat] || [], isJC2);
+                        setHelpEatResult(await withAdditives(Object.assign(withRuleRating({ name: info.name || helpEatText, kcal: info.kcal || 0, protein: info.protein || 0, fat: info.fat || 0, satFat: info.satFat || 0, addedSugar: info.addedSugar || 0, carbs: info.carbs || 0, fibre: info.fibre || 0, salt: info.salt || 0, rating: info.rating || "AMBER", itemType: info.itemType || "packaged", ingredients: info.ingredients || [], recommendation: (info.fromList && !/^From your /.test(info.recommendation || "") ? "From your " + catLabel + " list. " : "") + (info.recommendation || ""), fromList: !!info.fromList, alternatives: info.alternatives || "", category: helpEatCat }), aiAdd(info))));
                       } catch(ce) { setFormMsg(window.aiErrorMsg(ce)); setTimeout(function(){setFormMsg("");},10000); }
                       setHelpEatLoading(false);
                     }} disabled={helpEatLoading || !helpEatText.trim()} style={{ width: "100%", padding: "8px 12px", background: helpEatLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>{helpEatLoading ? <span>Finding best options <LoadingDots /></span> : "Find Best Option"}</button>
