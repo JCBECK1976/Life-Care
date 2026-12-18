@@ -58,6 +58,9 @@ You can pinch to zoom anywhere in the app (since v2.15.2). With a keyboard, the 
 | **My Shop** | Supermarket choice, Food Checker and your shopping list (generated from your eating plan). |
 | **My Health** | Health profile and notes, health log, vital observations, medications, blood results and health feedback. |
 
+### Text boxes
+- Boxes with writing in them (notes, progression rules, comments) grow to show all of it, up to about half the screen, then scroll inside (v2.146.0). Empty boxes stay their normal size.
+
 ### Help and Chat
 - **Help ?** (top right, next to the Settings gear) — first **How Lifecare works** (what every button and label means), then a search of this guide, then **Ask the Companion** (Silver and up), which answers using this guide.
 - **💬 Chat** (round button, bottom right) — chat with your Companion about your health, training, nutrition or progress, using your full data history.
