@@ -6027,3 +6027,8 @@ Evidence (JC phone, v2.143.0, 19:41): the row with the text box + Snap + Upload 
 - **Y9 Gate wording lists every plan that includes it.** gateMessage: a Silver feature → "[Feature] is part of Silver, Gold and Platinum."; a Gold feature → "[Feature] is part of Gold and Platinum."; a Platinum-only feature → "part of Platinum". Platinum family members keep "Ask [owner] about your family plan". Applies to every gate prompt in the app.
 - Tests: Bronze/Silver/Gold previews on /build/: button visible; tap → correct message per tier; Gold runs the generator; Silver taps → "part of Gold and Platinum".
 - Y8/Y9 touch tier gating → Architect code review (with the X+Y release).
+
+### (Coder) 18 Dec 2026 — Visual-freeze approval: Y6 Help Me with What to Eat
+- **Decision (JC, via AskUserQuestion, 18 Dec):** "Yes, update them". Baselines `my-eating-day.png` and `my-eating-update-lists.png` (tests/visual-baseline) are updated for v2.148.0 (Y6). The only change is the new intro line "Otherwise, just describe what you fancy eating." in the Help Me box (+16 px page height). Rejected: keeping the old look (it would have meant dropping the line the Architect asked for).
+- Batch Y progress: v2.144.0 Y7–Y9 (860a720), v2.145.0 Y1–Y3 (39e1b5c), v2.146.0 Y4 (3e41d4b), v2.147.0 Y5 (effb10c) green on build; Y6 gating now. Full batch entry follows with the release PR.
+- **Resume point:** build at effb10c; Y6 (helpEat.js, Eating.jsx, tests/v21480.spec.js) uncommitted in Life-Care; next: update the two baselines, run ship.sh for v2.148.0, then backup → PR build→beta (Architect code review) → PR beta→main.
