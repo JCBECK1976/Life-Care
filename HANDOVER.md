@@ -6002,3 +6002,13 @@ Architect 17 Dec 09:25. Each version: failing tests on the old code, then the ch
 - **JC to test on /beta/:** My Exercise → today → ✨ My Companion Generate Exercises (3 new suggestions; More Options; Add to two days → "Set for this session"; chat → a card; Exit → warm-up refreshed); "+ Add Exercise" opens the form straight away; My Eating → Update Lists shows all three tabs for the household.
 - **Resume point:** beta `5f14515` (v2.143.0). Next: once JC says yes, the release PR beta → main for the Architect, then prod check and Play upload.
 
+
+
+### (Architect) 18 Dec 2026 19:45 — Batch Y: JC's beta feedback on X (v2.143.0). Fold into the X release (beta → main not yet opened).
+Evidence: JC phone screenshots 18 Dec 19:29–19:35 (beta v2.143.0). The generator works well (suggestions fit his equipment and history; Add to Sat worked).
+- **Y1 Equipment in the generator, pre-filled and editable.** At the top of the generator: "Your equipment" text box pre-filled from the person's profile (My Profile → Lifestyle → "Equipment available"). Editing it there updates the profile field (same value, one source) and is used for the next batch. If empty: the box shows the placeholder "Tell me what equipment you have (e.g. home multi gym, dumbbells, bands)" and the generator asks for it before suggesting (bodyweight-only only if they choose "None").
+- **Y2 Focus: Cardio / Resistance / Both.** Three-option choice next to the equipment box, default **Both**. Sent with each batch and the chat; code check: Cardio → only cardio/walking/sports types; Resistance → weights/bodyweight/timed holds; Both → any. Changing it starts a fresh batch (shown list kept so no repeats).
+- **Y3 Exit without scrolling.** After an exercise is added ("✓ Added to …"), show an **Exit** button right there under that card, and also an Exit at the top of the generator panel. Same behaviour as the bottom Exit (warm-up/cool-down refresh for affected days).
+- **Y4 Text boxes sized to their content.** Pre-filled text areas grow to fit their text (no inner scroll), with a sensible max before scrolling: generator Add form (Progression Rules, My Notes), the normal Add Exercise and Log forms' notes/progression boxes, and other pre-filled textareas app-wide. Empty boxes keep their current height.
+- **Y5 Spacing in My Profile.** Add space above "My comments (optional)" under the profile summary panel (Home → My Profile → recommendations area): match the spacing used above other "My comments" boxes.
+- Same evidence rules; synthetic screenshots; visual-freeze changes need JC's OK. Then the X+Y release PR beta → main; X's tier gating already reviewed, Architect reviews Y1's profile write.
