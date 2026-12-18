@@ -1,4 +1,4 @@
-// v2.143.0 — X1–X5 (Architect 17 Dec 09:25, JC design): "My Companion Generate Exercises" (Silver and up).
+// v2.143.0 — X1–X5 (Architect 17 Dec 09:25, JC design): "My Companion Generate Exercises" (v2.144.0 Y7: Gold and up).
 // The pure part: what is sent to the Companion, how its answer is read, and the code checks that back up the prompt
 // (never an exercise the person already does or one already shown; only equipment they have; at most 3 a batch).
 // Only THIS person's own data is used; medication is never sent or discussed.

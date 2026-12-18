@@ -56,17 +56,7 @@ async function asTier(page, tier) {
 }
 test.afterAll(async () => { await put("apps/lifecare", null); });
 
-test("Bronze: Update Lists shows Single item and Build a meal only, with 'My own: available on Silver'", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
-  const { errors } = await asTier(page, "bronze");
-  await tab(page, "My Eating");
-  await page.getByRole("button", { name: "Update Eating Lists" }).click();
-  const tabs = page.getByTestId("ul-tabs");
-  await expect(tabs.getByRole("tab")).toHaveText(["Single item", "Build a meal"]);
-  await expect(page.getByTestId("ul-own-gate")).toHaveText("My own: available on Silver");
-  await page.getByTestId("update-lists").screenshot({ path: "test-results/v21420-shots/bronze-update-lists-360.png" });
-  expect(errors).toEqual([]);
-});
+// v2.144.0 (Y8): the Bronze "My own hidden + note" test is superseded by tests/v21440.spec.js (tab shown, gate on tap).
 
 test("Silver: Update Lists shows all three tabs and no note", async ({ page }) => {
   const { errors } = await asTier(page, "silver");

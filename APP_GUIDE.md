@@ -361,8 +361,8 @@ Weights, Bodyweight, Timed Hold, Cardio, Walking, Sports/Activity, Stretching/Mo
 Search the exercise database or type a new name. Select a match or **Add custom**, then fill in the type, starting values and progression rules yourself.
 
 
-### ✨ My Companion Generate Exercises (Silver and up)
-Under **+ Add Exercise** (v2.143.0). Tap it on the day you want to add to; your Companion suggests **3 new exercises** at a time, chosen from your own profile, equipment, injuries and any pain you noted, what you already do on every day, and your recent Companion chats.
+### ✨ My Companion Generate Exercises (Gold and up)
+Under **+ Add Exercise** (v2.143.0; Gold and Platinum since v2.144.0 — on Bronze and Silver the button is still shown, and tapping it explains which plans include it). Tap it on the day you want to add to; your Companion suggests **3 new exercises** at a time, chosen from your own profile, equipment, injuries and any pain you noted, what you already do on every day, and your recent Companion chats.
 - It never suggests an exercise you already do or one it has already shown you, only uses equipment you've listed (in your profile or set-up answers), and starts you gently. It never gives medical advice or talks about medication.
 - Each card shows the exercise, what it works, why it suits you, and starting values. **More Options** shows the next 3; later batches are less of a fit, and your Companion may show fewer (it says why) rather than suggest poor fits.
 - **Add** opens a form filled in for that exercise: type, sets, the two measures with starting values (for example weight and reps, or time and distance), progression rules and notes, all editable, plus **Days**, with the day you started from already ticked. **Add to N days** puts it on each ticked day; your first target is the starting values, so the card shows **Set for this session**.
@@ -464,7 +464,7 @@ Plenty of fibre (5 g+) or protein (20 g+) lifts an item one band (never above AM
 - Then go to **My Shop** for your shopping list.
 
 ### Update Eating Lists (your food lists)
-Tap **Update Eating Lists** to open **🍽️ My Eating Lists**. At the top are three tabs for adding food (**Single item**, **Build a meal**, **My own**; two on Bronze); below are your lists (Breakfasts, Lunches, Dinners, Snacks, Desserts, Drinks), colour coded with kcal.
+Tap **Update Eating Lists** to open **🍽️ My Eating Lists**. At the top are three tabs for adding food (**Single item**, **Build a meal**, **My own**); below are your lists (Breakfasts, Lunches, Dinners, Snacks, Desserts, Drinks), colour coded with kcal.
 
 **Everything is per portion.** Every item and meal shows its values **per portion**, with what a portion is, e.g. *"1 portion = ¼ jar (88 g)"* or *"1 portion = 1 of 4 servings"*. Packaged foods keep the label's per-100 g values behind the scenes, and the app works out your portion from them.
 
@@ -483,7 +483,7 @@ For meals made of several things, e.g. a pasta bake: search on the left (the sam
 **After Save** you stay on the form: it shows **"✓ Saved … to Dinners (… kcal per portion)"** with **Add to a day** (choose the day, today by default, and the meal, by default the list you ticked) and **Done**. If you already have a different item with the same name in that list, the app asks first: **Replace it with this one** or **Keep both**. This works the same for Single item, Build a meal and My own.
 
 #### My own (create my own item)
-*On Bronze this tab isn't shown; a small note says **My own: available on Silver** (v2.142.0).*
+*On Bronze the tab is shown; tapping it explains that it is part of Silver, Gold and Platinum (v2.144.0).*
 Describe it (ingredients, amounts, brand) and tap **Send**. Your Companion asks about anything it needs, one question at a time: raw or cooked weights, amounts, the brand, or **how many portions it makes**. Answer and **Send** again. When it has enough it shows the values **per portion** (and any assumptions); **Confirm** → choose lists → **Save**. Items you create can be used in **Build a meal**.
 
 #### Adding from a meal slot
@@ -631,7 +631,7 @@ Three more tabs in My Health. Symptom and HRT tracking has its **own privacy cho
 Ask anything about your health, training, nutrition or progress, e.g. "Why did my bicep curl reps drop?", "Am I eating enough protein?", "What should I focus on next?". The Companion answers using your full data. The **newest message is at the top** (the Companion's reply sits above the question it answers), so you see it straight away. **Show older messages** (at the end) reveals earlier ones. All Companion conversations, including Help and the feedback replies, work the same way, with the reply box above the conversation.
 
 ### Help ?
-Tap **Help ?** at the top right of the screen, next to the Settings gear. On **Bronze**, Help is a **searchable guide** (type a few words, open a result) without the Companion; asking the Companion is part of Silver. Ask how to use the app: where something is, what something means, how to do something, why it works the way it does. The Help companion answers from this guide, in the same conversation style. It helps with the **app**; for questions about your own health data, use 💬 Chat.
+Tap **Help ?** at the top right of the screen, next to the Settings gear. On **Bronze**, Help is a **searchable guide** (type a few words, open a result) without the Companion; asking the Companion is part of Silver, Gold and Platinum. Ask how to use the app: where something is, what something means, how to do something, why it works the way it does. The Help companion answers from this guide, in the same conversation style. It helps with the **app**; for questions about your own health data, use 💬 Chat.
 - **Help, top to bottom:** **How Lifecare works** — the app's real buttons and labels in sections you open one at a time (**Everywhere · Eating · Exercise · Body & Health · Your Companion · Home · Account & plans**, all closed to start). Each section is a table: **Button / label · What it does · Where you'll see it** (on a phone, "Where" sits under the explanation). **Find a button or label** filters the rows and opens the sections that match. Help doesn't pop the keyboard up on a phone; then **Search the guide** (every plan); then **Ask the Companion** (Silver and up; on Bronze it shows what each plan includes).
 
 ### Getting started (new accounts) and Settings → 🧭 Set-up guide
@@ -696,7 +696,7 @@ Every plan includes the three pillars: **Health, Eating and Exercise**.
 
 **My Plan** (Settings, under the colour theme; closed until you tap it) shows: your plan, when it renews, and your Companion Energy % (not on Bronze) · the four plans side by side, with a **Monthly / Yearly** switch · **Upgrade**, **Change plan** and **Manage or cancel** (Google Play's subscription page) · **⚡ Top up Companion Energy: £5** (Silver and up; on Platinum it goes into the family pool) · on Platinum, the owner's **👪 My family**: members, invite by email, remove, and the family pool %.
 - Plans and top-ups are bought in the **Android app through Google Play**; the web app doesn't sell anything. Google confirms each purchase to our server before anything changes.
-- If something isn't in your plan, you'll see e.g. "**Snap is part of Silver.**" with **See plans**. On a family plan, members see "Ask [owner] about your family plan" instead.
+- If something isn't in your plan, its button is still shown; tapping it tells you which plans include it, e.g. "**Snap is part of Silver, Gold and Platinum.**", with **See plans**. On a family plan, members see "Ask [owner] about your family plan" instead.
 - **Moving to a smaller plan or cancelling never deletes anything.** All your records stay and stay visible; only new Companion features stop.
 - If you're a member of someone's Platinum Family plan, Settings shows only your colour theme and "You're on [owner]'s Platinum Family plan".
 - **JC and Becks's shared account** has every feature on (Platinum) until each of you has your own login. On Build, My Plan can **preview** the app as another plan, to see what each plan looks like (nothing is bought or stored).

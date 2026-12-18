@@ -145,7 +145,7 @@ test("Bronze: Connect my steps is part of Silver", async ({ page }) => {
   await openApp(page, "member");
   await page.waitForFunction(() => window._lcPlan && window._lcPlan.loaded);
   await settings(page);
-  await expect(page.getByTestId("connections").getByTestId("plan-gate-healthSync")).toContainText("Steps and health sync is part of Silver.");
+  await expect(page.getByTestId("connections").getByTestId("plan-gate-healthSync")).toContainText("Steps and health sync is part of Silver, Gold and Platinum.");   // v2.144.0 (Y9)
 });
 
 test("Android: only READ_STEPS and (v2.32.0) READ_WEIGHT + READ_BODY_FAT are requested (v2.111.0: no active calories); the rationale screen links the privacy policy; minSdk 26", () => {

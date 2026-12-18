@@ -1,5 +1,5 @@
 import React from "react";
-import { usePlan, planAllows } from "../lib/myPlan.js";
+import { usePlan, planAllows, tapGate } from "../lib/myPlan.js";
 import { EXERCISE_TYPES } from "../constants/exercise.js";
 import { getExerciseTypeConfig } from "../lib/exercise.js";
 import { makeTarget } from "../lib/nextTarget.js";
@@ -9,8 +9,9 @@ import { SheetSelect } from "./BottomSheet.jsx";
 import LoadingDots from "./LoadingDots.jsx";
 import { GEN_DAYS, DAY_LABEL, batchPrompt, chatSystem, parseBatch, parseChat, checkRecs, existingNames, equipmentText, exercisesText, addFormFor, addToDays } from "../lib/exGenerator.js";
 
-// v2.143.0 — X1–X5 (Architect 17 Dec 09:25, JC design): "My Companion Generate Exercises", under "+ Add Exercise" (Silver
-// and up: planAllows("autoInfo"), so it follows the plans switch; the household keeps full access while plans are off).
+// v2.143.0 — X1–X5 (Architect 17 Dec 09:25, JC design): "My Companion Generate Exercises", under "+ Add Exercise".
+// v2.144.0 (Y7/Y8, Architect 18 Dec 19:58): Gold and up — planAllows("aiPlans"), and every request is sent as aiPlans so
+// the server gates it too. On other plans the button stays visible and a tap shows the standard gate prompt.
 // Batches of 3 from the person's own data; More Options for the next 3; Add opens a pre-filled form with days of the week
 // (the day the button was pressed ticked); a chat whose settled proposal becomes a card (saved to their Companion chat);
 // on Exit, if anything was added, the parent refreshes the warm-up / cool-down once per affected day.
@@ -50,7 +51,6 @@ export default function ExerciseGenerator(props) {
   var [chatBusy, setChatBusy] = React.useState(false);
   var [draft, setDraft] = React.useState("");
   var lastData = React.useRef(null);
-  if (!planAllows("autoInfo")) return null;
 
   var ctxFor = function(day) {
     var person = (window._lcData || props.data)[tab] || p;
@@ -62,14 +62,14 @@ export default function ExerciseGenerator(props) {
     setBusy(true); setNote(""); setMsg("");
     try {
       var c = ctxFor(day), shown = shownSoFar.map(function(r) { return r.name; });
-      var txt = await askCompanion("autoInfo", null, [{ role: "user", content: batchPrompt(Object.assign({}, c, { shown: shown })) }], 1500);
+      var txt = await askCompanion("aiPlans", null, [{ role: "user", content: batchPrompt(Object.assign({}, c, { shown: shown })) }], 1500);
       var b = parseBatch(txt), ck = checkRecs(b.recs, { existing: existingNames(c.person), shown: shown, equipment: c.equipment, max: 3 });
       setRecs(shownSoFar.concat(ck.keep));
       setNote(b.bad ? "Your Companion's answer couldn't be read. Try More Options." : ck.keep.length < 3 ? (b.note || "Your Companion didn't find more good fits for you right now.") : b.note);
     } catch (e) { setMsg(errText(e)); }
     setBusy(false);
   };
-  var start = function() { var d = props.day; setOpen({ day: d }); setRecs([]); setAdded({}); setChat([]); setForm(null); lastData.current = null; batch(d, []); };
+  var start = function() { if (!planAllows("aiPlans")) { tapGate("aiPlans"); return; } var d = props.day; setOpen({ day: d }); setRecs([]); setAdded({}); setChat([]); setForm(null); lastData.current = null; batch(d, []); };
   var exit = function() {
     var days = []; Object.keys(added).forEach(function(n) { added[n].forEach(function(d) { if (days.indexOf(d) < 0) days.push(d); }); });
     var nd = lastData.current; setOpen(null); setForm(null);
@@ -77,6 +77,7 @@ export default function ExerciseGenerator(props) {
   };
   var confirmAdd = async function() {
     var f = form; if (!f.name.trim() || !f.days.length) return;
+    if (!planAllows("aiPlans")) { tapGate("aiPlans"); return; }
     var nd = JSON.parse(JSON.stringify(window._lcData || props.data));
     var did = addToDays(nd[tab], Object.assign({}, f, { name: f.name.trim() }), props.currentWeek, makeTarget);
     if (!did.length) { setForm(Object.assign({}, f, { err: "It's already on " + (f.days.length > 1 ? "those days" : "that day") + "." })); return; }
@@ -86,10 +87,11 @@ export default function ExerciseGenerator(props) {
   };
   var send = async function() {
     var q = draft.trim(); if (!q || chatBusy) return;
+    if (!planAllows("aiPlans")) { tapGate("aiPlans"); return; }
     var hist = chat.concat([{ who: "you", text: q }]); setChat(hist); setDraft(""); setChatBusy(true);
     try {
       var c = ctxFor(open.day);
-      var txt = await askCompanion("chat", chatSystem(c), hist.map(function(m) { return { role: m.who === "you" ? "user" : "assistant", content: m.text }; }), 1000);
+      var txt = await askCompanion("aiPlans", chatSystem(c), hist.map(function(m) { return { role: m.who === "you" ? "user" : "assistant", content: m.text }; }), 1000);
       var r = parseChat(txt), extra = "";
       if (r.proposal) {
         var ck = checkRecs([r.proposal], { existing: existingNames(c.person), shown: [], equipment: c.equipment, max: 1 });

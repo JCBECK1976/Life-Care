@@ -69,7 +69,7 @@ export default function SetupGuide(props) {
       {head("Connect your health data")}
       {s.done.health ? <div>✓ Already connected during sign-up.</div>
         : paid ? <div>Steps (and weigh-ins from smart scales) can come in by themselves. In the Lifecare phone app (Android): <b>Settings → 🔗 Connections</b>. It's optional.</div>
-        : <div data-testid="setup-health-tier">Connecting health data is part of <b>Silver</b> (🔒 See plans in Settings → My Plan). You can type everything in by hand meanwhile.</div>}
+        : <div data-testid="setup-health-tier">Connecting health data is part of <b>Silver, Gold and Platinum</b> (🔒 See plans in Settings → My Plan). You can type everything in by hand meanwhile.</div>}
       <div style={{ display: "flex", gap: 6, marginTop: 8 }}><button type="button" data-testid="setup-next" onClick={function() { next(); }} style={Object.assign({}, btnP(true), { width: "auto", padding: "8px 14px", fontSize: 12 })}>{steps[s.step + 1] ? "Next" : "Finish"}</button>{stop}</div>
     </section>);
   }
