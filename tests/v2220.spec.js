@@ -87,8 +87,8 @@ test("Bronze: chat shows the prompt and See plans opens Settings → My Plan; He
   // My own
   await tab(page, "My Eating");
   await page.getByRole("button", { name: "Update Eating Lists" }).click();
-  await page.getByTestId("update-lists").getByRole("tab", { name: "My own" }).click();
-  await expect(page.getByTestId("plan-gate-myOwnItem")).toContainText("My own item is part of Silver.");
+  await expect(page.getByTestId("update-lists").getByRole("tab", { name: "My own" })).toHaveCount(0);   // v2.142.0 (X6): hidden on Bronze
+  await expect(page.getByTestId("ul-own-gate")).toHaveText("My own: available on Silver");
   expect(await page.evaluate(async () => (await import("/Life-Care/src/lib/myPlan.js")).planAllows("editNutrition"))).toBe(false);
   expect(aiCalls.length).toBe(0);
   expect(errors).toEqual([]);

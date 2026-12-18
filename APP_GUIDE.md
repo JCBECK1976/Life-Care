@@ -355,11 +355,20 @@ Weights, Bodyweight, Timed Hold, Cardio, Walking, Sports/Activity, Stretching/Mo
 
 ### + Add Exercise
 - Type a name (e.g. *Running*): a matching exercise shows as the main button (**Running · Cardio**) — tap it. **Add custom: Running** (the outlined button below) adds your own exercise of that name instead.
-- Either way the form stays **blank** and greyed, with **"Your Companion is looking for recommendations…"** above it, until the plan arrives — nothing to fill in yet. The measures it fills are **numbers only** (e.g. 20 and 2); any description (pace, effort, sessions a week) goes into the **Progression Rules**. If the plan doesn't come within 20 seconds, it says so: **Try again**, or **Fill in myself** (choose the **type** first; the measure boxes follow the type).
+- Either way the form opens straight away for you to fill in (v2.142.0): a matched exercise comes with its **type**; for a custom one, choose the **type** first and the measure boxes follow it. Enter your starting values, progression rules and notes, then **Add Exercise**. Your Companion doesn't fill this form in; on Silver and above, **My Companion Generate Exercises** suggests exercises for you.
 - Older exercises whose measures were filled with sentences show **"—"** in the card and history, with the words shown as a note (📋 Plan: …). Nothing you stored is changed.
 - **Open a week** on a cardio exercise shows its own measures (e.g. *Log (Duration / Distance)*: 20 min · 0.8 km — no Set 1–3) and **How hard did it feel?** instead of Range and Form (Form stays for rowing and swimming).
-Search the exercise database or type a new name. Select a match or **Add custom**, confirm the type and starting values, and the Companion suggests progression rules and generates guides.
+Search the exercise database or type a new name. Select a match or **Add custom**, then fill in the type, starting values and progression rules yourself.
 
+
+### ✨ My Companion Generate Exercises (Silver and up)
+Under **+ Add Exercise** (v2.143.0). Tap it on the day you want to add to; your Companion suggests **3 new exercises** at a time, chosen from your own profile, equipment, injuries and any pain you noted, what you already do on every day, and your recent Companion chats.
+- It never suggests an exercise you already do or one it has already shown you, only uses equipment you've listed (in your profile or set-up answers), and starts you gently. It never gives medical advice or talks about medication.
+- Each card shows the exercise, what it works, why it suits you, and starting values. **More Options** shows the next 3; later batches are less of a fit, and your Companion may show fewer (it says why) rather than suggest poor fits.
+- **Add** opens a form filled in for that exercise: type, sets, the two measures with starting values (for example weight and reps, or time and distance), progression rules and notes, all editable, plus **Days**, with the day you started from already ticked. **Add to N days** puts it on each ticked day; your first target is the starting values, so the card shows **Set for this session**.
+- **Talk it through with your Companion**: chat about what you'd like. When you settle on one, it appears in the list as a card (marked *from your chat*) for you to **Add**. The chat is saved with your Companion chats.
+- **Exit**: if you added anything, your Companion refreshes the warm-up and cool-down once for each day that got a new exercise.
+- Suggestions use Companion Energy, like other Companion features.
 ### My Companion Session Feedback
 Generate after logging a session. It includes:
 - **Session Companion Check-in** — summary of the session.
@@ -455,7 +464,7 @@ Plenty of fibre (5 g+) or protein (20 g+) lifts an item one band (never above AM
 - Then go to **My Shop** for your shopping list.
 
 ### Update Eating Lists (your food lists)
-Tap **Update Eating Lists** to open **🍽️ My Eating Lists**. At the top are three tabs for adding food (**Single item**, **Build a meal**, **My own**); below are your lists (Breakfasts, Lunches, Dinners, Snacks, Desserts, Drinks), colour coded with kcal.
+Tap **Update Eating Lists** to open **🍽️ My Eating Lists**. At the top are three tabs for adding food (**Single item**, **Build a meal**, **My own**; two on Bronze); below are your lists (Breakfasts, Lunches, Dinners, Snacks, Desserts, Drinks), colour coded with kcal.
 
 **Everything is per portion.** Every item and meal shows its values **per portion**, with what a portion is, e.g. *"1 portion = ¼ jar (88 g)"* or *"1 portion = 1 of 4 servings"*. Packaged foods keep the label's per-100 g values behind the scenes, and the app works out your portion from them.
 
@@ -474,6 +483,7 @@ For meals made of several things, e.g. a pasta bake: search on the left (the sam
 **After Save** you stay on the form: it shows **"✓ Saved … to Dinners (… kcal per portion)"** with **Add to a day** (choose the day, today by default, and the meal, by default the list you ticked) and **Done**. If you already have a different item with the same name in that list, the app asks first: **Replace it with this one** or **Keep both**. This works the same for Single item, Build a meal and My own.
 
 #### My own (create my own item)
+*On Bronze this tab isn't shown; a small note says **My own: available on Silver** (v2.142.0).*
 Describe it (ingredients, amounts, brand) and tap **Send**. Your Companion asks about anything it needs, one question at a time: raw or cooked weights, amounts, the brand, or **how many portions it makes**. Answer and **Send** again. When it has enough it shows the values **per portion** (and any assumptions); **Confirm** → choose lists → **Save**. Items you create can be used in **Build a meal**.
 
 #### Adding from a meal slot

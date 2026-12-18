@@ -1,0 +1,168 @@
+import React from "react";
+import { usePlan, planAllows } from "../lib/myPlan.js";
+import { EXERCISE_TYPES } from "../constants/exercise.js";
+import { getExerciseTypeConfig } from "../lib/exercise.js";
+import { makeTarget } from "../lib/nextTarget.js";
+import { buildExProfileInfo } from "../lib/aiContext.js";
+import { companionProfileCtx } from "../lib/profileCtx.js";
+import { SheetSelect } from "./BottomSheet.jsx";
+import LoadingDots from "./LoadingDots.jsx";
+import { GEN_DAYS, DAY_LABEL, batchPrompt, chatSystem, parseBatch, parseChat, checkRecs, existingNames, equipmentText, exercisesText, addFormFor, addToDays } from "../lib/exGenerator.js";
+
+// v2.143.0 — X1–X5 (Architect 17 Dec 09:25, JC design): "My Companion Generate Exercises", under "+ Add Exercise" (Silver
+// and up: planAllows("autoInfo"), so it follows the plans switch; the household keeps full access while plans are off).
+// Batches of 3 from the person's own data; More Options for the next 3; Add opens a pre-filled form with days of the week
+// (the day the button was pressed ticked); a chat whose settled proposal becomes a card (saved to their Companion chat);
+// on Exit, if anything was added, the parent refreshes the warm-up / cool-down once per affected day.
+var BLUE = "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)";
+var genBtn = { width: "100%", minHeight: 44, padding: "10px 12px", border: "none", borderRadius: 10, background: BLUE, color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer", display: "flex", justifyContent: "center", alignItems: "center", gap: 6 };
+var outBtn = { minHeight: 40, padding: "8px 12px", background: "#fff", color: "#1e3a5f", border: "1px solid #1e3a5f", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer" };
+var input = { width: "100%", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, boxSizing: "border-box", minHeight: 40 };
+var lab = { display: "block", fontSize: 11, fontWeight: 600, color: "#475569", marginBottom: 3 };
+var card = { background: "#fff", border: "1px solid #bfdbfe", borderRadius: 10, padding: 10, marginBottom: 8 };
+
+async function askCompanion(feature, system, messages, maxTokens) {
+  var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": feature, "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+    body: JSON.stringify(Object.assign({ model: "claude-sonnet-4-6", max_tokens: maxTokens || 1200, messages: messages }, system ? { system: system } : {})) });
+  var result = await resp.json();
+  if (result && result.error) throw new Error(result.error.message || "error");
+  var txt = ""; (result.content || []).forEach(function(c) { if (c.text) txt += c.text; });
+  return txt;
+}
+var errText = function(e) { return window.isEnergyEmpty && window.isEnergyEmpty(e) ? window.energyEmptyMsg : "Your Companion couldn't answer just now. Try again in a moment."; };
+var startValues = function(r) {
+  var tc = getExerciseTypeConfig(r.type), u = function(l) { var m = /\(([^)]+)\)/.exec(l || ""); return m ? " " + m[1] : ""; };
+  var a = tc.metric1 !== "none" && r.m1 !== "" ? r.m1 + u(tc.metric1Label) : "", b = tc.metric2 !== "none" && r.m2 !== "" ? r.m2 + (tc.metric2 === "reps" ? " reps" : u(tc.metric2Label)) : "";
+  return [a, b].filter(Boolean).join(" × ") + (tc.hasSets && r.sets ? " × " + r.sets + " sets" : "");
+};
+
+export default function ExerciseGenerator(props) {
+  usePlan();   // re-render when the plan loads or changes
+  var p = props.p, tab = props.tab;
+  var [open, setOpen] = React.useState(null);           // { day } — the day tab it was pressed on
+  var [recs, setRecs] = React.useState([]);              // every card shown in this session (batches + chat)
+  var [busy, setBusy] = React.useState(false);
+  var [note, setNote] = React.useState("");
+  var [msg, setMsg] = React.useState("");
+  var [form, setForm] = React.useState(null);            // the Add form
+  var [added, setAdded] = React.useState({});            // name → days added
+  var [chat, setChat] = React.useState([]);              // [{ who: "you"|"companion", text }]
+  var [chatBusy, setChatBusy] = React.useState(false);
+  var [draft, setDraft] = React.useState("");
+  var lastData = React.useRef(null);
+  if (!planAllows("autoInfo")) return null;
+
+  var ctxFor = function(day) {
+    var person = (window._lcData || props.data)[tab] || p;
+    return { profile: buildExProfileInfo(person.profile || {}), onboarding: props.getOnboardingCtx ? props.getOnboardingCtx(tab) : "", goals: companionProfileCtx(person),
+      cross: props.getCrossSectionCtx ? props.getCrossSectionCtx(tab, "exgen") : "", exercises: exercisesText(person), equipment: equipmentText(person),
+      day: day ? day.charAt(0).toUpperCase() + day.slice(1) : "", person: person };
+  };
+  var batch = async function(day, shownSoFar) {
+    setBusy(true); setNote(""); setMsg("");
+    try {
+      var c = ctxFor(day), shown = shownSoFar.map(function(r) { return r.name; });
+      var txt = await askCompanion("autoInfo", null, [{ role: "user", content: batchPrompt(Object.assign({}, c, { shown: shown })) }], 1500);
+      var b = parseBatch(txt), ck = checkRecs(b.recs, { existing: existingNames(c.person), shown: shown, equipment: c.equipment, max: 3 });
+      setRecs(shownSoFar.concat(ck.keep));
+      setNote(b.bad ? "Your Companion's answer couldn't be read. Try More Options." : ck.keep.length < 3 ? (b.note || "Your Companion didn't find more good fits for you right now.") : b.note);
+    } catch (e) { setMsg(errText(e)); }
+    setBusy(false);
+  };
+  var start = function() { var d = props.day; setOpen({ day: d }); setRecs([]); setAdded({}); setChat([]); setForm(null); lastData.current = null; batch(d, []); };
+  var exit = function() {
+    var days = []; Object.keys(added).forEach(function(n) { added[n].forEach(function(d) { if (days.indexOf(d) < 0) days.push(d); }); });
+    var nd = lastData.current; setOpen(null); setForm(null);
+    if (days.length && props.onExit) props.onExit(days, nd);   // X5: refresh warm-up / cool-down once per affected day
+  };
+  var confirmAdd = async function() {
+    var f = form; if (!f.name.trim() || !f.days.length) return;
+    var nd = JSON.parse(JSON.stringify(window._lcData || props.data));
+    var did = addToDays(nd[tab], Object.assign({}, f, { name: f.name.trim() }), props.currentWeek, makeTarget);
+    if (!did.length) { setForm(Object.assign({}, f, { err: "It's already on " + (f.days.length > 1 ? "those days" : "that day") + "." })); return; }
+    await props.saveData(nd); lastData.current = nd;
+    setAdded(function(a) { var o = Object.assign({}, a); o[f.recName] = (o[f.recName] || []).concat(did); return o; });
+    setForm(null); setMsg("✓ " + f.name.trim() + " added to " + did.map(function(d) { return DAY_LABEL[d]; }).join(", "));
+  };
+  var send = async function() {
+    var q = draft.trim(); if (!q || chatBusy) return;
+    var hist = chat.concat([{ who: "you", text: q }]); setChat(hist); setDraft(""); setChatBusy(true);
+    try {
+      var c = ctxFor(open.day);
+      var txt = await askCompanion("chat", chatSystem(c), hist.map(function(m) { return { role: m.who === "you" ? "user" : "assistant", content: m.text }; }), 1000);
+      var r = parseChat(txt), extra = "";
+      if (r.proposal) {
+        var ck = checkRecs([r.proposal], { existing: existingNames(c.person), shown: [], equipment: c.equipment, max: 1 });
+        if (ck.keep.length) { var pr = Object.assign({}, ck.keep[0], { fromChat: true }); setRecs(function(list) { return list.filter(function(x) { return x.name !== pr.name; }).concat([pr]); }); extra = "\n(Added to the list as a card — tap Add to choose the days and confirm.)"; }
+        else extra = "\n(Not added as a card: " + ck.dropped[0].why + ".)";
+      }
+      setChat(hist.concat([{ who: "companion", text: (r.reply || "…") + extra }]));
+      if (props.saveChatEntry) props.saveChatEntry(tab, "[Generate Exercises] " + q, r.reply || "");   // X4: K4 sees it
+    } catch (e) { setChat(hist.concat([{ who: "companion", text: errText(e) }])); }
+    setChatBusy(false);
+  };
+
+  if (!open) return (<button type="button" data-testid="exgen-open" onClick={start} style={Object.assign({}, genBtn, { marginTop: 8 })}>✨ My Companion Generate Exercises</button>);
+
+  var types = Object.keys(EXERCISE_TYPES).map(function(t) { return { value: t, label: EXERCISE_TYPES[t].label }; });
+  if (form) {
+    var tc = getExerciseTypeConfig(form.type), set = function(patch) { setForm(Object.assign({}, form, patch, { err: "" })); };
+    return (<div data-testid="exgen-add-form" style={{ marginTop: 8, padding: 10, background: "#fff", borderRadius: 10, border: "2px solid #2563eb" }}>
+      <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>Add: {form.name}</div>
+      <label style={lab} htmlFor="exgen-name">Exercise</label>
+      <input id="exgen-name" value={form.name} onChange={function(e) { set({ name: e.target.value }); }} style={Object.assign({}, input, { marginBottom: 8 })} />
+      <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+        <div style={{ flex: 1 }}><label style={lab}>Type</label><SheetSelect label="Exercise type" title="Choose the exercise type" testId="exgen-type" value={form.type} options={types} onChange={function(v) { var c2 = getExerciseTypeConfig(v); set({ type: v, sets: c2.defaultSets, m1: "", m2: "" }); }} style={{ width: "100%" }} /></div>
+        <div style={{ width: 76 }}><label style={lab} htmlFor="exgen-sets">{tc.hasSets ? "Sets" : "Sessions"}</label><input id="exgen-sets" type="number" min="1" max="10" value={form.sets} onChange={function(e) { set({ sets: parseInt(e.target.value, 10) || 1 }); }} style={input} /></div>
+      </div>
+      <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+        {tc.metric1 !== "none" && <div style={{ flex: 1 }}><label style={lab} htmlFor="exgen-m1">{tc.metric1Label}</label><input id="exgen-m1" value={form.m1} onChange={function(e) { set({ m1: e.target.value }); }} style={input} /></div>}
+        {tc.metric2 !== "none" && <div style={{ flex: 1 }}><label style={lab} htmlFor="exgen-m2">{tc.metric2Label}</label><input id="exgen-m2" value={form.m2} onChange={function(e) { set({ m2: e.target.value }); }} style={input} /></div>}
+      </div>
+      <label style={lab} htmlFor="exgen-prog">Progression Rules</label>
+      <textarea id="exgen-prog" value={form.progression} onChange={function(e) { set({ progression: e.target.value }); }} style={Object.assign({}, input, { minHeight: 56, marginBottom: 8 })} />
+      <label style={lab} htmlFor="exgen-notes">My Notes (equipment / form)</label>
+      <textarea id="exgen-notes" value={form.notes} onChange={function(e) { set({ notes: e.target.value }); }} style={Object.assign({}, input, { minHeight: 40, marginBottom: 8 })} />
+      <div style={lab}>Days</div>
+      <div role="group" aria-label="Days" data-testid="exgen-days" style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4, marginBottom: 8 }}>
+        {GEN_DAYS.map(function(d) { var on = form.days.indexOf(d) >= 0; return <button key={d} type="button" aria-pressed={on} aria-label={d.charAt(0).toUpperCase() + d.slice(1)} onClick={function() { set({ days: on ? form.days.filter(function(x) { return x !== d; }) : form.days.concat([d]) }); }}
+          style={{ minHeight: 40, padding: "6px 0", borderRadius: 8, fontSize: 11, fontWeight: 700, cursor: "pointer", border: "1px solid #1e3a5f", background: on ? "#1e3a5f" : "#fff", color: on ? "#fff" : "#1e3a5f" }}>{DAY_LABEL[d]}</button>; })}
+      </div>
+      <div style={{ fontSize: 11, color: "#475569", marginBottom: 8 }}>Your first target is these starting values.</div>
+      {form.err && <div role="alert" style={{ fontSize: 12, color: "#b91c1c", marginBottom: 6 }}>{form.err}</div>}
+      <div style={{ display: "flex", gap: 8 }}>
+        <button type="button" data-testid="exgen-add-confirm" disabled={!form.days.length || !form.name.trim()} onClick={confirmAdd} style={Object.assign({}, genBtn, { flex: 1, opacity: form.days.length ? 1 : 0.5 })}>{"Add to " + form.days.length + (form.days.length === 1 ? " day" : " days")}</button>
+        <button type="button" onClick={function() { setForm(null); }} style={outBtn}>Back</button>
+      </div>
+    </div>);
+  }
+
+  return (<div data-testid="exgen-panel" style={{ marginTop: 8, padding: 10, background: "#eff6ff", borderRadius: 10, border: "1px solid #bfdbfe" }}>
+    <div style={{ fontSize: 13, fontWeight: 700, color: "#1e3a5f", marginBottom: 2 }}>✨ My Companion Generate Exercises</div>
+    <div style={{ fontSize: 11, color: "#475569", marginBottom: 8 }}>Suggestions for you, starting from {open.day.charAt(0).toUpperCase() + open.day.slice(1)}. Please check them — your Companion isn't a medical professional.</div>
+    {recs.map(function(r) { var a = added[r.name]; return (<div key={r.name} data-testid="exgen-card" data-name={r.name} style={card}>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "flex-start" }}>
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontSize: 13, fontWeight: 700 }}>{r.name}{r.fromChat ? <span style={{ fontSize: 10, fontWeight: 600, color: "#1d4ed8" }}> · from your chat</span> : null}</div>
+          {r.works && <div style={{ fontSize: 11, color: "#334155" }}>Works: {r.works}</div>}
+          {r.why && <div style={{ fontSize: 11, color: "#334155", marginTop: 2 }}>{r.why}</div>}
+          <div data-testid="exgen-card-start" style={{ fontSize: 11, color: "#1e3a5f", marginTop: 3 }}>{EXERCISE_TYPES[r.type].label}{startValues(r) ? " · start " + startValues(r) : ""}{r.repRange ? " · " + r.repRange : ""}</div>
+          {a && <div data-testid="exgen-card-added" style={{ fontSize: 11, color: "#15803d", fontWeight: 600, marginTop: 3 }}>✓ Added to {a.map(function(d) { return DAY_LABEL[d]; }).join(", ")}</div>}
+        </div>
+        <button type="button" aria-label={"Add " + r.name} onClick={function() { setMsg(""); setForm(Object.assign(addFormFor(r, open.day), { recName: r.name, err: "" })); }} style={Object.assign({}, outBtn, { flexShrink: 0 })}>Add</button>
+      </div>
+    </div>); })}
+    {busy && <div role="status" data-testid="exgen-loading" style={{ fontSize: 12, fontWeight: 600, color: "#1e3a5f", padding: 8 }}>Your Companion is choosing exercises for you <LoadingDots /></div>}
+    {!busy && note && <div data-testid="exgen-note" style={{ fontSize: 11, color: "#475569", margin: "4px 0 8px" }}>{note}</div>}
+    {msg && <div role="status" data-testid="exgen-msg" style={{ fontSize: 12, color: /^✓/.test(msg) ? "#15803d" : "#92400e", margin: "4px 0 8px" }}>{msg}</div>}
+    <button type="button" data-testid="exgen-more" disabled={busy} onClick={function() { batch(open.day, recs); }} style={Object.assign({}, outBtn, { width: "100%", marginBottom: 10, opacity: busy ? 0.6 : 1 })}>More Options</button>
+    <div data-testid="exgen-chat" style={{ background: "#fff", border: "1px solid #bfdbfe", borderRadius: 10, padding: 8, marginBottom: 10 }}>
+      <div style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f", marginBottom: 6 }}>💬 Talk it through with your Companion</div>
+      {chat.map(function(m, i) { return <div key={i} data-testid={"exgen-chat-" + m.who} style={{ fontSize: 12, lineHeight: 1.45, whiteSpace: "pre-wrap", margin: "0 0 6px", padding: 8, borderRadius: 8, background: m.who === "you" ? "#dbeafe" : "#f8fafc", marginLeft: m.who === "you" ? 24 : 0, marginRight: m.who === "you" ? 0 : 24 }}>{m.text}</div>; })}
+      {chatBusy && <div role="status" style={{ fontSize: 11, color: "#475569" }}>Your Companion is replying <LoadingDots /></div>}
+      <textarea aria-label="Message your Companion" value={draft} onChange={function(e) { setDraft(e.target.value); }} placeholder="e.g. Something for my shoulders that's easy on my wrists" style={Object.assign({}, input, { minHeight: 44, marginBottom: 6 })} />
+      <button type="button" data-testid="exgen-send" disabled={chatBusy || !draft.trim()} onClick={send} style={Object.assign({}, genBtn, { minHeight: 40, opacity: chatBusy || !draft.trim() ? 0.6 : 1 })}>Send</button>
+    </div>
+    <button type="button" data-testid="exgen-exit" onClick={exit} style={Object.assign({}, outBtn, { width: "100%" })}>Exit</button>
+  </div>);
+}

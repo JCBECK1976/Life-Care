@@ -37,48 +37,33 @@ async function addCustom(page, name) {
   await page.getByTestId("ex-add-custom").click();
 }
 
-test("adding Running: a BLANK form with 'Your Companion is looking for recommendations…' and inputs off until it arrives; numbers only after", async ({ page }) => {
-  const { errors } = await openApp(page);
-  let release; const gate = new Promise((r) => { release = r; });
-  await page.route("https://api.anthropic.com/**", async (r) => { if (!/New exercise: Running/.test(r.request().postData() || "")) return r.fallback(); await gate; return r.fulfill(aiJson(SWIM_PROSE)); });
+// v2.142.0 (X6, Architect 17 Dec 09:25): superseded — "+ Add Exercise" is manual for everyone; no Companion plan is generated.
+test("adding Running (custom): a blank form at once, nothing generating and no Companion call; the type first, then the measures follow it (blank)", async ({ page }) => {
+  const { errors, aiCalls } = await openApp(page);
   await addCustom(page, "Running");
-  await expect(page.getByTestId("ex-generating")).toHaveText(/Your Companion is looking for recommendations…/)   // v2.55.0 wording;
-  await expect(page.locator("[data-testid=ex-add-fields][disabled]")).toHaveCount(1);
-  const f = page.locator("[data-testid=ex-add-fields][disabled]");
-  await expect(f.getByTestId("ex-type")).toContainText("Choose…");                               // no "Weights"
-  await expect(f.locator("input:not([type=number])")).toHaveCount(0);                              // no 0 kg / 10 reps boxes
-  await expect(f.locator("input[type=number]")).toHaveValue("");                                  // sets blank too
-  await expect(page.getByRole("button", { name: "Add Exercise", exact: true })).toBeDisabled();
-  await page.setViewportSize({ width: 360, height: 800 });
-  await page.getByTestId("ex-generating").scrollIntoViewIfNeeded();
-  await page.screenshot({ path: "test-results/v2490-shots/generating-360.png" });
-  release();
   await expect(page.getByTestId("ex-generating")).toHaveCount(0);
   await expect(page.locator("[data-testid=ex-add-fields][disabled]")).toHaveCount(0);
-  const g = page.getByTestId("ex-type").filter({ hasText: "Cardio" }).locator("xpath=ancestor::fieldset[1]");
-  await expect(g).toHaveCount(1);
-  const vals = await g.locator("input:not([type=number])").evaluateAll((els) => els.map((e) => e.value));
-  expect(vals).toEqual(["20", "2"]);                                                             // numbers only
-  await expect(g.locator("textarea").first()).toHaveValue(/20 minutes continuous/);               // the words → progression notes
+  await expect(page.getByTestId("ex-type")).toContainText("Choose…");                                // no "Weights"
+  await expect(page.getByTestId("ex-gen-type-first")).toContainText("Choose the type first");
+  await expect(page.getByRole("button", { name: "Add Exercise", exact: true })).toBeDisabled();
+  await page.getByTestId("ex-type").click();
+  await page.getByRole("dialog", { name: "Choose the exercise type" }).getByRole("option", { name: "Cardio", exact: true }).click();
+  const f = page.locator("fieldset[data-testid=ex-add-fields]").filter({ has: page.getByText("Duration (min)") });
+  expect(await f.locator("input:not([type=number])").evaluateAll((els) => els.map((e) => e.value))).toEqual(["", ""]);
+  await expect(page.getByRole("button", { name: "Add Exercise", exact: true })).toBeEnabled();
+  expect(aiCalls.filter((c) => /New exercise:/.test(JSON.stringify(c || {}))).length).toBe(0);
   expect(errors).toEqual([]);
 });
 
-test("if generating fails: a blank form, the type first; the measures follow the type (blank)", async ({ page }) => {
+// v2.142.0 (X6): superseded — nothing is generated, so there is nothing to fail; a matched exercise opens with its type.
+test("adding a matched exercise (Rowing): the form opens with its type and empty measures to fill in; no failure message", async ({ page }) => {
   await openApp(page);
-  await page.route("https://api.anthropic.com/**", (r) => /New exercise: Rowing/.test(r.request().postData() || "") ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ content: [{ type: "text", text: "not json" }] }) }) : r.fallback());
-  await addCustom(page, "Rowing");
-  await expect(page.getByTestId("ex-gen-failed")).toContainText("couldn't prepare a plan");   // v2.55.0: Try again / Fill in myself
-  await page.getByTestId("ex-gen-self").click();
-  await expect(page.getByTestId("ex-gen-type-first")).toContainText("Choose the type first");
-  const t = page.getByTestId("ex-type").filter({ hasText: "Choose…" });
-  await expect(t).toHaveCount(1);
-  const f = t.locator("xpath=ancestor::fieldset[1]");
-  await expect(page.getByRole("button", { name: "Add Exercise", exact: true })).toBeDisabled();
-  await t.click();
-  await page.getByRole("dialog", { name: "Choose the exercise type" }).getByRole("option", { name: "Cardio", exact: true }).click();
-  const f2 = page.locator("fieldset[data-testid=ex-add-fields]").filter({ has: page.getByText("Duration (min)") });
-  await expect(f2).toHaveCount(1);
-  expect(await f2.locator("input:not([type=number])").evaluateAll((els) => els.map((e) => e.value))).toEqual(["", ""]);
+  await tab(page, "My Exercise");
+  await page.getByRole("button", { name: "+ Add Exercise" }).first().click();
+  await page.getByPlaceholder("Search exercises or type new name...").fill("Rowing");
+  await page.getByTestId("ex-match").filter({ hasText: /^Rowing/ }).first().click();
+  await expect(page.getByTestId("ex-gen-failed")).toHaveCount(0);
+  await expect(page.getByTestId("ex-gen-type-first")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Add Exercise", exact: true })).toBeEnabled();
 });
 
