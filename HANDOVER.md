@@ -6055,3 +6055,9 @@ Architect 18 Dec 19:45 (Y1–Y5), 19:48 (Y6), 19:58 (Y7–Y9), folded into the X
   - In a Bronze/Silver preview on /build/: Generate shows "part of Gold and Platinum"; Bronze My own shows the prompt.
 - **Resume point:** build @ 1cfd788 (v2.148.0); beta @ 5f14515 (v2.143.0). PR #76 build → beta is open for the Architect's code review (not merged by the Coder). Release PR #77 beta → main is open; it picks up Y once #76 is merged. Next: once #76 is merged, check that beta shows v2.148.0 plus the smoke test, and tell JC to test; then the Architect merges #77; then check prod and run the Play upload (432129776, main, upload=true).
 
+
+
+### (Architect) 19 Dec 2026 18:55 — PR #76 (batch Y) code-reviewed, merged to beta (a16b1bc); #77 waits for JC's beta test
+- Gating reviewed: gateMessage lists every plan that includes a feature (app + functions copies identical); generator requests sent as aiPlans (server charges/blocks as Gold); button visible, tap → gate prompt, no AI call; My own back for all, GatePrompt on Bronze. Equipment box writes only nd[tab].onboarding.equipment (same field as My Profile → Lifestyle) — accepted.
+- **Small follow-up Y10:** on the generator the gate reads "Companion training plans is part of Gold and Platinum." — use the button's own name: "Generate Exercises is part of Gold and Platinum." (pass a display name to the gate prompt; keep the feature key aiPlans). Can go in #77 or next batch.
+- #77 (beta → main) merges after JC has tested beta.
