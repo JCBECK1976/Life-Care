@@ -74,7 +74,7 @@ export async function loadPlan() {
 /** v2.24.0: a declined/withdrawn consent switches the feature off whatever the plan (calm note, not "buy"). */
 export function planAllows(feature) { if (consentBlocks(feature)) return false; return !tiersOn() || (current.loaded === true && tierAllows(current.tier, feature, current.tiers)); }   // nothing until the plan is known
 
-/** The gating line: "[Feature] is part of Silver." — a Platinum member gets "Ask [owner] about your family plan". */
+/** The gating line: "[Feature] is part of Silver, Gold and Platinum." — a Platinum member gets "Ask [owner] about your family plan". */
 export function gateReason(feature) { return consentBlocks(feature) ? "consent" : current.role === "member" ? "member" : "plan"; }
 export function gateText(feature) { var cb = consentBlocks(feature); if (cb) return NOTE[cb]; return current.role === "member" ? "Ask " + (current.ownerName || "the plan owner") + " about your family plan." : gateMessage(feature, current.tiers); }
 
@@ -87,6 +87,8 @@ export function showGate(feature) {
   window.dispatchEvent(new CustomEvent("lc-plan-gate", { detail: { feature: feature } }));
 }
 /** Open Settings → My Plan. */
+/** v2.144.0 (Y8): a visible gated button was tapped — show the standard prompt instead of running. */
+export function tapGate(feature) { lastTap = Date.now(); showGate(feature); }
 export function openPlans() { window.dispatchEvent(new CustomEvent("lc-open-plans")); }
 
 export function usePlan() {

@@ -25,7 +25,7 @@ export default function WeighInsPanel({ p, data, activeTab, saveData }) {
   var yes = async function() {
     if (busy) return; setBusy(true); setMsg("");
     try {
-      if (!planAllows("healthSync")) { setMsg("Importing weigh-ins is part of Silver and up (Settings → My Plan)."); return; }
+      if (!planAllows("healthSync")) { setMsg("Importing weigh-ins is part of Silver, Gold and Platinum (Settings → My Plan)."); return; }
       var health = await getHealth(); if (!health) { setMsg("Open Lifecare Companion on your phone to connect your scales."); return; }
       var r = await connectWeighIns(health);
       if (!r.ok) { setMsg("Weight wasn't allowed. You can allow it in " + (nativeSource() === "healthKit" ? "the Health app → Apps → Lifecare Companion." : "Health Connect → App permissions → Lifecare Companion.")); return; }

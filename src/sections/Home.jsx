@@ -221,8 +221,8 @@ export default function HomeSection({ ctx }) {
                   </div>); })()}
 
                   <TrainingStyleCard data={data} activeTab={activeTab} saveData={saveData} />   {/* v2.46.0 (brief 24 Nov P1): its own section after the goal */}
-                  {/* Read-only profile summary */}
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, fontSize: 11, color: "#475569", padding: 10, background: accentVariant(accent, 88), borderRadius: 8, border: "1px solid " + accentBorder }}>
+                  {/* Read-only profile summary; v2.147.0 (Y5): 14 px below it, as above the other "My comments" boxes */}
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, fontSize: 11, color: "#475569", padding: 10, background: accentVariant(accent, 88), borderRadius: 8, border: "1px solid " + accentBorder, marginBottom: 14 }}>
                     <div>Name: <strong>{prof.name || ob.name || "—"}</strong></div>
                     <div>Age: <strong>{personAge || "—"}</strong></div>
                     <div>Sex: <strong>{prof.sex || ob.sex || "—"}</strong></div>

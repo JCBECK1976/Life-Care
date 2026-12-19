@@ -434,17 +434,16 @@ function OwnItem(props) {
 export default function UpdateLists(props) {
   var tab = props.tab || "single";
   var [k, setK] = React.useState(0);   // remount after a save
-  var ownOk = planAllows("myOwnItem");   // v2.142.0 (X6): "My own" is hidden on Bronze, with a small note
-  var tabs = [["single", "Single item"], ["meal", "Build a meal"]].concat(ownOk ? [["own", "My own"]] : []);
+  // v2.144.0 (Y8): "My own" is shown on every plan; on Bronze tapping it shows the gate prompt (X6's hiding reversed)
+  var tabs = [["single", "Single item"], ["meal", "Build a meal"], ["own", "My own"]];
   var common = Object.assign({}, props, { onSaved: function() { if (props.onSaved) props.onSaved(); }, onDone: function() { setK(k + 1); } });
   return (<div id="update-lists" data-testid="update-lists" style={{ marginBottom: 10, background: props.accentLight || "#dbeafe", border: "1px solid " + (props.accentBorder || "#93c5fd"), borderRadius: 8, padding: 10 }}>
     {props.returnTo && <div data-testid="return-to" style={{ fontSize: 12, color: "#1e3a8a", background: "#fff", border: "1px solid #bfdbfe", borderRadius: 8, padding: 8, marginBottom: 8 }}>
       Adding for <b>{props.returnTo.label}</b>. <button type="button" style={Object.assign({}, btn, { padding: "2px 8px", fontSize: 11 })} onClick={props.onBackToSlot}>Back to {props.returnTo.label}</button></div>}
-    <div role="tablist" aria-label="Update Lists" data-testid="ul-tabs" style={{ display: "grid", gridTemplateColumns: "repeat(" + tabs.length + ", minmax(0, 1fr))", gap: 6, marginBottom: ownOk ? 10 : 4 }}>
+    <div role="tablist" aria-label="Update Lists" data-testid="ul-tabs" style={{ display: "grid", gridTemplateColumns: "repeat(" + tabs.length + ", minmax(0, 1fr))", gap: 6, marginBottom: 10 }}>
       {tabs.map(function(t) { var on = tab === t[0]; return <button key={t[0]} role="tab" aria-selected={on} type="button" onClick={function() { props.setTab(t[0]); setK(k + 1); }}
         style={Object.assign({}, btn, { padding: "8px 4px", minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, on ? { background: BLUE, color: "#fff", border: "1px solid #1e3a5f" } : {})}>{t[1]}</button>; })}
     </div>
-    {!ownOk && <div data-testid="ul-own-gate" style={{ fontSize: 11, color: "#475569", marginBottom: 8 }}>My own: available on Silver</div>}
     {tab === "single" && <SingleItem key={"s" + k} {...common} />}
     {tab === "meal" && <MealBuilder key={"m" + k} {...common} />}
     {tab === "own" && (planAllows("myOwnItem") ? <OwnItem key={"o" + k} {...common} /> : <GatePrompt feature="myOwnItem" />)}   {/* v2.22.0: My own is part of Silver */}
