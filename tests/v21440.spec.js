@@ -30,8 +30,8 @@ test.afterAll(async () => { await put("apps/lifecare", null); });
 
 test("Y9 wording: every plan that includes the feature is listed", async ({ page }) => {
   await openApp(page);
-  const m = await page.evaluate(async () => { const t = await import("/Life-Care/src/constants/tiers.js"); return [t.gateMessage("chat"), t.gateMessage("aiPlans"), t.gateMessage("household")]; });
-  expect(m).toEqual(["Chat with your Companion is part of Silver, Gold and Platinum.", "Companion training plans is part of Gold and Platinum.", "Household sharing is part of Platinum."]);
+  const m = await page.evaluate(async () => { const t = await import("/Life-Care/src/constants/tiers.js"); return [t.gateMessage("chat"), t.gateMessage("aiPlans"), t.gateMessage("household"), t.gateMessage("aiPlans", null, "Generate Exercises")]; });
+  expect(m).toEqual(["Chat with your Companion is part of Silver, Gold and Platinum.", "Companion training plans is part of Gold and Platinum.", "Household sharing is part of Platinum.", "Generate Exercises is part of Gold and Platinum."]);
 });
 
 for (const tier of ["bronze", "silver"]) {
@@ -44,7 +44,8 @@ for (const tier of ["bronze", "silver"]) {
     await expect(b).toBeEnabled();
     await b.click();
     const d = page.getByTestId("plan-gate-dialog");
-    await expect(d).toContainText("Companion training plans is part of Gold and Platinum.");
+    await expect(d).toContainText("Generate Exercises is part of Gold and Platinum.");   // v2.148.1 (Y10): the button's own name
+    await expect(d).not.toContainText("Companion training plans");
     await expect(d.getByTestId("see-plans")).toBeVisible();
     await expect(page.getByTestId("exgen-panel")).toHaveCount(0);
     await page.waitForTimeout(400);

@@ -76,19 +76,19 @@ export function planAllows(feature) { if (consentBlocks(feature)) return false; 
 
 /** The gating line: "[Feature] is part of Silver, Gold and Platinum." — a Platinum member gets "Ask [owner] about your family plan". */
 export function gateReason(feature) { return consentBlocks(feature) ? "consent" : current.role === "member" ? "member" : "plan"; }
-export function gateText(feature) { var cb = consentBlocks(feature); if (cb) return NOTE[cb]; return current.role === "member" ? "Ask " + (current.ownerName || "the plan owner") + " about your family plan." : gateMessage(feature, current.tiers); }
+export function gateText(feature, label) { var cb = consentBlocks(feature); if (cb) return NOTE[cb]; return current.role === "member" ? "Ask " + (current.ownerName || "the plan owner") + " about your family plan." : gateMessage(feature, current.tiers, label); }
 
 /** Show the gating prompt (the app renders it; see PlanGate). */
 var lastTap = 0;
 if (typeof window !== "undefined") ["pointerdown", "keydown"].forEach(function(t) { window.addEventListener(t, function() { lastTap = Date.now(); }, true); });
-export function showGate(feature) {
+export function showGate(feature, label) {
   // only right after the person tapped something: background AI work (e.g. guides refreshing) is stopped silently
   if (Date.now() - lastTap > 4000) return;
-  window.dispatchEvent(new CustomEvent("lc-plan-gate", { detail: { feature: feature } }));
+  window.dispatchEvent(new CustomEvent("lc-plan-gate", { detail: { feature: feature, label: label } }));
 }
 /** Open Settings → My Plan. */
 /** v2.144.0 (Y8): a visible gated button was tapped — show the standard prompt instead of running. */
-export function tapGate(feature) { lastTap = Date.now(); showGate(feature); }
+export function tapGate(feature, label) { lastTap = Date.now(); showGate(feature, label); }   // v2.148.1 (Y10): label = the button's name
 export function openPlans() { window.dispatchEvent(new CustomEvent("lc-open-plans")); }
 
 export function usePlan() {

@@ -83,7 +83,7 @@ export default function ExerciseGenerator(props) {
     setBusy(false);
   };
   var start = function() {
-    if (!planAllows("aiPlans")) { tapGate("aiPlans"); return; }
+    if (!planAllows("aiPlans")) { tapGate("aiPlans", "Generate Exercises"); return; }
     var d = props.day, eq = profileEquipment((window._lcData || props.data)[tab] || p);
     setOpen({ day: d }); setRecs([]); setAdded({}); setChat([]); setForm(null); setNote(""); setMsg(""); setLastAdded(""); lastData.current = null; shownRef.current = [];
     setEquip(eq); setAsking(!eq); setFocus("Both");
@@ -106,7 +106,7 @@ export default function ExerciseGenerator(props) {
   };
   var confirmAdd = async function() {
     var f = form; if (!f.name.trim() || !f.days.length) return;
-    if (!planAllows("aiPlans")) { tapGate("aiPlans"); return; }
+    if (!planAllows("aiPlans")) { tapGate("aiPlans", "Generate Exercises"); return; }
     var nd = JSON.parse(JSON.stringify(window._lcData || props.data));
     var did = addToDays(nd[tab], Object.assign({}, f, { name: f.name.trim() }), props.currentWeek, makeTarget);
     if (!did.length) { setForm(Object.assign({}, f, { err: "It's already on " + (f.days.length > 1 ? "those days" : "that day") + "." })); return; }
@@ -116,7 +116,7 @@ export default function ExerciseGenerator(props) {
   };
   var send = async function() {
     var q = draft.trim(); if (!q || chatBusy) return;
-    if (!planAllows("aiPlans")) { tapGate("aiPlans"); return; }
+    if (!planAllows("aiPlans")) { tapGate("aiPlans", "Generate Exercises"); return; }
     var hist = chat.concat([{ who: "you", text: q }]); setChat(hist); setDraft(""); setChatBusy(true);
     try {
       var c = ctxFor(open.day, equip, focus);
