@@ -826,7 +826,9 @@ export default function ExerciseSection({ ctx }) {
                             // Add new exercise
                             if(!nd[activeTab].exercises) nd[activeTab].exercises={};
                             if(!nd[activeTab].exercises[day]) nd[activeTab].exercises[day]=[];
-                            nd[activeTab].exercises[day].push({name:c.name, exType:c.type, current:m1Val, reps:repsStr, status:"building", prog:[], progressionNotes:c.progression, notes:c.notes||"", sets:c.sets, exerciseGuide:c.exerciseGuide||"", prePostGuide:c.prePostGuide||""});
+                            var _newEx = {name:c.name, exType:c.type, current:m1Val, reps:repsStr, status:"building", prog:[], progressionNotes:c.progression, notes:c.notes||"", sets:c.sets, exerciseGuide:c.exerciseGuide||"", prePostGuide:c.prePostGuide||""};
+                            if (String(c.m1 || "") !== "" || String(c.m2 || "") !== "") _newEx.next = Object.assign(makeTarget(c.m1, c.m2, "Companion"), { forWk: currentWeek });   /* v2.151.2 (Architect 21 Dec 07:15): the starting values are the first target for this week, as a generator Add (addToDays) */
+                            nd[activeTab].exercises[day].push(_newEx);
                             if(c.isCustom){var updated=[].concat(customExercises,[c.name]);setCustomExercises(updated);await sSet("custom_exercises",JSON.stringify(updated));}
                             await saveData(nd);
                             var newIdx = nd[activeTab].exercises[day].length - 1;
