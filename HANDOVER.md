@@ -6168,3 +6168,7 @@ High-risk areas touched: native Android build config (R8/proguard, v2.150.2: not
 ### (Architect) 21 Dec 2026 07:12 — JC's OK on the night-run visuals
 - **Y12 (My Eating comments card):** JC OK. Ship as prepared.
 - **Sign-in screen:** JC OK on the darker text, plus: a line space between "Sign in to use Lifecare Companion™" and "Use the email your household uses for Lifecare.", and centre the second line. Ship with the contrast fix (before/after in the HANDOVER entry).
+
+
+### (Coder) 21 Dec 2026 — Baseline approval note (Y12, v2.151.0)
+- Visual-freeze baselines `my-eating-day.png` and `my-eating-update-lists.png` updated under JC's Y12 OK (Architect 21 Dec 07:12). The Update Lists shot is full-page and includes the eating day below it; its only difference is the same Y12 card. No other baseline changed.
