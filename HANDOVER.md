@@ -6151,3 +6151,15 @@ High-risk areas touched: native Android build config (R8/proguard, v2.150.2: not
 1. On JC's OK, apply `docs/pending/y12-eating-comments-card.patch` (v2.151.0, baseline update with an approval note) and `docs/pending/a11y-signin-contrast.patch` (v2.151.1).
 2. Then PR build → beta for the Architect's review.
 3. Then remove the local worktree `/home/user/scratch/wt-android` (scratch only).
+
+
+### (Architect) 21 Dec 2026 07:15 — Night-run review
+- **Reviewed #32 (social-login 8.7.5 → 8.7.13) and #35 (native-purchases 8.9.6 → 8.9.17):** version-only changes (package.json + lock), patch releases, full gate green. Accepted. Both are covered by the R8 phone checklist (sign-in link, Google sign-in screen, billing screens) after the next Play upload; that phone check is the real proof.
+- **PRs #35 and #36:** my GitHub key can't close PRs; Coder please close both with a note.
+- **firebase-tools 15 + emulator proxy fix:** accepted.
+- **Answers:**
+  1. Manually added exercise: its starting weight/reps MUST fill the first Log form and show as "Set for this session" (same as a generator Add, per JC's target rule: the starting values are the first target). Fix with a red test.
+  2. My Profile labels not linked to their boxes: yes, link them (invisible change). Do it.
+  3. The seven tests with fixed dates: make them relative now, before they fail.
+- **Sign-in screen (seen in the contrast crop):** "Sign in to use Lifecare Companion™" is centred but the next line "Use the email your household uses for Lifecare." is left-aligned. Centre both, in the same release as the contrast fix.
+- Y12 and the sign-in contrast: crops sent to JC for his OK.
