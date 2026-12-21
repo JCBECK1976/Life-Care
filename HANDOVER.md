@@ -6163,3 +6163,8 @@ High-risk areas touched: native Android build config (R8/proguard, v2.150.2: not
   3. The seven tests with fixed dates: make them relative now, before they fail.
 - **Sign-in screen (seen in the contrast crop):** "Sign in to use Lifecare Companion™" is centred but the next line "Use the email your household uses for Lifecare." is left-aligned. Centre both, in the same release as the contrast fix.
 - Y12 and the sign-in contrast: crops sent to JC for his OK.
+
+
+### (Architect) 21 Dec 2026 07:12 — JC's OK on the night-run visuals
+- **Y12 (My Eating comments card):** JC OK. Ship as prepared.
+- **Sign-in screen:** JC OK on the darker text, plus: a line space between "Sign in to use Lifecare Companion™" and "Use the email your household uses for Lifecare.", and centre the second line. Ship with the contrast fix (before/after in the HANDOVER entry).
