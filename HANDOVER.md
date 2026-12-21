@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.141.0 in prod** (PR #74, main `c315f01`, 17 Dec); beta = **v2.143.0** (PR #75, `5f14515`, 17 Dec); build = **v2.148.0** (`1cfd788`, batch Y; PR #76 → beta and release PR #77 → main open for the Architect's code review). Play internal: **versionCode 1020** (v2.141.0, run 50136581530 from main).
+- **Version**: **v2.141.0 in prod** (PR #74, main `c315f01`, 17 Dec); beta = **v2.148.0** (PR #76, `a16b1bc`, 19 Dec); build = **v2.150.2** (`9f600c4`, 21 Dec night run: Y10/Y11/Y13, Dependabot, gate emulator watch, R8; Y12 and sign-in contrast wait for JC's visual OK). Release PR #77 (beta → main, v2.148.0) waits for JC's beta test. Play internal: **versionCode 1020** (v2.141.0, run 50136581530 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -6081,3 +6081,73 @@ JC: generator good overall. Evidence: screenshots 19 Dec 19:45–20:00.
 5. **End-to-end tester journey test (pilot evidence):** a Playwright test on the emulator with a brand-new synthetic account: sign in → onboarding/consent → profile incl. equipment → add exercise manually → log a session → eating day with a meal → My Body weigh-in → Companion feedback (AI mocked) → Settings → Privacy (switches) → Send Feedback. Screenshots of each step (synthetic data, footer cropped). Fix any real bug found (with its own red test) or list it.
 6. **Accessibility pass:** run axe on Home, My Exercise, My Eating, My Body, Settings, sign-in at phone size. Fix contrast, missing labels, button names and focus order where safe; list anything that changes visuals (needs JC's OK).
 7. **Payments readiness report (docs only):** against GO_LIVE_CHECKLIST C/D/J22/E: what is done, what is JC-only (payments profile, bank/tax), and which Play Console steps can be done by a one-click workflow via the Play Developer API (subscriptions silver/gold/platinum monthly+yearly, product energy_5, licence testers?). Draft those workflows (dry-run default, production approval) but DON'T run them; list the Play permission the upload robot would need. Write it to docs/store/PAYMENTS_READINESS.md.
+
+
+### (Coder) 21 Dec 2026 — NIGHT RUN summary (Architect's 20 Dec 23:00 items 1–7)
+Build only (plus docs on main). No merges to beta/main, no Play upload, no workflow runs, no live data; emulator and synthetic data only. Every source commit went through `scripts/ship.sh` (full gate green). Build is now at **v2.150.2** (`9f600c4`).
+
+**For JC (morning)**
+1. **Y12 My Eating comments card: needs your visual OK.** Not shipped. Before/after: `docs/screens/night-20dec/y12-eating-before-360.png` / `y12-eating-after-360.png`. "My Notes" moves out of the Help Me box into its own white card with "My comments (optional)" and the feedback button. It changes the frozen `my-eating-day` baseline, so after your OK: baseline update (approval note here first), then v2.151.0. Patch + test ready: `docs/pending/y12-eating-comments-card.patch`.
+2. **Sign-in text contrast (axe, WCAG 1.4.3): needs your visual OK.** Not shipped. "Sign in to use Lifecare Companion™" (and "Loading Lifecare Companion™…") is light grey #94a3b8 on #f1f5f9 = 2.34:1; 4.5:1 is the minimum. Fix: darker grey #475569 (7.2:1). Before/after: `docs/screens/night-20dec/a11y-signin-before-360.png` / `-after-360.png`. Patch + test: `docs/pending/a11y-signin-contrast.patch`. No frozen baseline covers this screen.
+3. **After the next Play internal upload (R8, v2.150.2+):** run the 10 phone checks in `docs/store/R8_DEX_P1.md` (sign-in, Health Connect steps/weight, purchase sheet opens, share, file export, text size, back button, app check). If anything breaks: the fallback is one line (`minifyEnabled false`), listed there.
+4. Nothing else needs you tonight. #77 (beta → main) still waits for your beta test; H7 still waits for you.
+
+**For the Architect**
+1. **Code review: Dependabot #32** (@capgo/capacitor-social-login 8.7.5 → 8.7.13, Google sign-in; `f7c9da7`) and **#35** (@capgo/native-purchases 8.9.6 → 8.9.17, Play Billing; `b5576fa`). Patch releases; gate green; native behaviour only provable on a phone (covered by the R8 checklist above).
+2. **Close PRs #35 and #36 on GitHub.** Their changes are on build (`b5576fa`, `19e590e`), but the merges needed package.json/lock conflict fixes, so GitHub still shows them open. #32, #33, #34, #37 show merged.
+3. **firebase-tools is now 15.37.0** (#36, `19e590e`). The deploy workflows install it, so the next functions/hosting deploy runs v15 (Node 20+, Java 21+ for emulators; `.bolt` rules removed; we use none). `npm run emulator` now drops the HTTPS proxy variables, because v15 loaded the local rules through the proxy in Coder containers. No effect where there is no proxy.
+4. **Questions from the tester journey (item 5), no change made:**
+   - A manually added exercise's starting Weight/Reps don't pre-fill its first Log form ("No previous session"). Intended?
+   - My Profile setup fields use `<label>` without `htmlFor` (not tied to their inputs; screen readers announce them less well). Not flagged by axe, because the scanned screens don't show that form. Fix is invisible; safe to do as a small a11y item if you agree.
+5. **Date-pinned test fixtures:** v21050/v21060/v21293 failed on 20 Dec because a fixed `setAt: "2026-12-06"` fell before the last logged week. Fixed with a relative date. v21292, v21340, v2803, v21330, v21080, v21321 and v2660 still have fixed dates (with setWk/forWk, so passing today) and may need the same care later.
+6. Y12 and the contrast fix (above) also need your OK if JC is unsure.
+
+**Done, item by item**
+1. **Y10–Y13** (Y12 prepared only, see above).
+   - v2.148.1 `8d9a452` **Y10**: gate reads "Generate Exercises is part of Gold and Platinum." `gateMessage` takes a display label (app + functions copies still identical). Red 3/5 on v2.148.0 (v21440). The same commit fixed the date-pinned fixtures (point 5 above).
+   - v2.149.0 `2309e8b` **Y11**: generator waits. Equipment/focus changes only enable **Find exercises** (`exgen-find`); "None" fills the box without fetching. "Show suggestions" removed; More Options appears after the first Find. New v21490 (red 3/3). Superseded/updated: v21430, v21440, v21450, v21460. APP_GUIDE updated.
+   - v2.150.0 `aaedaa0` **Y13**: Progress "Set Total" removed; a second chart (`prog-volume-chart`) shows real volume: kg lifted (Σ weight × reps), total reps (bodyweight) or total seconds (holds/stretches). `entryVolume()` in lib/exercise.js reads old "10x3" entries. New v21510 (red). APP_GUIDE sentence reworded so Help retrieval (v2310) still sends weight-chart questions to My Body. Before/after: `docs/screens/night-20dec/y13-progress-*`.
+2. **Dependabot #32–#37 into build**, one at a time, full gate each, lint 0 errors after each. Majors read first:
+   - #37 codeql-action 3 → 4 `37b1455`
+   - #33 globals 15 → 17 `e1cdeef`
+   - #34 eslint-plugin-react-hooks 5 → 7 `348df5e` (our config names its two rules, so the new compiler presets stay off)
+   - #36 firebase-tools 13 → 15 `19e590e`
+   - #32 `f7c9da7`
+   - #35 `b5576fa`
+   - No behaviour change.
+3. v2.150.1 `efbcdb9` **Gate reliability**: before the checks, `ship.sh` probes the emulator and starts it if it's down (setsid, survives the session limit), or stops with "RED: the Firebase emulator isn't running and couldn't be started". During the run it polls every 10 s; after two failed probes it kills the running check and prints "RED: the Firebase emulator stopped during the run". Nothing is committed or pushed. 3 new tests in commit-gate.spec.js use a stand-in HTTP server, not the real emulator. Red 3/3 on the old script; green 3× running.
+4. v2.150.2 `433b600` **Play P1 (DEX, deadline 15 Feb 2027)**:
+   - Local release build at v2.149.0: DEX **16.15 MB** (2 files), over the 10 MB line.
+   - With R8 (minify + shrinkResources, optimize defaults) and keep rules for the Capacitor bridge and every plugin (Health Connect, Billing, Credentials/Google ID, Play age signals, App Check, biometric): **5.25 MB** (1 file). AAB 9.5 → 7.5 MB.
+   - dexdump confirmed all 13 plugin classes kept by name.
+   - New v21502 static guard: release minify is on, and every plugin in capacitor.settings.gradle has a keep rule. Red 2/2 before.
+   - Not uploaded. Built with a placeholder Google client ID (measurement only).
+   - Details: `docs/store/R8_DEX_P1.md`.
+5. `9f600c4` **Tester journey e2e** (tests only, no version bump): `tests/tester-journey.spec.js`. A first-run synthetic account goes through:
+   - onboarding;
+   - profile equipment;
+   - manual Add Exercise;
+   - log 3 sets;
+   - a My Eating meal;
+   - feedback with AI off (explains, links to Privacy choices);
+   - turn AI on;
+   - Companion feedback (mocked);
+   - weigh-in;
+   - Send Feedback.
+
+   18 shots, footer cropped: `docs/screens/night-20dec/journey/`. No app bugs found; two questions above. Note: on the emulator every account reads the seeded household data (the app's design), so "new account" means first-run onboarding, not empty data.
+6. **Accessibility (axe, 360 px, WCAG 2.2 AA tags)**: Home, My Exercise, My Eating, My Body, Settings: **0 violations**. Sign-in: 1 (contrast, above; prepared, not shipped).
+7. **Payments readiness report**: `docs/store/PAYMENTS_READINESS.md` (`f0e8ef7`). Drafts of the Play products script/workflow are in `docs/store/drafts/` (never run).
+
+**Decisions**
+- The sign-in contrast fix is allowed by rule 13 (it fixes WCAG 1.4.3), but JC asked for every visual change to wait for his OK, so it is held with Y12. Rejected: shipping it because no frozen baseline covers that screen.
+- The tester journey is a test-only commit without a version bump (no app change). Rejected: a version bump with nothing for JC to test.
+- Dependabot conflicts (#35, #36): kept build's package files, set the new version, and regenerated the lock with `npm install`. Rejected: taking Dependabot's lock, which was cut from an older build.
+- R8 keep rules are by package (broad) rather than per class: a smaller saving, but much less risk of stripping a class the bridge loads by name. Rejected: no-rules default R8 (plugins load by reflection).
+
+High-risk areas touched: native Android build config (R8/proguard, v2.150.2: not yet on a phone); sign-in and billing plugin versions (#32, #35); the commit gate script (v2.150.1); dev tooling (firebase-tools 15, react-hooks 7, globals 17, CodeQL 4). No Firebase rules, data, tier logic or payments code changed tonight, except tier gate wording (Y10).
+
+**Resume point:** build @ `9f600c4` (v2.150.2); beta @ a16b1bc (v2.148.0); main unchanged. Done: items 1–7, except Y12 and sign-in contrast (both wait for JC's visual OK). Next:
+1. On JC's OK, apply `docs/pending/y12-eating-comments-card.patch` (v2.151.0, baseline update with an approval note) and `docs/pending/a11y-signin-contrast.patch` (v2.151.1).
+2. Then PR build → beta for the Architect's review.
+3. Then remove the local worktree `/home/user/scratch/wt-android` (scratch only).

@@ -1,6 +1,6 @@
 {
   "about": "Single source of the plan. Published with every main deploy as /Life-Care/plan.json and loaded into Settings → 📝 Tracker. Update it whenever an item starts or finishes (Coder and Architect). tokenPct = estimated % of a weekly allowance. Statuses: New, Planned, In progress, Blocked, Done, Won't do.",
-  "updated": "2026-12-14",
+  "updated": "2026-12-21",
   "phases": [
     "Release",
     "JC actions",
@@ -2125,6 +2125,17 @@
       "tokenPct": null,
       "version": "v2.148.0",
       "notes": "Architect 18 Dec 19:45 (Y1–Y5), 19:48 (Y6), 19:58 (Y7–Y9). Folded into the X release. v2.144.0 Y7–Y9 860a720, v2.145.0 Y1–Y3 39e1b5c, v2.146.0 Y4 3e41d4b, v2.147.0 Y5 effb10c, v2.148.0 Y6 1cfd788. PR #76 build → beta (Architect review), release PR #77 beta → main. High risk (tier gating Y7–Y9; Y1 profile write): Architect code review before merge."
+    },
+    {
+      "id": "N20DEC-NIGHT",
+      "title": "20 Dec night run: Y10–Y13, Dependabot #32–#37, gate emulator watch, R8 (Play DEX), tester journey e2e, axe pass, payments readiness",
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "status": "In progress",
+      "priority": "High",
+      "tokenPct": null,
+      "version": "v2.150.2",
+      "notes": "Architect 20 Dec 23:00. On build: v2.148.1 Y10 8d9a452, v2.149.0 Y11 2309e8b, v2.150.0 Y13 aaedaa0, Dependabot 37b1455/e1cdeef/348df5e/19e590e/f7c9da7/b5576fa, v2.150.1 gate efbcdb9, v2.150.2 R8 433b600, journey test 9f600c4. Waiting for JC's visual OK: Y12 eating comments card, sign-in contrast (docs/pending). Architect: review #32/#35, close #35/#36."
     }
   ]
 }
