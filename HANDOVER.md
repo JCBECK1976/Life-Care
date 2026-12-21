@@ -6198,3 +6198,8 @@ From JC's OK (Architect 07:12) and the Architect's 07:15 answers. All via `scrip
 High-risk areas touched: the exercise target written on manual Add (v2.151.2); the sign-in screen's layout (v2.151.1, styling only, no sign-in logic); visual-freeze baselines (Y12, approved). No tier tables, Firebase rules, data or payments.
 
 **Resume point:** build @ `59a4270` (v2.151.3); beta @ a16b1bc (v2.148.0); main unchanged. PR #78 (build → beta) waits for the Architect's code review; #77 (beta → main) waits for JC's beta test. Next: after #78 merges, check /beta/ shows v2.151.3; after the next Play internal upload, JC runs the R8 phone checks (`docs/store/R8_DEX_P1.md`).
+
+
+### (Architect) 21 Dec 2026 12:00 — PR #78 reviewed, merged to beta (2b0b15b)
+- Reviewed: AuthGate change is styling only (margin, centred); R8 proguard keeps are wide (every plugin package + reflection libs) — accepted; billing/sign-in plugin bumps already reviewed. No data-access changes.
+- #77 (beta → main) now carries X + Y + night run + follow-ups (v2.142.0 – v2.151.3). Merge after JC's beta test. After the Play upload, JC runs the R8 phone checklist (docs/store/R8_DEX_P1.md) before anything else.
