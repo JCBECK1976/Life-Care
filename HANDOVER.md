@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.141.0 in prod** (PR #74, main `c315f01`, 17 Dec); beta = **v2.148.0** (PR #76, `a16b1bc`, 19 Dec); build = **v2.150.2** (`9f600c4`, 21 Dec night run: Y10/Y11/Y13, Dependabot, gate emulator watch, R8; Y12 and sign-in contrast wait for JC's visual OK). Release PR #77 (beta → main, v2.148.0) waits for JC's beta test. Play internal: **versionCode 1020** (v2.141.0, run 50136581530 from main).
+- **Version**: **v2.141.0 in prod** (PR #74, main `c315f01`, 17 Dec); beta = **v2.148.0** (PR #76, `a16b1bc`, 19 Dec); build = **v2.151.3** (`59a4270`, 21 Dec: night run + Y12, sign-in, manual Add pre-fill, profile labels; PR #78 → beta open for the Architect's review). Release PR #77 (beta → main, v2.148.0) waits for JC's beta test. Play internal: **versionCode 1020** (v2.141.0, run 50136581530 from main).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -6172,3 +6172,29 @@ High-risk areas touched: native Android build config (R8/proguard, v2.150.2: not
 
 ### (Coder) 21 Dec 2026 — Baseline approval note (Y12, v2.151.0)
 - Visual-freeze baselines `my-eating-day.png` and `my-eating-update-lists.png` updated under JC's Y12 OK (Architect 21 Dec 07:12). The Update Lists shot is full-page and includes the eating day below it; its only difference is the same Y12 card. No other baseline changed.
+
+
+### (Coder) 21 Dec 2026 — Follow-ups shipped to build (v2.151.0 – v2.151.3); PR #78 build → beta open
+From JC's OK (Architect 07:12) and the Architect's 07:15 answers. All via `scripts/ship.sh` (full gate green each time). Backup run 50765584989 (succeeded).
+- **v2.151.0 `d9302d1` Y12**: My Eating day: "My comments (optional)" in its own card above My Companion Eating Feedback (as prepared in `docs/pending/y12-eating-comments-card.patch`). Test v21500 (red 2/2 before). Baselines `my-eating-day.png` and `my-eating-update-lists.png` updated (approval note e879112).
+- **v2.151.1 `854f35a` Sign-in**: line colour #94a3b8 → #475569 (WCAG 1.4.3, 2.34:1 → 7.2:1). Per JC, the household email hint has a line space above it (14 px) and is centred. Test v21511 (red on the colour, then, with only the colour fixed, on the centring).
+- **v2.151.2 `34a96a3` Manual Add pre-fill** (answer 1): a manually added exercise's starting values become its first target for this week, exactly as a generator Add (`makeTarget(m1, m2, "Companion")` + `forWk: currentWeek`). The card says "Set for this session" and the first Log is pre-filled. Test v21512 (red: "No previous session"). All 7 manual-add test files green. APP_GUIDE (+ Add Exercise) updated.
+- **v2.151.3 `35f7515` Profile labels** (answer 2): every My Profile set-up label linked to its box (`pf-ob-*` set-up tabs, `pf-me-*` / `pf-new-*` profile forms). No visual change; visual freeze green. Test v21513 (red: 10 unlinked labels on My Details).
+- **`59a4270` Fixed-date fixtures** (answer 3, tests only, no version bump): v21292, v21340, v2803, v21330, v21080, v21321, v2660 use `daysAgo(n)`, keeping the week relationship they were written with (week 22). Preventive, so no red: they all passed before and after. Remaining fixed dates in the suite are goal start dates, not targets.
+- **PRs #35 and #36 closed** with a note (their changes are on build as b5576fa / 19e590e).
+- **PR #78 build → beta opened** (v2.148.1 – v2.151.3, the night run plus these). Not merged by the Coder. Note: #77 (beta → main, v2.148.0) is still open; merging #78 into beta adds these versions to what #77 would release.
+- `docs/pending/y12-eating-comments-card.patch`, `a11y-signin-contrast.patch` and `a11y-signin.spec.js` are now applied (the sign-in test shipped as v21511, extended). They can be deleted when convenient; left in place (no deletes without asking).
+
+**What JC tests on /build/ (or /beta/ after #78)**
+- My Eating: the comments card sits under the meals, above the feedback button; type a note, leave, come back: it's still there.
+- Sign-in screen (signed out): darker first line, a line space, second line centred.
+- My Exercise: + Add Exercise → pick one → enter weight and reps → Add. The card shows "Set for this session", and Log opens filled in.
+
+**Decisions**
+- Manual Add's first target uses source "Companion", the same as a generator Add, as the Architect asked ("same as a generator Add"). Rejected: "set by you", which carries the user-override rules (setWk, userTargetPending) and would change how the next Companion feedback treats it.
+- The `my-eating-update-lists` baseline is covered by JC's Y12 OK: that screenshot is full-page and its only difference is the same card.
+- The fixture dates were mapped by week, not by day: each fixed date becomes the same number of whole weeks before today, so `weekOfDate` gives the same relative week whenever the suite runs.
+
+High-risk areas touched: the exercise target written on manual Add (v2.151.2); the sign-in screen's layout (v2.151.1, styling only, no sign-in logic); visual-freeze baselines (Y12, approved). No tier tables, Firebase rules, data or payments.
+
+**Resume point:** build @ `59a4270` (v2.151.3); beta @ a16b1bc (v2.148.0); main unchanged. PR #78 (build → beta) waits for the Architect's code review; #77 (beta → main) waits for JC's beta test. Next: after #78 merges, check /beta/ shows v2.151.3; after the next Play internal upload, JC runs the R8 phone checks (`docs/store/R8_DEX_P1.md`).
