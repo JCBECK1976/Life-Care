@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { openApp, tab } from "./helpers.js";
+// v2.148.1: the target was set during last week's session (a fixed date aged out on 20 Dec 2026: it fell before the last logged week).
+const LAST_WEEK = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
 
 // v2.105.0 (E1, Architect 7 Dec 14:50, a repeat bug): the Companion's target must reach the Log pre-fill, and a target the
 // PERSON set must win over the Companion's (card AND pre-fill).
@@ -32,7 +34,7 @@ const base = (wk, extra) => Object.assign({ name: "Tricep Pushdown", exType: "we
 test("Companion target with reps only: the Log pre-fills the target's reps × LAST SESSION'S weight for each set", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   const { errors } = await openApp(page); const wk = await weekNow(page);
-  await seed(page, base(wk, { next: { m1: "", m2: "10", source: "Companion", setAt: "2026-12-06" } }));
+  await seed(page, base(wk, { next: { m1: "", m2: "10", source: "Companion", setAt: LAST_WEEK } }));
   await openLog(page);
   expect(await sets(page)).toEqual(["25", "10", "25", "10", "22.5", "10"]);
   await page.getByTestId("log-for").scrollIntoViewIfNeeded();
@@ -42,14 +44,14 @@ test("Companion target with reps only: the Log pre-fills the target's reps × LA
 
 test("Companion target with weight and reps: both are pre-filled", async ({ page }) => {
   await openApp(page); const wk = await weekNow(page);
-  await seed(page, base(wk, { next: { m1: "27.5", m2: "10", source: "Companion", setAt: "2026-12-06" } }));
+  await seed(page, base(wk, { next: { m1: "27.5", m2: "10", source: "Companion", setAt: LAST_WEEK } }));
   await openLog(page);
   expect(await sets(page)).toEqual(["27.5", "10", "27.5", "10", "27.5", "10"]);
 });
 
 test("Becks' case: switching person in the Log form pre-fills HER target (10×3), not her last session (25×8)", async ({ page }) => {
   await openApp(page); const wk = await weekNow(page);
-  await seed(page, base(wk, {}), base(wk, { next: { m1: "", m2: "10", source: "Companion", setAt: "2026-12-06" } }));
+  await seed(page, base(wk, {}), base(wk, { next: { m1: "", m2: "10", source: "Companion", setAt: LAST_WEEK } }));
   await openLog(page);
   await page.getByTestId("log-person-tabs").getByRole("button", { name: "Becks", exact: true }).click();
   await expect(page.getByTestId("log-for")).toHaveText("Logging for Becks");
@@ -59,7 +61,7 @@ test("Becks' case: switching person in the Log form pre-fills HER target (10×3)
 test("a target the person set wins over the Companion's: card and pre-fill (their note, after the Companion overwrote it)", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await openApp(page); const wk = await weekNow(page);
-  await seed(page, base(wk, { next: { m1: "", m2: "12", source: "Companion", setAt: "2026-12-06" }, notes: "Wk" + (wk - 1) + ": next session 77kg · 10×3 (set by you)" }));
+  await seed(page, base(wk, { next: { m1: "", m2: "12", source: "Companion", setAt: LAST_WEEK }, notes: "Wk" + (wk - 1) + ": next session 77kg · 10×3 (set by you)" }));
   await expect(page.getByTestId("ex-headline").first()).toContainText("77kg × 10 × 3");
   await openLog(page);
   await expect(page.getByTestId("log-set-line")).toHaveText("Set for this session: 77kg × 10 × 3"); // v2.108.0 (X2): no "(set by …)" on the Log form either

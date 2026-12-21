@@ -79,7 +79,7 @@ export default function AuthGate({ children }) {
     <div className="boot" data-testid="sign-in">
       {logo}
       <p>Sign in to use Lifecare Companion™</p>
-      {!accountsOn() && <p data-testid="household-email-hint" style={{ margin: "0 0 4px", fontSize: 14, color: "#334155" }}>{HOUSEHOLD_EMAIL_HINT}</p>}{/* v2.125.0 (H4) */}
+      {!accountsOn() && <p data-testid="household-email-hint" style={{ margin: "14px 0 4px", fontSize: 14, color: "#334155", textAlign: "center" }}>{HOUSEHOLD_EMAIL_HINT}</p>}{/* v2.125.0 (H4); v2.151.1 (JC 21 Dec 07:12): a line space above, centred */}
       <button style={btn} onClick={function() { signIn(); }}>{accountsOn() ? "Continue with Google" : "Sign in with Google"}</button>
       {accountsOn() && <MoreSignIn setMsg={setMsg} />}
       {lookAroundAvailable() && <button type="button" data-testid="look-around" style={{ ...btn, background: "#fff", color: "#1e3a5f", border: "1px solid #1e3a5f", marginTop: 10 }} onClick={function() { startLookAround(); setS({ phase: "look" }); }}>👀 Look around first</button>}

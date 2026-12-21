@@ -12,7 +12,7 @@ import { applyNextValue, displayCurrent, latestEntry, measureOf, parseProgressio
 import { attachCompanion, companionFromSession, sameExercise, setCompanionDecision, entrySets, findWeekIdx, previousEntry, fmtEntry, fmtReps, getExerciseType, getExerciseTypeConfig, logSetsFrom, parseReps, setsDiffer, setsToSave, syncAfterProgChange, weightLabel } from "../lib/exercise.js";
 import React from "react";
 import { displayStatus, whyLine, rangeLabel, skipEntry, skipCheckIn, weekFeedback, weekNote, isSkipped } from "../lib/exerciseWhy.js";
-import { autoStatus } from "../lib/exercise.js";
+import { autoStatus, entryVolume } from "../lib/exercise.js";
 import { PAST_PILLS, SKIPPED_PILL, PROGRESSION, pillOf, sessionPill } from "../lib/pills.js";
 import { styleContext } from "../lib/trainingStyle.js";
 import { fromGenerated, showMeasure, measureProse, isProse, cardioHeadline } from "../lib/exerciseGen.js";
@@ -524,31 +524,29 @@ export default function ExerciseSection({ ctx }) {
                     
                     {ex.prog && ex.prog.length >= 2 && (() => {
                       var _chartTC = getExerciseTypeConfig(ex.exType || getExerciseType(ex.name));
-                      var _numSets = ex.sets || 3;
                       var repData = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { var w = parseFloat(pr.w) || 0; return { wk: pr.wk, v: w }; });
                       var chartSeries = [];
                       if (_chartTC.metric1 !== "none") {
                         chartSeries.push({ label: _chartTC.chartLabel1, color: accent, data: repData });
-                        if (_chartTC.hasSets && _numSets > 1) {
-                          var setData = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { var w = parseFloat(pr.w) || 0; return { wk: pr.wk, v: w * _numSets }; });
-                          chartSeries.push({ label: _chartTC.chartLabel2, color: "#b45309", data: setData });
-                        }
                       }
                       if (_chartTC.metric2 !== "none" && _chartTC.metric1 === "none") {
                         var m2Data = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { var r = parseFloat(pr.r) || 0; return { wk: pr.wk, v: r }; });
                         chartSeries.push({ label: _chartTC.chartLabel1, color: accent, data: m2Data });
-                        if (_chartTC.hasSets && _numSets > 1) {
-                          var totalData = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { var r = parseFloat(pr.r) || 0; return { wk: pr.wk, v: r * _numSets }; });
-                          chartSeries.push({ label: _chartTC.chartLabel2, color: "#b45309", data: totalData });
-                        }
                       }
                       if (_chartTC.chartLabel2 && _chartTC.metric1 !== "none" && _chartTC.metric2 !== "none" && !_chartTC.hasSets) {
                         var m2Data2 = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { var r = parseFloat(pr.r) || 0; return { wk: pr.wk, v: r }; });
                         chartSeries.push({ label: _chartTC.chartLabel2, color: "#b45309", data: m2Data2 });
                       }
                       if (chartSeries.length === 0) return null;
+                      // v2.151.0 (Y13, Architect 20 Dec): the old second line (weight or reps × the planned sets) wasn't a real number.
+                      // Volume = what was actually done each week (every set logged), in its own chart with its own scale.
+                      var _vType = ex.exType || getExerciseType(ex.name);
+                      var volLabel = { weights: "Volume (kg lifted)", bodyweight: "Total reps", timed_hold: "Total (sec)", stretching: "Total (sec)" }[_vType];
+                      var volData = volLabel ? ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { return { wk: pr.wk, v: entryVolume(pr, _vType) }; }) : [];
+                      var showVol = volData.some(function(d) { return d.v > 0; });
                       return (<div style={{ marginTop: 12 }}>
                         <FullChart title={ex.name + " Progress"} series={chartSeries} height={140} />
+                        {showVol && <div data-testid="prog-volume-chart" style={{ marginTop: 10 }}><FullChart title={ex.name + " " + volLabel} series={[{ label: volLabel, color: "#b45309", data: volData }]} height={120} /></div>}
                       </div>);
                     })()}
                     {ex.prog && ex.prog.length < 2 && <div style={{ fontSize: 11, color: "#475569", textAlign: "center", padding: 12, marginTop: 8 }}>Need 2+ weeks of data to show chart</div>}
@@ -828,7 +826,9 @@ export default function ExerciseSection({ ctx }) {
                             // Add new exercise
                             if(!nd[activeTab].exercises) nd[activeTab].exercises={};
                             if(!nd[activeTab].exercises[day]) nd[activeTab].exercises[day]=[];
-                            nd[activeTab].exercises[day].push({name:c.name, exType:c.type, current:m1Val, reps:repsStr, status:"building", prog:[], progressionNotes:c.progression, notes:c.notes||"", sets:c.sets, exerciseGuide:c.exerciseGuide||"", prePostGuide:c.prePostGuide||""});
+                            var _newEx = {name:c.name, exType:c.type, current:m1Val, reps:repsStr, status:"building", prog:[], progressionNotes:c.progression, notes:c.notes||"", sets:c.sets, exerciseGuide:c.exerciseGuide||"", prePostGuide:c.prePostGuide||""};
+                            if (String(c.m1 || "") !== "" || String(c.m2 || "") !== "") _newEx.next = Object.assign(makeTarget(c.m1, c.m2, "Companion"), { forWk: currentWeek });   /* v2.151.2 (Architect 21 Dec 07:15): the starting values are the first target for this week, as a generator Add (addToDays) */
+                            nd[activeTab].exercises[day].push(_newEx);
                             if(c.isCustom){var updated=[].concat(customExercises,[c.name]);setCustomExercises(updated);await sSet("custom_exercises",JSON.stringify(updated));}
                             await saveData(nd);
                             var newIdx = nd[activeTab].exercises[day].length - 1;

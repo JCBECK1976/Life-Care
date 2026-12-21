@@ -90,10 +90,10 @@ export function minTierFor(feature, tiers) {
 
 /** "[Feature] is part of Silver, Gold and Platinum." — the gating line (JC's wording; v2.144.0 Y9: every plan that
  *  includes the feature, not just the lowest). */
-export function gateMessage(feature, tiers) {
+export function gateMessage(feature, tiers, label) {   // v2.148.1 (Y10): label = the button's own name (optional)
   var names = TIER_ORDER.filter(function(t) { return tierAllows(t, feature, tiers); }).map(function(t) { return TIER_NAMES[t].replace(" Family", ""); });
   var list = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
-  return (FEATURES[feature] || "This") + " is part of " + (list || "a higher plan") + ".";
+  return (label || FEATURES[feature] || "This") + " is part of " + (list || "a higher plan") + ".";
 }
 
 /** £5.99 / £49 — prices for display. */

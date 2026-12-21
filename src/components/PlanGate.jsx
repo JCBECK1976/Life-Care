@@ -11,7 +11,7 @@ var seeBtn = { marginTop: 8, padding: "10px 16px", minHeight: 44, borderRadius: 
 export function GatePrompt(props) {
   var plan = usePlan();
   return (<div data-testid={"plan-gate-" + props.feature} role="note" style={Object.assign({}, box, props.style)}>
-    <div><span aria-hidden="true">ℹ️ </span>{gateText(props.feature)}</div>
+    <div><span aria-hidden="true">ℹ️ </span>{gateText(props.feature, props.label)}</div>
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
       {gateReason(props.feature) === "plan" && <button type="button" data-testid="see-plans" style={seeBtn} onClick={function() { if (props.onSee) props.onSee(); openPlans(); }}>See plans</button>}
       {gateReason(props.feature) === "consent" && <button type="button" data-testid="privacy-choices" style={seeBtn} onClick={function() { if (props.onSee) props.onSee(); window.dispatchEvent(new CustomEvent("lc-open-privacy")); }}>Privacy choices</button>}
@@ -23,8 +23,9 @@ export function GatePrompt(props) {
 /** The app-wide prompt: shown when a gated AI request is stopped (lib/api.js → "lc-plan-gate"). */
 export function PlanGateHost() {
   var [feature, setFeature] = useState(null);
+  var [label, setLabel] = useState("");
   useEffect(function() {
-    var on = function(e) { setFeature((e.detail && e.detail.feature) || "aiFeedback"); };
+    var on = function(e) { setFeature((e.detail && e.detail.feature) || "aiFeedback"); setLabel((e.detail && e.detail.label) || ""); };
     window.addEventListener("lc-plan-gate", on);
     return function() { window.removeEventListener("lc-plan-gate", on); };
   }, []);
@@ -35,7 +36,7 @@ export function PlanGateHost() {
   return (<div style={{ position: "fixed", inset: 0, zIndex: 3000, display: "flex", alignItems: "flex-end", justifyContent: "center", padding: 16 }}>
     <div onClick={close} style={{ position: "absolute", inset: 0, background: "rgba(15,23,42,0.15)" }} />
     <div ref={ref} role="dialog" aria-modal="true" aria-label="Part of another plan" data-testid="plan-gate-dialog" style={{ position: "relative", background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 12, padding: 14, maxWidth: 420, width: "100%", boxShadow: "0 6px 20px rgba(15,23,42,0.15)", marginBottom: 72 }}>
-      <GatePrompt feature={feature} onSee={close} style={{ border: "none", padding: 0 }} actions={<button type="button" onClick={close} style={{ marginTop: 8, padding: "10px 16px", minHeight: 44, borderRadius: 8, border: "1px solid #94a3b8", background: "#fff", fontSize: 13, cursor: "pointer", color: "#0f172a" }}>Not now</button>} />
+      <GatePrompt feature={feature} label={label} onSee={close} style={{ border: "none", padding: 0 }} actions={<button type="button" onClick={close} style={{ marginTop: 8, padding: "10px 16px", minHeight: 44, borderRadius: 8, border: "1px solid #94a3b8", background: "#fff", fontSize: 13, cursor: "pointer", color: "#0f172a" }}>Not now</button>} />
     </div>
   </div>);
 }

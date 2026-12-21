@@ -44,6 +44,7 @@ test("Y1: 'Your equipment' is pre-filled from My Profile; editing it updates tha
   await page.setViewportSize({ width: 360, height: 800 });
   const { errors, prompts } = await setup(page, "dumbbells, bench");
   await page.getByTestId("exgen-open").first().click();
+  await page.getByTestId("exgen-find").click();   // v2.149.0 (Y11): nothing is fetched until Find
   await expect(equipBox(page)).toHaveValue("dumbbells, bench");
   await expect(cards(page)).toHaveCount(2);
   expect(await names(page)).toEqual(["Goblet Squat", "Brisk Walk"]);           // no cable machine listed â†’ Cable Row dropped
@@ -71,18 +72,20 @@ test("Y1: with no equipment listed it asks first (placeholder), suggests nothing
   await expect(cards(page)).toHaveCount(0);
   await page.getByTestId("exgen-panel").screenshot({ path: "test-results/v21450-shots/generator-asks-equipment-360.png" });
   await page.getByRole("button", { name: "None (bodyweight only)" }).click();
+  await page.getByTestId("exgen-find").click();   // v2.149.0 (Y11): None fills the box; Find asks
   await expect.poll(() => prompts.batch.length).toBe(1);
   expect(prompts.batch[0]).toContain("THEIR EQUIPMENT: None");
+  await expect(cards(page)).toHaveCount(1);                                      // v2.149.0: wait for the cards before reading them
   expect(await names(page)).toEqual(["Wall Sit"]);                              // dumbbells dropped
   await expect.poll(async () => (await get("dashboard:data")).jc.onboarding.equipment).toBe("None");
   expect(errors).toEqual([]);
 });
 
-test("Y1: typing equipment when asked then 'Show suggestions' saves it and suggests", async ({ page }) => {
+test("Y1: typing equipment when asked then 'Find exercises' saves it and suggests (v2.149.0: was 'Show suggestions')", async ({ page }) => {
   const { errors, prompts } = await setup(page, "");
   await page.getByTestId("exgen-open").first().click();
   await equipBox(page).fill("dumbbells");
-  await page.getByRole("button", { name: "Show suggestions" }).click();
+  await page.getByTestId("exgen-find").click();
   await expect.poll(() => prompts.batch.length).toBe(1);
   expect(prompts.batch[0]).toContain("THEIR EQUIPMENT: dumbbells");
   await expect(cards(page)).toHaveCount(2);
@@ -94,6 +97,7 @@ test("Y2: Focus Cardio / Resistance / Both (default Both) is sent and code-check
   await page.setViewportSize({ width: 360, height: 800 });
   const { errors, prompts } = await setup(page, "dumbbells, bench");
   await page.getByTestId("exgen-open").first().click();
+  await page.getByTestId("exgen-find").click();   // v2.149.0 (Y11): nothing is fetched until Find
   const focus = page.getByRole("group", { name: "Focus" });
   await expect(focus.getByRole("button")).toHaveText(["Cardio", "Resistance", "Both"]);
   await expect(focus.getByRole("button", { name: "Both" })).toHaveAttribute("aria-pressed", "true");
@@ -101,6 +105,7 @@ test("Y2: Focus Cardio / Resistance / Both (default Both) is sent and code-check
   expect(prompts.batch[0]).toContain("FOCUS: Both");
   await focus.getByRole("button", { name: "Cardio" }).click();
   await expect(focus.getByRole("button", { name: "Cardio" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByTestId("exgen-find").click();   // v2.149.0 (Y11): a focus change waits for Find
   await expect.poll(() => prompts.batch.length).toBe(2);
   expect(prompts.batch[1]).toContain("FOCUS: Cardio");
   expect(prompts.batch[1]).toContain("ALREADY SHOWN in this session (never repeat): Goblet Squat, Brisk Walk");
@@ -125,6 +130,7 @@ test("Y3: Exit at the top of the panel, and right under a card once it's added â
   await page.setViewportSize({ width: 360, height: 800 });
   const { errors, prompts } = await setup(page, "dumbbells, bench", { guides: true });
   await page.getByTestId("exgen-open").first().click();
+  await page.getByTestId("exgen-find").click();   // v2.149.0 (Y11): nothing is fetched until Find
   await expect(cards(page)).toHaveCount(2);
   await expect(page.getByTestId("exgen-exit-top")).toBeVisible();
   await expect(page.getByTestId("exgen-card-exit")).toHaveCount(0);
@@ -133,6 +139,7 @@ test("Y3: Exit at the top of the panel, and right under a card once it's added â
   await page.waitForTimeout(500);
   expect(prompts.warm).toBe(0);
   await page.getByTestId("exgen-open").first().click();
+  await page.getByTestId("exgen-find").click();   // v2.149.0 (Y11): nothing is fetched until Find
   await expect(cards(page)).toHaveCount(2);
   await page.getByRole("button", { name: "Add Goblet Squat" }).click();
   const f = page.getByTestId("exgen-add-form");

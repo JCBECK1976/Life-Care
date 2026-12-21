@@ -59,6 +59,8 @@ export default function ExerciseGenerator(props) {
   var [asking, setAsking] = React.useState(false);       // Y1: no equipment yet → ask before suggesting
   var [focus, setFocus] = React.useState("Both");        // Y2
   var [lastAdded, setLastAdded] = React.useState("");    // Y3: the card that shows an Exit under it
+  var [ready, setReady] = React.useState(true);          // Y11: something changed since the last search → "Find" is enabled
+  var [found, setFound] = React.useState(false);         // Y11: a search has been asked for in this panel
   var shownRef = React.useRef([]);                        // every name shown this session (never repeated)
 
   var ctxFor = function(day, eq, fc) {
@@ -79,15 +81,14 @@ export default function ExerciseGenerator(props) {
       shownRef.current = shown.concat(ck.keep.map(function(r) { return r.name; }));
       setRecs(function(list) { return (o.fresh ? list.filter(function(r) { return added[r.name]; }) : list).concat(ck.keep); });
       setNote(b.bad ? "Your Companion's answer couldn't be read. Try More Options." : ck.keep.length < 3 ? (b.note || "Your Companion didn't find more good fits for you right now.") : b.note);
-    } catch (e) { setMsg(errText(e)); }
+    } catch (e) { setMsg(errText(e)); setReady(true); }
     setBusy(false);
   };
   var start = function() {
-    if (!planAllows("aiPlans")) { tapGate("aiPlans"); return; }
+    if (!planAllows("aiPlans")) { tapGate("aiPlans", "Generate Exercises"); return; }
     var d = props.day, eq = profileEquipment((window._lcData || props.data)[tab] || p);
     setOpen({ day: d }); setRecs([]); setAdded({}); setChat([]); setForm(null); setNote(""); setMsg(""); setLastAdded(""); lastData.current = null; shownRef.current = [];
-    setEquip(eq); setAsking(!eq); setFocus("Both");
-    if (eq) batch(d, { eq: eq, fc: "Both" });   // Y1: no equipment → ask first
+    setEquip(eq); setAsking(!eq); setFocus("Both"); setReady(true); setFound(false);   // Y11 (Architect 20 Dec): nothing is fetched until "Find exercises"
   };
   // Y1: the box IS My Profile → Lifestyle → "Equipment available" (onboarding.equipment)
   var saveEquip = async function(v) {
@@ -97,8 +98,14 @@ export default function ExerciseGenerator(props) {
     nd[tab].onboarding = Object.assign({}, nd[tab].onboarding, { equipment: v });
     await props.saveData(nd); if (lastData.current) lastData.current = nd;
   };
-  var answerEquip = async function(v) { setEquip(v); setAsking(false); await saveEquip(v); batch(open.day, { eq: v }); };
-  var changeFocus = function(f) { if (f === focus || busy) return; setFocus(f); if (!asking) batch(open.day, { fc: f, fresh: true }); };
+  // Y11: equipment and focus only set things up; "Find exercises" (then "Find new exercises") is the one thing that asks
+  var noEquip = async function() { setEquip("None"); setAsking(false); setReady(true); await saveEquip("None"); };
+  var changeFocus = function(f) { if (f === focus || busy) return; setFocus(f); setReady(true); };
+  var find = async function() {
+    var v = equip.trim(); if (!v || busy) return;
+    var again = found; setAsking(false); setReady(false); setFound(true);
+    await saveEquip(v); batch(open.day, { eq: v, fc: focus, fresh: again });   // a new search replaces the cards not added
+  };
   var exit = function() {
     var days = []; Object.keys(added).forEach(function(n) { added[n].forEach(function(d) { if (days.indexOf(d) < 0) days.push(d); }); });
     var nd = lastData.current; setOpen(null); setForm(null);
@@ -106,7 +113,7 @@ export default function ExerciseGenerator(props) {
   };
   var confirmAdd = async function() {
     var f = form; if (!f.name.trim() || !f.days.length) return;
-    if (!planAllows("aiPlans")) { tapGate("aiPlans"); return; }
+    if (!planAllows("aiPlans")) { tapGate("aiPlans", "Generate Exercises"); return; }
     var nd = JSON.parse(JSON.stringify(window._lcData || props.data));
     var did = addToDays(nd[tab], Object.assign({}, f, { name: f.name.trim() }), props.currentWeek, makeTarget);
     if (!did.length) { setForm(Object.assign({}, f, { err: "It's already on " + (f.days.length > 1 ? "those days" : "that day") + "." })); return; }
@@ -116,7 +123,7 @@ export default function ExerciseGenerator(props) {
   };
   var send = async function() {
     var q = draft.trim(); if (!q || chatBusy) return;
-    if (!planAllows("aiPlans")) { tapGate("aiPlans"); return; }
+    if (!planAllows("aiPlans")) { tapGate("aiPlans", "Generate Exercises"); return; }
     var hist = chat.concat([{ who: "you", text: q }]); setChat(hist); setDraft(""); setChatBusy(true);
     try {
       var c = ctxFor(open.day, equip, focus);
@@ -176,19 +183,17 @@ export default function ExerciseGenerator(props) {
     <div style={{ fontSize: 11, color: "#475569", marginBottom: 8 }}>Suggestions for you, starting from {open.day.charAt(0).toUpperCase() + open.day.slice(1)}. Please check them — your Companion isn't a medical professional.</div>
     <div data-testid="exgen-setup" style={{ background: "#fff", border: "1px solid #bfdbfe", borderRadius: 10, padding: 8, marginBottom: 8 }}>
       <label style={lab} htmlFor="exgen-equip">Your equipment</label>
-      <textarea id="exgen-equip" value={equip} rows={1} placeholder="Tell me what equipment you have (e.g. home multi gym, dumbbells, bands)" onChange={function(e) { setEquip(e.target.value); }} onBlur={function() { if (!asking) saveEquip(equip); }} style={Object.assign({}, input, { minHeight: 40, marginBottom: 6, resize: "vertical" })} />
+      <textarea id="exgen-equip" value={equip} rows={1} placeholder="Tell me what equipment you have (e.g. home multi gym, dumbbells, bands)" onChange={function(e) { setEquip(e.target.value); setReady(true); }} onBlur={function() { if (!asking) saveEquip(equip); }} style={Object.assign({}, input, { minHeight: 40, marginBottom: 6, resize: "vertical" })} />
       {asking && <div data-testid="exgen-equip-ask" style={{ marginBottom: 6 }}>
         <div style={{ fontSize: 11, color: "#1e3a5f", marginBottom: 6 }}>Tell me what equipment you have first, so I only suggest exercises you can do. It's saved to My Profile.</div>
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-          <button type="button" disabled={!equip.trim()} onClick={function() { answerEquip(equip.trim()); }} style={Object.assign({}, genBtn, { width: "auto", flex: 1, minHeight: 40, opacity: equip.trim() ? 1 : 0.6 })}>Show suggestions</button>
-          <button type="button" onClick={function() { answerEquip("None"); }} style={Object.assign({}, outBtn, { flex: 1 })}>None (bodyweight only)</button>
-        </div>
+        <button type="button" onClick={noEquip} style={Object.assign({}, outBtn, { width: "100%" })}>None (bodyweight only)</button>
       </div>}
       <div style={lab}>Focus</div>
       <div role="group" aria-label="Focus" data-testid="exgen-focus" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 4 }}>
         {["Cardio", "Resistance", "Both"].map(function(f) { var on = focus === f; return <button key={f} type="button" aria-pressed={on} disabled={busy && !on} onClick={function() { changeFocus(f); }}
           style={{ minHeight: 40, padding: "6px 0", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: "pointer", border: "1px solid #1e3a5f", background: on ? "#1e3a5f" : "#fff", color: on ? "#fff" : "#1e3a5f" }}>{f}</button>; })}
       </div>
+      {(function() { var can = ready && !busy && !!equip.trim(); return <button type="button" data-testid="exgen-find" disabled={!can} onClick={find} style={Object.assign({}, genBtn, { minHeight: 40, marginTop: 8, opacity: can ? 1 : 0.6 })}>{found ? "Find new exercises" : "Find exercises"}</button>; })()}
     </div>
     {recs.map(function(r) { var a = added[r.name]; return (<div key={r.name} data-testid="exgen-card" data-name={r.name} style={card}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "flex-start" }}>
@@ -206,7 +211,7 @@ export default function ExerciseGenerator(props) {
     {busy && <div role="status" data-testid="exgen-loading" style={{ fontSize: 12, fontWeight: 600, color: "#1e3a5f", padding: 8 }}>Your Companion is choosing exercises for you <LoadingDots /></div>}
     {!busy && note && <div data-testid="exgen-note" style={{ fontSize: 11, color: "#475569", margin: "4px 0 8px" }}>{note}</div>}
     {msg && <div role="status" data-testid="exgen-msg" style={{ fontSize: 12, color: /^✓/.test(msg) ? "#15803d" : "#92400e", margin: "4px 0 8px" }}>{msg}</div>}
-    {!asking && <button type="button" data-testid="exgen-more" disabled={busy} onClick={function() { batch(open.day); }} style={Object.assign({}, outBtn, { width: "100%", marginBottom: 10, opacity: busy ? 0.6 : 1 })}>More Options</button>}
+    {found && <button type="button" data-testid="exgen-more" disabled={busy} onClick={function() { batch(open.day); }} style={Object.assign({}, outBtn, { width: "100%", marginBottom: 10, opacity: busy ? 0.6 : 1 })}>More Options</button>}
     <div data-testid="exgen-chat" style={{ background: "#fff", border: "1px solid #bfdbfe", borderRadius: 10, padding: 8, marginBottom: 10 }}>
       <div style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f", marginBottom: 6 }}>💬 Talk it through with your Companion</div>
       {chat.map(function(m, i) { return <div key={i} data-testid={"exgen-chat-" + m.who} style={{ fontSize: 12, lineHeight: 1.45, whiteSpace: "pre-wrap", margin: "0 0 6px", padding: 8, borderRadius: 8, background: m.who === "you" ? "#dbeafe" : "#f8fafc", marginLeft: m.who === "you" ? 24 : 0, marginRight: m.who === "you" ? 0 : 24 }}>{m.text}</div>; })}

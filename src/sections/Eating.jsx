@@ -2522,16 +2522,16 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             {/* v2.17.1: the day's calorie line (goal · food · activity · left) */}
             {/* v2.54.0: the day's Summary (top) replaces the Planned vs Actual table that was here */}
 
-            {/* Day notes */}
-
-              <div style={{ marginTop: 8 }}>
-              <span style={{ fontSize: 10, color: "#475569" }}>My Notes</span>
-              <textarea defaultValue={dayMeals._note || ""} onBlur={function(e) { setMeal(eatDay, "_note", e.target.value); }} placeholder="e.g. Ate out, exam stress, birthday..." style={{ width: "100%", padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, minHeight: 30, resize: "vertical", boxSizing: "border-box" }} />
-            </div>
             </div>
 
-            {/* Eating Day Feedback */}
-            <div style={{ marginTop: 12 }}>
+            {/* Eating Day Feedback — v2.150.0 (Y12, Architect 20 Dec): its own card below the meals, laid out like My Exercise:
+                "My comments (optional)" (the day's note, saved and used by eating feedback — 7 Dec decision) right above the button */}
+            <div data-testid="eat-day-feedback-card" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 12, marginTop: 20 }}>
+              <div data-testid="eat-day-comments" style={{ marginBottom: 8 }}>
+                <label htmlFor="eat-day-comments-box" style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 3 }}>My comments (optional)</label>
+                <textarea id="eat-day-comments-box" key={activeTab + "-" + eatDay} rows={3} defaultValue={dayMeals._note || ""} onBlur={function(e) { setMeal(eatDay, "_note", e.target.value); }} placeholder="e.g. Ate out, exam stress, birthday..."
+                  style={{ width: "100%", boxSizing: "border-box", padding: 8, fontSize: 12, lineHeight: 1.4, border: "1px solid #cbd5e1", borderRadius: 8, resize: "vertical", fontFamily: "inherit" }} />
+              </div>
               <button onClick={function(){ generateEatFeedback(eatDay); }} disabled={eatFbLoading} style={{ width: "100%", padding: 12, color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: eatFbLoading ? "not-allowed" : "pointer", opacity: eatFbLoading ? 0.7 : 1, background: eatFbLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", marginBottom: 6 }}>{eatFbLoading ? React.createElement("span", null, "Generating, please wait ", React.createElement(LoadingDots)) : "My Companion Eating Feedback"}</button>
               {(eatFbResults[activeTab] || {})[eatDay] && <button onClick={function(){ setEatFbExpanded(!eatFbExpanded); }} style={{ width: "100%", padding: 6, background: "none", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 11, color: "#475569", cursor: "pointer", marginBottom: 6 }}>{eatFbExpanded ? "▲ Hide Feedback" : "▼ Show Feedback"}</button>}
               {eatFbExpanded && (eatFbResults[activeTab] || {})[eatDay] && (function() { var efb = eatFbResults[activeTab][eatDay]; return React.createElement("div", { "data-fb-new": "eat-day", style: { marginBottom: 10 } },
