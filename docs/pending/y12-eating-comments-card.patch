@@ -1,0 +1,98 @@
+diff --git a/APP_GUIDE.md b/APP_GUIDE.md
+index d493fe0..03f4af4 100644
+--- a/APP_GUIDE.md
++++ b/APP_GUIDE.md
+@@ -270,7 +270,7 @@ Tape measurements in cm (e.g. chest, waist, hips, arms, thighs).
+ - **The photos are analysed and never stored**; only the scores and notes are kept. **Turn off body balance checks** at the bottom.
+ 
+ ### Feedback
+-- **My comments (optional)** (v2.107.0): above every **My Companion …** button (Home feedback and Recommendations, Body, Measurements, Health, the exercise session, the eating week) there's a 3-line box for anything the numbers don't show, e.g. *work events this week, ate badly*. Your Companion reads it as your final note with that feedback. It's saved with that feedback and the box clears once the feedback is ready. On the **eating day**, your **My Notes** for that day plays this part instead: it goes with the day's feedback as your final note and stays (it isn't cleared). Your Companion still never suggests changing any medication.
++- **My comments (optional)** (v2.107.0): above every **My Companion …** button (Home feedback and Recommendations, Body, Measurements, Health, the exercise session, the eating week) there's a 3-line box for anything the numbers don't show, e.g. *work events this week, ate badly*. Your Companion reads it as your final note with that feedback. It's saved with that feedback and the box clears once the feedback is ready. On the **eating day** (v2.151.0) the box sits in its own card below the meals, right above **My Companion Eating Feedback**; it is that day's note: it goes with the day's feedback as your final note and stays (it isn't cleared). Your Companion still never suggests changing any medication.
+ - **My Companion Body Feedback** — reviews body comp and measurement trends (weight, body fat, muscle) cross-referenced with your eating, activity and health data.
+ - **My Companion Measurement Feedback** — reviews tape-measure trends and evidence of recomposition (losing fat while gaining or keeping muscle).
+ 
+@@ -446,7 +446,7 @@ Plenty of fibre (5 g+) or protein (20 g+) lifts an item one band (never above AM
+   5. A ✓ shows the portion was checked by photo.
+ - **Dinner sides**: for packaged products, add 🥔 Potato and 🥗 Veg sides.
+ - **+ Add new item…** at the bottom of any picker adds a food that isn't on your list (see "Adding food").
+-- **My Notes** (day notes), e.g. "Ate out, exam stress, birthday", give the Companion context.
++- **My comments (optional)** for the day (in the card with **My Companion Eating Feedback**, below the meals; v2.151.0, it was **My Notes** under Help Me with What to Eat), e.g. "Ate out, exam stress, birthday", give the Companion context. They're saved with that day.
+ - **📋 Copy Day** copies this day's selections to other days. Copies start fresh: portions and ticks are not copied.
+ - **Nutrition Overview (g)** shows the day's totals (from what you logged) and the **Daily Percentage of Recommendations**. The **Add.** column (after salt) shows each food's number of additives (**–** for home-made or whole food, **?** when a packaged food's additives aren't known); the total rows show how many **different** additives that day or week (**+?** only if a packaged food's additives aren't known). There's no official daily limit for additives, so they aren't in the percentages. Food numbers are coloured like everywhere else (green / amber / red for fat, saturated fat, sugar and salt; green for high protein or fibre); totals keep your personal-target colours. A key under each table explains the short names.
+ - **🍽 Help Me with What to Eat**: when you're out, describe where you are, optionally add a photo of the menu or shelf, and the Companion picks the **best option**. Otherwise, just describe what you fancy eating (for example "something warm and spicy"): it picks from **your own lists first**, then suggests a general idea that fits your targets and what's left today, and always gives you an option (v2.148.0). **✓ Confirm & Add** puts it in your day.
+diff --git a/src/sections/Eating.jsx b/src/sections/Eating.jsx
+index a8f4b5a..b091bd7 100644
+--- a/src/sections/Eating.jsx
++++ b/src/sections/Eating.jsx
+@@ -2522,16 +2522,16 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0;
+             {/* v2.17.1: the day's calorie line (goal · food · activity · left) */}
+             {/* v2.54.0: the day's Summary (top) replaces the Planned vs Actual table that was here */}
+ 
+-            {/* Day notes */}
+-
+-              <div style={{ marginTop: 8 }}>
+-              <span style={{ fontSize: 10, color: "#475569" }}>My Notes</span>
+-              <textarea defaultValue={dayMeals._note || ""} onBlur={function(e) { setMeal(eatDay, "_note", e.target.value); }} placeholder="e.g. Ate out, exam stress, birthday..." style={{ width: "100%", padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, minHeight: 30, resize: "vertical", boxSizing: "border-box" }} />
+-            </div>
+             </div>
+ 
+-            {/* Eating Day Feedback */}
+-            <div style={{ marginTop: 12 }}>
++            {/* Eating Day Feedback — v2.150.0 (Y12, Architect 20 Dec): its own card below the meals, laid out like My Exercise:
++                "My comments (optional)" (the day's note, saved and used by eating feedback — 7 Dec decision) right above the button */}
++            <div data-testid="eat-day-feedback-card" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 12, marginTop: 20 }}>
++              <div data-testid="eat-day-comments" style={{ marginBottom: 8 }}>
++                <label htmlFor="eat-day-comments-box" style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 3 }}>My comments (optional)</label>
++                <textarea id="eat-day-comments-box" key={activeTab + "-" + eatDay} rows={3} defaultValue={dayMeals._note || ""} onBlur={function(e) { setMeal(eatDay, "_note", e.target.value); }} placeholder="e.g. Ate out, exam stress, birthday..."
++                  style={{ width: "100%", boxSizing: "border-box", padding: 8, fontSize: 12, lineHeight: 1.4, border: "1px solid #cbd5e1", borderRadius: 8, resize: "vertical", fontFamily: "inherit" }} />
++              </div>
+               <button onClick={function(){ generateEatFeedback(eatDay); }} disabled={eatFbLoading} style={{ width: "100%", padding: 12, color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: eatFbLoading ? "not-allowed" : "pointer", opacity: eatFbLoading ? 0.7 : 1, background: eatFbLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", marginBottom: 6 }}>{eatFbLoading ? React.createElement("span", null, "Generating, please wait ", React.createElement(LoadingDots)) : "My Companion Eating Feedback"}</button>
+               {(eatFbResults[activeTab] || {})[eatDay] && <button onClick={function(){ setEatFbExpanded(!eatFbExpanded); }} style={{ width: "100%", padding: 6, background: "none", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 11, color: "#475569", cursor: "pointer", marginBottom: 6 }}>{eatFbExpanded ? "▲ Hide Feedback" : "▼ Show Feedback"}</button>}
+               {eatFbExpanded && (eatFbResults[activeTab] || {})[eatDay] && (function() { var efb = eatFbResults[activeTab][eatDay]; return React.createElement("div", { "data-fb-new": "eat-day", style: { marginBottom: 10 } },
+diff --git a/tests/v21500.spec.js b/tests/v21500.spec.js
+new file mode 100644
+index 0000000..4c50e84
+--- /dev/null
++++ b/tests/v21500.spec.js
+@@ -0,0 +1,41 @@
++import { test, expect } from "@playwright/test";
++import { openApp, tab } from "./helpers.js";
++
++// v2.150.0 — Y12 (Architect 20 Dec 23:00): My Eating's "My Notes" (it sat inside Help Me with What to Eat) moves into its own
++// card below the meals, laid out like My Exercise: "My comments (optional)" right above "My Companion Eating Feedback", with a
++// clear gap from Help Me. Same behaviour: it is the day's note (_note), saved and used by eating feedback (7 Dec decision).
++// Synthetic data only.
++const helpMe = (page) => page.getByText("🍽 Help Me with What to Eat", { exact: true }).locator("..");
++
++test("Y12: the day's comments box is its own card, right above My Companion Eating Feedback — not inside Help Me", async ({ page }) => {
++  await page.setViewportSize({ width: 360, height: 800 });
++  const { errors } = await openApp(page);
++  await tab(page, "My Eating");
++  const card = page.getByTestId("eat-day-feedback-card");
++  await expect(card).toBeVisible();
++  const box = card.getByLabel("My comments (optional)");
++  await expect(box).toHaveAttribute("placeholder", "e.g. Ate out, exam stress, birthday...");
++  await expect(helpMe(page).getByPlaceholder("e.g. Ate out, exam stress, birthday...")).toHaveCount(0);   // out of Help Me
++  await expect(page.getByText("My Notes", { exact: true })).toHaveCount(0);
++  const btn = card.getByRole("button", { name: "My Companion Eating Feedback" });
++  const b = await box.boundingBox(), f = await btn.boundingBox(), h = await helpMe(page).boundingBox(), c = await card.boundingBox();
++  expect(f.y).toBeGreaterThan(b.y + b.height - 1);                               // box directly above the button
++  expect(f.y - (b.y + b.height)).toBeLessThan(24);
++  expect(c.y - (h.y + h.height)).toBeGreaterThanOrEqual(16);                     // a clear gap from Help Me
++  await card.scrollIntoViewIfNeeded();
++  await page.screenshot({ path: "test-results/v21500-shots/eating-comments-card-360.png", clip: { x: 0, y: Math.max(0, (await helpMe(page).boundingBox()).y - 10), width: 360, height: Math.min(700, (c.y + c.height) - h.y + 20) } });
++  expect(errors).toEqual([]);
++});
++
++test("Y12: what's typed is still the day's note — saved for that day", async ({ page }) => {
++  const { errors } = await openApp(page);
++  await tab(page, "My Eating");
++  const box = page.getByTestId("eat-day-feedback-card").getByLabel("My comments (optional)");
++  await box.fill("synthetic: ate out tonight");
++  await box.blur();
++  await page.waitForTimeout(800);
++  await page.reload(); await expect(page.getByText("Week ", { exact: false }).first()).toBeVisible({ timeout: 20000 });
++  await tab(page, "My Eating");
++  await expect(page.getByTestId("eat-day-feedback-card").getByLabel("My comments (optional)")).toHaveValue("synthetic: ate out tonight");
++  expect(errors).toEqual([]);
++});
