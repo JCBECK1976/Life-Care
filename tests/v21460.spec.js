@@ -22,6 +22,7 @@ test("pre-filled boxes in the generator's Add form grow to show all their text (
   await page.reload(); await expect(page.getByText("Week ", { exact: false }).first()).toBeVisible({ timeout: 20000 });
   await tab(page, "My Exercise");
   await page.getByTestId("exgen-open").first().click();
+  await page.getByTestId("exgen-find").click();   // v2.149.0 (Y11): nothing is fetched until Find
   await page.getByRole("button", { name: "Add Dumbbell Floor Press" }).click();
   const f = page.getByTestId("exgen-add-form");
   for (const label of ["Progression Rules", "My Notes (equipment / form)"]) {

@@ -61,6 +61,7 @@ test("Y7 gold: the generator runs, and its requests are sent as aiPlans", async 
   const { errors, headers } = await asTier(page, "gold");
   await tab(page, "My Exercise");
   await page.getByTestId("exgen-open").first().click();
+  await page.getByTestId("exgen-find").click();   // v2.149.0 (Y11): nothing is fetched until Find
   await expect(page.getByTestId("exgen-card").first()).toContainText("Synthetic Wall Sit");
   await expect(page.getByTestId("plan-gate-dialog")).toHaveCount(0);
   expect(headers).toEqual(["sent"]);

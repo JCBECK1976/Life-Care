@@ -69,6 +69,7 @@ test("batches of 3 from this person's data: what they already do, what needs equ
   const { errors, prompts } = await setup(page);
   await expect(page.getByRole("button", { name: "+ Add Exercise", exact: true }).first()).toBeVisible();
   await page.getByTestId("exgen-open").first().click();
+  await page.getByTestId("exgen-find").click();   // v2.149.0 (Y11): nothing is fetched until Find
   await expect(cards(page)).toHaveCount(3);
   expect(await cards(page).evaluateAll((els) => els.map((e) => e.dataset.name))).toEqual(["Dumbbell Floor Press", "Wall Sit", "Brisk Walk"]);
   const p1 = prompts.batch[0];
@@ -94,6 +95,7 @@ test("Add pre-fills by type (weights, hold, walking) with the day it was pressed
   const { errors } = await setup(page);
   const wk = await weekNow(page);
   await page.getByTestId("exgen-open").first().click();
+  await page.getByTestId("exgen-find").click();   // v2.149.0 (Y11): nothing is fetched until Find
   await expect(cards(page)).toHaveCount(3);
   // hold: seconds only
   await page.getByRole("button", { name: "Add Wall Sit" }).click();
@@ -135,6 +137,7 @@ test("chat: a settled proposal becomes a card (with its days); Add opens it with
   await page.setViewportSize({ width: 360, height: 800 });
   const { errors, prompts } = await setup(page);
   await page.getByTestId("exgen-open").first().click();
+  await page.getByTestId("exgen-find").click();   // v2.149.0 (Y11): nothing is fetched until Find
   await expect(cards(page)).toHaveCount(3);
   await page.getByLabel("Message your Companion").fill("Something for my shoulders that's easy on my wrist");
   await page.getByTestId("exgen-send").click();
@@ -156,11 +159,13 @@ test("chat: a settled proposal becomes a card (with its days); Add opens it with
 test("exit: the warm-up / cool-down is refreshed once per day that got an exercise — and not at all when nothing was added", async ({ page }) => {
   const { prompts } = await setup(page, { guides: true });
   await page.getByTestId("exgen-open").first().click();
+  await page.getByTestId("exgen-find").click();   // v2.149.0 (Y11): nothing is fetched until Find
   await expect(cards(page)).toHaveCount(3);
   await page.getByTestId("exgen-exit").click();                               // nothing added
   await page.waitForTimeout(800);
   expect(prompts.warm).toBe(0);
   await page.getByTestId("exgen-open").first().click();
+  await page.getByTestId("exgen-find").click();   // v2.149.0 (Y11): nothing is fetched until Find
   await expect(cards(page)).toHaveCount(3);
   for (const name of ["Dumbbell Floor Press", "Wall Sit"]) {
     await page.getByRole("button", { name: "Add " + name }).click();
