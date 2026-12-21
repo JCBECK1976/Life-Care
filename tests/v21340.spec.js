@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { openApp, tab } from "./helpers.js";
 import { get, put, E, D, weekNow } from "./fbnext-helpers.js";
+const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);   // fixtures relative to today (fixed dates went stale as weeks passed)
 
 // v2.134.0 (Architect 14 Dec 13:05, L3; JC's design): plan ahead on future weeks in My Exercise. On a future week: change a
 // planned target (the same boxes as Set my next session), add an exercise from the existing list and remove one, each with
@@ -9,7 +10,7 @@ import { get, put, E, D, weekNow } from "./fbnext-helpers.js";
 // are never changed. Synthetic data only.
 const SHOTS = "test-results/v21340-shots/";
 const CALF = (wk) => ({ name: "Standing Calf Raise", exType: "weights", status: "consolidating", current: "77kg", reps: "12x3", sets: 3,
-  next: { m1: "77", m2: "13", source: "Companion", setAt: "2026-12-14", forWk: wk + 1 }, prog: [E(wk - 1, 70, 12), E(wk, 77, 12)] });
+  next: { m1: "77", m2: "13", source: "Companion", setAt: daysAgo(0), forWk: wk + 1 }, prog: [E(wk - 1, 70, 12), E(wk, 77, 12)] });
 const PRESS = (wk) => ({ name: "Leg Press", exType: "weights", status: "building", current: "100kg", reps: "10x3", sets: 3, prog: [E(wk - 1, 100, 10)] });
 const reopen = async (page) => { await page.reload(); await expect(page.getByText("Week ", { exact: false }).first()).toBeVisible({ timeout: 20000 }); await tab(page, "My Exercise"); };
 async function seed(page, list, plans) { const d = await get("dashboard:data"); d.jc.exercises[D] = list; if (plans === undefined) delete d.jc.weekPlans; else d.jc.weekPlans = plans; await put("dashboard:data", d); await reopen(page); }

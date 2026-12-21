@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { openApp, tab } from "./helpers.js";
+const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);   // fixtures relative to today (fixed dates went stale as weeks passed)
 
 // v2.66.0 (Architect 28/30 Nov, A3): Card vs Log rules, as one matrix.
 //  · no target → the card shows "Nothing set for this session" (v2.80.3 F8; no numbers); Log pre-fills LAST session, "[Name] to set this session's exercise data"
@@ -34,7 +35,7 @@ const FILL = { weight: ["45", "10"], reps: ["42", "12"], both: ["45", "12"] };  
 
 for (const who of ["set by you", "Companion"]) for (const kind of Object.keys(NEXT)) test(`target ${kind}, ${who}: card, Log pre-fill and line agree`, async ({ page }) => {
   const { errors } = await openApp(page); const wk = await weekNow(page);
-  await seed(page, base(wk, { status: "move up", next: Object.assign({ source: who, setAt: "2026-11-29", forWk: wk }, NEXT[kind])   /* v2.135.0: a target for this week */ }));
+  await seed(page, base(wk, { status: "move up", next: Object.assign({ source: who, setAt: daysAgo(14), forWk: wk }, NEXT[kind])   /* v2.135.0: a target for this week */ }));
   const SET = "Set for this session: " + HEAD[kind] + " (set by " + (who === "Companion" ? "Your Companion" : "JC") + ")";
   await expect(page.getByTestId("ex-headline").first()).toHaveText(SET.replace(/ \(set by [^)]*\)$/, ""));   // v2.106.0 (E2): the card has no "(set by …)"
   await expect(page.getByText("Ready to Progress")).toHaveCount(0);   // v2.140.0 (N5): no forward pill (status "move up" is still stored)
@@ -58,7 +59,7 @@ test("no target: the card shows only the last session (no target numbers); Log p
 
 for (const kind of ["none", "both"]) test(`already logged this week (target: ${kind}): Log opens that entry, clearly marked as editing`, async ({ page }) => {
   const { errors } = await openApp(page); const wk = await weekNow(page);
-  const ex = base(wk, kind === "both" ? { status: "move up", next: { m1: "45", m2: "12", source: "Companion", setAt: "2026-11-29" } } : {});
+  const ex = base(wk, kind === "both" ? { status: "move up", next: { m1: "45", m2: "12", source: "Companion", setAt: daysAgo(14) } } : {});
   ex.prog.push({ wk, sets: [{ w: "44", r: "11" }, { w: "44", r: "11" }, { w: "44", r: "10" }], w: "44kg", r: "11,11,10" });
   await seed(page, ex);
   await expect(page.getByTestId("ex-headline").first()).toHaveText("Logged (week " + wk + "): 44kg × 11, 11, 10");   // v2.132.1 (L1): a logged week says what was logged
