@@ -317,7 +317,7 @@ At the top, **‹ Week 22 ›** with the dates, the same as in My Eating (v2.133
 - **Skipped this session** — tick it if you didn't do the exercise (strength or cardio). The set boxes grey out and Form/Range aren't needed; put the reason in **My Notes** if you like. It saves as skipped, never changes the pill or your target, and isn't a failure. Skipped weeks show greyed in Progress. The box always shows what's saved: open a skipped week and it's ticked; untick it and Save or Update to log the week instead (v2.129.1). When you log for two people, each person's box is their own. After three skips in a row the form gently suggests swapping the exercise or asking your Companion for an alternative.
 - **Open a week** (in Progress) shows **Your Companion said (week N)** (yellow): that week's recommendation, whether you accepted it, and the progression note — or *"No Companion feedback recorded this week"*.
 - **📋 NOTES FROM LAST SESSION** — notes you left last time, carried forward.
-- **👁 Progress** (violet outline) — opens the progress panel.
+- **👁 Progress** (violet outline) — opens the progress panel. Under its graph (v2.150.0) a second graph, on its own scale, shows how much you actually did each session: **Volume (kg lifted)** (each set's kg × reps, added up, e.g. 29 × (9 + 8 + 8) = 725), **Total reps** for bodyweight exercises, **Total (sec)** for holds and stretches.
 - **📋 Log** (green outline) — opens the log form.
 
 ### Logging a session (📋 Log)
