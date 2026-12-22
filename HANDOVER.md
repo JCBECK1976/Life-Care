@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.141.0 in prod** (PR #74, main `c315f01`, 17 Dec); beta = **v2.148.0** (PR #76, `a16b1bc`, 19 Dec); build = **v2.151.3** (`59a4270`, 21 Dec: night run + Y12, sign-in, manual Add pre-fill, profile labels; PR #78 → beta open for the Architect's review). Release PR #77 (beta → main, v2.148.0) waits for JC's beta test. Play internal: **versionCode 1020** (v2.141.0, run 50136581530 from main).
+- **Version**: **v2.151.3 in prod** (PR #77, main `3bef1ad`, 22 Dec; smoke run 51059797280: prod, beta and build all v2.151.3); beta = **v2.151.3** (PR #78, `2b0b15b`); build = **v2.151.3** (`59a4270`). Play internal: **versionCode 1021** (v2.151.3, first R8 build, run 51060152567 from main, 22 Dec). Z1 waits for JC's visual OK (`docs/pending/z1-exercise-feedback-card.patch`).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -6209,3 +6209,25 @@ High-risk areas touched: the exercise target written on manual Add (v2.151.2); t
 - JC tested beta v2.151.3-beta.3: good. Merged. Coder: check prod, Play upload; then JC runs the R8 phone checklist (docs/store/R8_DEX_P1.md) on the new Play build.
 - **Z1 (next batch):** My Exercise: mirror My Eating's new layout. "My comments (optional)" + "My Companion Session Feedback" (+ Show/Hide Feedback and the feedback itself) move into their own separate card below the session card (clear gap, same card style as My Eating's). Generate Exercises and Regenerate Warm-Up & Cool-Down stay in the session card. Behaviour unchanged. Before/after crops for JC's OK (visual freeze).
 - JC added a personal-account backup admin (Play Console / Google Cloud IAM) after the business account was briefly suspended.
+
+
+### (Coder) 22 Dec 2026 — v2.151.3 in prod; Play internal 1021 (first R8 build); Z1 prepared for JC's OK
+- **Prod check:** deploy of `3bef1ad` succeeded. Smoke run 51059797280: prod, beta and build all show v2.151.3; data and data_build present (153 keys each).
+- **Play upload:** `android-internal.yml` run 51060152567 from main (upload on, status completed): **versionCode 1021**, versionName 2.151.3, AAB 7.44 MB (R8), released to internal testing.
+- **JC next:** install 1021 from Play internal testing and run the 10 phone checks in `docs/store/R8_DEX_P1.md`. Report any failing step to the Coder (fallback: `minifyEnabled false`).
+- **Z1 (Architect 22 Dec 12:40), prepared, NOT shipped (visual freeze):**
+  - The comments + session feedback block (My comments, My Companion Session Feedback, Show/Hide Feedback, the feedback itself and its recommendations and thread) moves out of the light-blue session card into its own card directly below it: `data-testid="ex-session-feedback-card"`, white, radius 12, border #e2e8f0, padding 12, margin 20px 8px 8px (as My Eating's Y12 card). Same "this week only" condition as before.
+  - Generate Exercises, Regenerate Warm-Up & Cool-Down and + Add Exercise stay in the session card. No logic changed: the same JSX block moves, with its handlers.
+  - Test v21520 (red on v2.151.3: no card). Green with the patch. All 18 session-feedback test files (99 tests) green with the patch.
+  - Visual freeze: only `my-exercise-session.png` changes.
+  - Before/after crops: `docs/screens/z1/z1-exercise-before-360.png`, `z1-exercise-after-360.png`. Patch (Exercise.jsx, APP_GUIDE session layout line, v21520): `docs/pending/z1-exercise-feedback-card.patch`.
+  - After JC's OK: approval note here, apply the patch, update the my-exercise-session baseline, ship as v2.152.0 through the gate, then PR build → beta.
+
+**Decisions**
+- Z1 is held unshipped on build: the gate's visual-freeze check would fail until the baseline is updated, and that needs JC's OK first. Rejected: shipping with the baseline updated ahead of the OK.
+
+High-risk areas touched: none (prod check, Play internal upload from main as instructed, docs). Z1 is a layout move only and is not shipped.
+
+**Resume point:** main `3bef1ad`+docs (v2.151.3 in prod); build `59a4270`. Play internal 1021. Next:
+1. JC runs the R8 phone checklist on 1021.
+2. On JC's Z1 OK: apply `docs/pending/z1-exercise-feedback-card.patch`, update the baseline (note first), bump to v2.152.0, run the gate, then PR build → beta.

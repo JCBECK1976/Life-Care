@@ -1,6 +1,6 @@
 {
   "about": "Single source of the plan. Published with every main deploy as /Life-Care/plan.json and loaded into Settings → 📝 Tracker. Update it whenever an item starts or finishes (Coder and Architect). tokenPct = estimated % of a weekly allowance. Statuses: New, Planned, In progress, Blocked, Done, Won't do.",
-  "updated": "2026-12-21",
+  "updated": "2026-12-22",
   "phases": [
     "Release",
     "JC actions",
@@ -2109,33 +2109,44 @@
       "title": "17 Dec batch X: My Companion Generate Exercises (Silver+), Bronze manual Add Exercise, My Own hidden for Bronze",
       "category": "Feature",
       "phase": "Before pilot users",
-      "status": "In progress",
+      "status": "Done",
       "priority": "High",
       "tokenPct": null,
       "version": "v2.143.0",
-      "notes": "Architect 17 Dec 09:25. After batch N is released. High risk (tier gating): Architect code review before merge. v2.142.0 X6 79d8fd8, v2.143.0 X1–X5 6cfcfe5 (full gates green). PR #75 build → beta open for the Architect's code review (not merged). On beta 17 Dec (PR #75, 5f14515, smoke 50164918565); JC testing."
+      "notes": "Architect 17 Dec 09:25. After batch N is released. High risk (tier gating): Architect code review before merge. v2.142.0 X6 79d8fd8, v2.143.0 X1–X5 6cfcfe5 (full gates green). PR #75 build → beta open for the Architect's code review (not merged). On beta 17 Dec (PR #75, 5f14515, smoke 50164918565); JC testing. Released in v2.151.3 (PR #77, 22 Dec)."
     },
     {
       "id": "B18DEC-Y",
       "title": "18 Dec batch Y: generator equipment/focus/exits, Generate Exercises on Gold, gate prompts on tap with every plan listed, auto-sized text boxes, My Profile spacing, Help Me with What to Eat descriptions",
       "category": "Feature",
       "phase": "Before pilot users",
-      "status": "In progress",
+      "status": "Done",
       "priority": "High",
       "tokenPct": null,
       "version": "v2.148.0",
-      "notes": "Architect 18 Dec 19:45 (Y1–Y5), 19:48 (Y6), 19:58 (Y7–Y9). Folded into the X release. v2.144.0 Y7–Y9 860a720, v2.145.0 Y1–Y3 39e1b5c, v2.146.0 Y4 3e41d4b, v2.147.0 Y5 effb10c, v2.148.0 Y6 1cfd788. PR #76 build → beta (Architect review), release PR #77 beta → main. High risk (tier gating Y7–Y9; Y1 profile write): Architect code review before merge."
+      "notes": "Architect 18 Dec 19:45 (Y1–Y5), 19:48 (Y6), 19:58 (Y7–Y9). Folded into the X release. v2.144.0 Y7–Y9 860a720, v2.145.0 Y1–Y3 39e1b5c, v2.146.0 Y4 3e41d4b, v2.147.0 Y5 effb10c, v2.148.0 Y6 1cfd788. PR #76 build → beta (Architect review), release PR #77 beta → main. High risk (tier gating Y7–Y9; Y1 profile write): Architect code review before merge. Released in v2.151.3 (PR #77, 22 Dec)."
     },
     {
       "id": "N20DEC-NIGHT",
       "title": "20 Dec night run: Y10–Y13, Dependabot #32–#37, gate emulator watch, R8 (Play DEX), tester journey e2e, axe pass, payments readiness",
       "category": "Feature",
       "phase": "Before pilot users",
-      "status": "In progress",
+      "status": "Done",
       "priority": "High",
       "tokenPct": null,
       "version": "v2.151.3",
-      "notes": "Architect 20 Dec 23:00. On build: v2.148.1 Y10 8d9a452, v2.149.0 Y11 2309e8b, v2.150.0 Y13 aaedaa0, Dependabot 37b1455/e1cdeef/348df5e/19e590e/f7c9da7/b5576fa, v2.150.1 gate efbcdb9, v2.150.2 R8 433b600, journey test 9f600c4. 21 Dec follow-ups: v2.151.0 Y12 d9302d1, v2.151.1 sign-in 854f35a, v2.151.2 manual Add pre-fill 34a96a3, v2.151.3 profile labels 35f7515, fixtures 59a4270. #35/#36 closed. PR #78 build → beta for the Architect's review."
+      "notes": "Architect 20 Dec 23:00. On build: v2.148.1 Y10 8d9a452, v2.149.0 Y11 2309e8b, v2.150.0 Y13 aaedaa0, Dependabot 37b1455/e1cdeef/348df5e/19e590e/f7c9da7/b5576fa, v2.150.1 gate efbcdb9, v2.150.2 R8 433b600, journey test 9f600c4. 21 Dec follow-ups: v2.151.0 Y12 d9302d1, v2.151.1 sign-in 854f35a, v2.151.2 manual Add pre-fill 34a96a3, v2.151.3 profile labels 35f7515, fixtures 59a4270. #35/#36 closed. PR #78 build → beta for the Architect's review. Released: PR #77 main 3bef1ad (22 Dec); Play internal 1021 (first R8 build); JC to run the R8 phone checklist."
+    },
+    {
+      "id": "Z1",
+      "title": "Z1: My Exercise comments + session feedback in their own card (like My Eating)",
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "status": "In progress",
+      "priority": "Medium",
+      "tokenPct": null,
+      "version": "v2.152.0",
+      "notes": "Architect 22 Dec 12:40. Prepared (docs/pending/z1-exercise-feedback-card.patch, crops docs/screens/z1); waits for JC's visual OK (my-exercise-session baseline)."
     }
   ]
 }

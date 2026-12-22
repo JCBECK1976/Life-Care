@@ -18,6 +18,7 @@ So the app was over the limit, and R8 brings it well under.
 - R8 printed warnings that the plugins' Kotlin is newer than this R8 (AGP 8.13.0) can read. Their packages are kept whole, so this is low risk, but it's why the phone check below matters.
 
 ## What JC must check on the phone after the next internal upload (R8 can break things only at run time)
+**Uploaded 22 Dec 2026: versionCode 1021 (v2.151.3), run 51060152567, AAB 7.44 MB.** Run these on that build.
 1. The app opens, and the footer shows the new version.
 2. **Sign in with Google** works (sign out first, then sign back in).
 3. The **sign-in email link** opens the app (App Links).
