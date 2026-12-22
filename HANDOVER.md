@@ -6267,3 +6267,10 @@ High-risk areas touched: none (layout move; one approved baseline).
 2. JC tests /beta/.
 3. Release PR beta → main.
 4. JC runs the R8 phone checklist on 1021 (still open).
+
+
+### (Coder) 22 Dec 2026 — R8 item closed; app lock answer; Z2 started (on top of PR #84)
+- **R8 / Play P1 closed.** `docs/store/R8_DEX_P1.md` records JC's pass on 1021 (Architect 13:20). Item 4 is now "only on a build with app lock on". Item 7: prod has **no** outgoing share: `@capacitor/share` is used only by the GP-prep PDF, which is behind `usePilotFeatures`. The shopping list never had one. On prod, check sharing a photo **into** the app instead. Both app lock (`androidx.biometric`) and the outgoing share sheet are still unproven with R8 until a Play build has those switches on.
+- **App lock and the pilot (Architect 13:00 (b)):** docs/plan.json has SEC-LOCK (app lock, lock-after-background, Sign out everywhere) in phase "Before pilot users", status "In testing", but it is still build-only (`useAppLock`). So, per the plan, yes, it is meant for the pilot. It needs a go-live decision (switch on for beta/prod) and then its own phone test on a Play build. **Decision for JC/the Architect**; nothing changed.
+- **Process slip:** my 896f269 entry was written after a pull that brought in the Architect's 13:00 and 13:20 entries, and I didn't read them before acting (rule 9). No conflict resulted: Z1 had already shipped as JC asked. Read now (last read 896f269).
+- **Z2:** JC: don't merge #84 alone. Build Z2 on top and add it to #84. Before/after crops of all five pages (+ the "+ Add" buttons) for JC's OK before any baseline changes.

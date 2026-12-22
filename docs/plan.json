@@ -2135,7 +2135,7 @@
       "priority": "High",
       "tokenPct": null,
       "version": "v2.151.3",
-      "notes": "Architect 20 Dec 23:00. On build: v2.148.1 Y10 8d9a452, v2.149.0 Y11 2309e8b, v2.150.0 Y13 aaedaa0, Dependabot 37b1455/e1cdeef/348df5e/19e590e/f7c9da7/b5576fa, v2.150.1 gate efbcdb9, v2.150.2 R8 433b600, journey test 9f600c4. 21 Dec follow-ups: v2.151.0 Y12 d9302d1, v2.151.1 sign-in 854f35a, v2.151.2 manual Add pre-fill 34a96a3, v2.151.3 profile labels 35f7515, fixtures 59a4270. #35/#36 closed. PR #78 build → beta for the Architect's review. Released: PR #77 main 3bef1ad (22 Dec); Play internal 1021 (first R8 build); JC to run the R8 phone checklist."
+      "notes": "Architect 20 Dec 23:00. On build: v2.148.1 Y10 8d9a452, v2.149.0 Y11 2309e8b, v2.150.0 Y13 aaedaa0, Dependabot 37b1455/e1cdeef/348df5e/19e590e/f7c9da7/b5576fa, v2.150.1 gate efbcdb9, v2.150.2 R8 433b600, journey test 9f600c4. 21 Dec follow-ups: v2.151.0 Y12 d9302d1, v2.151.1 sign-in 854f35a, v2.151.2 manual Add pre-fill 34a96a3, v2.151.3 profile labels 35f7515, fixtures 59a4270. #35/#36 closed. PR #78 build → beta for the Architect's review. Released: PR #77 main 3bef1ad (22 Dec); Play internal 1021 (first R8 build); JC to run the R8 phone checklist. R8 phone checklist passed on 1021 (22 Dec); Play P1 DEX rule done."
     },
     {
       "id": "Z1",
@@ -2146,7 +2146,18 @@
       "priority": "Medium",
       "tokenPct": null,
       "version": "v2.152.0",
-      "notes": "Architect 22 Dec 12:40; JC OK 22 Dec. v2.152.0 182a10b on build; PR #84 build → beta for the Architect's review."
+      "notes": "Architect 22 Dec 12:40; JC OK 22 Dec. v2.152.0 182a10b on build; PR #84 build → beta for the Architect's review. Superseded by Z2 (Architect 22 Dec 13:20): JC asked to add Z2 to PR #84 before merging."
+    },
+    {
+      "id": "Z2",
+      "title": "Z2: one shared comments + Companion feedback card (Home, My Body, My Exercise, My Eating, My Health), Journal-style; stronger-blue + Add buttons",
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "status": "In progress",
+      "priority": "Medium",
+      "tokenPct": null,
+      "version": "",
+      "notes": "Architect 22 Dec 13:20 (JC design). On top of PR #84; before/after for JC's OK before baselines."
     }
   ]
 }
