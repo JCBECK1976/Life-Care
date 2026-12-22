@@ -6240,3 +6240,15 @@ High-risk areas touched: none (prod check, Play internal upload from main as ins
 ### (Architect) 22 Dec 2026 13:00 — R8 checklist item 4 (app lock) can't be tested on Play build 1021
 - appLockOn() = buildFlag("useAppLock"): the "Lock the app" card only exists on /build/, so JC can't find it in the prod Play build. JC skips item 4 for now.
 - Coder: (a) correct R8_DEX_P1.md (item 4 = only if the build has app lock on); (b) tell the Architect whether app lock is meant to be part of the pilot. If yes, it needs a go-live switch like the others and its own phone test on a Play build (the R8 keep rules include androidx.biometric, but that's unproven until it runs).
+
+
+### (Architect) 22 Dec 2026 13:20 — R8 phone check passed; Z batch: one shared "comments + Companion feedback" card everywhere (JC design; supersedes the Z1 patch)
+**R8 / build 1021 (v2.151.3):** JC ran the phone checklist: all OK. Items 4 (app lock) and 7 (share) not applicable on prod (app lock is build-only; there is no share on the shopping list). Correct R8_DEX_P1.md accordingly. P1 (Play DEX rule) is done.
+
+**Z2 Shared feedback card (one component, used on Home, My Body, My Exercise, My Eating, My Health).** Evidence: JC screenshots 22 Dec 13:02–13:09: today the comments box, feedback button and Show Feedback sit differently on each page (some inside cards, some loose; Health has no space above "My comments").
+- **Layout, copied from Home → My Journal:** an outer **white card** (same radius/border/padding as My Journal's card) containing an inner box styled like the Journal Entry box but **light grey** instead of light blue. Inside the grey box, in this order: "My comments (optional)" + textarea; the Companion feedback button (**unchanged**: same blue gradient, same text per page); "Show/Hide Feedback" in Home's grey button style; Home's "Show Feedback History (n)" where it exists; the feedback itself opens inside the grey box.
+- Same gap above the card on every page (fixes the missing line space on My Health).
+- Page-specific helper text (e.g. My Body's "Reviews body comp and measurements…") stays, inside the grey box under the button.
+- Behaviour unchanged on every page (what's saved, cleared, sent). Replace each page's own block with the shared component; the Z1 patch is superseded.
+- **"+ Add …" buttons** (e.g. "+ Add Journal Entry", "+ Add Exercise", "+ Add Week"): instead of the pale grey look, a **darker shade of their section's colour** (here a stronger blue than the light-blue panel, with navy text), the same across the app. Disabled state still visibly disabled.
+- **Evidence:** red test per page (card present, order of elements, Show Feedback inside the grey box); all feedback tests per page still pass; before/after crops of each of the five pages (and the + Add buttons) for **JC's OK** before any baseline changes. Then build → beta PR for the Architect.
