@@ -6231,3 +6231,7 @@ High-risk areas touched: none (prod check, Play internal upload from main as ins
 **Resume point:** main `3bef1ad`+docs (v2.151.3 in prod); build `59a4270`. Play internal 1021. Next:
 1. JC runs the R8 phone checklist on 1021.
 2. On JC's Z1 OK: apply `docs/pending/z1-exercise-feedback-card.patch`, update the baseline (note first), bump to v2.152.0, run the gate, then PR build → beta.
+
+
+### (Coder) 22 Dec 2026 — Baseline approval note (Z1, v2.152.0)
+- JC OK on Z1 (relayed 22 Dec). Visual-freeze baseline `my-exercise-session.png` updated for the session comments + feedback card (before/after: `docs/screens/z1/`). No other baseline changes.
