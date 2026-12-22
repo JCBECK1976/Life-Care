@@ -37,8 +37,10 @@ android {
         }
         release {
             if (System.getenv("LC_UPLOAD_KEYSTORE")) signingConfig signingConfigs.upload
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // v2.150.1 (P1): R8 shrinking — Play needs the release DEX under 10 MB (was 16.2 MB). Keep rules: proguard-rules.pro.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }

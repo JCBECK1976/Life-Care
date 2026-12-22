@@ -80,6 +80,21 @@ export function entrySets(entry) {
   var w = entry && entry.w ? String(entry.w).replace("kg", "") : "";
   return (reps.length ? reps : [""]).map(function(r) { return { w: w, r: String(r) }; });
 }
+// v2.151.0 (Y13, Architect 20 Dec): what was really done in a session, for the Progress "Volume" chart. Weights: weight × reps
+// summed over every set logged (29kg × (9+8+8) = 725 kg lifted). Bodyweight: all reps. Timed holds / stretching: all seconds.
+// Older entries' "10x3" / "10×3" count as 3 sets of 10. Other types: 0 (no volume chart).
+export function entryVolume(entry, type) {
+  if (!entry || !/^(weights|bodyweight|timed_hold|stretching)$/.test(type || "")) return 0;
+  var sets = Array.isArray(entry.sets) && entry.sets.length ? entrySets(entry) : null;
+  if (!sets) {
+    var m = /^\s*(\d+(?:\.\d+)?)\s*[x×]\s*(\d+)\s*$/i.exec(String(entry.r || ""));
+    var w0 = String(entry.w || "").replace(/kg/i, "");
+    sets = m ? Array(parseInt(m[2], 10) || 0).fill({ w: w0, r: m[1] }) : entrySets(entry);
+  }
+  var n = function(v) { var x = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isFinite(x) && x > 0 ? x : 0; };
+  var t = sets.reduce(function(a, s) { return a + (type === "weights" ? n(s.w) * n(s.r) : n(s.r)); }, 0);
+  return Math.round(t * 10) / 10;
+}
 // Fill the log form (at least 3 sets) from an entry, repeating the last set if it had fewer.
 export function logSetsFrom(entry, n) {
   var sets = entrySets(entry); var out = [];

@@ -434,12 +434,13 @@ function OwnItem(props) {
 export default function UpdateLists(props) {
   var tab = props.tab || "single";
   var [k, setK] = React.useState(0);   // remount after a save
+  // v2.144.0 (Y8): "My own" is shown on every plan; on Bronze tapping it shows the gate prompt (X6's hiding reversed)
   var tabs = [["single", "Single item"], ["meal", "Build a meal"], ["own", "My own"]];
   var common = Object.assign({}, props, { onSaved: function() { if (props.onSaved) props.onSaved(); }, onDone: function() { setK(k + 1); } });
   return (<div id="update-lists" data-testid="update-lists" style={{ marginBottom: 10, background: props.accentLight || "#dbeafe", border: "1px solid " + (props.accentBorder || "#93c5fd"), borderRadius: 8, padding: 10 }}>
     {props.returnTo && <div data-testid="return-to" style={{ fontSize: 12, color: "#1e3a8a", background: "#fff", border: "1px solid #bfdbfe", borderRadius: 8, padding: 8, marginBottom: 8 }}>
       Adding for <b>{props.returnTo.label}</b>. <button type="button" style={Object.assign({}, btn, { padding: "2px 8px", fontSize: 11 })} onClick={props.onBackToSlot}>Back to {props.returnTo.label}</button></div>}
-    <div role="tablist" aria-label="Update Lists" data-testid="ul-tabs" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6, marginBottom: 10 }}>
+    <div role="tablist" aria-label="Update Lists" data-testid="ul-tabs" style={{ display: "grid", gridTemplateColumns: "repeat(" + tabs.length + ", minmax(0, 1fr))", gap: 6, marginBottom: 10 }}>
       {tabs.map(function(t) { var on = tab === t[0]; return <button key={t[0]} role="tab" aria-selected={on} type="button" onClick={function() { props.setTab(t[0]); setK(k + 1); }}
         style={Object.assign({}, btn, { padding: "8px 4px", minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, on ? { background: BLUE, color: "#fff", border: "1px solid #1e3a5f" } : {})}>{t[1]}</button>; })}
     </div>

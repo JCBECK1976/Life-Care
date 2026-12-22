@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { openApp, tab } from "./helpers.js";
 import { get, put, E, D, weekNow } from "./fbnext-helpers.js";
 import { skipEntry } from "../src/lib/exerciseWhy.js";
+const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);   // fixtures relative to today (fixed dates went stale as weeks passed)
 
 // v2.133.0 (Architect 14 Dec 13:05, L2; JC's design): week ‹ › navigation in My Exercise, the same control as My Eating's
 // Week header. Past weeks: what was logged that week (or Skipped / Not logged), the Companion's feedback for that week and
@@ -11,7 +12,7 @@ const SHOTS = "test-results/v21330-shots/";
 const CALF = (wk, extra = {}) => {
   const past = E(wk - 1, 70, 12); past.companion = { verdict: "Good control", recommendation: "Add 2.5 kg next time", at: "Sun 7 Dec", decision: "accepted" };
   return { name: "Standing Calf Raise", exType: "weights", status: "consolidating", current: "77kg", reps: "12x3", sets: 3,
-    next: { m1: "77", m2: "13", source: "Companion", setAt: "2026-12-14", forWk: wk + 1 }, prog: [skipEntry({ sets: 3 }, wk - 3, "away"), { ...E(wk - 2, 68, 12), fullRange: "good", goodForm: "good" }, past, E(wk, 77, 12)], ...extra };
+    next: { m1: "77", m2: "13", source: "Companion", setAt: daysAgo(0), forWk: wk + 1 }, prog: [skipEntry({ sets: 3 }, wk - 3, "away"), { ...E(wk - 2, 68, 12), fullRange: "good", goodForm: "good" }, past, E(wk, 77, 12)], ...extra };
 };
 const PRESS = (wk) => ({ name: "Leg Press", exType: "weights", status: "building", current: "100kg", reps: "10x3", sets: 3, prog: [E(wk - 1, 100, 10)] });
 const reopen = async (page) => { await page.reload(); await expect(page.getByText("Week ", { exact: false }).first()).toBeVisible({ timeout: 20000 }); await tab(page, "My Exercise"); };

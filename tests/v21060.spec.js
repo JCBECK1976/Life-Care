@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { openApp, tab } from "./helpers.js";
+// v2.148.1: the target was set during last week's session (a fixed date aged out on 20 Dec 2026: it fell before the last logged week).
+const LAST_WEEK = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
 
 // v2.106.0 (E2 + E3, Architect 7 Dec 14:50):
 //  E2 — the exercise CARD says "Set for this session: 25kg × 12 × 3" (v2.129.3 K2: with the weight) with NO "(set by …)" (keeps the card compact); who set it
@@ -30,7 +32,7 @@ const rects = (page) => page.evaluate(() => { const o = {}; for (const id of ["l
 test("E2: the card shows the target with no '(set by …)'; the Log still says who set it", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   const { errors } = await openApp(page); const wk = await weekNow(page);
-  await seed(page, base(wk, { next: { m1: "", m2: "12", source: "Companion", setAt: "2026-12-06" } }));
+  await seed(page, base(wk, { next: { m1: "", m2: "12", source: "Companion", setAt: LAST_WEEK } }));
   await expect(page.getByTestId("ex-headline").first()).toHaveText("Set for this session: 25kg × 12 × 3");
   await page.getByTestId("ex-headline").first().locator("xpath=ancestor::*[starts-with(@id,'ex-')][1]").screenshot({ path: "test-results/v21060-shots/e2-card-360.png" });
   await openLog(page);
@@ -49,7 +51,7 @@ test("E2: a target the person set — card without brackets, Log '(set by JC)'",
 test("E3: Log header order — Logging for, Log: <exercise>, then the yellow box with the set line and the last line", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await openApp(page); const wk = await weekNow(page);
-  await seed(page, base(wk, { next: { m1: "", m2: "12", source: "Companion", setAt: "2026-12-06" } }));
+  await seed(page, base(wk, { next: { m1: "", m2: "12", source: "Companion", setAt: LAST_WEEK } }));
   await openLog(page);
   await expect(page.getByTestId("log-title")).toHaveText("Log: Tricep Pushdown");
   const box = page.getByTestId("log-target-box");
@@ -72,7 +74,7 @@ test("E3: Log header order — Logging for, Log: <exercise>, then the yellow box
 test("E3: when editing this week's log, the amber advisory is at the very top (v2.108.0 X3), above 'Logging for'", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   const { errors } = await openApp(page); const wk = await weekNow(page);
-  const ex = base(wk, { next: { m1: "", m2: "12", source: "Companion", setAt: "2026-12-06" } });
+  const ex = base(wk, { next: { m1: "", m2: "12", source: "Companion", setAt: LAST_WEEK } });
   ex.prog.push({ wk, sets: [{ w: "25", r: "11" }, { w: "25", r: "11" }, { w: "25", r: "10" }], w: "25kg", r: "11,11,10" });
   await seed(page, ex);
   await openLog(page);

@@ -58,6 +58,9 @@ You can pinch to zoom anywhere in the app (since v2.15.2). With a keyboard, the 
 | **My Shop** | Supermarket choice, Food Checker and your shopping list (generated from your eating plan). |
 | **My Health** | Health profile and notes, health log, vital observations, medications, blood results and health feedback. |
 
+### Text boxes
+- Boxes with writing in them (notes, progression rules, comments) grow to show all of it, up to about half the screen, then scroll inside (v2.146.0). Empty boxes stay their normal size.
+
 ### Help and Chat
 - **Help ?** (top right, next to the Settings gear) — first **How Lifecare works** (what every button and label means), then a search of this guide, then **Ask the Companion** (Silver and up), which answers using this guide.
 - **💬 Chat** (round button, bottom right) — chat with your Companion about your health, training, nutrition or progress, using your full data history.
@@ -267,7 +270,7 @@ Tape measurements in cm (e.g. chest, waist, hips, arms, thighs).
 - **The photos are analysed and never stored**; only the scores and notes are kept. **Turn off body balance checks** at the bottom.
 
 ### Feedback
-- **My comments (optional)** (v2.107.0): above every **My Companion …** button (Home feedback and Recommendations, Body, Measurements, Health, the exercise session, the eating week) there's a 3-line box for anything the numbers don't show, e.g. *work events this week, ate badly*. Your Companion reads it as your final note with that feedback. It's saved with that feedback and the box clears once the feedback is ready. On the **eating day**, your **My Notes** for that day plays this part instead: it goes with the day's feedback as your final note and stays (it isn't cleared). Your Companion still never suggests changing any medication.
+- **My comments (optional)** (v2.107.0): above every **My Companion …** button (Home feedback and Recommendations, Body, Measurements, Health, the exercise session, the eating week) there's a 3-line box for anything the numbers don't show, e.g. *work events this week, ate badly*. Your Companion reads it as your final note with that feedback. It's saved with that feedback and the box clears once the feedback is ready. On the **eating day** (v2.151.0) the box sits in its own card below the meals, right above **My Companion Eating Feedback**; it is that day's note: it goes with the day's feedback as your final note and stays (it isn't cleared). Your Companion still never suggests changing any medication.
 - **My Companion Body Feedback** — reviews body comp and measurement trends (weight, body fat, muscle) cross-referenced with your eating, activity and health data.
 - **My Companion Measurement Feedback** — reviews tape-measure trends and evidence of recomposition (losing fat while gaining or keeping muscle).
 
@@ -314,7 +317,7 @@ At the top, **‹ Week 22 ›** with the dates, the same as in My Eating (v2.133
 - **Skipped this session** — tick it if you didn't do the exercise (strength or cardio). The set boxes grey out and Form/Range aren't needed; put the reason in **My Notes** if you like. It saves as skipped, never changes the pill or your target, and isn't a failure. Skipped weeks show greyed in Progress. The box always shows what's saved: open a skipped week and it's ticked; untick it and Save or Update to log the week instead (v2.129.1). When you log for two people, each person's box is their own. After three skips in a row the form gently suggests swapping the exercise or asking your Companion for an alternative.
 - **Open a week** (in Progress) shows **Your Companion said (week N)** (yellow): that week's recommendation, whether you accepted it, and the progression note — or *"No Companion feedback recorded this week"*.
 - **📋 NOTES FROM LAST SESSION** — notes you left last time, carried forward.
-- **👁 Progress** (violet outline) — opens the progress panel.
+- **👁 Progress** (violet outline) — opens the progress panel. Under its graph (v2.150.0) a second graph, on its own scale, shows how much you actually did each session: **Volume (kg lifted)** (each set's kg × reps, added up, e.g. 29 × (9 + 8 + 8) = 725), **Total reps** for bodyweight exercises, **Total (sec)** for holds and stretches.
 - **📋 Log** (green outline) — opens the log form.
 
 ### Logging a session (📋 Log)
@@ -355,11 +358,23 @@ Weights, Bodyweight, Timed Hold, Cardio, Walking, Sports/Activity, Stretching/Mo
 
 ### + Add Exercise
 - Type a name (e.g. *Running*): a matching exercise shows as the main button (**Running · Cardio**) — tap it. **Add custom: Running** (the outlined button below) adds your own exercise of that name instead.
-- Either way the form stays **blank** and greyed, with **"Your Companion is looking for recommendations…"** above it, until the plan arrives — nothing to fill in yet. The measures it fills are **numbers only** (e.g. 20 and 2); any description (pace, effort, sessions a week) goes into the **Progression Rules**. If the plan doesn't come within 20 seconds, it says so: **Try again**, or **Fill in myself** (choose the **type** first; the measure boxes follow the type).
+- Either way the form opens straight away for you to fill in (v2.142.0): a matched exercise comes with its **type**; for a custom one, choose the **type** first and the measure boxes follow it. Enter your starting values, progression rules and notes, then **Add Exercise**. Your starting values are your first session's target (v2.151.2): the card shows **Set for this session** and the first **Log** is filled in with them. Your Companion doesn't fill this form in; on Silver and above, **My Companion Generate Exercises** suggests exercises for you.
 - Older exercises whose measures were filled with sentences show **"—"** in the card and history, with the words shown as a note (📋 Plan: …). Nothing you stored is changed.
 - **Open a week** on a cardio exercise shows its own measures (e.g. *Log (Duration / Distance)*: 20 min · 0.8 km — no Set 1–3) and **How hard did it feel?** instead of Range and Form (Form stays for rowing and swimming).
-Search the exercise database or type a new name. Select a match or **Add custom**, confirm the type and starting values, and the Companion suggests progression rules and generates guides.
+Search the exercise database or type a new name. Select a match or **Add custom**, then fill in the type, starting values and progression rules yourself.
 
+
+### ✨ My Companion Generate Exercises (Gold and up)
+Under **+ Add Exercise** (v2.143.0; Gold and Platinum since v2.144.0 — on Bronze and Silver the button is still shown, and tapping it explains which plans include it). Tap it on the day you want to add to. It opens with your equipment and focus ready to check, and nothing happens until you tap **Find exercises** (v2.149.0); then your Companion suggests **3 new exercises** at a time, chosen from your own profile, equipment, injuries and any pain you noted, what you already do on every day, and your recent Companion chats.
+- **Your equipment** (v2.145.0) is at the top, filled in from **My Profile → My Lifestyle → Equipment available**. Change it here and it's saved there too, and the next suggestions use it. If you haven't listed any, your Companion asks first: type what you have, or tap **None (bodyweight only)**, then tap **Find exercises**.
+- **Focus**: **Cardio**, **Resistance** or **Both** (the default). Cardio suggests cardio, walking and sports; Resistance suggests weights, bodyweight and holds. Changing your equipment or focus doesn't search by itself: tap **Find new exercises** for a fresh set, never repeating one you've already seen.
+- **Exit** is at the top of the panel, and right under an exercise once you've added it, as well as at the bottom.
+- It never suggests an exercise you already do or one it has already shown you, only uses the equipment you've listed, and starts you gently. It never gives medical advice or talks about medication.
+- Each card shows the exercise, what it works, why it suits you, and starting values. **More Options** shows the next 3; later batches are less of a fit, and your Companion may show fewer (it says why) rather than suggest poor fits.
+- **Add** opens a form filled in for that exercise: type, sets, the two measures with starting values (for example weight and reps, or time and distance), progression rules and notes, all editable, plus **Days**, with the day you started from already ticked. **Add to N days** puts it on each ticked day; your first target is the starting values, so the card shows **Set for this session**.
+- **Talk it through with your Companion**: chat about what you'd like. When you settle on one, it appears in the list as a card (marked *from your chat*) for you to **Add**. The chat is saved with your Companion chats.
+- **Exit**: if you added anything, your Companion refreshes the warm-up and cool-down once for each day that got a new exercise.
+- Suggestions use Companion Energy, like other Companion features.
 ### My Companion Session Feedback
 Generate after logging a session. It includes:
 - **Session Companion Check-in** — summary of the session.
@@ -431,10 +446,10 @@ Plenty of fibre (5 g+) or protein (20 g+) lifts an item one band (never above AM
   5. A ✓ shows the portion was checked by photo.
 - **Dinner sides**: for packaged products, add 🥔 Potato and 🥗 Veg sides.
 - **+ Add new item…** at the bottom of any picker adds a food that isn't on your list (see "Adding food").
-- **My Notes** (day notes), e.g. "Ate out, exam stress, birthday", give the Companion context.
+- **My comments (optional)** for the day (in the card with **My Companion Eating Feedback**, below the meals; v2.151.0, it was **My Notes** under Help Me with What to Eat), e.g. "Ate out, exam stress, birthday", give the Companion context. They're saved with that day.
 - **📋 Copy Day** copies this day's selections to other days. Copies start fresh: portions and ticks are not copied.
 - **Nutrition Overview (g)** shows the day's totals (from what you logged) and the **Daily Percentage of Recommendations**. The **Add.** column (after salt) shows each food's number of additives (**–** for home-made or whole food, **?** when a packaged food's additives aren't known); the total rows show how many **different** additives that day or week (**+?** only if a packaged food's additives aren't known). There's no official daily limit for additives, so they aren't in the percentages. Food numbers are coloured like everywhere else (green / amber / red for fat, saturated fat, sugar and salt; green for high protein or fibre); totals keep your personal-target colours. A key under each table explains the short names.
-- **🍽 Help Me with What to Eat**: when you're out, describe where you are, optionally add a photo of the menu or shelf, and the Companion picks the **best option**. **✓ Confirm & Add** puts it in your day.
+- **🍽 Help Me with What to Eat**: when you're out, describe where you are, optionally add a photo of the menu or shelf, and the Companion picks the **best option**. Otherwise, just describe what you fancy eating (for example "something warm and spicy"): it picks from **your own lists first**, then suggests a general idea that fits your targets and what's left today, and always gives you an option (v2.148.0). **✓ Confirm & Add** puts it in your day.
 - **My Companion Eating Feedback** gives feedback on the day. It knows the difference between what you've **eaten** (days before today) and what is still **planned** (today onwards): the feedback is headed **What you ate** or **Your plan**, and for a plan it talks about what you're about to eat rather than judging it as eaten. If feedback is cut off or doesn't come back, it says so; press the button again.
 - The reminder line: *It's important to track accurate and honest information for your companion to give you the most appropriate feedback. Use 'Update Eating Lists' to update eating selection list items.*
 
@@ -474,6 +489,7 @@ For meals made of several things, e.g. a pasta bake: search on the left (the sam
 **After Save** you stay on the form: it shows **"✓ Saved … to Dinners (… kcal per portion)"** with **Add to a day** (choose the day, today by default, and the meal, by default the list you ticked) and **Done**. If you already have a different item with the same name in that list, the app asks first: **Replace it with this one** or **Keep both**. This works the same for Single item, Build a meal and My own.
 
 #### My own (create my own item)
+*On Bronze the tab is shown; tapping it explains that it is part of Silver, Gold and Platinum (v2.144.0).*
 Describe it (ingredients, amounts, brand) and tap **Send**. Your Companion asks about anything it needs, one question at a time: raw or cooked weights, amounts, the brand, or **how many portions it makes**. Answer and **Send** again. When it has enough it shows the values **per portion** (and any assumptions); **Confirm** → choose lists → **Save**. Items you create can be used in **Build a meal**.
 
 #### Adding from a meal slot
@@ -621,7 +637,7 @@ Three more tabs in My Health. Symptom and HRT tracking has its **own privacy cho
 Ask anything about your health, training, nutrition or progress, e.g. "Why did my bicep curl reps drop?", "Am I eating enough protein?", "What should I focus on next?". The Companion answers using your full data. The **newest message is at the top** (the Companion's reply sits above the question it answers), so you see it straight away. **Show older messages** (at the end) reveals earlier ones. All Companion conversations, including Help and the feedback replies, work the same way, with the reply box above the conversation.
 
 ### Help ?
-Tap **Help ?** at the top right of the screen, next to the Settings gear. On **Bronze**, Help is a **searchable guide** (type a few words, open a result) without the Companion; asking the Companion is part of Silver. Ask how to use the app: where something is, what something means, how to do something, why it works the way it does. The Help companion answers from this guide, in the same conversation style. It helps with the **app**; for questions about your own health data, use 💬 Chat.
+Tap **Help ?** at the top right of the screen, next to the Settings gear. On **Bronze**, Help is a **searchable guide** (type a few words, open a result) without the Companion; asking the Companion is part of Silver, Gold and Platinum. Ask how to use the app: where something is, what something means, how to do something, why it works the way it does. The Help companion answers from this guide, in the same conversation style. It helps with the **app**; for questions about your own health data, use 💬 Chat.
 - **Help, top to bottom:** **How Lifecare works** — the app's real buttons and labels in sections you open one at a time (**Everywhere · Eating · Exercise · Body & Health · Your Companion · Home · Account & plans**, all closed to start). Each section is a table: **Button / label · What it does · Where you'll see it** (on a phone, "Where" sits under the explanation). **Find a button or label** filters the rows and opens the sections that match. Help doesn't pop the keyboard up on a phone; then **Search the guide** (every plan); then **Ask the Companion** (Silver and up; on Bronze it shows what each plan includes).
 
 ### Getting started (new accounts) and Settings → 🧭 Set-up guide
@@ -686,7 +702,7 @@ Every plan includes the three pillars: **Health, Eating and Exercise**.
 
 **My Plan** (Settings, under the colour theme; closed until you tap it) shows: your plan, when it renews, and your Companion Energy % (not on Bronze) · the four plans side by side, with a **Monthly / Yearly** switch · **Upgrade**, **Change plan** and **Manage or cancel** (Google Play's subscription page) · **⚡ Top up Companion Energy: £5** (Silver and up; on Platinum it goes into the family pool) · on Platinum, the owner's **👪 My family**: members, invite by email, remove, and the family pool %.
 - Plans and top-ups are bought in the **Android app through Google Play**; the web app doesn't sell anything. Google confirms each purchase to our server before anything changes.
-- If something isn't in your plan, you'll see e.g. "**Snap is part of Silver.**" with **See plans**. On a family plan, members see "Ask [owner] about your family plan" instead.
+- If something isn't in your plan, its button is still shown; tapping it tells you which plans include it, e.g. "**Snap is part of Silver, Gold and Platinum.**", with **See plans**. On a family plan, members see "Ask [owner] about your family plan" instead.
 - **Moving to a smaller plan or cancelling never deletes anything.** All your records stay and stay visible; only new Companion features stop.
 - If you're a member of someone's Platinum Family plan, Settings shows only your colour theme and "You're on [owner]'s Platinum Family plan".
 - **JC and Becks's shared account** has every feature on (Platinum) until each of you has your own login. On Build, My Plan can **preview** the app as another plan, to see what each plan looks like (nothing is bought or stored).

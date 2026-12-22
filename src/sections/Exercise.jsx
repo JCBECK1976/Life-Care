@@ -12,7 +12,7 @@ import { applyNextValue, displayCurrent, latestEntry, measureOf, parseProgressio
 import { attachCompanion, companionFromSession, sameExercise, setCompanionDecision, entrySets, findWeekIdx, previousEntry, fmtEntry, fmtReps, getExerciseType, getExerciseTypeConfig, logSetsFrom, parseReps, setsDiffer, setsToSave, syncAfterProgChange, weightLabel } from "../lib/exercise.js";
 import React from "react";
 import { displayStatus, whyLine, rangeLabel, skipEntry, skipCheckIn, weekFeedback, weekNote, isSkipped } from "../lib/exerciseWhy.js";
-import { autoStatus } from "../lib/exercise.js";
+import { autoStatus, entryVolume } from "../lib/exercise.js";
 import { PAST_PILLS, SKIPPED_PILL, PROGRESSION, pillOf, sessionPill } from "../lib/pills.js";
 import { styleContext } from "../lib/trainingStyle.js";
 import { fromGenerated, showMeasure, measureProse, isProse, cardioHeadline } from "../lib/exerciseGen.js";
@@ -34,6 +34,7 @@ import { handleApiError } from "../lib/api.js";
 import PersonTabs, { peopleOf, personName } from "../components/PersonTabs.jsx";
 import { SheetSelect } from "../components/BottomSheet.jsx";
 import { StepsDay, StepsWeek, StepsReadAt, stepsShown } from "../components/StepsLine.jsx";
+import ExerciseGenerator from "../components/ExerciseGenerator.jsx";   // v2.143.0 (X1–X5)
 
 // Moved verbatim from Dashboard in App.jsx. It receives the Dashboard values it uses
 // (state, setters, handlers) as one `ctx` prop; state management is unchanged.
@@ -48,7 +49,7 @@ export default function ExerciseSection({ ctx }) {
     setCoolDownOpen, setCustomExercises, setDayView, setDecisionsExpanded, setEditExercise, setEditPrev, setExInfoOpen, setExerciseDay,
     setFbExpanded, setFormMsg, setLogComment, setLogEx, setLogFullRange, setLogGoodForm, setLogOverride, setLogSets, logNeedChoice, setLogNeedChoice,
     setLogWeek, setNewExName, setNewSectionName, setSelectedEx, setSessionFbLoading, setSessionFeedback, setSessionGuideLoading, setShowNewExForm,
-    setShowNewSection, setStoppedExOpen, setWarmUpOpen, stoppedExOpen, updateSessionFb, userMood, warmUpOpen, weekLabel
+    setShowNewSection, setStoppedExOpen, setWarmUpOpen, stoppedExOpen, updateSessionFb, userMood, warmUpOpen, weekLabel, saveChatEntry
   } = ctx;
   /* v2.8.0 F1: a Progress week opens in the shared "Open" form (read-only → Edit → Save, or Delete inside the form) */
   React.useEffect(function() { window.dispatchEvent(new Event("lc-steps-refresh")); }, []);   // v2.114.0 (N3b): opening My Exercise re-reads steps (at most once a minute)
@@ -126,6 +127,7 @@ export default function ExerciseSection({ ctx }) {
               if (!nd3[targetTab].sessionGuides) nd3[targetTab].sessionGuides = {};
               nd3[targetTab].sessionGuides[targetDay] = { warmup: guideData.warmup || "", cooldown: guideData.cooldown || "" };
               await saveData(nd3);
+              setSessionGuideLoading(false); return nd3;   /* v2.143.0 (X5): the caller can refresh the next day from this */
             } catch(rge) { console.error("Auto-regenerate guides failed:", rge); setFormMsg(window.isEnergyEmpty(rge) ? window.energyEmptyMsg : "✗ Could not regenerate warm-up — check API key"); setTimeout(function() { setFormMsg(""); }, 4000); }
             setSessionGuideLoading(false);
           };
@@ -194,30 +196,13 @@ export default function ExerciseSection({ ctx }) {
             await saveData(nd);
             setOpenProg(Object.assign({}, o, { progIdx: ex2.prog.indexOf(e), editing: false, msg: "✓ Week " + e.wk + " saved" }));
           };
-          /* v2.55.0 (Architect night batch 25 Nov, PART 4): the Companion prepares a new exercise's plan — the form stays blank
-             and disabled with a status above the fields; numbers only; a friendly failure within 20 s (Try again / Fill in myself). */
+          /* v2.142.0 (X6, Architect 17 Dec 09:25): "+ Add Exercise" is a MANUAL form for everyone — the match (or the typed name)
+             opens the form at once with its type and default sets; the person fills in the measures. No Companion call on this
+             path (v2.55.0's generated plan is gone; Gold and up use "My Companion Generate Exercises"). */
           const startExGen = (spec) => {
-            var name = spec.name;
-            setAddExConfirm({ name: name, type: spec.type || "", sets: "", m1: "", m2: "", progression: "", notes: "", exerciseGuide: "", prePostGuide: "", isCustom: !!spec.isCustom, _generating: true, _spec: spec });
-            setAddExOpen(false); setAddExLoading(true);
-            (async function() {
-              var done = false;
-              try {
-                var prof2 = (data[activeTab] || (activeTab === "jc" ? data.jc : data.becks)).profile || {};
-                var known = spec.type ? " It is a " + getExerciseTypeConfig(spec.type).label + " exercise (exerciseType: " + spec.type + ")." : "";
-                var prompt2 = "New exercise: " + name + "." + known + " Person: " + buildExProfileInfo(prof2) + ".\nDetermine the exercise type from: weights, bodyweight, timed_hold, cardio, walking, sports, stretching.\nmetric1 and metric2 are PLAIN NUMBERS ONLY (no words, no ranges, no units): metric1 = kg for weights, seconds for holds/stretches, minutes for cardio/walking/sports, 0 if none; metric2 = reps per set, seconds, km, or 0 if none. Put every description (pace, effort, sessions per week) in progressionNotes.\nReturn ONLY JSON: {\"exerciseType\":\"one of weights|bodyweight|timed_hold|cardio|walking|sports|stretching\",\"sets\":3,\"metric1\":20,\"metric2\":10,\"progressionNotes\":\"specific progression rules (all advice and plan wording goes HERE)\",\"equipmentNotes\":\"any equipment or form notes\"}";
-                var call = fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": "autoInfo", "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 800, messages: [{ role: "user", content: prompt2 }] }) }).then(function(r) { return r.json(); });
-                var slow = new Promise(function(_, rej) { setTimeout(function() { rej(new Error("slow")); }, window.__lcExGenTimeout || 20000); });
-                var result2 = await Promise.race([call, slow]);
-                var txt2 = ""; if (result2.content) { for (var ri = 0; ri < result2.content.length; ri++) { if (result2.content[ri].text) txt2 += result2.content[ri].text; } }
-                var g = fromGenerated(JSON.parse(txt2.replace(/```json|```/g, "").trim()), spec.type || "");
-                if (spec.type) g.type = spec.type;
-                setAddExConfirm(function(prev) { if (!prev || prev.name !== name || !prev._generating) return prev; return Object.assign({}, prev, { type: g.type, sets: g.sets, m1: g.m1, m2: g.m2, progression: g.progression || "Double progression: build reps to target then increase weight.", notes: g.notes, _generating: false, _failed: !g.type }); });
-                done = true;
-              } catch (ae) { /* falls through to the friendly failure */ }
-              if (!done) setAddExConfirm(function(prev) { if (!prev || prev.name !== name || !prev._generating) return prev; return Object.assign({}, prev, { _generating: false, _failed: true, _offer: true }); });
-              setAddExLoading(false);
-            })();
+            var tc = spec.type ? getExerciseTypeConfig(spec.type) : null;
+            setAddExConfirm({ name: spec.name, type: spec.type || "", sets: tc ? tc.defaultSets : "", m1: "", m2: "", progression: "", notes: "", exerciseGuide: "", prePostGuide: "", isCustom: !!spec.isCustom, _spec: spec });
+            setAddExOpen(false); setAddExLoading(false);
           };
           const renderEntryForm = (ex) => {
             var o = openProg; var d = o.draft; var ed = o.editing; var cfg = getExerciseTypeConfig(ex.exType || getExerciseType(ex.name));
@@ -539,31 +524,29 @@ export default function ExerciseSection({ ctx }) {
                     
                     {ex.prog && ex.prog.length >= 2 && (() => {
                       var _chartTC = getExerciseTypeConfig(ex.exType || getExerciseType(ex.name));
-                      var _numSets = ex.sets || 3;
                       var repData = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { var w = parseFloat(pr.w) || 0; return { wk: pr.wk, v: w }; });
                       var chartSeries = [];
                       if (_chartTC.metric1 !== "none") {
                         chartSeries.push({ label: _chartTC.chartLabel1, color: accent, data: repData });
-                        if (_chartTC.hasSets && _numSets > 1) {
-                          var setData = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { var w = parseFloat(pr.w) || 0; return { wk: pr.wk, v: w * _numSets }; });
-                          chartSeries.push({ label: _chartTC.chartLabel2, color: "#b45309", data: setData });
-                        }
                       }
                       if (_chartTC.metric2 !== "none" && _chartTC.metric1 === "none") {
                         var m2Data = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { var r = parseFloat(pr.r) || 0; return { wk: pr.wk, v: r }; });
                         chartSeries.push({ label: _chartTC.chartLabel1, color: accent, data: m2Data });
-                        if (_chartTC.hasSets && _numSets > 1) {
-                          var totalData = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { var r = parseFloat(pr.r) || 0; return { wk: pr.wk, v: r * _numSets }; });
-                          chartSeries.push({ label: _chartTC.chartLabel2, color: "#b45309", data: totalData });
-                        }
                       }
                       if (_chartTC.chartLabel2 && _chartTC.metric1 !== "none" && _chartTC.metric2 !== "none" && !_chartTC.hasSets) {
                         var m2Data2 = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { var r = parseFloat(pr.r) || 0; return { wk: pr.wk, v: r }; });
                         chartSeries.push({ label: _chartTC.chartLabel2, color: "#b45309", data: m2Data2 });
                       }
                       if (chartSeries.length === 0) return null;
+                      // v2.151.0 (Y13, Architect 20 Dec): the old second line (weight or reps × the planned sets) wasn't a real number.
+                      // Volume = what was actually done each week (every set logged), in its own chart with its own scale.
+                      var _vType = ex.exType || getExerciseType(ex.name);
+                      var volLabel = { weights: "Volume (kg lifted)", bodyweight: "Total reps", timed_hold: "Total (sec)", stretching: "Total (sec)" }[_vType];
+                      var volData = volLabel ? ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { return { wk: pr.wk, v: entryVolume(pr, _vType) }; }) : [];
+                      var showVol = volData.some(function(d) { return d.v > 0; });
                       return (<div style={{ marginTop: 12 }}>
                         <FullChart title={ex.name + " Progress"} series={chartSeries} height={140} />
+                        {showVol && <div data-testid="prog-volume-chart" style={{ marginTop: 10 }}><FullChart title={ex.name + " " + volLabel} series={[{ label: volLabel, color: "#b45309", data: volData }]} height={120} /></div>}
                       </div>);
                     })()}
                     {ex.prog && ex.prog.length < 2 && <div style={{ fontSize: 11, color: "#475569", textAlign: "center", padding: 12, marginTop: 8 }}>Need 2+ weeks of data to show chart</div>}
@@ -619,7 +602,7 @@ export default function ExerciseSection({ ctx }) {
                     <div style={{marginTop:12,padding:10,background:"#fff",borderRadius:10,border:"2px solid "+accent}}>
                       <div style={{fontSize:11,fontWeight:700,color:accent,marginBottom:2}}>{(p.profile && p.profile.name) || activeTab}</div>
                       <div style={{fontSize:14,fontWeight:700,marginBottom:8}}>Edit: {addExConfirm.name}</div>
-                      {addExConfirm._generating && <div role="status" data-testid="ex-generating" style={{fontSize:12,fontWeight:600,color:"#1e3a5f",marginBottom:8,padding:8,background:"#eff6ff",borderRadius:8,display:"flex",alignItems:"center",gap:6}}><span aria-hidden="true" style={{animation:"spin 1s linear infinite",display:"inline-block"}}>⟳</span> Your Companion is looking for recommendations…</div>}{addExConfirm._failed && addExConfirm._offer && <div role="status" data-testid="ex-gen-failed" style={{fontSize:12,color:"#92400e",background:"#fffbeb",border:"1px solid #fcd34d",borderRadius:8,padding:8,marginBottom:8}}>Your Companion couldn't prepare a plan just now.<div style={{display:"flex",gap:6,marginTop:6}}><button type="button" data-testid="ex-gen-retry" onClick={function(){ startExGen(addExConfirm._spec || { name: addExConfirm.name, type: addExConfirm.type }); }} style={{...btnS,flex:1}}>Try again</button><button type="button" data-testid="ex-gen-self" onClick={function(){ setAddExConfirm(Object.assign({}, addExConfirm, { _offer: false })); }} style={{...btnS,flex:1}}>Fill in myself</button></div></div>}{addExConfirm._failed && !addExConfirm._offer && !addExConfirm.type && <div role="status" data-testid="ex-gen-type-first" style={{fontSize:11,color:"#92400e",marginBottom:8}}>Choose the type first, then fill in the rest.</div>}
+                      {addExConfirm._generating && <div role="status" data-testid="ex-generating" style={{fontSize:12,fontWeight:600,color:"#1e3a5f",marginBottom:8,padding:8,background:"#eff6ff",borderRadius:8,display:"flex",alignItems:"center",gap:6}}><span aria-hidden="true" style={{animation:"spin 1s linear infinite",display:"inline-block"}}>⟳</span> Your Companion is looking for recommendations…</div>}{addExConfirm._failed && addExConfirm._offer && <div role="status" data-testid="ex-gen-failed" style={{fontSize:12,color:"#92400e",background:"#fffbeb",border:"1px solid #fcd34d",borderRadius:8,padding:8,marginBottom:8}}>Your Companion couldn't prepare a plan just now.<div style={{display:"flex",gap:6,marginTop:6}}><button type="button" data-testid="ex-gen-retry" onClick={function(){ startExGen(addExConfirm._spec || { name: addExConfirm.name, type: addExConfirm.type }); }} style={{...btnS,flex:1}}>Try again</button><button type="button" data-testid="ex-gen-self" onClick={function(){ setAddExConfirm(Object.assign({}, addExConfirm, { _offer: false })); }} style={{...btnS,flex:1}}>Fill in myself</button></div></div>}{!addExConfirm._editMode && !addExConfirm._offer && !addExConfirm.type && <div role="status" data-testid="ex-gen-type-first" style={{fontSize:11,color:"#92400e",marginBottom:8}}>Choose the type first, then fill in the rest.</div>}
                       {addExLoading && !addExConfirm._generating && <div style={{fontSize:11,color:"#475569",marginBottom:8,display:"flex",alignItems:"center",gap:6}}><span style={{animation:"spin 1s linear infinite",display:"inline-block"}}>⟳</span> Your Companion is looking for recommendations…</div>}
                       <fieldset disabled={!!addExConfirm._generating} data-testid="ex-add-fields" style={{border:0,padding:0,margin:0,minWidth:0}}>
                       <div style={{display:"flex",gap:8,marginBottom:8}}>
@@ -753,7 +736,7 @@ export default function ExerciseSection({ ctx }) {
                     <div style={{padding:10,background:"#fff",borderRadius:10,border:"2px solid "+accent}}>
                       <div style={{fontSize:11,fontWeight:700,color:accent,marginBottom:2}}>{(p.profile && p.profile.name) || activeTab}</div>
                       <div style={{fontSize:14,fontWeight:700,marginBottom:8}}>Confirm: {addExConfirm.name}</div>
-                      {addExConfirm._generating && <div role="status" data-testid="ex-generating" style={{fontSize:12,fontWeight:600,color:"#1e3a5f",marginBottom:8,padding:8,background:"#eff6ff",borderRadius:8,display:"flex",alignItems:"center",gap:6}}><span aria-hidden="true" style={{animation:"spin 1s linear infinite",display:"inline-block"}}>⟳</span> Your Companion is looking for recommendations…</div>}{addExConfirm._failed && addExConfirm._offer && <div role="status" data-testid="ex-gen-failed" style={{fontSize:12,color:"#92400e",background:"#fffbeb",border:"1px solid #fcd34d",borderRadius:8,padding:8,marginBottom:8}}>Your Companion couldn't prepare a plan just now.<div style={{display:"flex",gap:6,marginTop:6}}><button type="button" data-testid="ex-gen-retry" onClick={function(){ startExGen(addExConfirm._spec || { name: addExConfirm.name, type: addExConfirm.type }); }} style={{...btnS,flex:1}}>Try again</button><button type="button" data-testid="ex-gen-self" onClick={function(){ setAddExConfirm(Object.assign({}, addExConfirm, { _offer: false })); }} style={{...btnS,flex:1}}>Fill in myself</button></div></div>}{addExConfirm._failed && !addExConfirm._offer && !addExConfirm.type && <div role="status" data-testid="ex-gen-type-first" style={{fontSize:11,color:"#92400e",marginBottom:8}}>Choose the type first, then fill in the rest.</div>}
+                      {addExConfirm._generating && <div role="status" data-testid="ex-generating" style={{fontSize:12,fontWeight:600,color:"#1e3a5f",marginBottom:8,padding:8,background:"#eff6ff",borderRadius:8,display:"flex",alignItems:"center",gap:6}}><span aria-hidden="true" style={{animation:"spin 1s linear infinite",display:"inline-block"}}>⟳</span> Your Companion is looking for recommendations…</div>}{addExConfirm._failed && addExConfirm._offer && <div role="status" data-testid="ex-gen-failed" style={{fontSize:12,color:"#92400e",background:"#fffbeb",border:"1px solid #fcd34d",borderRadius:8,padding:8,marginBottom:8}}>Your Companion couldn't prepare a plan just now.<div style={{display:"flex",gap:6,marginTop:6}}><button type="button" data-testid="ex-gen-retry" onClick={function(){ startExGen(addExConfirm._spec || { name: addExConfirm.name, type: addExConfirm.type }); }} style={{...btnS,flex:1}}>Try again</button><button type="button" data-testid="ex-gen-self" onClick={function(){ setAddExConfirm(Object.assign({}, addExConfirm, { _offer: false })); }} style={{...btnS,flex:1}}>Fill in myself</button></div></div>}{!addExConfirm._editMode && !addExConfirm._offer && !addExConfirm.type && <div role="status" data-testid="ex-gen-type-first" style={{fontSize:11,color:"#92400e",marginBottom:8}}>Choose the type first, then fill in the rest.</div>}
                       {addExLoading && !addExConfirm._generating && <div style={{fontSize:11,color:"#475569",marginBottom:8,display:"flex",alignItems:"center",gap:6}}><span style={{animation:"spin 1s linear infinite",display:"inline-block"}}>⟳</span> Your Companion is looking for recommendations…</div>}
                       <fieldset disabled={!!addExConfirm._generating} data-testid="ex-add-fields" style={{border:0,padding:0,margin:0,minWidth:0}}>
                       <div style={{display:"flex",gap:8,marginBottom:8}}>
@@ -843,7 +826,9 @@ export default function ExerciseSection({ ctx }) {
                             // Add new exercise
                             if(!nd[activeTab].exercises) nd[activeTab].exercises={};
                             if(!nd[activeTab].exercises[day]) nd[activeTab].exercises[day]=[];
-                            nd[activeTab].exercises[day].push({name:c.name, exType:c.type, current:m1Val, reps:repsStr, status:"building", prog:[], progressionNotes:c.progression, notes:c.notes||"", sets:c.sets, exerciseGuide:c.exerciseGuide||"", prePostGuide:c.prePostGuide||""});
+                            var _newEx = {name:c.name, exType:c.type, current:m1Val, reps:repsStr, status:"building", prog:[], progressionNotes:c.progression, notes:c.notes||"", sets:c.sets, exerciseGuide:c.exerciseGuide||"", prePostGuide:c.prePostGuide||""};
+                            if (String(c.m1 || "") !== "" || String(c.m2 || "") !== "") _newEx.next = Object.assign(makeTarget(c.m1, c.m2, "Companion"), { forWk: currentWeek });   /* v2.151.2 (Architect 21 Dec 07:15): the starting values are the first target for this week, as a generator Add (addToDays) */
+                            nd[activeTab].exercises[day].push(_newEx);
                             if(c.isCustom){var updated=[].concat(customExercises,[c.name]);setCustomExercises(updated);await sSet("custom_exercises",JSON.stringify(updated));}
                             await saveData(nd);
                             var newIdx = nd[activeTab].exercises[day].length - 1;
@@ -880,6 +865,10 @@ export default function ExerciseSection({ ctx }) {
                       <button onClick={function(){setAddExOpen(false);setAddExSearch("");}} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:10,color:"#475569",cursor:"pointer",marginTop:4}}>Cancel</button>
                     </div>
                   )}
+                  {/* v2.143.0 (X1–X5): Gold and up (v2.144.0 Y7; other plans: gate prompt on tap) — the generator; it records this day; on Exit, one warm-up refresh per day that got an exercise */}
+                  {!addExOpen && !addExConfirm && <ExerciseGenerator key={activeTab + "-" + day} p={p} tab={activeTab} day={day} data={data} saveData={saveData} currentWeek={currentWeek}
+                    getOnboardingCtx={getOnboardingCtx} getCrossSectionCtx={getCrossSectionCtx} saveChatEntry={saveChatEntry}
+                    onExit={async function(days, nd) { var cur = nd || window._lcData || data; for (var gi = 0; gi < days.length; gi++) { cur = (await regenerateSessionGuides(activeTab, days[gi], cur)) || cur; } }} />}
                   {/* Generate / Regenerate Warm-Up & Cool-Down */}
                   {exList.length > 0 && (
                     <div style={{ padding: "8px 6px 4px", borderTop: p.sessionGuides && p.sessionGuides[day] ? "none" : "1px solid #e2e8f0" }}>

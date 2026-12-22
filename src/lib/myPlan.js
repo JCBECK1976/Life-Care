@@ -74,19 +74,21 @@ export async function loadPlan() {
 /** v2.24.0: a declined/withdrawn consent switches the feature off whatever the plan (calm note, not "buy"). */
 export function planAllows(feature) { if (consentBlocks(feature)) return false; return !tiersOn() || (current.loaded === true && tierAllows(current.tier, feature, current.tiers)); }   // nothing until the plan is known
 
-/** The gating line: "[Feature] is part of Silver." — a Platinum member gets "Ask [owner] about your family plan". */
+/** The gating line: "[Feature] is part of Silver, Gold and Platinum." — a Platinum member gets "Ask [owner] about your family plan". */
 export function gateReason(feature) { return consentBlocks(feature) ? "consent" : current.role === "member" ? "member" : "plan"; }
-export function gateText(feature) { var cb = consentBlocks(feature); if (cb) return NOTE[cb]; return current.role === "member" ? "Ask " + (current.ownerName || "the plan owner") + " about your family plan." : gateMessage(feature, current.tiers); }
+export function gateText(feature, label) { var cb = consentBlocks(feature); if (cb) return NOTE[cb]; return current.role === "member" ? "Ask " + (current.ownerName || "the plan owner") + " about your family plan." : gateMessage(feature, current.tiers, label); }
 
 /** Show the gating prompt (the app renders it; see PlanGate). */
 var lastTap = 0;
 if (typeof window !== "undefined") ["pointerdown", "keydown"].forEach(function(t) { window.addEventListener(t, function() { lastTap = Date.now(); }, true); });
-export function showGate(feature) {
+export function showGate(feature, label) {
   // only right after the person tapped something: background AI work (e.g. guides refreshing) is stopped silently
   if (Date.now() - lastTap > 4000) return;
-  window.dispatchEvent(new CustomEvent("lc-plan-gate", { detail: { feature: feature } }));
+  window.dispatchEvent(new CustomEvent("lc-plan-gate", { detail: { feature: feature, label: label } }));
 }
 /** Open Settings → My Plan. */
+/** v2.144.0 (Y8): a visible gated button was tapped — show the standard prompt instead of running. */
+export function tapGate(feature, label) { lastTap = Date.now(); showGate(feature, label); }   // v2.148.1 (Y10): label = the button's name
 export function openPlans() { window.dispatchEvent(new CustomEvent("lc-open-plans")); }
 
 export function usePlan() {

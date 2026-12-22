@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { openApp, tab } from "./helpers.js";
 import { setLine, lastLine, entryText, repsList } from "../src/lib/sessionLines.js";
+const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);   // fixtures relative to today (fixed dates went stale as weeks passed)
 
 // v2.80.3 (F8, Architect 1 Dec 23:45, P1, repeated failure): the exercise CARD and the top of the LOG form always show BOTH
 //   1. "Set for this session: <weight × reps × sets> (set by <name> / Your Companion)" — or "Nothing set for this session"
@@ -28,7 +29,7 @@ const PROG = {
 };
 const TARGET = {
   legacy: (wk) => ({ progressionValue: "45", progressionSetWk: wk - 1, reps: "12x3" }),
-  new: (wk) => ({ next: { m1: "45", m2: "12", source: "Companion", setAt: "2026-11-29", forWk: wk } }),   // v2.135.0: a target for this week
+  new: (wk) => ({ next: { m1: "45", m2: "12", source: "Companion", setAt: daysAgo(14), forWk: wk } }),   // v2.135.0: a target for this week
 };
 const SET_TXT = { legacy: "Set for this session: 45kg × 12 × 3", new: "Set for this session: 45kg × 12 × 3" };   // v2.108.0 (X2): no "(set by …)" anywhere
 const LAST_TXT = { legacy: (wk) => `Last session (week ${wk - 1}): 42kg × 12 × 3`, new: (wk) => `Last session (week ${wk - 1}): 42kg × 10, 10, 9` };
@@ -59,7 +60,7 @@ for (const shape of ["legacy", "new"]) for (const target of [true, false]) for (
 
 test("cardio: the same two lines in min / km, on the card and in the Log", async ({ page }) => {
   const { errors } = await openApp(page); const wk = await weekNow(page);
-  await seed(page, { name: "Treadmill Walk", exType: "cardio", current: "20", reps: "1.5", sets: 1, prog: [{ wk: wk - 1, w: "20", r: "1.5" }], next: { m1: "25", m2: "2", source: "set by you", setAt: "2026-11-29", forWk: wk } });   // v2.135.0: for this week
+  await seed(page, { name: "Treadmill Walk", exType: "cardio", current: "20", reps: "1.5", sets: 1, prog: [{ wk: wk - 1, w: "20", r: "1.5" }], next: { m1: "25", m2: "2", source: "set by you", setAt: daysAgo(14), forWk: wk } });   // v2.135.0: for this week
   await expect(page.getByTestId("ex-headline").first()).toHaveText("Set for this session: 25 min · 2 km");   // v2.106.0 (E2): the card has no "(set by …)"
   await expect(page.getByTestId("ex-last").first()).toHaveText(`Last session (week ${wk - 1}): 20 min · 1.5 km`);
   await page.getByRole("button", { name: "📋 Log", exact: true }).first().click();

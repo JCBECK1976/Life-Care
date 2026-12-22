@@ -61,19 +61,19 @@ test("gating per plan, every feature: Bronze sends nothing; Silver no planning; 
     const w = want(tier);
     for (const f of Object.keys(w)) {
       if (w[f]) expect(got[f], tier + " " + f).toBe("sent");
-      else expect(got[f], tier + " " + f).toMatch(/ is part of (Silver|Gold|Platinum)\.$/);
+      else expect(got[f], tier + " " + f).toMatch(/ is part of (Silver, Gold and Platinum|Gold and Platinum|Platinum)\.$/);   // v2.144.0 (Y9): every plan listed
     }
     expect(aiCalls.length - before).toBe(Object.values(w).filter(Boolean).length);   // a gated request never leaves the device
     if (tier === "bronze") expect(aiCalls.length - before).toBe(0);
   }
-  expect(await page.evaluate(async () => (await import("/Life-Care/src/constants/tiers.js")).gateMessage("mealGenerator"))).toBe("Generate meals is part of Gold.");
+  expect(await page.evaluate(async () => (await import("/Life-Care/src/constants/tiers.js")).gateMessage("mealGenerator"))).toBe("Generate meals is part of Gold and Platinum.");   // v2.144.0 (Y9)
 });
 
 test("Bronze: chat shows the prompt and See plans opens Settings → My Plan; Help is a searchable guide with no AI; My own and nutrition editing gated", async ({ page }) => {
   const { aiCalls, errors } = await withTiers(page, "member");
   await page.getByRole("button", { name: /chat/i }).first().click();
   const gate = page.getByTestId("plan-gate-chat");
-  await expect(gate).toContainText("Chat with your Companion is part of Silver.");
+  await expect(gate).toContainText("Chat with your Companion is part of Silver, Gold and Platinum.");
   await gate.getByTestId("see-plans").click();
   await expect(page.getByTestId("my-plan-toggle")).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByTestId("plan-current")).toContainText("You're on Bronze");
@@ -82,13 +82,14 @@ test("Bronze: chat shows the prompt and See plans opens Settings → My Plan; He
   await page.getByRole("button", { name: /help/i }).first().click();
   await page.getByLabel("Search the guide").fill("colour theme");
   await expect(page.getByTestId("faq-entry").first()).toBeVisible();
-  await expect(page.getByTestId("help-ask").getByTestId("plan-gate-aiHelp")).toContainText("Ask the Companion in Help is part of Silver.");   // v2.38.0: under "Ask the Companion"
+  await expect(page.getByTestId("help-ask").getByTestId("plan-gate-aiHelp")).toContainText("Ask the Companion in Help is part of Silver, Gold and Platinum.");   // v2.38.0: under "Ask the Companion"
   await page.keyboard.press("Escape");
   // My own
   await tab(page, "My Eating");
   await page.getByRole("button", { name: "Update Eating Lists" }).click();
-  await page.getByTestId("update-lists").getByRole("tab", { name: "My own" }).click();
-  await expect(page.getByTestId("plan-gate-myOwnItem")).toContainText("My own item is part of Silver.");
+  await page.getByTestId("update-lists").getByRole("tab", { name: "My own" }).click();   // v2.144.0 (Y8): shown again; a tap shows the prompt
+  await expect(page.getByTestId("plan-gate-myOwnItem")).toBeVisible();
+  await expect(page.getByTestId("ul-own-gate")).toHaveCount(0);
   expect(await page.evaluate(async () => (await import("/Life-Care/src/lib/myPlan.js")).planAllows("editNutrition"))).toBe(false);
   expect(aiCalls.length).toBe(0);
   expect(errors).toEqual([]);
@@ -99,7 +100,7 @@ test("Bronze: a gated button shows the prompt dialog; nothing is sent", async ({
   await tab(page, "My Body");
   await page.getByRole("button", { name: "My Companion Body Feedback" }).click();
   const d = page.getByTestId("plan-gate-dialog");
-  await expect(d).toContainText("Companion feedback is part of Silver.");
+  await expect(d).toContainText("Companion feedback is part of Silver, Gold and Platinum.");
   await expect(d.getByTestId("see-plans")).toBeVisible();
   expect(aiCalls.length).toBe(0);
   await d.getByRole("button", { name: "Not now" }).click();

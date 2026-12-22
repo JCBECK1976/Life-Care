@@ -146,8 +146,8 @@ export default function HomeSection({ ctx }) {
                   if (type === "select") {
                     var opts = f.slice(4);
                     return (<div key={key} style={{ marginTop: 6 }}>
-                      <label style={labelStyle}>{label}</label>
-                      <select value={ob[key] || ""} onChange={function(e) { setOB(key, e.target.value); }} style={{ ...inputStyle, appearance: "auto" }}>
+                      <label htmlFor={"pf-ob-" + key} style={labelStyle}>{label}</label>
+                      <select id={"pf-ob-" + key} value={ob[key] || ""} onChange={function(e) { setOB(key, e.target.value); }} style={{ ...inputStyle, appearance: "auto" }}>
                         <option value="">Select...</option>
                         {opts.map(function(o) { return <option key={o} value={o}>{o}</option>; })}
                       </select>
@@ -155,20 +155,20 @@ export default function HomeSection({ ctx }) {
                   }
                   if (type === "ta") {
                     return (<div key={key} style={{ marginTop: 6 }}>
-                      <label style={labelStyle}>{label}</label>
-                      <textarea value={ob[key] || ""} onChange={function(e) { setOB(key, e.target.value); }} style={{ ...inputStyle, minHeight: 40, resize: "vertical" }} placeholder={ph} />
+                      <label htmlFor={"pf-ob-" + key} style={labelStyle}>{label}</label>
+                      <textarea id={"pf-ob-" + key} value={ob[key] || ""} onChange={function(e) { setOB(key, e.target.value); }} style={{ ...inputStyle, minHeight: 40, resize: "vertical" }} placeholder={ph} />
                     </div>);
                   }
                   if (type === "date") {
                     return (<div key={key} style={{ marginTop: 6 }}>
-                      <label style={labelStyle}>{label}</label>
-                      <input type="date" value={ob[key] || ""} onChange={function(e) { setOB(key, e.target.value); }} style={inputStyle} />
+                      <label htmlFor={"pf-ob-" + key} style={labelStyle}>{label}</label>
+                      <input id={"pf-ob-" + key} type="date" value={ob[key] || ""} onChange={function(e) { setOB(key, e.target.value); }} style={inputStyle} />
                       {key === "dob" && ob.dob && calcAge(ob.dob) !== null && <div style={{ fontSize: 10, color: "#475569", marginTop: 2 }}>Age: {calcAge(ob.dob)}</div>}
                     </div>);
                   }
                   return (<div key={key} style={{ marginTop: 6 }}>
-                    <label style={labelStyle}>{label}</label>
-                    <input value={ob[key] || ""} onChange={function(e) { setOB(key, e.target.value); }} style={inputStyle} placeholder={ph} />
+                    <label htmlFor={"pf-ob-" + key} style={labelStyle}>{label}</label>
+                    <input id={"pf-ob-" + key} value={ob[key] || ""} onChange={function(e) { setOB(key, e.target.value); }} style={inputStyle} placeholder={ph} />
                   </div>);
                 });
               };
@@ -221,8 +221,8 @@ export default function HomeSection({ ctx }) {
                   </div>); })()}
 
                   <TrainingStyleCard data={data} activeTab={activeTab} saveData={saveData} />   {/* v2.46.0 (brief 24 Nov P1): its own section after the goal */}
-                  {/* Read-only profile summary */}
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, fontSize: 11, color: "#475569", padding: 10, background: accentVariant(accent, 88), borderRadius: 8, border: "1px solid " + accentBorder }}>
+                  {/* Read-only profile summary; v2.147.0 (Y5): 14 px below it, as above the other "My comments" boxes */}
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, fontSize: 11, color: "#475569", padding: 10, background: accentVariant(accent, 88), borderRadius: 8, border: "1px solid " + accentBorder, marginBottom: 14 }}>
                     <div>Name: <strong>{prof.name || ob.name || "—"}</strong></div>
                     <div>Age: <strong>{personAge || "—"}</strong></div>
                     <div>Sex: <strong>{prof.sex || ob.sex || "—"}</strong></div>
@@ -415,9 +415,9 @@ export default function HomeSection({ ctx }) {
 
                   {/* Editable body profile fields */}
                   <div style={{ marginTop: 12, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                    {[["bodyType","Body Type"],["fibreType","Fibre Type"],["idealWeight","Ideal Weight"]].map(function(pair) { return (<div key={pair[0]} style={pair[0] === "bodyType" ? { gridColumn: "1 / -1" } : {}}><label style={labelStyle}>{pair[1]}</label><input value={profileInputs[pair[0]] || prof[pair[0]] || ""} onChange={function(e) { setProfileInputs(function(q) { var n = Object.assign({}, q); n[pair[0]] = e.target.value; return n; }); }} style={inputStyle} /></div>); })}
+                    {[["bodyType","Body Type"],["fibreType","Fibre Type"],["idealWeight","Ideal Weight"]].map(function(pair) { return (<div key={pair[0]} style={pair[0] === "bodyType" ? { gridColumn: "1 / -1" } : {}}><label htmlFor={"pf-me-" + pair[0]} style={labelStyle}>{pair[1]}</label><input id={"pf-me-" + pair[0]} value={profileInputs[pair[0]] || prof[pair[0]] || ""} onChange={function(e) { setProfileInputs(function(q) { var n = Object.assign({}, q); n[pair[0]] = e.target.value; return n; }); }} style={inputStyle} /></div>); })}
                   </div>
-                  <div style={{ marginTop: 8 }}><label style={labelStyle}>My Notes</label><textarea value={profileInputs.notes || prof.notes || ""} onChange={function(e) { setProfileInputs(function(q) { return Object.assign({}, q, { notes: e.target.value }); }); }} style={{ ...inputStyle, minHeight: 50, resize: "vertical" }} /></div>
+                  <div style={{ marginTop: 8 }}><label htmlFor="pf-me-notes" style={labelStyle}>My Notes</label><textarea id="pf-me-notes" value={profileInputs.notes || prof.notes || ""} onChange={function(e) { setProfileInputs(function(q) { return Object.assign({}, q, { notes: e.target.value }); }); }} style={{ ...inputStyle, minHeight: 50, resize: "vertical" }} /></div>
                 </div>)}
 
                 {/* ═══ MY FAMILY ═══ */}
@@ -531,9 +531,9 @@ export default function HomeSection({ ctx }) {
             {/* EDIT PROFILE (simple mode) */}
             {showProfile && !showOnboarding && (<div style={{ marginTop: 8, padding: "0 14px 14px" }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                {[["name","Name"],["age","Age"],["sex","Sex"],["height","Height"],["bodyType","Body Type"],["fibreType","Fibre Type"],["idealWeight","Ideal Weight"]].map(function(pair) { return (<div key={pair[0]}><label style={labelStyle}>{pair[1]}</label><input value={profileInputs[pair[0]] || ""} onChange={function(e) { setProfileInputs(function(q) { var n = Object.assign({}, q); n[pair[0]] = e.target.value; return n; }); }} style={inputStyle} /></div>); })}
+                {[["name","Name"],["age","Age"],["sex","Sex"],["height","Height"],["bodyType","Body Type"],["fibreType","Fibre Type"],["idealWeight","Ideal Weight"]].map(function(pair) { return (<div key={pair[0]}><label htmlFor={"pf-new-" + pair[0]} style={labelStyle}>{pair[1]}</label><input id={"pf-new-" + pair[0]} value={profileInputs[pair[0]] || ""} onChange={function(e) { setProfileInputs(function(q) { var n = Object.assign({}, q); n[pair[0]] = e.target.value; return n; }); }} style={inputStyle} /></div>); })}
               </div>
-              <div style={{ marginTop: 8 }}><label style={labelStyle}>My Notes</label><textarea value={profileInputs.notes || ""} onChange={function(e) { setProfileInputs(function(q) { return Object.assign({}, q, { notes: e.target.value }); }); }} style={{ ...inputStyle, minHeight: 50, resize: "vertical" }} /></div>
+              <div style={{ marginTop: 8 }}><label htmlFor="pf-new-notes" style={labelStyle}>My Notes</label><textarea id="pf-new-notes" value={profileInputs.notes || ""} onChange={function(e) { setProfileInputs(function(q) { return Object.assign({}, q, { notes: e.target.value }); }); }} style={{ ...inputStyle, minHeight: 50, resize: "vertical" }} /></div>
               <button onClick={async function() { var nd = JSON.parse(JSON.stringify(data)); nd[activeTab].profile = profileInputs; await saveData(nd); setShowProfile(false); setFormMsg("✓ Profile updated"); setTimeout(function() { setFormMsg(""); }, 3000); }} style={{ ...btnP(), marginTop: 8 }}>Save Profile</button>
             </div>)}
 

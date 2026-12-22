@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { openApp, tab } from "./helpers.js";
+const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);   // fixtures relative to today (fixed dates went stale as weeks passed)
 
 // v2.108.0 (Architect 7 Dec 21:35, batch 2 — JC's test of beta v2.107.0):
 //  X1 — Accept on a Companion exercise recommendation saves what is in its "Set my next session" box as the next target
@@ -62,7 +63,7 @@ test("X1: Accept with the box edited saves the edited numbers (set by Your Compa
 test("X1: Accept with the box cleared saves no target — 'Nothing set', the Log pre-fills last session; Undo reverts both", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   const { errors } = await openApp(page);
-  const before = { m1: "", m2: "13", source: "Companion", setAt: "2026-12-01" };
+  const before = { m1: "", m2: "13", source: "Companion", setAt: daysAgo(14) };
   await seedFb(page, (wk) => PRESS(wk, { next: before }));
   await m1(page).fill(""); await m2(page).fill("");
   await page.getByTestId("rec-accept").click();
@@ -82,7 +83,7 @@ test("X1: Accept with the box cleared saves no target — 'Nothing set', the Log
 test("X1: the person's own pending target still wins — the box starts on it and an untouched Accept keeps it", async ({ page }) => {
   await openApp(page);
   const wk = await weekNow(page);
-  const mine = { m1: "27.5", m2: "12", source: "set by you", setAt: "2026-12-06", setWk: wk - 1 };
+  const mine = { m1: "27.5", m2: "12", source: "set by you", setAt: daysAgo(7), setWk: wk - 1 };
   await seedFb(page, (w) => PRESS(w, { next: mine }));
   await expect(m1(page)).toHaveValue("27.5"); await expect(m2(page)).toHaveValue("12");
   await page.getByTestId("rec-accept").click();
@@ -95,7 +96,7 @@ test("X2: the Log form's yellow box has no '(set by …)' and fits on one line a
   await openApp(page);
   const wk = await weekNow(page);
   const dash = await get("dashboard:data");
-  dash.jc.exercises[D] = [PRESS(wk, { next: { m1: "42", m2: "11", source: "set by you", setAt: "2026-12-06", setWk: wk - 1 } })];
+  dash.jc.exercises[D] = [PRESS(wk, { next: { m1: "42", m2: "11", source: "set by you", setAt: daysAgo(7), setWk: wk - 1 } })];
   await put("dashboard:data", dash);
   await page.reload(); await expect(page.getByText("Week ", { exact: false }).first()).toBeVisible({ timeout: 20000 });
   await tab(page, "My Exercise");
