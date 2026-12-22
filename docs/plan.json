@@ -2153,11 +2153,11 @@
       "title": "Z2: one shared comments + Companion feedback card (Home, My Body, My Exercise, My Eating, My Health), Journal-style; stronger-blue + Add buttons",
       "category": "Feature",
       "phase": "Before pilot users",
-      "status": "In progress",
+      "status": "In testing",
       "priority": "Medium",
       "tokenPct": null,
       "version": "",
-      "notes": "Architect 22 Dec 13:20 (JC design). On top of PR #84; before/after for JC's OK before baselines."
+      "notes": "Architect 22 Dec 13:20 (JC design). On top of PR #84; before/after for JC's OK before baselines. Prepared 22 Dec: docs/pending/z2-shared-feedback-card.patch + docs/screens/z2; red 6/6 (tests/v21530). Waiting for JC's OK on the crops."
     }
   ]
 }
