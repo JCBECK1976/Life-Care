@@ -2146,7 +2146,7 @@
       "priority": "Medium",
       "tokenPct": null,
       "version": "v2.152.0",
-      "notes": "Architect 22 Dec 12:40. Prepared (docs/pending/z1-exercise-feedback-card.patch, crops docs/screens/z1); waits for JC's visual OK (my-exercise-session baseline)."
+      "notes": "Architect 22 Dec 12:40; JC OK 22 Dec. v2.152.0 182a10b on build; PR #84 build → beta for the Architect's review."
     }
   ]
 }

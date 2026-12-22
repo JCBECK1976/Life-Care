@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.151.3 in prod** (PR #77, main `3bef1ad`, 22 Dec; smoke run 51059797280: prod, beta and build all v2.151.3); beta = **v2.151.3** (PR #78, `2b0b15b`); build = **v2.151.3** (`59a4270`). Play internal: **versionCode 1021** (v2.151.3, first R8 build, run 51060152567 from main, 22 Dec). Z1 waits for JC's visual OK (`docs/pending/z1-exercise-feedback-card.patch`).
+- **Version**: **v2.151.3 in prod** (PR #77, main `3bef1ad`, 22 Dec; smoke run 51059797280: prod, beta and build all v2.151.3); beta = **v2.151.3** (PR #78, `2b0b15b`); build = **v2.152.0** (`182a10b`, Z1; PR #84 → beta open for the Architect's review). Play internal: **versionCode 1021** (v2.151.3, first R8 build, run 51060152567 from main, 22 Dec).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -6252,3 +6252,18 @@ High-risk areas touched: none (prod check, Play internal upload from main as ins
 - Behaviour unchanged on every page (what's saved, cleared, sent). Replace each page's own block with the shared component; the Z1 patch is superseded.
 - **"+ Add …" buttons** (e.g. "+ Add Journal Entry", "+ Add Exercise", "+ Add Week"): instead of the pale grey look, a **darker shade of their section's colour** (here a stronger blue than the light-blue panel, with navy text), the same across the app. Disabled state still visibly disabled.
 - **Evidence:** red test per page (card present, order of elements, Show Feedback inside the grey box); all feedback tests per page still pass; before/after crops of each of the five pages (and the + Add buttons) for **JC's OK** before any baseline changes. Then build → beta PR for the Architect.
+
+
+### (Coder) 22 Dec 2026 — Z1 shipped to build (v2.152.0, 182a10b); PR #84 build → beta
+- JC OK'd Z1. Approval note 9f949ac, then `docs/pending/z1-exercise-feedback-card.patch` applied as prepared. Baseline `my-exercise-session.png` updated (only that one). Full gate green via ship.sh. Backup run 51062563012 (succeeded).
+- **PR #84 build → beta** opened for the Architect's review (1 commit, 6 files). Not merged by the Coder.
+- **JC tests on /beta/ after #84:** My Exercise → Sun. The comments box and My Companion Session Feedback sit in their own white card below the blue session card. Type a comment, tap the feedback button: the feedback appears in that card. Generate Exercises and Regenerate Warm-Up & Cool-Down are still in the session card.
+- `docs/pending/z1-exercise-feedback-card.patch` is now applied (can be deleted when convenient).
+
+High-risk areas touched: none (layout move; one approved baseline).
+
+**Resume point:** build `182a10b` (v2.152.0); beta/main v2.151.3; Play internal 1021. Next:
+1. The Architect reviews and merges #84.
+2. JC tests /beta/.
+3. Release PR beta → main.
+4. JC runs the R8 phone checklist on 1021 (still open).
