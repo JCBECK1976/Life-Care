@@ -6235,3 +6235,8 @@ High-risk areas touched: none (prod check, Play internal upload from main as ins
 
 ### (Coder) 22 Dec 2026 — Baseline approval note (Z1, v2.152.0)
 - JC OK on Z1 (relayed 22 Dec). Visual-freeze baseline `my-exercise-session.png` updated for the session comments + feedback card (before/after: `docs/screens/z1/`). No other baseline changes.
+
+
+### (Architect) 22 Dec 2026 13:00 — R8 checklist item 4 (app lock) can't be tested on Play build 1021
+- appLockOn() = buildFlag("useAppLock"): the "Lock the app" card only exists on /build/, so JC can't find it in the prod Play build. JC skips item 4 for now.
+- Coder: (a) correct R8_DEX_P1.md (item 4 = only if the build has app lock on); (b) tell the Architect whether app lock is meant to be part of the pilot. If yes, it needs a go-live switch like the others and its own phone test on a Play build (the R8 keep rules include androidx.biometric, but that's unproven until it runs).
