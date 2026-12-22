@@ -902,7 +902,9 @@ export default function ExerciseSection({ ctx }) {
                   )}
                 </div>
 
-                <div style={{ padding: 12 }}>
+                </>}
+                </div>
+                {!wkPast && !wkFuture && <div data-testid="ex-session-feedback-card" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 12, margin: "20px 8px 8px" }}>   {/* v2.152.0 (Z1, Architect 22 Dec 12:40): comments + session feedback in their own card below the session card, as My Eating (Y12) */}
                   <MyComments id="session" />
                   <button onClick={async function() {
                     setSessionFbLoading(true); setFbExpanded(true); var clearKey = activeTab + "_" + day; var clearFb = Object.assign({}, sessionFeedback); delete clearFb[clearKey]; setSessionFeedback(clearFb);
@@ -1129,9 +1131,7 @@ export default function ExerciseSection({ ctx }) {
                     }} style={{...btnS,fontSize:11,minHeight:32}}>↩ Undo</button></div>}</div></div>); })}
                     {renderThread(sessionFeedback[activeTab + "_" + day], "session", activeTab + "-" + day, function(updatedFb) { updateSessionFb(updatedFb, activeTab + "_" + day); }, activeTab + "_" + day)}
                   </div>)}
-                </div>
-                </>}
-                </div>
+                </div>}
 
                 </div>)}
                 {/* FEEDBACK TAB */}
