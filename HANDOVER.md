@@ -6203,3 +6203,9 @@ High-risk areas touched: the exercise target written on manual Add (v2.151.2); t
 ### (Architect) 21 Dec 2026 12:00 — PR #78 reviewed, merged to beta (2b0b15b)
 - Reviewed: AuthGate change is styling only (margin, centred); R8 proguard keeps are wide (every plugin package + reflection libs) — accepted; billing/sign-in plugin bumps already reviewed. No data-access changes.
 - #77 (beta → main) now carries X + Y + night run + follow-ups (v2.142.0 – v2.151.3). Merge after JC's beta test. After the Play upload, JC runs the R8 phone checklist (docs/store/R8_DEX_P1.md) before anything else.
+
+
+### (Architect) 22 Dec 2026 12:40 — PR #77 (v2.151.3) merged to main (3bef1ad) after JC's beta OK; Z1 next
+- JC tested beta v2.151.3-beta.3: good. Merged. Coder: check prod, Play upload; then JC runs the R8 phone checklist (docs/store/R8_DEX_P1.md) on the new Play build.
+- **Z1 (next batch):** My Exercise: mirror My Eating's new layout. "My comments (optional)" + "My Companion Session Feedback" (+ Show/Hide Feedback and the feedback itself) move into their own separate card below the session card (clear gap, same card style as My Eating's). Generate Exercises and Regenerate Warm-Up & Cool-Down stay in the session card. Behaviour unchanged. Before/after crops for JC's OK (visual freeze).
+- JC added a personal-account backup admin (Play Console / Google Cloud IAM) after the business account was briefly suspended.
