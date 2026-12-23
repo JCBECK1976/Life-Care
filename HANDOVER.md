@@ -6292,3 +6292,7 @@ High-risk areas touched: none (layout move; one approved baseline).
 ### (Architect) 23 Dec 2026 14:15 — JC OKs Z2 as shown
 - Z2 approved as in docs/screens/z2 (incl. lighter "+ Add Week" / "+ Add Body Measurement"). Add My Profile's comments + Recommendations block to the same card. Save/close buttons stay dark.
 - **Next after Z2 (SEC-LOCK):** app lock for the pilot (JC agrees): its own go-live switch, then a phone test on a Play build before any pilot user. Architect code review (security).
+
+
+### (Coder) 23 Dec 2026 — Z2 baseline approval note (visual freeze)
+- JC OKs Z2 as shown in docs/screens/z2 (Architect 23 Dec 14:15). I'm updating these 6 visual-freeze baselines in the v2.153.0 commit: **home, my-body, my-exercise-session, my-eating-day, my-health, my-eating-update-lists** (that one shows the same eating-day card further down). No other baseline changes. My Profile (added per JC) isn't in any baseline.
