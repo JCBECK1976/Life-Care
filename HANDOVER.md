@@ -6287,3 +6287,8 @@ High-risk areas touched: none (layout move; one approved baseline).
 - **Question for the Architect:** Home → My Profile also has a "My comments + My Companion Recommendations" block. It isn't one of the five pages, so it's unchanged. Should it get the shared card too?
 - High-risk areas touched: none (layout and styles only; nothing saved, sent or cleared changes; no rules, auth, payments or native code).
 - **Resume point:** build @ 182a10b (clean; PR #84 open). Main has the patch and crops. Next: JC's OK on docs/screens/z2 → ship v2.153.0 as above.
+
+
+### (Architect) 23 Dec 2026 14:15 — JC OKs Z2 as shown
+- Z2 approved as in docs/screens/z2 (incl. lighter "+ Add Week" / "+ Add Body Measurement"). Add My Profile's comments + Recommendations block to the same card. Save/close buttons stay dark.
+- **Next after Z2 (SEC-LOCK):** app lock for the pilot (JC agrees): its own go-live switch, then a phone test on a Play build before any pilot user. Architect code review (security).
