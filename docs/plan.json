@@ -2146,7 +2146,7 @@
       "priority": "Medium",
       "tokenPct": null,
       "version": "v2.152.0",
-      "notes": "Architect 22 Dec 12:40; JC OK 22 Dec. v2.152.0 182a10b on build; PR #84 build → beta for the Architect's review. Superseded by Z2 (Architect 22 Dec 13:20): JC asked to add Z2 to PR #84 before merging."
+      "notes": "Architect 22 Dec 12:40; JC OK 22 Dec. v2.152.0 182a10b on build; PR #84 build → beta for the Architect's review. Superseded by Z2 (Architect 22 Dec 13:20): JC asked to add Z2 to PR #84 before merging. Goes to beta together with Z2 in PR #84."
     },
     {
       "id": "Z2",
@@ -2156,8 +2156,8 @@
       "status": "In testing",
       "priority": "Medium",
       "tokenPct": null,
-      "version": "",
-      "notes": "Architect 22 Dec 13:20 (JC design). On top of PR #84; before/after for JC's OK before baselines. Prepared 22 Dec: docs/pending/z2-shared-feedback-card.patch + docs/screens/z2; red 6/6 (tests/v21530). Waiting for JC's OK on the crops."
+      "version": "v2.153.0",
+      "notes": "Architect 22 Dec 13:20 (JC design). On top of PR #84; before/after for JC's OK before baselines. Prepared 22 Dec: docs/pending/z2-shared-feedback-card.patch + docs/screens/z2; red 6/6 (tests/v21530). Waiting for JC's OK on the crops. Shipped to build 23 Dec (3bb8cb5, + My Profile per JC); PR #84 (Z1 + Z2) for the Architect."
     }
   ]
 }

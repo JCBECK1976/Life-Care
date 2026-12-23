@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.151.3 in prod** (PR #77, main `3bef1ad`, 22 Dec; smoke run 51059797280: prod, beta and build all v2.151.3); beta = **v2.151.3** (PR #78, `2b0b15b`); build = **v2.152.0** (`182a10b`, Z1; PR #84 → beta open for the Architect's review). Play internal: **versionCode 1021** (v2.151.3, first R8 build, run 51060152567 from main, 22 Dec).
+- **Version**: **v2.151.3 in prod** (PR #77, main `3bef1ad`, 22 Dec; smoke run 51059797280: prod, beta and build all v2.151.3); beta = **v2.151.3** (PR #78, `2b0b15b`); build = **v2.153.0** (`3bb8cb5`, Z1 + Z2; PR #84 → beta open for the Architect's review). Play internal: **versionCode 1021** (v2.151.3, first R8 build, run 51060152567 from main, 22 Dec).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -6296,3 +6296,15 @@ High-risk areas touched: none (layout move; one approved baseline).
 
 ### (Coder) 23 Dec 2026 — Z2 baseline approval note (visual freeze)
 - JC OKs Z2 as shown in docs/screens/z2 (Architect 23 Dec 14:15). I'm updating these 6 visual-freeze baselines in the v2.153.0 commit: **home, my-body, my-exercise-session, my-eating-day, my-health, my-eating-update-lists** (that one shows the same eating-day card further down). No other baseline changes. My Profile (added per JC) isn't in any baseline.
+
+
+### (Coder) 23 Dec 2026 — v2.153.0 Z2 shipped to build (3bb8cb5); added to PR #84
+- **Done:** Z2 as approved (Architect 23 Dec 14:15), plus **My Profile's comments + Recommendations block** in the same card (JC). Save/close buttons left dark. Gate green; pushed `3bb8cb5` to build. PR #84 is now **Z1 + Z2** (v2.152.0 + v2.153.0; title and body updated).
+- **Evidence:** `tests/v21530.spec.js`, 7 tests. Red 7/7: 6 on 182a10b (22 Dec entry), and the My Profile test red on the approved patch before the change ("comments box sits in the shared grey box"). **Superseded:** `tests/v21470.spec.js` (Y5) now compares the gap above the Home and My Profile cards (±2 px; both 20 px). That restores Y5's equality check now both boxes are in cards. Full gate green.
+- **Baselines:** the 6 approved (note 74ec906) and no others: home, my-body, my-exercise-session, my-eating-day, my-health, my-eating-update-lists.
+- **Docs:** APP_GUIDE (My comments line; exercise session step 6), TECHNICAL_REFERENCE (FeedbackCard, btnAdd), docs/LLD.md (row), plan.json Z2 → In testing (build). `docs/pending/z2-shared-feedback-card.patch` is now superseded by 3bb8cb5. I kept it rather than delete a file without asking; say if it should go.
+- **Decisions:** Z2 shipped as one version (v2.153.0), as the Architect wrote it. My Profile's card wasn't in the crops: JC asked for it in the OK, and it uses the same component (no baseline shows it).
+- **For JC (after the Architect merges #84 into beta):** on /beta/, check the cards on Home (+ My Profile), My Body (both tabs), My Exercise, My Eating (day and week) and My Health, with Show Feedback inside the grey box, and the lighter "+ Add" buttons.
+- High-risk areas touched: none (layout and styles only).
+- **Next (Architect 14:15):** SEC-LOCK, app lock for the pilot: its own go-live switch, then a phone test on a Play build, then an Architect security review.
+- **Resume point:** build @ 3bb8cb5 (v2.153.0), PR #84 open (build → beta) for the Architect. Main @ this entry. Next: the Architect reviews/merges #84 → JC tests /beta/ → PR beta → main. SEC-LOCK after.
