@@ -1,4 +1,5 @@
 import MyComments from "../components/MyComments.jsx";
+import FeedbackCard from "../components/FeedbackCard.jsx";
 import { withMyComment, keepMyComment } from "../lib/myComments.js";
 import { deleteExercise } from "../lib/recentlyDeleted.js";
 import FloatingSave from "../components/FloatingSave.jsx";
@@ -27,7 +28,7 @@ import { PlanPanel, PlanAdd } from "../components/PlanAhead.jsx";   // v2.134.0 
 import { addToPlan, futureTarget, planState, planText, plannedAdds, plannedTarget, removeFromPlan, setPlanTarget, undoPlan } from "../lib/weekPlan.js";
 import WeekNav from "../components/WeekNav.jsx";   // v2.133.0 (L2)   // v2.80.3 (F8)
 import OpenForm, { Field, inputStyle as openInput } from "../components/OpenForm.jsx";
-import { btnAction, btnActionLg, btnDelete, btnEdit, btnFilledOn, btnLog, btnMuted, btnOpen, btnP, btnProgress, btnS, inputStyle, labelStyle } from "../constants/styles.js";
+import { btnAction, btnActionLg, btnDelete, btnEdit, btnFilledOn, btnLog, btnMuted, btnOpen, btnP, btnProgress, btnS, inputStyle, labelStyle, btnAdd } from "../constants/styles.js";
 import { FullChart } from "../components/charts.jsx";
 import { TONE_RULES } from "../constants/tone.js";
 import { handleApiError } from "../lib/api.js";
@@ -227,7 +228,7 @@ export default function ExerciseSection({ ctx }) {
                   <input aria-label={(oneRow ? "" : "Set " + (si + 1) + " ") + l1} placeholder={l1} value={st.w} onChange={function(e) { var ns = d.sets.slice(); ns[si] = Object.assign({}, st, { w: e.target.value }); setDraft({ sets: ns }); }} style={openInput} />
                   {(!oneRow || cfg.metric2 !== "none") && <input aria-label={(oneRow ? "" : "Set " + (si + 1) + " ") + l2} placeholder={l2} value={st.r} onChange={function(e) { var ns = d.sets.slice(); ns[si] = Object.assign({}, st, { r: e.target.value }); setDraft({ sets: ns }); }} style={openInput} />}
                 </div> : cardio ? <span>{showMeasure(String(st.w).replace(/kg$/i, ""))}{unit(l1)}{cfg.metric2 !== "none" && String(st.r) !== "" && String(st.r) !== "0" ? " · " + showMeasure(st.r) + unit(l2) : ""}</span> : <span>{st.w}{/^[\d.]+$/.test(String(st.w)) ? "kg" : ""} × {st.r}</span>}</Field>); })}
-              {ed && !o.skipped && !oneRow && <button type="button" onClick={function() { setDraft({ sets: d.sets.concat([{ w: (d.sets[d.sets.length - 1] || {}).w || "", r: "" }]) }); }} style={{...btnMuted, marginBottom: 6}}>+ Add set</button>}
+              {ed && !o.skipped && !oneRow && <button type="button" onClick={function() { setDraft({ sets: d.sets.concat([{ w: (d.sets[d.sets.length - 1] || {}).w || "", r: "" }]) }); }} style={{...btnAdd, marginBottom: 6}}>+ Add set</button>}
               {!o.skipped && cardio && choice("effort", "How hard did it feel?", EFFORT)}
               {!o.skipped && !cardio && group("fullRange", "Range")}
               {!o.skipped && (!cardio || cardioHasForm(ex)) && group("goodForm", "Form")}
@@ -519,7 +520,7 @@ export default function ExerciseSection({ ctx }) {
                     {(!ex.prog || ex.prog.length === 0) && <div style={{ fontSize: 10, color: "#475569" }}>No progression data yet</div>}
                     {ex.prog && ex.prog.length > 4 && <button onClick={function(){setSelectedEx(Object.assign({},selectedEx,{showAll:!selectedEx.showAll}));}} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:11,color:accent,cursor:"pointer",marginBottom:6}}>{selectedEx && selectedEx.showAll ? "▲ Show less" : "▼ View more (" + (ex.prog.length - 4) + " entries)"}</button>}
                     <button onClick={async function() { var nd = JSON.parse(JSON.stringify(data)); var wk = calcWeek(nd.config.trainingStart); var existWk = -1; for (var awi = 0; awi < nd[activeTab].exercises[day][exIdx].prog.length; awi++) { if (nd[activeTab].exercises[day][exIdx].prog[awi].wk === wk) { existWk = awi; break; } }
-                      if (existWk >= 0) { if (!confirm("Week " + wk + " already exists. OK = Update, Cancel = Go back")) return; nd[activeTab].exercises[day][exIdx].prog[existWk].w = ex.current || "0kg"; nd[activeTab].exercises[day][exIdx].prog[existWk].r = ex.reps || "0"; } else { nd[activeTab].exercises[day][exIdx].prog.push({ wk: wk, w: ex.current || "0kg", r: ex.reps || "0", note: "" }); } var latestNote = nd[activeTab].exercises[day][exIdx].prog[nd[activeTab].exercises[day][exIdx].prog.length-1].note || ""; nd[activeTab].exercises[day][exIdx].notes = latestNote; await saveData(nd); setFormMsg("✓ Week " + wk + " added"); setTimeout(function() { setFormMsg(""); }, 2000); }} style={{...btnAction, marginTop: 4}}>+ Add Week</button>
+                      if (existWk >= 0) { if (!confirm("Week " + wk + " already exists. OK = Update, Cancel = Go back")) return; nd[activeTab].exercises[day][exIdx].prog[existWk].w = ex.current || "0kg"; nd[activeTab].exercises[day][exIdx].prog[existWk].r = ex.reps || "0"; } else { nd[activeTab].exercises[day][exIdx].prog.push({ wk: wk, w: ex.current || "0kg", r: ex.reps || "0", note: "" }); } var latestNote = nd[activeTab].exercises[day][exIdx].prog[nd[activeTab].exercises[day][exIdx].prog.length-1].note || ""; nd[activeTab].exercises[day][exIdx].notes = latestNote; await saveData(nd); setFormMsg("✓ Week " + wk + " added"); setTimeout(function() { setFormMsg(""); }, 2000); }} style={{...btnAdd, marginTop: 4}}>+ Add Week</button>
 
                     
                     {ex.prog && ex.prog.length >= 2 && (() => {
@@ -730,7 +731,7 @@ export default function ExerciseSection({ ctx }) {
                 {!wkPast && !wkFuture && <>{/* v2.133.0 (L2): adding exercises and session feedback belong to this week */}
                 <div style={{padding:"8px 0",borderTop:"1px solid #e2e8f0"}}>
                   {!addExOpen && (!addExConfirm || addExConfirm._editMode) ? (
-                    <button onClick={function(){setAddExOpen(true);setAddExSearch("");setAddExConfirm(null);}} style={{...btnMuted,width:"100%",justifyContent:"center",padding:"6px 0"}}>+ Add Exercise</button>
+                    <button onClick={function(){setAddExOpen(true);setAddExSearch("");setAddExConfirm(null);}} style={{...btnAdd,width:"100%",justifyContent:"center",padding:"6px 0"}}>+ Add Exercise</button>
                   ) : addExConfirm && !addExConfirm._editMode ? (
                     /* ---- CONFIRMATION FORM ---- */
                     <div style={{padding:10,background:"#fff",borderRadius:10,border:"2px solid "+accent}}>
@@ -902,7 +903,9 @@ export default function ExerciseSection({ ctx }) {
                   )}
                 </div>
 
-                <div style={{ padding: 12 }}>
+                </>}
+                </div>
+                {!wkPast && !wkFuture && <FeedbackCard id="session" testid="ex-session-feedback-card" margin="20px 8px 8px">   {/* v2.153.0 (Z2): the shared card (Z1 v2.152.0 put it below the session card) */}
                   <MyComments id="session" />
                   <button onClick={async function() {
                     setSessionFbLoading(true); setFbExpanded(true); var clearKey = activeTab + "_" + day; var clearFb = Object.assign({}, sessionFeedback); delete clearFb[clearKey]; setSessionFeedback(clearFb);
@@ -1129,9 +1132,7 @@ export default function ExerciseSection({ ctx }) {
                     }} style={{...btnS,fontSize:11,minHeight:32}}>↩ Undo</button></div>}</div></div>); })}
                     {renderThread(sessionFeedback[activeTab + "_" + day], "session", activeTab + "-" + day, function(updatedFb) { updateSessionFb(updatedFb, activeTab + "_" + day); }, activeTab + "_" + day)}
                   </div>)}
-                </div>
-                </>}
-                </div>
+                </FeedbackCard>}
 
                 </div>)}
                 {/* FEEDBACK TAB */}

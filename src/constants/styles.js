@@ -37,6 +37,10 @@ export const btnDelete = { padding: "4px 10px", background: "#fee2e2", color: "#
 // Muted (grey, inside content cards — matches Activities Log/Progress style)
 export const btnMuted = { padding: "4px 8px", background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 10, cursor: "pointer", fontWeight: 600, color: "#475569", display: "inline-flex", alignItems: "center", gap: 2 };
 
+/* v2.153.0 (Z2, Architect 22 Dec 13:20): every "+ Add …" button — a stronger shade of the person's colour than the light panel,
+   with dark text in the same hue (navy for blue). The colours come from CSS variables App sets from the theme; defaults = blue. */
+export const btnAdd = Object.assign({}, btnMuted, { background: "var(--lc-add-bg, #bfdbfe)", border: "1px solid var(--lc-add-border, #60a5fa)", color: "var(--lc-add-text, #1e3a5f)" });
+
 // Close/Clear
 export const btnClose = { padding: "4px 10px", background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none", borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 3 };
 

@@ -1930,7 +1930,7 @@ function Dashboard() {
   const wtSign = (firstW && latestW && latestW.st < firstW.st) ? "-" : "+";
 
   return (
-    <div style={{ fontFamily: "'Inter', -apple-system, sans-serif", background: "#f8fafc", minHeight: "100vh", color: "#0f172a", maxWidth: 520, margin: "0 auto" }}>
+    <div style={{ fontFamily: "'Inter', -apple-system, sans-serif", background: "#f8fafc", minHeight: "100vh", color: "#0f172a", maxWidth: 520, margin: "0 auto", "--lc-add-bg": accentVariant(accent, 84), "--lc-add-border": accentVariant(accent, 66), "--lc-add-text": accentDark }}>{/* v2.153.0 (Z2): colours for btnAdd ("+ Add …") from the person's theme */}
       <div style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)", padding: "20px 16px 16px", color: "#fff" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>

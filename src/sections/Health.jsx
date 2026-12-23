@@ -1,4 +1,5 @@
 import MyComments from "../components/MyComments.jsx";
+import FeedbackCard from "../components/FeedbackCard.jsx";
 import { revealFeedback } from "../lib/scrollIntoView.js";
 import { withMyComment, keepMyComment } from "../lib/myComments.js";
 import PicButtons from "../components/PicButtons.jsx";
@@ -194,6 +195,7 @@ export default function HealthSection({ ctx }) {
 
 
           {/* GENERATE HEALTH FEEDBACK */}
+          <FeedbackCard id="health">   {/* v2.153.0 (Z2): shared card; same gap above as every page */}
           <MyComments id="health" />
           <button onClick={async function() {
             setHealthFbExpanded(true); setHealthFbLoading(true);
@@ -234,4 +236,5 @@ export default function HealthSection({ ctx }) {
               {(healthFb.meds || healthFb.medication_notes) && <div style={{ padding: "12px 14px" }}><div style={{ fontSize: 12, fontWeight: 700, color: "#1e3a5f", marginBottom: 4 }}>Medication Notes</div><div style={{ fontSize: 12, color: "#334155", lineHeight: 1.5 }}>{healthFb.meds || healthFb.medication_notes}</div></div>}
             </div>
           </div>)}
+          </FeedbackCard>
 </div>); }
