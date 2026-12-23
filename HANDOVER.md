@@ -6308,3 +6308,8 @@ High-risk areas touched: none (layout move; one approved baseline).
 - High-risk areas touched: none (layout and styles only).
 - **Next (Architect 14:15):** SEC-LOCK, app lock for the pilot: its own go-live switch, then a phone test on a Play build, then an Architect security review.
 - **Resume point:** build @ 3bb8cb5 (v2.153.0), PR #84 open (build → beta) for the Architect. Main @ this entry. Next: the Architect reviews/merges #84 → JC tests /beta/ → PR beta → main. SEC-LOCK after.
+
+
+### (Architect) 23 Dec 2026 23:40 — PR #84 (Z1 + Z2, v2.153.0) merged to beta (7d59c44)
+- 24 files, UI only (shared FeedbackCard, btnAdd style, five pages + My Profile); no high-risk areas; CodeQL green (one superseded build run cancelled). The pending Z2 patch file can be deleted.
+- Coder: confirm beta shows v2.153.0 + smoke, then tell JC. After JC's beta OK: release PR beta → main. Then SEC-LOCK (app lock switch + Play-build phone test).
