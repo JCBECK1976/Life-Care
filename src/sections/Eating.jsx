@@ -1,4 +1,5 @@
 import MyComments from "../components/MyComments.jsx";
+import FeedbackCard from "../components/FeedbackCard.jsx";
 import PicButtons from "../components/PicButtons.jsx";
 import { CHECKING } from "../lib/checking.js";   // v2.80.4 (F3)
 import { askYesNo, SAVE_FOR_NEXT_TIME } from "../components/YesNo.jsx";
@@ -1908,7 +1909,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             </div>
 
             {/* Weekly Eating Feedback */}
-            <div style={{ marginTop: 14 }}>
+            <FeedbackCard id="eat-week">
               <MyComments id="eat-week" />
               <button onClick={function(){ generateWeekEatFeedback(); }} disabled={eatFbLoading} style={{ width: "100%", padding: 12, color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: eatFbLoading ? "not-allowed" : "pointer", opacity: eatFbLoading ? 0.7 : 1, background: eatFbLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", marginBottom: 6 }}>{eatFbLoading ? React.createElement("span", null, "Generating, please wait ", React.createElement(LoadingDots)) : "My Companion Week's Feedback"}</button>
               <div style={{ fontSize: 10, color: "#475569", marginBottom: 6 }}>Reviews all planned and consumed meals across the week for patterns colour coded recommendations and nutritional trends.</div>
@@ -1932,7 +1933,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                 ),
                 renderThread(efb, "eatweek", activeTab, updateEatWeekFb, "week")
               ); })()}
-            </div>
+            </FeedbackCard>
 
             {/* Shopping instruction */}
             <div style={{ textAlign: "center", padding: "10px 0 6px", fontSize: 11, color: "#475569", lineHeight: 1.4 }}>Go to <b>My Shop</b> once your week is planned to generate your shopping list.</div>
@@ -2526,7 +2527,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
 
             {/* Eating Day Feedback — v2.150.0 (Y12, Architect 20 Dec): its own card below the meals, laid out like My Exercise:
                 "My comments (optional)" (the day's note, saved and used by eating feedback — 7 Dec decision) right above the button */}
-            <div data-testid="eat-day-feedback-card" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 12, marginTop: 20 }}>
+            <FeedbackCard id="eat-day" testid="eat-day-feedback-card">
               <div data-testid="eat-day-comments" style={{ marginBottom: 8 }}>
                 <label htmlFor="eat-day-comments-box" style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 3 }}>My comments (optional)</label>
                 <textarea id="eat-day-comments-box" key={activeTab + "-" + eatDay} rows={3} defaultValue={dayMeals._note || ""} onBlur={function(e) { setMeal(eatDay, "_note", e.target.value); }} placeholder="e.g. Ate out, exam stress, birthday..."
@@ -2553,7 +2554,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                 ),
                 renderThread(efb, "eatday", activeTab + "-" + eatDay, function(updatedFb) { updateEatDayFb(updatedFb, eatDay); }, eatDay)
               ); })()}
-            </div>
+            </FeedbackCard>
 
             {/* Quick text input */}
             
