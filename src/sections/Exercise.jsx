@@ -29,7 +29,7 @@ import { addToPlan, futureTarget, planState, planText, plannedAdds, plannedTarge
 import WeekNav from "../components/WeekNav.jsx";   // v2.133.0 (L2)   // v2.80.3 (F8)
 import OpenForm, { Field, inputStyle as openInput } from "../components/OpenForm.jsx";
 import { btnAction, btnActionLg, btnDelete, btnEdit, btnFilledOn, btnLog, btnMuted, btnOpen, btnP, btnProgress, btnS, inputStyle, labelStyle, btnAdd } from "../constants/styles.js";
-import { FullChart } from "../components/charts.jsx";
+import { FullChart, chartNum } from "../components/charts.jsx";
 import { TONE_RULES } from "../constants/tone.js";
 import { handleApiError } from "../lib/api.js";
 import PersonTabs, { peopleOf, personName } from "../components/PersonTabs.jsx";
@@ -515,7 +515,7 @@ export default function ExerciseSection({ ctx }) {
                       <span data-testid="prog-weight" style={{ width: 70, fontSize: 11 }}>{weightLabel(pr) || pr.w}</span>
                       <span style={{ width: 65, fontSize: 11 }}>{pr.r}</span></>}
                       <span style={{ flex: 1, minWidth: 0 }}></span>
-                      <button aria-label={"Open week " + pr.wk} onClick={function() { openEntry(day, exIdx, realPi); }} style={Object.assign({}, btnOpen, { flexShrink: 0 })}>Open</button>
+                      <button aria-label={"Open week " + pr.wk} onClick={function() { openEntry(day, exIdx, realPi); }} style={Object.assign({}, btnAdd, { flexShrink: 0 })} /* v2.157.0 Z5: the Z3 (My Day Open) style */>Open</button>
                     </div>{setsDiffer(pr) && <div data-testid="prog-sets" style={{ fontSize: 10, color: "#475569", padding: "0 0 4px 44px" }}>Sets: {fmtEntry(pr)}</div>}{/* v2.16.4: Form/Range shown only inside the Open card (JC: pills under rows looked cluttered) */}{openProg && openProg.day === day && openProg.exIdx === exIdx && openProg.progIdx === realPi && renderEntryForm(ex)}</div>); })}
                     {(!ex.prog || ex.prog.length === 0) && <div style={{ fontSize: 10, color: "#475569" }}>No progression data yet</div>}
                     {ex.prog && ex.prog.length > 4 && <button onClick={function(){setSelectedEx(Object.assign({},selectedEx,{showAll:!selectedEx.showAll}));}} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:11,color:accent,cursor:"pointer",marginBottom:6}}>{selectedEx && selectedEx.showAll ? "▲ Show less" : "▼ View more (" + (ex.prog.length - 4) + " entries)"}</button>}
@@ -525,17 +525,17 @@ export default function ExerciseSection({ ctx }) {
                     
                     {ex.prog && ex.prog.length >= 2 && (() => {
                       var _chartTC = getExerciseTypeConfig(ex.exType || getExerciseType(ex.name));
-                      var repData = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { var w = parseFloat(pr.w) || 0; return { wk: pr.wk, v: w }; });
+                      var repData = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { return { wk: pr.wk, v: chartNum(pr.w) }; });
                       var chartSeries = [];
                       if (_chartTC.metric1 !== "none") {
                         chartSeries.push({ label: _chartTC.chartLabel1, color: accent, data: repData });
                       }
                       if (_chartTC.metric2 !== "none" && _chartTC.metric1 === "none") {
-                        var m2Data = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { var r = parseFloat(pr.r) || 0; return { wk: pr.wk, v: r }; });
+                        var m2Data = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { return { wk: pr.wk, v: chartNum(pr.r) }; });
                         chartSeries.push({ label: _chartTC.chartLabel1, color: accent, data: m2Data });
                       }
                       if (_chartTC.chartLabel2 && _chartTC.metric1 !== "none" && _chartTC.metric2 !== "none" && !_chartTC.hasSets) {
-                        var m2Data2 = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { var r = parseFloat(pr.r) || 0; return { wk: pr.wk, v: r }; });
+                        var m2Data2 = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { return { wk: pr.wk, v: chartNum(pr.r) }; });
                         chartSeries.push({ label: _chartTC.chartLabel2, color: "#b45309", data: m2Data2 });
                       }
                       if (chartSeries.length === 0) return null;
@@ -543,7 +543,7 @@ export default function ExerciseSection({ ctx }) {
                       // Volume = what was actually done each week (every set logged), in its own chart with its own scale.
                       var _vType = ex.exType || getExerciseType(ex.name);
                       var volLabel = { weights: "Volume (kg lifted)", bodyweight: "Total reps", timed_hold: "Total (sec)", stretching: "Total (sec)" }[_vType];
-                      var volData = volLabel ? ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { return { wk: pr.wk, v: entryVolume(pr, _vType) }; }) : [];
+                      var volData = volLabel ? ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { var vv = entryVolume(pr, _vType); return { wk: pr.wk, v: vv > 0 ? vv : null }; }) : [];
                       var showVol = volData.some(function(d) { return d.v > 0; });
                       return (<div style={{ marginTop: 12 }}>
                         <FullChart title={ex.name + " Progress"} series={chartSeries} height={140} />

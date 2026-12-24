@@ -27,7 +27,7 @@ import RagCue from "../components/RagCue.jsx";
 import { ratingsShown, ratingColor, ratingBg, ratingBorder, ratingDot, ratingLabel } from "../lib/rating.js";
 import { RatingsHint } from "../components/Rating.jsx";
 
-import PlanActual, { WeekPlanActual } from "../components/PlanActual.jsx";
+import PlanActual, { WeekPlanActual, emptyDayText } from "../components/PlanActual.jsx";
 import { dayStatus, goalKcal, kcalTargetText, personalLimits } from "../lib/goals.js";
 import UpdateLists, { MealBuilder, ClarifyChat } from "../components/UpdateLists.jsx";
 import { portionLabel, itemNutrition, withPortionValues, itemFromReply, parseJsonReply } from "../lib/portion.js";
@@ -2023,6 +2023,8 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                   }
                   return { label: cat.label, items: catItems };
                 });
+                /* v2.157.0 (Z5): nothing logged this day → one neutral line, no table, no RAG or % */
+                if (!rows.some(function(c) { return c.items.length; })) return <div data-testid="nutrition-day-empty" style={{ fontSize: 12, color: "#475569", fontStyle: "italic", padding: "4px 2px" }}>{emptyDayText(dateOf(weekStart, eatDay))}</div>;
                 return (<div>
                   <div style={{ overflowX: "auto", width: "100%", boxSizing: "border-box" }}><table data-testid="nutrition-table" data-day="1" style={{ width: "100%", fontSize: 10, borderCollapse: "collapse", tableLayout: "fixed" }}>
                     <colgroup><col style={{ width: "28%" }} /><col style={{ width: "11%" }} /><col style={{ width: "12%" }} /><col style={{ width: "10%" }} /><col style={{ width: "12%" }} /><col style={{ width: "10%" }} /><col style={{ width: "9%" }} /><col style={{ width: "8%" }} /></colgroup>{/* v2.77.0 (E2): + Add.; 1px side padding so 8 columns fit at 360 px */}

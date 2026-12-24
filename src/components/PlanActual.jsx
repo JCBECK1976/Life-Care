@@ -19,8 +19,13 @@ function OnTrackCell(props) { var o = props.o; return (<span data-testid={props.
 export function aimLabel(a) { return a && a.kcal > 0 ? "Your goal surplus" : "Your goal deficit"; }
 
 /** The table body for one day (also used for each earlier day). */
+/** v2.157.0 (Z5, Architect 24 Dec 14:55): a day with nothing eaten logged is neutral (no RAG, no %): "Nothing logged yet"
+ *  today or later, "Not logged" for a past day. */
+export function emptyDayText(date, now) { return date && date < isoDay(now || new Date()) ? "Not logged" : "Nothing logged yet"; }
 export function DayRows(props) {
   var t = props.t, a = t.aim;
+  var empty = t.hasActual ? null : emptyDayText(t.date, props.now);
+  var muted = { color: "#475569", fontWeight: 400, fontStyle: "italic", whiteSpace: "nowrap" };
   return (<div style={{ overflowX: "auto", maxWidth: "100%" }}><table data-testid={props.testid || "pa-table"} style={{ width: "100%", fontSize: 12, borderCollapse: "collapse", color: "#0f172a" }}>
     <thead><tr><td style={Object.assign({}, th, { borderTop: "none" })}></td><th style={Object.assign({}, td, { borderTop: "none", color: "#475569", fontSize: 11 })}>Planned</th><th style={Object.assign({}, td, { borderTop: "none", color: "#475569", fontSize: 11 })}>Actual</th></tr></thead>
     <tbody>
@@ -28,8 +33,8 @@ export function DayRows(props) {
       <tr data-testid="pa-aim"><th scope="row" style={Object.assign({}, th, { whiteSpace: "nowrap" })}>{aimLabel(a)}</th><td style={td}>{signed(a.kcal)}</td><td style={td}>{signed(a.kcal)}</td></tr>
       <tr data-testid="pa-exercise"><th scope="row" style={th}>Exercise</th><td style={td}>+{n(t.exercise.planned)}</td><td style={td}>+{n(t.exercise.actual)}</td></tr>
       <tr data-testid="pa-goal" style={{ background: "#f8fafc" }}><th scope="row" style={Object.assign({}, th, { fontWeight: 800 })}>Goal</th><td style={Object.assign({}, td, { fontWeight: 800 })}>{n(t.goal.planned)}</td><td style={Object.assign({}, td, { fontWeight: 800 })}>{n(t.goal.actual)}</td></tr>
-      <tr data-testid="pa-eating"><th scope="row" style={th}>Eating</th><td style={td}>{n(t.eating.planned)}</td><td style={td}>{n(t.eating.actual)}</td></tr>
-      <tr data-testid="pa-ontrack"><th scope="row" style={th}>On track</th><td style={td}><OnTrackCell o={t.onTrackPlanned} testid="pa-ontrack-planned" /></td><td style={td}><OnTrackCell o={t.onTrack} testid="pa-ontrack-actual" /></td></tr>
+      <tr data-testid="pa-eating"><th scope="row" style={th}>Eating</th><td style={td}>{n(t.eating.planned)}</td><td style={td}>{empty ? <span data-testid="pa-eating-empty" style={muted}>{empty}</span> : n(t.eating.actual)}</td></tr>
+      <tr data-testid="pa-ontrack"><th scope="row" style={th}>On track</th><td style={td}><OnTrackCell o={t.onTrackPlanned} testid="pa-ontrack-planned" /></td><td style={td}>{empty ? <span data-testid="pa-ontrack-actual" style={muted}>—</span> : <OnTrackCell o={t.onTrack} testid="pa-ontrack-actual" />}</td></tr>
     </tbody>
   </table></div>);
 }
