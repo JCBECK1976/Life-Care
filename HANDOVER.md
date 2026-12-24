@@ -3154,8 +3154,8 @@ JC's Beta findings (prod/beta v2.60.1):
 
 - Note on item 3 (JC, 28 Nov): JC's screenshots were examples found after the fact. Real cases mixed data logged BEFORE the target/pre-fill fixes with logs made AFTER them, so also check how legacy entries and targets display alongside new ones (include mixed legacy and new data in the test matrix).
 
-### (Architect) 28 Nov 2026 17:40 — BASELINE: move business ownership to companionappsstudio@gmail.com (JC decision)
-The business Google account is **companionappsstudio@gmail.com**. Its password goes in JC's Google Password Manager ("github" entry, one place). Next week, in this order (JC with the Architect, one step at a time):
+### (Architect) 28 Nov 2026 17:40 — BASELINE: move business ownership to the business Google account (JC decision)
+The business Google account (its address is kept out of this public file; JC has it). Its password goes in JC's Google Password Manager ("github" entry, one place). Next week, in this order (JC with the Architect, one step at a time):
 1. **Harden the account:** 2-Step Verification, recovery phone/email, password saved in Google Password Manager.
 2. **Google Play Console (J16):** sign up with the business account (personal type, developer name "Companion Apps Studio"), ID and device verification.
 3. **Firebase / Google Cloud (life-care-app-64d04):** add the business account as **Owner** (IAM) and as **Billing Account Administrator**. Set the budget-alert recipient and the Firebase "Support email" (Project settings → General → Public settings) to the business account. Keep the joint account as Owner until the switch is verified; no data or code change.
@@ -5502,7 +5502,7 @@ JC saved the default store listing draft (app name "Lifecare Companion", short +
 ### (Architect) 13 Dec 2026 18:10 — B4 rules LIVE; admin entry via a one-click workflow (A1); weigh-ins switch missing (A2)
 - JC ran Deploy functions + rules, target **rules**: dry run green, real green. Live rules confirmed in the console (platform/admins + publicFlags present).
 - The admin entry (platform/admins/<household uid> = true) could not be added reliably by hand in the console (nested add is too fiddly; it didn't save). JC must not be asked to do console data edits again.
-- **A1 (small, workflow only):** new workflow "Make me admin (go-live switches)", manual, main only, `production` environment (JC approves), using FIREBASE_DEPLOY_SERVICE_ACCOUNT via firebase-admin. Input: none; it sets exactly `platform/admins/3iEIfsbZlaUMwUiGY6Lro4jAQef1 = true` (boolean) and nothing else, then reads it back and prints "admin: true". Dry-run option that only reads. This is JC's approved write, not the Coder writing live data. Don't print the UID in public logs beyond what's already in the rules file.
+- **A1 (small, workflow only):** new workflow "Make me admin (go-live switches)", manual, main only, `production` environment (JC approves), using FIREBASE_DEPLOY_SERVICE_ACCOUNT via firebase-admin. Input: none; it sets exactly `platform/admins/(the household UID) = true` (boolean) and nothing else, then reads it back and prints "admin: true". Dry-run option that only reads. This is JC's approved write, not the Coder writing live data. Don't print the UID in public logs beyond what's already in the rules file.
 - **A2:** the Go-live switches list has no switch for useWeighIns (My Body weigh-ins panel). Add it as its own row with the same rules (boolean under publicFlags).
 - Tell JC: one workflow to run + approve, then tick switch 5 on the phone.
 
