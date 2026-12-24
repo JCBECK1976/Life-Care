@@ -6530,3 +6530,33 @@ JC is busy. Work through the items below in order, as far as tokens allow. Updat
 
 **Waiting on JC:** the phone test of the app lock and the app-switcher (checklist 52a); the H7 rehearsal (docs/support/TESTER_GUIDE_DRAFT.md, GAP marks); the LC_LOCKED_UIDS secret.
 - Resume point: build @ 10d68ca (v2.154.5). wip: z3 93e7ab2, z4-slate cdbe80b, z5-fixes 64afc33, a11y-pct c2131b6, perf-lazy fe7daeb, sec-repo-p1p2 1c0300e. Next: JC's OKs → land each OK'd wip on build (baselines with an approval note first), then the Architect's merge of #86.
+
+
+### (Architect) 24 Dec 2026 21:30 — Night run 2 reviewed; main merged into beta; decisions; NIGHT RUN 3
+**Review (line by line: LcAppLockPlugin.setRecentsPreview, appLock.applyRecentsPreview, AppLockGate, pii-gate.yml, .gitleaks.toml, pii-hashes.json, package.json, tokens.js):** approved.
+- SEC-LOCK2 is correct: Android 13+ only, no FLAG_SECURE, never throws, re-applied at start and on every save.
+- Nit (fix in run 3): when the remote switch value arrives after start-up, the preview setting isn't re-applied until the next start. Call applyRecentsPreview() once loadRemoteFlags() settles.
+- PII gate: pinned gitleaks with checksum, read-only permissions, masked output. Good. An unsalted SHA-256 of a random 28-char ID is acceptable.
+- Tokens: values identical. Dev-only bumps are fine.
+
+**Done:** main merged into beta (40900fe; docs/HANDOVER only, the same app as v2.153.0) to clear the personal-data gate on PR #86. I'll merge #86 into beta once its checks are green (no visual change in v2.154.1–.5).
+
+**Decisions:**
+- **P1b (replaces the LC_LOCKED_UIDS secret idea):** no account ID in code, rules or secrets at all. Use data flags instead:
+  - admin = `platform/admins/<uid>` (already set by the Make-me-admin workflow, so it exists in live data);
+  - protected-from-deletion and consent exemptions = a new `platform/protected/<uid>: true`, written by a JC-approved workflow (like make-admin), never by the app; rules allow no client writes;
+  - rules: replace the hard-coded ID checks with `root.child('platform/admins').child(auth.uid).val() === true` / `platform/protected`;
+  - app and functions read the flags at run time and fail closed (no flag = no admin, deletion refused for nobody extra, but the server still refuses deletion of any account with the protected flag).
+  - This is a database-rules and who-can-see change, so the Architect reviews it line by line before beta. The rules deploy and the "Mark protected" workflow run are a JC approval each (production). Rework wip/sec-repo-p1p2 accordingly.
+- **"Switch 7"** = `showBuyEnergy` in platform/publicFlags (row 7 on the Go-live switches card).
+- **Lazy loading:** a 5/8 screenshot difference is almost certainly capture timing (Suspense fallback). Re-test waiting for each section's content (not a timer), on two runs of each side. Land it only if pixel-identical.
+
+**NIGHT RUN 3 (same rules as run 2; never wait for JC; MORNING SUMMARY + review sheet at the end):**
+1. SEC-LOCK2 nit above, with a test.
+2. P1b as decided above: rules + functions + app + `mark-protected.yml` (production environment, workflow_dispatch, JC approves) + emulator rules tests proving a non-admin can't read or write `platform/admins` or `platform/protected`, the admin can do only what it could before, and deletion of a protected account is refused. Proof that the snapshot scan's "to fix" list is empty afterwards. Separate PR into build for my line review. Don't deploy.
+3. Lazy loading: re-test as above. Land it if identical, and record before/after load time on a throttled profile.
+4. Capacitor 8.x patch updates on a wip branch: Android release compile, plus a phone-check list for JC (sign-in, Health Connect, purchases screen opens, app lock). Not landed.
+5. J22 payments design note (now that switch 7 is known): map what exists (Play Billing → playVerify → tier) against the go-live needs (test purchases, refunds/cancellation, grace period, restore purchases, tier downgrade, receipts in the privacy notice, Play products script). List the gaps as small items with effort. Note only, no code.
+6. Focus order and keyboard: Tab through every page and dialog in the harness; report anything trapped or out of order. Fix non-visual issues on build.
+7. iOS SEC-LOCK2 cover view: write the Swift change and a compile check via the iOS workflow if it runs on PRs (macOS minutes are free while public). Otherwise prepare the patch.
+8. Review sheet: add any new visual items to the same numbered sheet (continue from 5).
