@@ -96,7 +96,8 @@ The full assessment is the DPIA (private).
 - Tests and checks: see [TEST_STRATEGY.md](TEST_STRATEGY.md).
 - Releases only after JC has tested beta; rollback = revert the release merge on main, so the previous v2 release redeploys. (The old v1.374.2 single-file fallback was removed in v2.14.2; it remains in git history at tag `legacy-v1.374.2`.)
 - Automation (live since 13 Nov 2026): nightly encrypted backup to a private repository, nightly Build refresh, post-deploy smoke test, release tagging. The backup encryption key is never stored alongside the backups.
-- Constraints: one bundle (no code splitting yet); no offline data; Realtime Database values are mostly JSON strings (one key per area), so a save writes the whole area.
+- Personal-data gate (v2.154.3): every push/PR to build, beta and main is scanned for secrets (gitleaks) and personal data (scripts/pii-scan.mjs) before it can merge.
+- Constraints: one bundle (no code splitting yet; lazy-loaded sections trialled on wip/perf-lazy: −33 % first download, not landed); no offline data; Realtime Database values are mostly JSON strings (one key per area), so a save writes the whole area.
 
 ## 10. Related documents
 [LLD.md](LLD.md) · `APP_GUIDE.md` (user guide, read live by Help) · [CHANGELOG](CHANGELOG.md) · [backlog](backlog/) · `MIGRATION_BRIEF.md` · private: SAD (incl. threat model), DPIA, SDD.
