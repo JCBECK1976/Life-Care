@@ -2529,7 +2529,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                 "My comments (optional)" (the day's note, saved and used by eating feedback — 7 Dec decision) right above the button */}
             <FeedbackCard id="eat-day" testid="eat-day-feedback-card">
               <div data-testid="eat-day-comments" style={{ marginBottom: 8 }}>
-                <label htmlFor="eat-day-comments-box" style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 3 }}>My comments (optional)</label>
+                <label htmlFor="eat-day-comments-box" style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 3 }}>My Comments (optional)</label>
                 <textarea id="eat-day-comments-box" key={activeTab + "-" + eatDay} rows={3} defaultValue={dayMeals._note || ""} onBlur={function(e) { setMeal(eatDay, "_note", e.target.value); }} placeholder="e.g. Ate out, exam stress, birthday..."
                   style={{ width: "100%", boxSizing: "border-box", padding: 8, fontSize: 12, lineHeight: 1.4, border: "1px solid #cbd5e1", borderRadius: 8, resize: "vertical", fontFamily: "inherit" }} />
               </div>

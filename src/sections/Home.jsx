@@ -692,7 +692,7 @@ export default function HomeSection({ ctx }) {
                 /* Mood face persists — NOT consumed on journal add. Resets only on new day or user tap. */
                 setFormMsg("✓ Journal entry added");
                 setTimeout(function() { setFormMsg(""); }, 3000);
-              }} disabled={!journalText.trim()} style={{ ...btnAdd, width: "100%", justifyContent: "center", marginTop: 8, padding: "6px 8px", cursor: journalText.trim() ? "pointer" : "not-allowed", opacity: journalText.trim() ? 1 : 0.5 }}>+ Add Journal Entry</button>
+              }} disabled={!journalText.trim()} style={{ ...btnAdd, width: "100%", justifyContent: "center", marginTop: 8, cursor: journalText.trim() ? "pointer" : "not-allowed", opacity: journalText.trim() ? 1 : 0.5 }}>+ Add Journal Entry</button>
 
             {/* Recent entries (last 4) */}
             {journalEntries.length > 0 && (<div style={{ borderTop: "1px solid #e2e8f0", marginTop: 10 }}>

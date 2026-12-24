@@ -731,7 +731,7 @@ export default function ExerciseSection({ ctx }) {
                 {!wkPast && !wkFuture && <>{/* v2.133.0 (L2): adding exercises and session feedback belong to this week */}
                 <div style={{padding:"8px 0",borderTop:"1px solid #e2e8f0"}}>
                   {!addExOpen && (!addExConfirm || addExConfirm._editMode) ? (
-                    <button onClick={function(){setAddExOpen(true);setAddExSearch("");setAddExConfirm(null);}} style={{...btnAdd,width:"100%",justifyContent:"center",padding:"6px 0"}}>+ Add Exercise</button>
+                    <button onClick={function(){setAddExOpen(true);setAddExSearch("");setAddExConfirm(null);}} style={{...btnAdd,width:"100%",justifyContent:"center"}}>+ Add Exercise</button>
                   ) : addExConfirm && !addExConfirm._editMode ? (
                     /* ---- CONFIRMATION FORM ---- */
                     <div style={{padding:10,background:"#fff",borderRadius:10,border:"2px solid "+accent}}>

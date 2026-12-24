@@ -123,7 +123,7 @@ export default function SettingsSection({ ctx }) {
               {customMeasTypes.map(function(mt) { return (
                 <div key={mt} style={{ marginBottom: 6 }}><label style={labelStyle}>{mt} (cm)</label><input type="number" step="0.1" value={measInputs[mt] || ""} onChange={function(e) { setMeasInputs(function(q) { var n = Object.assign({}, q); n[mt] = e.target.value; return n; }); }} style={inputStyle} /></div>
               ); })}
-              <button onClick={function() { var name = prompt("New measurement name (e.g. Forearm, Neck, Shoulders):"); if (name && name.trim()) { var updated = [].concat(customMeasTypes, [name.trim()]); setCustomMeasTypes(updated); sSet("custom_meas_types", JSON.stringify(updated)); } }} type="button" style={{ ...btnAdd, padding: "6px 12px", marginBottom: 8 }}>+ Add Measurement Type</button>
+              <button onClick={function() { var name = prompt("New measurement name (e.g. Forearm, Neck, Shoulders):"); if (name && name.trim()) { var updated = [].concat(customMeasTypes, [name.trim()]); setCustomMeasTypes(updated); sSet("custom_meas_types", JSON.stringify(updated)); } }} type="button" style={{ ...btnAdd, marginBottom: 8 }}>+ Add Measurement Type</button>
 
               {debugLog.length > 0 && <div style={{ marginTop: 8 }}><button onClick={function() { setDebugLog([]); }} style={{...btnClear, fontSize: 10, marginTop: 4}}>🗑 Clear Log</button></div>}
             </div>)}

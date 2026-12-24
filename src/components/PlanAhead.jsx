@@ -44,7 +44,7 @@ export function PlanPanel({ ex, wk, init, onSave, onRemove, onClose }) {
 
 export function PlanAdd({ wk, names, onAdd }) {
   var [open, setOpen] = useState(false), [name, setName] = useState("");
-  if (!open) return <button type="button" data-testid="plan-add" onClick={function() { setOpen(true); setName(""); }} style={Object.assign({}, btnAdd, { width: "100%", justifyContent: "center", padding: "6px 0" })}>+ Add to week {wk}'s plan</button>;
+  if (!open) return <button type="button" data-testid="plan-add" onClick={function() { setOpen(true); setName(""); }} style={Object.assign({}, btnAdd, { width: "100%", justifyContent: "center" })}>+ Add to week {wk}'s plan</button>;
   return (<div data-testid="plan-add-panel" style={panel}>
     <SheetSelect label="Exercise" title="Choose an exercise" testId="plan-add-choice" value={name} options={names.map(function(n) { return { value: n, label: n }; })} onChange={setName} />
     <div style={{ display: "flex", gap: 6, marginTop: 8 }}>

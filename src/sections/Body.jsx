@@ -246,7 +246,7 @@ export default function BodySection({ ctx }) {
                 <div style={{ background: accentLight, borderRadius: 10, padding: 12, marginTop: 12, fontSize: 12, color: "#334155", lineHeight: 1.5, border: "1px solid #cbd5e1" }}>Re-check measurements every 4 weeks. Chest at nipple level. Waist at midpoint between lowest rib and hip bone.</div>
 
                 <div style={{ marginTop: 12 }}>
-                  {!addMeasOpen ? (<button onClick={function() { setAddMeasOpen(true); setAddMeasName(""); }} style={{...btnActionLg, ...btnAdd, padding: btnActionLg.padding, fontSize: btnActionLg.fontSize, width: "100%", justifyContent: "center"}}>+ Add Body Measurement</button>)
+                  {!addMeasOpen ? (<button onClick={function() { setAddMeasOpen(true); setAddMeasName(""); }} style={{...btnAdd, width: "100%", justifyContent: "center"}}>+ Add Body Measurement</button>)
                   : (<div style={{ background: "#fff", borderRadius: 12, border: "2px solid " + accent, padding: 14 }}>
                     <div role="heading" aria-level={3} style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>Add Body Measurement</div>
                     <div><label style={{ fontSize: 10, color: "#475569", display: "block", marginBottom: 2 }}>Measurement name</label><input type="text" value={addMeasName} onChange={function(e) { setAddMeasName(e.target.value); }} placeholder="e.g. Hips, Neck, Thigh" style={{ width: "100%", padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 12, boxSizing: "border-box" }} /></div>
