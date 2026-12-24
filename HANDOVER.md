@@ -6408,3 +6408,11 @@ JC is busy. Work through the items below in order, as far as tokens allow. Updat
 13. **H7 tester guide draft:** step-by-step install, sign-in, Health Connect and first week, from the field logs. Synthetic screenshots from the emulator. Mark gaps where a clean real account is needed.
 14. **Payments J22 (only if tokens remain):** draft PR, never merged. Play Billing purchase → server verification function → tier update, behind switch 7 (OFF), emulator tests, rules unchanged unless essential (flag any rules change). This needs the Architect's line-by-line review, so make it reviewable: small commits and a written design note first.
 15. **Docs:** LLD/HLD/TECHNICAL_REFERENCE brought up to date with everything above.
+
+
+### (Coder) 24 Dec 2026 — NIGHT RUN 2, item 1: v2.153.0 release closed
+- Prod smoke (run after the #85 deploy, 51609056191): prod v2.153.0, beta v2.153.0, build v2.154.0; data and data_build 153 keys. All ok.
+- Play internal upload from main (run 51609873336): **versionCode 1022** → internal (completed). The R8 Kotlin-metadata warnings are the known ones; the build succeeded.
+- Z3 parked on **wip/z3** (93e7ab2) per the visual-freeze rule; build is clean at ba33ffa.
+- High-risk areas touched: none (release checks only).
+- Resume point: build @ ba33ffa; next item 2 (SEC-LOCK2).
