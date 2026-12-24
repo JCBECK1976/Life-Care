@@ -1,3 +1,4 @@
+import { GRAD_PRIMARY } from "../constants/tokens.js";
 import React, { useEffect, useState } from "react";
 import { auth } from "../lib/firebase.js";
 import { callFunction, APP_ID } from "../lib/platform.js";
@@ -33,7 +34,7 @@ export default function PilotInviteCard() {
     <select id="pilot-tier" value={tier} onChange={function(e) { setTier(e.target.value); }} style={{ display: "block", width: "100%", padding: "8px 10px", minHeight: 44, fontSize: 14, borderRadius: 8, border: "1px solid #cbd5e1", marginTop: 4 }}>
       {TIER_ORDER.map(function(t) { return <option key={t} value={t}>{TIER_NAMES[t]}</option>; })}
     </select>
-    <button type="button" data-testid="pilot-create" disabled={busy || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())} onClick={create} style={{ marginTop: 10, padding: "10px 14px", minHeight: 44, borderRadius: 8, border: "none", background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", fontWeight: 700, cursor: "pointer" }}>Create invite</button>
+    <button type="button" data-testid="pilot-create" disabled={busy || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())} onClick={create} style={{ marginTop: 10, padding: "10px 14px", minHeight: 44, borderRadius: 8, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, cursor: "pointer" }}>Create invite</button>
     {msg && <div role="status" data-testid="pilot-msg" style={{ marginTop: 8, fontSize: 12, wordBreak: "break-all", color: "#0f172a" }}>{msg}</div>}
   </div>);
 }

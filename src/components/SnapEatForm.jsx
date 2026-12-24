@@ -1,3 +1,4 @@
+import { GRAD_PRIMARY } from "../constants/tokens.js";
 import React from "react";
 import { analyzeSnap } from "../lib/snapCheck.js";
 import { NO_FOOD_MSG, basisLine, gramsLine, noFood, recheckLine, scaleSnap } from "../lib/snap.js";
@@ -18,7 +19,7 @@ var yellow = { marginBottom: 8, padding: 6, border: "2px solid #f59e0b", backgro
 var tipText = { fontSize: 10, color: "#78350f", fontWeight: 600, marginBottom: 4 };
 var detail = { width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #f59e0b", borderRadius: 8, fontSize: 12 };
 var b = { minHeight: 44, padding: "8px 12px", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: "pointer" };
-var primary = Object.assign({}, b, { flex: 1, background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none" });
+var primary = Object.assign({}, b, { flex: 1, background: GRAD_PRIMARY, color: "#fff", border: "none" });
 var muted = Object.assign({}, b, { flex: 1, background: "#f1f5f9", color: "#334155", border: "1px solid #cbd5e1" });
 
 export default function SnapEatForm(props) {

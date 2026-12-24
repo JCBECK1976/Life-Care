@@ -1,3 +1,4 @@
+import { GRAD_PRIMARY } from "../constants/tokens.js";
 import React, { useEffect, useState } from "react";
 import LegalViewer from "./LegalViewer.jsx";
 import { optins, LEGAL_LABEL, needsOnboarding, saveAccountConsent } from "../lib/accountConsent.js";
@@ -16,7 +17,7 @@ var page = { position: "fixed", inset: 0, zIndex: 2100, background: "#f1f5f9", o
 var wrap = { maxWidth: 480, margin: "0 auto", padding: 16 };
 var cardS = { background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "4px 12px", marginTop: 10 };
 var row = { display: "flex", gap: 10, alignItems: "flex-start", padding: "10px 0", borderBottom: "1px solid #f1f5f9", fontSize: 13, color: "#0f172a", minHeight: 44 };
-var btnP = { width: "100%", marginTop: 12, padding: 12, minHeight: 48, borderRadius: 8, border: "none", background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" };
+var btnP = { width: "100%", marginTop: 12, padding: 12, minHeight: 48, borderRadius: 8, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" };
 var link = { flex: 1, padding: 10, minHeight: 44, borderRadius: 8, border: "1px solid #bfdbfe", background: "#fff", color: "#1d4ed8", fontWeight: 600, cursor: "pointer" };
 
 export default function Onboarding() {

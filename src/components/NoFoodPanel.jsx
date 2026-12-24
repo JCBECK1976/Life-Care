@@ -1,3 +1,4 @@
+import { GRAD_PRIMARY } from "../constants/tokens.js";
 import React from "react";
 import { CHECKING } from "../lib/checking.js";   // v2.80.4 (F3)
 import { NO_FOOD_MSG } from "../lib/snap.js";
@@ -11,7 +12,7 @@ export default function NoFoodPanel(props) {
     <div role="alert" style={{ fontSize: 11, fontWeight: 600, color: "#92400e", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 6, padding: 8, marginBottom: 8 }}>{NO_FOOD_MSG}</div>
     <input aria-label="Photo description" value={desc} onChange={function(e) { setDesc(e.target.value); }} placeholder="Optional: what is it? e.g. '28g protein bar'" style={{ width: "100%", padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, boxSizing: "border-box", marginBottom: 8 }} />
     <div style={{ display: "flex", gap: 6 }}>
-      <button disabled style={{ flex: 1, padding: 8, background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 600, opacity: 0.45, cursor: "not-allowed" }}>Confirm</button>
+      <button disabled style={{ flex: 1, padding: 8, background: GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 600, opacity: 0.45, cursor: "not-allowed" }}>Confirm</button>
       <button disabled={props.busy} onClick={function() { props.onRecheck(desc); }} style={grey}>{props.busy ? CHECKING : "Re-check"}</button>
       <button onClick={props.onCancel} style={grey}>Cancel</button>
     </div>
