@@ -1,0 +1,15 @@
+{
+  "note": "SEC-REPO P6: the settings the new repo must have (names only; from the P3 inventory + the plan). apply-settings.mjs makes the repo match; it is idempotent. Items marked check_by_hand could not be read through the Coder's access (see the P3 inventory 'unreadable').",
+  "repo": { "has_issues": true, "allow_merge_commit": true, "allow_squash_merge": true, "allow_rebase_merge": true, "delete_branch_on_merge": false },
+  "default_branch": "main",
+  "environments": [
+    { "name": "production", "reviewers": ["JCBECK1976"], "branches": ["main"] },
+    { "name": "github-pages", "reviewers": [], "branches": ["main"] }
+  ],
+  "pages": { "build_type": "workflow" },
+  "actions": { "enabled": true, "allowed_actions": "all", "default_workflow_permissions": "read", "can_approve_pull_request_reviews": false },
+  "security": { "vulnerability_alerts": true, "automated_security_fixes": true },
+  "code_scanning": "advanced (.github/workflows/codeql.yml is in the repo: nothing to switch on)",
+  "branch_protection": "check_by_hand (unreadable to the Coder; the Architect fills this from the owner's view of the old repo)",
+  "labels": ["accessibility", "bug", "dependencies", "documentation", "duplicate", "enhancement", "github_actions", "good first issue", "help wanted", "invalid", "javascript", "question", "wontfix"]
+}
