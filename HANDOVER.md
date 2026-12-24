@@ -6362,3 +6362,12 @@ High-risk areas touched: none (layout move; one approved baseline).
 ### (Architect) 24 Dec 2026 14:45 — PR #85 merged to main (896078a): v2.153.0 released
 - Conflict fix checked: only TECHNICAL_REFERENCE.md, main's version kept, no app change from what JC tested; all checks green. Coder: prod check + Play upload.
 - Z3 crops: waiting for JC's visual OK. Scope as proposed is right: only the pale "+ Add" style changes; the dark "+ Add to …" save buttons and the small grey "+ Add" buttons stay as they are (different job, different look).
+
+
+### (Architect) 24 Dec 2026 14:55 — Z4 default theme = Slate; Z5 findings from JC's prod screenshots (v2.151.3)
+**Z4 (JC decision):** the existing Slate theme becomes the default for everyone who hasn't picked a theme (new and existing accounts). Anyone who has picked a theme keeps it. Today's default stays in the palette as a named theme ("Classic blue"). No new palette work: the theme picker already exists. Keep a single accent for primary actions in every theme, and keep red/green/amber out of theme accents (they carry status meaning). Check every theme meets WCAG AA. Baselines will change widely, so it goes in its own release after #86 + Z3, with crops first for JC's OK. Play store graphics are redone afterwards (S1 follow-up).
+
+**Z5 (seen on prod v2.151.3; check whether they're still present on build before fixing):**
+1. Exercise progress charts (Progress → weight and volume charts): the x-axis labels W1…W22 overlap and the value labels run together ("225225225…"). Show labels only at intervals that fit (or the first, last and every n-th), and value labels only on change points or on tap. A missing week must not plot as 0 (the line drops to 0 at W1).
+2. An empty eating day reads as a success: Home "Today" shows On track −2,059 / −100% in green with 0 eaten, and the Nutrition Overview shows green bars at −100%. When nothing is logged for the day, show "Nothing logged yet" (neutral grey, no RAG, no %). RAG applies only once something is logged. Past days with nothing logged: "Not logged".
+3. Button consistency (fold into Z3 if it's simple): the exercise history "Open" buttons (blue outline) differ from Home's "Open". Use the same style as Z3. Progress (purple) and Log (green) keep their colours (intentional, by action type).
