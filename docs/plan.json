@@ -1,6 +1,6 @@
 {
   "about": "Single source of the plan. Published with every main deploy as /Life-Care/plan.json and loaded into Settings → 📝 Tracker. Update it whenever an item starts or finishes (Coder and Architect). tokenPct = estimated % of a weekly allowance. Statuses: New, Planned, In progress, Blocked, Done, Won't do.",
-  "updated": "2026-12-22",
+  "updated": "2026-12-24",
   "phases": [
     "Release",
     "JC actions",
@@ -313,14 +313,14 @@
     },
     {
       "id": "F2",
-      "title": "Body balance check from progress photos",
+      "title": "API key restrictions",
       "category": "Feature",
-      "phase": "Delivered",
-      "status": "Done",
-      "priority": "",
+      "phase": "Before pilot users",
+      "status": "Ready to apply",
+      "priority": "Medium",
       "tokenPct": null,
-      "version": "v2.12.0",
-      "notes": ""
+      "version": "",
+      "notes": "Night run 2 (24 Dec). List + test plan in the vault; Google Cloud change by JC/Architect."
     },
     {
       "id": "F3",
@@ -797,14 +797,14 @@
     },
     {
       "id": "H7",
-      "title": "Data retention rule (DPIA)",
-      "category": "Task",
-      "phase": "House in order",
-      "status": "Done",
+      "title": "Tester guide",
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "status": "Draft",
       "priority": "Medium",
-      "tokenPct": 1,
+      "tokenPct": null,
       "version": "",
-      "notes": "JC/Architect 13 Nov: DPIA §6 adopted as written (account deletion 30 days; inactive warning 18 months; backups age out within 12 months; AI usage 120 days; tracker 2 years; AI threads/chats 12 months; photos not stored; Google Health daily totals while connected + 12 months). Privacy Notice §7 filled. Enforcing the periods in code is a separate item (P10)."
+      "notes": "Night run 2 (24 Dec). docs/support/TESTER_GUIDE_DRAFT.md; gaps need a phone rehearsal with JC."
     },
     {
       "id": "H8",
@@ -2158,6 +2158,116 @@
       "tokenPct": null,
       "version": "v2.153.0",
       "notes": "Architect 22 Dec 13:20 (JC design). On top of PR #84; before/after for JC's OK before baselines. Prepared 22 Dec: docs/pending/z2-shared-feedback-card.patch + docs/screens/z2; red 6/6 (tests/v21530). Waiting for JC's OK on the crops. Shipped to build 23 Dec (3bb8cb5, + My Profile per JC); PR #84 (Z1 + Z2) for the Architect. On beta 23 Dec (PR #84, 7d59c44); release PR #85 beta → main waits for JC's /beta/ OK."
+    },
+    {
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "priority": "Medium",
+      "tokenPct": null,
+      "id": "SEC-LOCK2",
+      "title": "SEC-LOCK2: no app-switcher preview with the lock on (Android 13+)",
+      "status": "On build",
+      "version": "v2.154.1",
+      "notes": "Night run 2 (24 Dec). In PR #86. iOS cover view = follow-up."
+    },
+    {
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "priority": "Medium",
+      "tokenPct": null,
+      "id": "NR2-TOKENS",
+      "title": "Colour tokens (no visual change)",
+      "status": "On build",
+      "version": "v2.154.2",
+      "notes": "Night run 2 (24 Dec). 89 colour values replaced; 8 screens pixel-identical."
+    },
+    {
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "priority": "Medium",
+      "tokenPct": null,
+      "id": "SEC-REPO-P2",
+      "title": "Personal-data gate in CI (gitleaks + pii-scan)",
+      "status": "On build",
+      "version": "v2.154.3",
+      "notes": "Night run 2 (24 Dec). PR #86 run red until beta gets main's HANDOVER (old lines)."
+    },
+    {
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "priority": "Medium",
+      "tokenPct": null,
+      "id": "SEC-REPO-P1",
+      "title": "Household UID out of the code (secret LC_LOCKED_UIDS)",
+      "status": "Held",
+      "version": "",
+      "notes": "Night run 2 (24 Dec). wip/sec-repo-p1p2; needs the secret + a production deploy; P1b rules = decision."
+    },
+    {
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "priority": "Medium",
+      "tokenPct": null,
+      "id": "Z3",
+      "title": "+ Add buttons in the My Day Open style; My Comments (optional)",
+      "status": "Waiting for JC",
+      "version": "",
+      "notes": "Night run 2 (24 Dec). wip/z3; review sheet item 1."
+    },
+    {
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "priority": "Medium",
+      "tokenPct": null,
+      "id": "Z4",
+      "title": "Slate default theme; Classic blue kept; all themes WCAG AA",
+      "status": "Waiting for JC",
+      "version": "",
+      "notes": "Night run 2 (24 Dec). wip/z4-slate; review sheet items 2-3."
+    },
+    {
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "priority": "Medium",
+      "tokenPct": null,
+      "id": "Z5",
+      "title": "Chart labels, empty day neutral, history Open in Z3 style",
+      "status": "Waiting for JC",
+      "version": "",
+      "notes": "Night run 2 (24 Dec). wip/z5-fixes; review sheet item 4."
+    },
+    {
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "priority": "Medium",
+      "tokenPct": null,
+      "id": "NR2-A11Y",
+      "title": "Green % labels in My Eating breakdown to AA (WCAG 1.4.3)",
+      "status": "Waiting for JC",
+      "version": "",
+      "notes": "Night run 2 (24 Dec). wip/a11y-pct; review sheet item 5."
+    },
+    {
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "priority": "Medium",
+      "tokenPct": null,
+      "id": "NR2-PERF",
+      "title": "Lazy-load sections (-33% first download)",
+      "status": "Paused",
+      "version": "",
+      "notes": "Night run 2 (24 Dec). wip/perf-lazy; baselines not identical yet."
+    },
+    {
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "priority": "Medium",
+      "tokenPct": null,
+      "id": "NR2-TESTS",
+      "title": "Tests: N6 merge edges, tier matrix, journey part 2",
+      "status": "On build",
+      "version": "v2.154.5",
+      "notes": "Night run 2 (24 Dec). "
     }
   ]
 }

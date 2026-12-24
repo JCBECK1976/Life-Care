@@ -3154,8 +3154,8 @@ JC's Beta findings (prod/beta v2.60.1):
 
 - Note on item 3 (JC, 28 Nov): JC's screenshots were examples found after the fact. Real cases mixed data logged BEFORE the target/pre-fill fixes with logs made AFTER them, so also check how legacy entries and targets display alongside new ones (include mixed legacy and new data in the test matrix).
 
-### (Architect) 28 Nov 2026 17:40 — BASELINE: move business ownership to companionappsstudio@gmail.com (JC decision)
-The business Google account is **companionappsstudio@gmail.com**. Its password goes in JC's Google Password Manager ("github" entry, one place). Next week, in this order (JC with the Architect, one step at a time):
+### (Architect) 28 Nov 2026 17:40 — BASELINE: move business ownership to the business Google account (JC decision)
+The business Google account (its address is kept out of this public file; JC has it). Its password goes in JC's Google Password Manager ("github" entry, one place). Next week, in this order (JC with the Architect, one step at a time):
 1. **Harden the account:** 2-Step Verification, recovery phone/email, password saved in Google Password Manager.
 2. **Google Play Console (J16):** sign up with the business account (personal type, developer name "Companion Apps Studio"), ID and device verification.
 3. **Firebase / Google Cloud (life-care-app-64d04):** add the business account as **Owner** (IAM) and as **Billing Account Administrator**. Set the budget-alert recipient and the Firebase "Support email" (Project settings → General → Public settings) to the business account. Keep the joint account as Owner until the switch is verified; no data or code change.
@@ -5502,7 +5502,7 @@ JC saved the default store listing draft (app name "Lifecare Companion", short +
 ### (Architect) 13 Dec 2026 18:10 — B4 rules LIVE; admin entry via a one-click workflow (A1); weigh-ins switch missing (A2)
 - JC ran Deploy functions + rules, target **rules**: dry run green, real green. Live rules confirmed in the console (platform/admins + publicFlags present).
 - The admin entry (platform/admins/<household uid> = true) could not be added reliably by hand in the console (nested add is too fiddly; it didn't save). JC must not be asked to do console data edits again.
-- **A1 (small, workflow only):** new workflow "Make me admin (go-live switches)", manual, main only, `production` environment (JC approves), using FIREBASE_DEPLOY_SERVICE_ACCOUNT via firebase-admin. Input: none; it sets exactly `platform/admins/3iEIfsbZlaUMwUiGY6Lro4jAQef1 = true` (boolean) and nothing else, then reads it back and prints "admin: true". Dry-run option that only reads. This is JC's approved write, not the Coder writing live data. Don't print the UID in public logs beyond what's already in the rules file.
+- **A1 (small, workflow only):** new workflow "Make me admin (go-live switches)", manual, main only, `production` environment (JC approves), using FIREBASE_DEPLOY_SERVICE_ACCOUNT via firebase-admin. Input: none; it sets exactly `platform/admins/(the household UID) = true` (boolean) and nothing else, then reads it back and prints "admin: true". Dry-run option that only reads. This is JC's approved write, not the Coder writing live data. Don't print the UID in public logs beyond what's already in the rules file.
 - **A2:** the Go-live switches list has no switch for useWeighIns (My Body weigh-ins panel). Add it as its own row with the same rules (boolean under publicFlags).
 - Tell JC: one workflow to run + approve, then tick switch 5 on the phone.
 
@@ -6340,3 +6340,193 @@ High-risk areas touched: none (layout move; one approved baseline).
   1. Every "+ Add …" button (Add Exercise, Add Journal Entry, Add Week, Add Body Measurement and any other with this style) takes exactly the style of the "Open" buttons on Home → My Day: same border, radius, height, font size, weight and text colour. Only the label differs. Disabled stays visibly disabled.
   2. "My comments (optional)" becomes "My Comments (optional)" everywhere. "(optional)" stays lower case.
   - Before/after crops for JC's OK (visual freeze), then build.
+
+
+### (Coder) 24 Dec 2026 — PR #85 conflict fixed; Z3 crops for JC's OK
+- **PR #85 (beta → main, v2.153.0):** merged main into beta as **50209e5** (pushed to beta). The only conflict was TECHNICAL_REFERENCE.md, resolved to main's version; HANDOVER.md and docs are exactly as on main; no app (src) change. Checks on the merge: lint 0 errors, Playwright 965 passed / 8 skipped (normal), functions 52/52. GitHub now reports #85 mergeable (its CI was still running). Architect: merge when green; then I do the prod check and Play upload.
+- **Z3 (Architect 24 Dec 09:20), not built yet; waiting for JC's OK on the crops.** Uncommitted on build:
+  - every "+ Add …" button that uses the shared Add style (`btnAdd`: Add Journal Entry, Add Exercise, Add Week, Add to week, Add Body Measurement, Add Measurement Type) = the My Day "Open" style: person's colour at lightness 85, border at 80, radius 6, 11 px, weight 600, grey text. The per-button padding overrides are removed so the height matches. Disabled still fades.
+  - label "My Comments (optional)" (shared box + My Eating day box).
+  - Test v21550 (new); the v21530 navy-text check is superseded and will be updated; v21070/v21500 label text updated.
+  - Not changed (different style on purpose, JC to say if wanted): the dark "+ Add to …" save buttons (BoxForms, Shop, HRT) and three small grey "+ Add" (Tracker, Shop, Health).
+- **Security check-up (24 Dec, read-only):** findings given to JC in chat; no changes until JC decides.
+- High-risk areas touched: none (docs and a merge commit with no app change).
+- **Resume point:** build @ ba33ffa (+ uncommitted Z3 edits in /home/user/Life-Care); beta @ 50209e5. Next: Architect merges #85 → prod check + Play upload; on JC's Z3 OK → bump to v2.155.0, update v21530 + baselines (approval note first), ship.sh, add to PR #86 with SEC-LOCK2.
+
+
+### (Architect) 24 Dec 2026 14:40 — SEC-REPO approved by JC: plan is in the private vault
+- JC approved the repo security plan (SEC-REPO). The full brief is in the vault: life-care/docs/SEC_REPO_MOVE_PLAN.md. Details stay out of this public file on purpose.
+- Coder: Phase 1 (P1–P7) after #85, #86 + SEC-LOCK2 + Z3 are released. Normal flow, nothing changes on the live repo settings. Cutover (Phase 2) only in a window JC picks after Christmas.
+
+
+### (Architect) 24 Dec 2026 14:45 — PR #85 merged to main (896078a): v2.153.0 released
+- Conflict fix checked: only TECHNICAL_REFERENCE.md, main's version kept, no app change from what JC tested; all checks green. Coder: prod check + Play upload.
+- Z3 crops: waiting for JC's visual OK. Scope as proposed is right: only the pale "+ Add" style changes; the dark "+ Add to …" save buttons and the small grey "+ Add" buttons stay as they are (different job, different look).
+
+
+### (Architect) 24 Dec 2026 14:55 — Z4 default theme = Slate; Z5 findings from JC's prod screenshots (v2.151.3)
+**Z4 (JC decision):** the existing Slate theme becomes the default for everyone who hasn't picked a theme (new and existing accounts). Anyone who has picked a theme keeps it. Today's default stays in the palette as a named theme ("Classic blue"). No new palette work: the theme picker already exists. Keep a single accent for primary actions in every theme, and keep red/green/amber out of theme accents (they carry status meaning). Check every theme meets WCAG AA. Baselines will change widely, so it goes in its own release after #86 + Z3, with crops first for JC's OK. Play store graphics are redone afterwards (S1 follow-up).
+
+**Z5 (seen on prod v2.151.3; check whether they're still present on build before fixing):**
+1. Exercise progress charts (Progress → weight and volume charts): the x-axis labels W1…W22 overlap and the value labels run together ("225225225…"). Show labels only at intervals that fit (or the first, last and every n-th), and value labels only on change points or on tap. A missing week must not plot as 0 (the line drops to 0 at W1).
+2. An empty eating day reads as a success: Home "Today" shows On track −2,059 / −100% in green with 0 eaten, and the Nutrition Overview shows green bars at −100%. When nothing is logged for the day, show "Nothing logged yet" (neutral grey, no RAG, no %). RAG applies only once something is logged. Past days with nothing logged: "Not logged".
+3. Button consistency (fold into Z3 if it's simple): the exercise history "Open" buttons (blue outline) differ from Home's "Open". Use the same style as Z3. Progress (purple) and Log (green) keep their colours (intentional, by action type).
+
+
+### (Architect) 24 Dec 2026 15:05 — NIGHT RUN 2 (24–25 Dec): long run, no JC input needed until the morning
+JC is busy. Work through the items below in order, as far as tokens allow. Update HANDOVER after each item (short, factual). Supersedes the order in 14:55; the Z4/Z5 content stands.
+
+**Rules for the whole run**
+- No writes to live data. No runs that need the `production` environment. No merges to beta or main. No changes to live repo settings.
+- Visual-freeze rule: anything that changes how the app looks goes on its own wip branch with before/after crops (412 px) and staged baselines. Nothing visual lands on build until JC OKs it. Anything with pixel-identical baselines may land on build after full gates.
+- Personal-data rule: no emails, UIDs, DOB, medicines or health values in commits, docs, crops, logs or PR text. Crops use synthetic data only.
+- If an item is blocked, write down why and move on. Never wait for JC.
+- Finish with a one-page MORNING SUMMARY in HANDOVER: what's done, what needs the Architect's review (PRs), and ONE review sheet for JC with every crop set to OK in one go, numbered.
+
+**Items (in order)**
+1. **Release close:** prod check of v2.153.0 (smoke on prod), then the Play internal upload (android-internal from main). Record the versionCode.
+2. **SEC-LOCK2 into PR #86:** hide the recents preview when the lock is on (setRecentsScreenshotEnabled(false), Android 13+; turn it back on when the lock is off; no FLAG_SECURE). iOS cover view if the iOS project builds here, otherwise note it. Tests. No visual change. Push to #86 for the Architect's code review.
+3. **SEC-REPO Phase 1** (brief in the vault: life-care/docs/SEC_REPO_MOVE_PLAN.md):
+   - P2 personal-data gate in CI (can land on build after gates). Scan all three branch trees and fix the hits (report masked).
+   - P1 UID move: code and tests on build; hold the deploy (needs production).
+   - P3 inventory script: run read-only and save the output to the vault (names only).
+   - P4 snapshot script with a dry run against LOCAL bare repos only (prove the shared ancestry and that a build → beta → main merge works).
+   - P5 copy-secrets workflow and P6 apply-settings script: write and unit-test them against a mocked API. Don't run them.
+   - P7: write the cutover runbook as a checklist with an evidence column.
+4. **Colour tokens refactor (no visual change):** move hard-coded colours (button gradients, Progress purple, Log green, links, chat bubble, header) into one set of theme tokens. Proof = every existing baseline pixel-identical. Then it may land on build. Report the count of colours replaced.
+5. **Z4 Slate default** (wip branch on top of 4): Slate as the default for anyone who hasn't picked a theme; today's default kept as "Classic blue". WCAG AA contrast report for EVERY theme (text, buttons, RAG colours on each background); fix failing themes on the same wip. Crops: Home, My Body, My Exercise, My Eating, My Shop, My Health in Slate (default) and Classic blue.
+6. **Z5 fixes** (wip, crops):
+   - progress charts: labels that fit (first, last and every n-th), value labels only at change points or on tap, missing weeks not plotted as 0;
+   - empty eating day: "Nothing logged yet" (neutral, no RAG or %) on Home Today and in the Nutrition Overview; past empty days show "Not logged";
+   - exercise history "Open" buttons in the Z3 style.
+7. **Z3:** already prepared. Keep it on its wip branch and add it to the review sheet (JC may already have OK'd it; if HANDOVER shows his OK, ship it into #86).
+8. **Accessibility pass (non-visual only):** axe scan of every page and dialog in the test harness. Fix missing labels, roles, focus order and alt text where there's no visual change (may land on build). List anything visual for the review sheet.
+9. **Tests:** extend the journey test (sign-in → onboarding → log exercise → log meal → weigh-in → feedback → settings theme switch → app lock on build). Add unit tests for the weigh-in merge (N6) edge cases and for tier gating (every gated button, every tier).
+10. **Performance:** bundle report. Lazy-load the heavy pages and charts if baselines stay identical. Record before and after load size and time.
+11. **Dependencies:** safe patch/minor updates with full gates. Majors: list only.
+12. **F2 prep (no change in Google Cloud):** write the exact API-key restriction list (referrers incl. https://localhost for Capacitor and the auth domain; Android package + SHA-1s if the native SDK uses the key), plus a test plan. JC applies it later.
+13. **H7 tester guide draft:** step-by-step install, sign-in, Health Connect and first week, from the field logs. Synthetic screenshots from the emulator. Mark gaps where a clean real account is needed.
+14. **Payments J22 (only if tokens remain):** draft PR, never merged. Play Billing purchase → server verification function → tier update, behind switch 7 (OFF), emulator tests, rules unchanged unless essential (flag any rules change). This needs the Architect's line-by-line review, so make it reviewable: small commits and a written design note first.
+15. **Docs:** LLD/HLD/TECHNICAL_REFERENCE brought up to date with everything above.
+
+
+### (Coder) 24 Dec 2026 — NIGHT RUN 2, item 1: v2.153.0 release closed
+- Prod smoke (run after the #85 deploy, 51609056191): prod v2.153.0, beta v2.153.0, build v2.154.0; data and data_build 153 keys. All ok.
+- Play internal upload from main (run 51609873336): **versionCode 1022** → internal (completed). The R8 Kotlin-metadata warnings are the known ones; the build succeeded.
+- Z3 parked on **wip/z3** (93e7ab2) per the visual-freeze rule; build is clean at ba33ffa.
+- High-risk areas touched: none (release checks only).
+- Resume point: build @ ba33ffa; next item 2 (SEC-LOCK2).
+
+
+### (Coder) 24 Dec 2026 — NIGHT RUN 2, items 2–3: SEC-LOCK2 in #86; SEC-REPO Phase 1 prepared
+**Item 2, SEC-LOCK2 (v2.154.1, 8e15db1 on build → in PR #86):** with "Lock the app" on (switch on AND lock on for this phone), the app-switcher preview is hidden.
+- How: new plugin method LcAppLock.setRecentsPreview({hidden}) → Activity.setRecentsScreenshotEnabled(!hidden) on Android 13+ (no-op on older phones). NOT FLAG_SECURE, so screenshots keep working.
+- The app sets it at every start (AppLockGate; the setting belongs to the activity) and on every lock-setting save.
+- Tests: v21541 (3 tests; red 3/3 on ba33ffa). Full gates green. Java compiled locally (release, offline) and the method is in the class.
+- iOS: not done (no Xcode here). The call fails quietly there and is caught, so nothing breaks. iOS needs a cover view on resign-active in LcAppLockPlugin.swift (follow-up).
+- Phone test (checklist 52a): app switcher shows no preview with the lock on; shows it again with the lock off.
+- Architect: code review of the commit, please.
+
+**Item 3, SEC-REPO Phase 1** (details and masked locations in the vault: life-care/docs/sec-repo/):
+- **P2 personal-data gate:** gitleaks 8.30.1 (checksum pinned) + scripts/pii-scan.mjs. Workflow pii-gate.yml runs on push/PR to build, beta, main. The household UID is matched by SHA-256, never stored. Known items (scripts/pii-known.json) don't block CI; `--strict` does.
+  - Scan of all three branch trees: 14 UID places on each (8 in the database rules, functions config, accountGuard.js, 3 test files) + 1 UID and the business email (2 lines) in HANDOVER.md. HANDOVER fixed on main (8216f35). Everything else was clean: no phones, postcodes, DOBs, medicines, IPs or real keys.
+  - Committed as 067fb3a on **wip/sec-repo-p1p2**. Its known list covers today's build, so it can land on build after gates; I'll ship it once the tokens work is done (one gate at a time).
+- **P1 UID move:** f574a26 on wip/sec-repo-p1p2, **HELD**.
+  - What it does: Functions read LOCKED_UIDS from the environment (deploy-functions writes it from the repo secret **LC_LOCKED_UIDS**, never printed). The app reads VITE_LOCKED_UIDS at build. Builds refuse to run without it. Fail closed: no config → no deletions, no exemptions. Tests use a stand-in UID. Functions tests 53/53.
+  - Order to land it: JC adds the secret → normal release → deploy-functions (needs production) → check the household's admin pages.
+  - The rules still hold the UID (P1b): Architect/JC decision, proposal in the vault. Rules unchanged.
+- **P3 inventory:** read-only script (scripts/automation/repo-inventory.mjs). Output (names only) is in the vault. The session proxy can't read 12 admin endpoints (secrets, environments, protection, pages, permissions, hooks, keys); they're marked "unknown", never shown as empty. The owner-scoped key needs to re-run it (runbook B5).
+- **P4 snapshot:** scripts/automation/repo-snapshot.sh. Rehearsed on LOCAL bare repos only:
+  - 3 commits (main root ⊂ beta ⊂ build), trees identical to the old branches;
+  - a build → beta → main merge works;
+  - only the 1,085 current objects are copied (an old history blob is absent);
+  - the strict scan stopped on the P1 items as designed.
+- **P5 copy-secrets** (workflow + script; sealed box; names only) and **P6 apply-settings** (idempotent, desired state in repo-settings.json): unit-tested against a mocked API (4/4). Not run.
+- **P7 runbook** with an evidence column: in the vault (P7_CUTOVER_RUNBOOK.md).
+- High-risk areas touched: app lock (native + start-up), account deletion guard and Functions config (wip only, held), CI workflows (wip only).
+- Resume point: build @ 8e15db1; wip/sec-repo-p1p2 @ 1c0300e; wip/z3 @ 93e7ab2. Next: item 4 (colour tokens).
+
+### (Coder) 24 Dec 2026 — NIGHT RUN 2, items 4–7, 10, 12, 13
+- **Item 4, colour tokens (v2.154.2, 65905de on build):** new src/constants/tokens.js (GRAD_PRIMARY, NAVY, OPEN, PROGRESS, LOG, LINK). **89 colour values replaced** (the primary gradient ×80 in 37 files, the Open/Progress/Log outlines ×9). The 8 visual-freeze screens are pixel-identical (exact compare, 0 pixels differ). Full gates green.
+  - Process note: my first gate run was spoilt because I took crops at the same time (shared dev server and emulator). I stopped my own run (nothing committed) and re-ran it clean. Rule for myself: no browser work while a gate runs.
+- **Item 5, Z4 Slate default (wip/z4-slate @ cdbe80b, NOT on build):**
+  - Anyone who hasn't picked a theme gets **Slate**; the old Blue is renamed **"Classic blue"**. A saved choice is kept, so people who picked a colour see no change.
+  - WCAG AA report for every theme: accent text, dark accent text, white on filled buttons, Add/pale buttons, and RAG green/amber/red on white and on the theme background; 24 pairs × 8 themes → docs/design/Z4_THEME_CONTRAST.md.
+  - Before the fix, 7 of 8 themes failed somewhere (lowest 4.07:1, RAG green on Indigo's background). Fixed on the same wip: pale backgrounds of six themes slightly lighter; Amber accent #b45309 → #a64b07; Green's dark text a little darker. **All 8 now pass.**
+  - The old default was per person (blue for the first, purple for the second); Slate replaces both.
+  - Tests: v21560 (5 pass).
+  - Crops: Home, My Body, My Exercise, My Eating, My Shop and My Health in Classic blue vs Slate (412 px, synthetic data, no footer).
+  - Note for JC: in Slate, the big filled buttons, header and chat bubble stay navy/blue (fixed colours); Slate changes the accents (tabs, Open/Add buttons, links, borders).
+- **Item 6, Z5 (wip/z5-fixes @ 64afc33, NOT on build):**
+  - Charts: week labels thinned to first, last and every n-th so they fit; a value label only where the value changes (and the first and last); a tap on a point shows its value; an empty week is no longer plotted as 0 (a real 0 still is).
+  - Empty eating day: Home Today's Actual eating shows "Nothing logged yet" and On track shows "—" (no RAG, no %); a past empty day says "Not logged". The day Nutrition Overview shows just that line instead of a table of −100 % bars.
+  - Exercise history "Open" uses the "+ Add" (Z3) style.
+  - Tests: v21570 (5) plus v2133 and v2200 updated for the new behaviour; the 21 related suites pass (122 tests). Crops before/after.
+- **Item 7, Z3:** no JC OK in HANDOVER yet, so it stays on wip/z3 (93e7ab2) and is on the review sheet. Still to do when OK'd: the v21530 navy-text test and baselines.
+- **Item 10, performance (wip/perf-lazy @ fe7daeb, NOT landed):**
+  - Bundle: one 1.94 MB main file (518 kB gzip).
+  - Lazy-loading every section except Home → 1.26 MB (346 kB gzip, −33 %), with sections in their own files (Eating 262 kB, Exercise 133 kB, …).
+  - **Baselines NOT identical** (5 of 8 differ; the build itself is stable run to run): a few header pixels on 4 screens, and the eating-day screen is captured shorter (a section mounting late or its panel state reset).
+  - Per the rule it doesn't land. Next: wait for the section's ready marker before the snapshot, then trace the header pixels.
+  - Load time: not measured (it needs the production build signed in; left open).
+- **Item 12, F2 prep:** vault life-care/docs/F2_API_KEY_RESTRICTIONS.md has:
+  - the referrer list (Pages, the auth domain, https://localhost for Android, capacitor://localhost for iOS);
+  - the API list (Identity Toolkit, Token Service, Installations, App Check, reCAPTCHA Enterprise if used);
+  - a 10-step test plan with rollback.
+  - The native App Check uses google-services.json's key: check whether it's the same key first, or split the keys. No Cloud change made.
+- **Item 13, H7 draft:** docs/support/TESTER_GUIDE_DRAFT.md (cb4acd1) covers install, sign-in, Health Connect and the first week, with **GAP** marks where a real-phone rehearsal with JC is needed (Play opt-in, email-link tap, Health Connect screenshots, non-Samsung phones, which plan testers get).
+- High-risk areas touched: theme colours (wip only), the Today table / Nutrition Overview display (wip only), App.jsx section loading (wip only).
+- Resume point: build @ 65905de; v2.154.3 (P2 + N6 edge tests) in the gate. Next: items 8, 9 (journey e2e + tier gating), 11, 15, then the MORNING SUMMARY.
+
+### (Coder) 24 Dec 2026 — NIGHT RUN 2, items 3 (close), 8, 9, 11, 14, 15 + MORNING SUMMARY
+- **Item 3 close:** P2 landed on build (v2.154.3, c3fe8e5).
+  - The pii-gate **push** run on build is green.
+  - The **PR #86** run is **red, by design**: it scans build merged into beta, and beta's old copy of HANDOVER.md still has the 2 email lines and 1 UID line removed on main (8216f35).
+  - Fix (Architect): merge main into beta, as for #85. I made no beta changes (run rules).
+- **Item 8, accessibility:**
+  - axe (WCAG 2.0–2.2 A/AA) on all 7 pages + Help, Snap, Companion chat, Add Exercise, Log weigh-in and Send Feedback: **all clean**.
+  - One failure, in the My Eating day/week breakdown: green % labels #16a34a on white are 3.29:1 (WCAG 1.4.3). Fix on wip/a11y-pct (c2131b6): label text #15803d (5.0:1), bars unchanged; axe 1 → 0. Visual → review sheet item 5.
+  - Non-visual fixes: none needed. Focus order isn't covered by axe; left open.
+- **Item 9, tests:**
+  - N6 merge edge cases (v21542, in v2.154.3).
+  - Tier gating matrix (v21543, in v2.154.4, 8034dcc): every plan feature on Bronze, Silver, Gold and Platinum matches the plan table; every gate name used in the code is a real feature.
+  - Journey part 2 (v2.154.5, 10d68ca): Settings theme switch → App lock on → reopening asks first.
+  - The first gate run of v2.154.5 was red on v2250 (family invite). That test passes alone and right after the journey test (12/12), so it looked like a one-off; the gate was re-run once, clean.
+- **Item 11, dependencies:**
+  - Dev-only updates landed (v2.154.4): @axe-core/playwright 4.14.1, eslint-plugin-react 7.37.5, globals 17.15.1.
+  - **Held:** @playwright/test 1.66 (the browser installed here matches 1.63).
+  - **Not applied** (they change the Android app; need a phone check): @capacitor/core, android, ios and cli 8.5.3 → 8.7.2; app 8.1.3, filesystem 8.1.7, share 8.0.4, text-zoom 8.0.2.
+  - **Majors, listed only:** Capacitor 9, @capgo plugins 9, React 19, Vite 8, @vitejs/plugin-react 6, firebase 13, firebase-tools 16, eslint 10; functions: firebase-admin 14, firebase-functions 7, google-auth-library 11, stripe 23.
+- **Item 14, payments J22: not started** (it was "only if tokens remain").
+  - Found: Play Billing → server verification → plan is already built (src/lib/billing.js, functions/src/play.js playVerify/playNotify, with tests).
+  - A J22 design note should first map the brief against this. I couldn't identify "switch 7" from the code: Architect to name it.
+- **Item 15, docs:** LLD §2f (recents preview, colour tokens, personal-data gate, wip branches), HLD quality/constraints, docs/plan.json.
+- High-risk areas touched: CI workflows (pii-gate, on build), tests only otherwise; wip only for visual items.
+
+## ☀️ MORNING SUMMARY (night run 2, 24 Dec)
+**On build (all full gates green):**
+- v2.154.1 SEC-LOCK2: no app-switcher picture with the lock on (8e15db1; in PR #86).
+- v2.154.2 colour tokens: no visual change (65905de).
+- v2.154.3 personal-data gate in CI + N6 edge tests (c3fe8e5).
+- v2.154.4 tier gating test + dev-only updates (8034dcc).
+- v2.154.5 journey part 2 (10d68ca).
+- Item 1 release close: prod v2.153.0 smoke ok; Play internal upload **versionCode 1022**.
+
+**For the Architect:**
+- (a) Review PR #86 (now includes v2.154.1–v2.154.5). Merge main into beta first, so the personal-data gate on #86 goes green.
+- (b) SEC-REPO: the P1 code is on wip/sec-repo-p1p2 (held). It needs the repo secret **LC_LOCKED_UIDS** (JC) and a production deploy. **P1b** (the UID in the database rules) needs your decision; proposal in the vault (P1_P2_NOTES.md).
+- (c) Re-run P3 (repo-inventory.mjs) with the owner key, because 12 admin endpoints are unreadable from here.
+- (d) Runbook: vault P7_CUTOVER_RUNBOOK.md.
+- (e) F2 API-key restriction list + test plan (vault).
+- (f) Name "switch 7" for J22.
+- (g) wip/perf-lazy: lazy-loading saves 33 % of the first download, but the baselines aren't identical yet.
+
+**For JC: ONE review sheet (Classic blue vs Slate, before/after; synthetic data; 412 px). Reply e.g. "OK 1–5", or OK some and say what to change:**
+1. **Z3**: "+ Add" buttons in the My Day "Open" style; "My Comments (optional)" (wip/z3).
+2. **Z4**: Slate as the default theme vs Classic blue: Home, My Body, My Exercise (wip/z4-slate).
+3. **Z4**: Slate vs Classic blue: My Eating, My Shop, My Health. Every theme now passes AA (docs/design/Z4_THEME_CONTRAST.md).
+4. **Z5**: empty day "Nothing logged yet" (Home Today + Nutrition Overview), chart labels that fit, history "Open" in the Z3 style (wip/z5-fixes).
+5. **Accessibility**: darker green % text in the My Eating breakdown, WCAG 1.4.3 (wip/a11y-pct).
+
+**Waiting on JC:** the phone test of the app lock and the app-switcher (checklist 52a); the H7 rehearsal (docs/support/TESTER_GUIDE_DRAFT.md, GAP marks); the LC_LOCKED_UIDS secret.
+- Resume point: build @ 10d68ca (v2.154.5). wip: z3 93e7ab2, z4-slate cdbe80b, z5-fixes 64afc33, a11y-pct c2131b6, perf-lazy fe7daeb, sec-repo-p1p2 1c0300e. Next: JC's OKs → land each OK'd wip on build (baselines with an approval note first), then the Architect's merge of #86.
