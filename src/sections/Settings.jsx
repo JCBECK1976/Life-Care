@@ -1,5 +1,5 @@
 import RecentlyDeleted from "../components/RecentlyDeleted.jsx";
-import { COLOUR_THEMES } from "../constants/themes.js";
+import { COLOUR_THEMES, DEFAULT_THEME } from "../constants/themes.js";
 import { sSet } from "../lib/storage.js";
 import { btnAction, btnClear, btnOpen, btnP, inputStyle, labelStyle, btnAdd } from "../constants/styles.js";
 import firebase, { DATA_ROOT } from "../lib/firebase.js";
@@ -57,7 +57,7 @@ export default function SettingsSection({ ctx }) {
             <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>🎨 My Colour Theme</div>
             <div style={{ fontSize: 10, color: "#475569", marginBottom: 10, lineHeight: 1.4 }}>Personalise your app with your chosen colour. This changes your highlighted tabs, info boxes, and accent colours throughout.</div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-              {Object.entries(COLOUR_THEMES).map(function(pair) { var key = pair[0]; var theme = pair[1]; var isActive = userColour === key || (!userColour && ((isJC && key === "blue") || (!isJC && key === "purple"))); return (<button key={key} onClick={async function() { setUserColour(key); await sSet("user_colour_" + activeTab, key); }} style={{ width: 60, padding: "8px 0", borderRadius: 8, border: isActive ? "2px solid " + theme.accent : "2px solid #e2e8f0", background: theme.light, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 4, transition: "all 0.2s ease" }}>
+              {Object.entries(COLOUR_THEMES).map(function(pair) { var key = pair[0]; var theme = pair[1]; var isActive = userColour === key || (!userColour && key === DEFAULT_THEME) /* v2.156.0 Z4 */; return (<button key={key} onClick={async function() { setUserColour(key); await sSet("user_colour_" + activeTab, key); }} style={{ width: 60, padding: "8px 0", borderRadius: 8, border: isActive ? "2px solid " + theme.accent : "2px solid #e2e8f0", background: theme.light, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 4, transition: "all 0.2s ease" }}>
                 <div style={{ width: 20, height: 20, borderRadius: "50%", background: theme.accent }} />
                 <div style={{ fontSize: 9, fontWeight: isActive ? 700 : 500, color: isActive ? "#0f172a" : "#475569" }}>{theme.label}</div>
               </button>); })}

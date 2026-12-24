@@ -29,7 +29,7 @@ import firebase, { DATA_ROOT } from "./lib/firebase.js";
 import ChatThread from "./components/ChatThread.jsx";
 import { TONE_RULES, WELLBEING_RULES } from "./constants/tone.js";
 import { MOOD_COLORS, MOOD_EMOJIS, MOOD_LABELS } from "./constants/mood.js";
-import { COLOUR_THEMES } from "./constants/themes.js";
+import { COLOUR_THEMES, DEFAULT_THEME } from "./constants/themes.js";
 import { DEFAULT_DATA, newAccountData } from "./constants/defaultData.js";
 import { BREAKFASTS, DAY_MAP, DEFAULT_BREAKFASTS, DEFAULT_DINNERS_GB, DEFAULT_LUNCHES, DINNERS, LUNCHES, MEAL_DAYS, POTATO_SIDES, SNACKS, VEG_SIDES } from "./constants/food.js";
 import { DEFAULT_EXERCISES, EXERCISE_DATABASE, EXERCISE_TYPES, PIN_WEIGHTS } from "./constants/exercise.js";
@@ -1897,10 +1897,14 @@ function Dashboard() {
   const accentCols = ["#1d4ed8", "#6d28d9", "#047857", "#b45309", "#b91c1c", "#0e7490", "#be123c"] /* v2.17.0 P6: darker for text contrast */;
   const defaultAccent = accentCols[personIdx >= 0 ? personIdx % accentCols.length : 0];
   const defaultAccentLight = isJC ? "#dbeafe" : "#ede9fe";
-  const userTheme = userColour && COLOUR_THEMES[userColour] ? COLOUR_THEMES[userColour] : null;
-  const accent = userTheme ? userTheme.accent : defaultAccent;
-  const accentLight = userTheme ? userTheme.light : defaultAccentLight;
-  const accentDark = accentVariant(accent, 25);
+  // v2.156.0 (Z4, JC via Architect 24 Dec 14:55): anyone who hasn't picked a theme gets Slate (the only theme where every
+  // text/RAG pair passes WCAG AA, scripts/theme-contrast.mjs). A picked theme is kept. The old per-person default is no
+  // longer used (defaultAccent/defaultAccentLight stay for reference); "Classic blue" (the old default) is in the picker.
+  void defaultAccent; void defaultAccentLight;
+  const userTheme = userColour && COLOUR_THEMES[userColour] ? COLOUR_THEMES[userColour] : COLOUR_THEMES[DEFAULT_THEME];
+  const accent = userTheme.accent;
+  const accentLight = userTheme.light;
+  const accentDark = accentVariant(accent, userTheme.darkL || 25);   // v2.156.0 Z4: per-theme for AA (Green 23)
   const accentMid = (function() { var hsl = hexToHsl(accent); return hslToHex(hsl[0], Math.min(hsl[1], 30), 40); })();
   const accentBtnLight = accentVariant(accent, 93);
   const accentBtnBorder = accentVariant(accent, 80);
