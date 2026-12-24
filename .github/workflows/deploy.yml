@@ -51,6 +51,8 @@ jobs:
           cache: npm
 
       - name: Build prod, beta and build, then check the result
+        env:
+          LC_LOCKED_UIDS: ${{ secrets.LC_LOCKED_UIDS }}   # SEC-REPO P1
         run: bash scripts/build-pages.sh dist-pages
         env:
           # v2.27.1: web App Check (reCAPTCHA Enterprise) site key — public, not a secret. Empty = App Check off.

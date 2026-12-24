@@ -3,6 +3,7 @@ import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 process.env.FIREBASE_DATABASE_EMULATOR_HOST = "127.0.0.1:9000";
+process.env.LOCKED_UIDS = "test-locked-uid";   // SEC-REPO P1: the household UID comes from the environment (a stand-in here)
 const admin = (await import("firebase-admin")).default;
 const core = await import("../src/core.js");
 const { createReviewDemo } = await import("../src/demo.js");
@@ -10,7 +11,7 @@ const app = admin.initializeApp({ projectId: "life-care-app-64d04", databaseURL:
 const db = app.database();
 const A = "lifecare", NOW = Date.UTC(2026, 10, 18);
 // a stand-in for Firebase Auth
-const users = { "joint@example.com": "3iEIfsbZlaUMwUiGY6Lro4jAQef1", "admin2@example.com": "uid-admin2", "real@example.com": "uid-real", "fam@example.com": "uid-fam" };
+const users = { "joint@example.com": "test-locked-uid", "admin2@example.com": "uid-admin2", "real@example.com": "uid-real", "fam@example.com": "uid-fam" };
 const auth = {
   getUserByEmail: async (e) => { if (!users[e]) throw new Error("auth/user-not-found"); return { uid: users[e], email: e }; },
   createUser: async ({ email }) => { users[email] = "uid-new-" + Object.keys(users).length; return { uid: users[email], email }; },

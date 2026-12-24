@@ -19,9 +19,9 @@ export default defineConfig({
     { name: "env-build", testMatch: /env-build\.spec/, use: { baseURL: "http://127.0.0.1:5175/Life-Care/build/" } },
   ],
   webServer: [
-    { command: "npx vite", url: "http://127.0.0.1:5173/Life-Care/", reuseExistingServer: true, timeout: 60000 },
+    { command: "VITE_LOCKED_UIDS=test-locked-uid npx vite", url: "http://127.0.0.1:5173/Life-Care/", reuseExistingServer: true, timeout: 60000 },
     {
-      command: "npx vite --port 5175 --base /Life-Care/build/",
+      command: "VITE_LOCKED_UIDS=test-locked-uid npx vite --port 5175 --base /Life-Care/build/",
       url: "http://127.0.0.1:5175/Life-Care/build/",
       reuseExistingServer: true,
       timeout: 60000,

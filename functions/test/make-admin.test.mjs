@@ -5,7 +5,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { asOwner, DBH } from "./helpers.mjs";
-import { LOCKED_UIDS } from "../src/config.js";
+process.env.LOCKED_UIDS = "test-locked-uid";   // SEC-REPO P1: from the environment (the workflow sets it from LC_LOCKED_UIDS)
+const LOCKED_UIDS = ["test-locked-uid"];
 
 const NS = "lc-make-admin";
 const SCRIPT = new URL("../../scripts/make-admin.mjs", import.meta.url).pathname;

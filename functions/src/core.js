@@ -1,6 +1,6 @@
 // Platform handlers as plain functions (deps injected), so they run in Cloud Functions and in emulator tests alike.
 import { withCaching } from "./caching.js";
-import { CONSENT_NEEDS, ENERGY_PER_AI_PENNY, DEFAULT_APP, DEFAULT_TIERS, LOCKED_UIDS, MEDICATION_RULE, MODEL, P, PACKS, STRIPE_WEB_ENABLED, TIER_ORDER, costPence } from "./config.js";
+import { CONSENT_NEEDS, ENERGY_PER_AI_PENNY, DEFAULT_APP, DEFAULT_TIERS, isLockedUid, lockedConfigured, MEDICATION_RULE, MODEL, P, PACKS, STRIPE_WEB_ENABLED, TIER_ORDER, costPence } from "./config.js";
 
 export class HttpsError extends Error { constructor(code, message) { super(message); this.code = code; } }
 const need = (cond, code, msg) => { if (!cond) throw new HttpsError(code, msg); };
@@ -15,7 +15,8 @@ export async function isAdmin(db, uid) { return !!uid && (await db.ref(P.admin(u
    deps: { db, deleteUser(uid), now } — deleteUser is admin.auth().deleteUser in Cloud Functions. */
 export async function deleteAccount({ uid, data }, { db, deleteUser, now = Date.now() }) {
   need(uid, "unauthenticated", "Sign in first.");
-  need(LOCKED_UIDS.indexOf(uid) < 0 && !(await isAdmin(db, uid)), "permission-denied", "This account can't be deleted here: contact the developer.");
+  need(lockedConfigured(), "failed-precondition", "Account deletion isn't set up on the server yet: contact the developer.");   // SEC-REPO P1: fail closed
+  need(!isLockedUid(uid) && !(await isAdmin(db, uid)), "permission-denied", "This account can't be deleted here: contact the developer.");
   const app = appOf(data);
   const up = {};
   [P.ent(app, uid), P.energy(app, uid), P.ledger(app, uid), P.account(app, uid), `apps/${app}/usage/${uid}`,
@@ -102,7 +103,7 @@ export function withRule(system) {
 /* v2.24.0 (DPIA §3/§7): an individual account's consents (apps/{app}/users/{uid}/consent). The shared joint/admin
    account predates consent records and is exempt (it is migrated to individual accounts, which go through onboarding). */
 export async function consentMissing(db, app, uid, feature) {
-  if (LOCKED_UIDS.indexOf(uid) >= 0 || await isAdmin(db, uid)) return null;
+  if (isLockedUid(uid) || await isAdmin(db, uid)) return null;
   const c = (await db.ref(`apps/${app}/users/${uid}/consent`).once("value")).val() || {};
   if (c.accepted !== true || c.adult !== true) return "terms";
   for (const k of CONSENT_NEEDS[feature] || ["ai"]) if (c[k] !== true) return k;
@@ -245,7 +246,7 @@ export async function leaveHousehold({ uid, data }, { db }) {
    and gets an admin grant (source "admin", pilot, never billed). Their data lives only in apps/{app}/users/{uid}. */
 const PI = (app, code) => `apps/${app}/pilotInvites/${code}`;
 export async function createPilotInvite({ uid, data }, { db, now = Date.now(), makeCode }) {
-  need(await isAdmin(db, uid) || LOCKED_UIDS.indexOf(uid) >= 0, "permission-denied", "Admins only.");
+  need(await isAdmin(db, uid) || isLockedUid(uid), "permission-denied", "Admins only.");
   const app = appOf(data);
   const email = String((data && data.email) || "").trim().toLowerCase();
   need(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email), "invalid-argument", "A valid email is needed.");

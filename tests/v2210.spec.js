@@ -54,15 +54,16 @@ test("a normal account: Download my data first is offered; after typing DELETE (
   expect(errors.filter((e) => !/permission|PERMISSION_DENIED/i.test(e))).toEqual([]);
 });
 
-test("guard: the locked UID matches the live rules file; a sign-in older than 5 minutes must be confirmed first", async ({ page }) => {
+test("guard (SEC-REPO P1): the household UID is not in the app or server code (it comes from the build/Functions environment, here a stand-in); a sign-in older than 5 minutes must be confirmed first", async ({ page }) => {
   const rules = fs.readFileSync("database.rules.json", "utf8");
   const locked = /auth\.uid === '([^']+)'/.exec(rules)[1];
   const guard = fs.readFileSync("src/lib/accountGuard.js", "utf8");
-  expect(guard).toContain('"' + locked + '"');
-  expect(fs.readFileSync("functions/src/config.js", "utf8")).toContain('"' + locked + '"');
+  expect(guard.includes(locked), "accountGuard.js must not hold the household UID").toBe(false);
+  expect(fs.readFileSync("functions/src/config.js", "utf8").includes(locked), "config.js must not hold it").toBe(false);
+  expect(guard).toContain("import.meta.env.VITE_LOCKED_UIDS");
   const { errors } = await openApp(page);
   const r = await page.evaluate(async () => { const g = await import("/Life-Care/src/lib/accountGuard.js"); const now = Date.parse("2026-11-17T12:00:00Z");
-    return [g.needsRecentSignIn("Tue, 17 Nov 2026 11:57:00 GMT", now), g.needsRecentSignIn("Tue, 17 Nov 2026 11:54:00 GMT", now), g.needsRecentSignIn("", now), await g.isProtectedAccount(""), await g.isProtectedAccount("3iEIfsbZlaUMwUiGY6Lro4jAQef1"), await g.isProtectedAccount("test-uid-member")]; });
+    return [g.needsRecentSignIn("Tue, 17 Nov 2026 11:57:00 GMT", now), g.needsRecentSignIn("Tue, 17 Nov 2026 11:54:00 GMT", now), g.needsRecentSignIn("", now), await g.isProtectedAccount(""), await g.isProtectedAccount("test-locked-uid"), await g.isProtectedAccount("test-uid-member")]; });
   expect(r).toEqual([false, true, true, true, true, false]);
   expect(errors).toEqual([]);
 });

@@ -3,7 +3,7 @@
 import firebase, { DATA_ROOT, auth } from "./firebase.js";
 import { auditLog } from "./audit.js";
 import { isNative, nativeGoogleSignIn, nativeSignOut } from "./native.js";
-import { isProtectedAccount, needsRecentSignIn, PROTECTED_MSG } from "./accountGuard.js";
+import { isProtectedAccount, lockedConfigured, needsRecentSignIn, PROTECTED_MSG } from "./accountGuard.js";
 
 import { collectMyData, deletionUpdate } from "./myDataCore.js";
 import { callFunction } from "./platform.js";
@@ -51,7 +51,7 @@ async function reauthenticate(u) {
 export async function deleteMyAccount(person, opts) {
   var u = auth.currentUser;
   if (!u) throw new Error("Not signed in");
-  if (await isProtectedAccount(u.uid)) throw new Error(PROTECTED_MSG);                        // never the admin account
+  if (!lockedConfigured() || await isProtectedAccount(u.uid)) throw new Error(PROTECTED_MSG);   // SEC-REPO P1: fail closed                        // never the admin account
   if (needsRecentSignIn(u.metadata && u.metadata.lastSignInTime, opts && opts.now)) await reauthenticate(u);
   if (window._lcIndividual) {
     /* v2.26.0: an individual account is deleted by the server (deleteAccount): its store, profile, privacy, consent

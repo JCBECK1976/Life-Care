@@ -2,6 +2,7 @@
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 process.env.FIREBASE_DATABASE_EMULATOR_HOST = "127.0.0.1:9000";
+process.env.LOCKED_UIDS = "test-locked-uid";   // SEC-REPO P1: the household UID comes from the environment (a stand-in here)
 const admin = (await import("firebase-admin")).default;
 const Stripe = (await import("stripe")).default;
 const core = await import("../src/core.js");
@@ -36,7 +37,7 @@ test("deleteAccount (v2.21.1): refuses a platform admin and the rules-locked UID
   const deleteUser = async (uid) => { deleted.push(uid); };
   await db.ref(`apps/${A}/entitlements/uid-admin`).set({ tier: "gold" });
   await assert.rejects(core.deleteAccount({ uid: "uid-admin", data: {} }, { db, deleteUser }), { code: "permission-denied", message: "This account can't be deleted here: contact the developer." });
-  await assert.rejects(core.deleteAccount({ uid: "3iEIfsbZlaUMwUiGY6Lro4jAQef1", data: {} }, { db, deleteUser }), { code: "permission-denied" });
+  await assert.rejects(core.deleteAccount({ uid: "test-locked-uid", data: {} }, { db, deleteUser }), { code: "permission-denied" });
   await assert.rejects(core.deleteAccount({ uid: null, data: {} }, { db, deleteUser }), { code: "unauthenticated" });
   assert.deepEqual(deleted, []);                                                                  // nothing deleted
   assert.deepEqual((await db.ref(`apps/${A}/entitlements/uid-admin`).once("value")).val(), { tier: "gold" });
@@ -208,7 +209,7 @@ test("consent (v2.24.0): each opt-in switches its features off on the server; te
   await db.ref(`apps/${A}/users/cs/consent`).set({ ...ALL, bodyBalance: false });
   await call("snap");
   await assert.rejects(call("bodyBalance"), { message: "This is off in your privacy choices (bodyBalance)." });
-  assert.equal(await core.consentMissing(db, A, "3iEIfsbZlaUMwUiGY6Lro4jAQef1", "aiFeedback"), null);   // the joint account: exempt
+  assert.equal(await core.consentMissing(db, A, "test-locked-uid", "aiFeedback"), null);   // the joint account: exempt
 });
 
 test("pilot test users (v2.25.0): admin invites by email with a plan (default Gold); only that email can accept, once; it lands as an admin grant", async () => {
@@ -355,4 +356,14 @@ test("signOutEverywhere (v2.33.0): needs a sign-in; revokes the person's sign-in
   assert.equal((await db.ref(`apps/${A}/users/u3/profile/signedOutAt`).once("value")).val(), 1795000000000);
   assert.ok((await db.ref(`apps/${A}/users/u3/consent/accepted`).once("value")).val());              // nothing else touched
   assert.equal((await db.ref(`apps/${A}/audit/1795000000000_u3`).once("value")).val().action, "sign-out-everywhere");
+});
+
+test("SEC-REPO P1: household UID not configured → every deletion refused, nobody gets the household's exemptions", async () => {
+  const prev = process.env.LOCKED_UIDS; delete process.env.LOCKED_UIDS;
+  try {
+    const deleteUser = async () => { throw new Error("must not delete"); };
+    await assert.rejects(core.deleteAccount({ uid: "uid-anyone", data: {} }, { db, deleteUser }), { code: "failed-precondition" });
+    await assert.rejects(core.deleteAccount({ uid: "test-locked-uid", data: {} }, { db, deleteUser }), { code: "failed-precondition" });
+    assert.notEqual(await core.consentMissing(db, A, "test-locked-uid", "aiFeedback"), null);   // no exemption without config
+  } finally { process.env.LOCKED_UIDS = prev; }
 });

@@ -9,6 +9,9 @@
 # Run from a full clone of main with all branches fetched (the workflow does this).
 # Usage: scripts/build-pages.sh [output dir, default dist-pages]
 set -euo pipefail
+# SEC-REPO P1: the household UID comes from the repo secret LC_LOCKED_UIDS (never in the repo). Without it the app would
+# treat the household account like any other, so no environment is built without it.
+[ -n "${LC_LOCKED_UIDS:-}" ] || { echo "::error title=LC_LOCKED_UIDS missing::Set the repo secret LC_LOCKED_UIDS (SEC-REPO P1). Nothing was built."; exit 1; }
 OUT="${1:-dist-pages}"; case "$OUT" in /*) ;; *) OUT="$(pwd)/$OUT" ;; esac
 REMOTE="${REMOTE:-origin}"
 SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/null}"
@@ -56,7 +59,7 @@ build_env() {  # name ref base data_root dest
   if ( cd "$dir" \
        && npm ci --no-audit --no-fund --loglevel=error \
        && npm run lint \
-       && VITE_APP_ENV=$name VITE_DATA_ROOT=$root VITE_BUILD_SHA=$sha VITE_BETA_N=$n \
+       && VITE_APP_ENV=$name VITE_DATA_ROOT=$root VITE_BUILD_SHA=$sha VITE_BETA_N=$n VITE_LOCKED_UIDS="$LC_LOCKED_UIDS" \
             npx vite build --base "$base" --outDir "$OUT/$dest" --emptyOutDir --logLevel warn ); then
     echo "- ✅ $name: \`${ref#*/}\` @ $sha → \`$base\`" >> "$SUMMARY"
   elif [ "$name" = prod ]; then

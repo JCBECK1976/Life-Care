@@ -2,7 +2,7 @@
 // the fixture generator (one made-up person), Gold (an admin grant, never billed), no household. Never the joint
 // account, never an admin, never an account that already holds its own data — so no real data can ever be shown to
 // a store reviewer or overwritten. Terms are NOT accepted on the reviewer's behalf: they see the real onboarding.
-import { DEFAULT_APP, LOCKED_UIDS, P } from "./config.js";
+import { DEFAULT_APP, isLockedUid, lockedConfigured, P } from "./config.js";
 import { HttpsError, creditPlan, isAdmin, tiersConfig } from "./core.js";
 import { makeDemoFlat } from "./fixture.js";
 import { toAreas } from "./areas.js";
@@ -20,7 +20,8 @@ export async function createReviewDemo({ uid, data }, { db, auth, now = Date.now
   const created = !user;
   if (!user) user = await auth.createUser({ email, emailVerified: true, displayName: "Alex (demo)" });
   const id = user.uid;
-  need(!LOCKED_UIDS.includes(id) && !(await isAdmin(db, id)), "failed-precondition", "Never the joint or an admin account.");
+  need(lockedConfigured(), "failed-precondition", "The household account isn't set up on the server yet.");   // SEC-REPO P1: fail closed
+  need(!isLockedUid(id) && !(await isAdmin(db, id)), "failed-precondition", "Never the joint or an admin account.");
   need(!(await db.ref(`apps/${app}/memberOf/${id}`).once("value")).val(), "failed-precondition", "The demo account must not be in a family.");
   const cur = (await db.ref(`apps/${app}/users/${id}`).once("value")).val();
   need(!cur || (cur.demo && cur.demo.review === true) || !cur.data, "failed-precondition", "This account already has its own data — the demo is only made on an empty or demo account.");

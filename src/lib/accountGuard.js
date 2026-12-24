@@ -5,8 +5,12 @@
 // in the UI.
 import firebase from "./firebase.js";
 
-// The UID the live rules are locked to (also in database.rules.json — a test keeps the two in step).
-export var LOCKED_UIDS = ["3iEIfsbZlaUMwUiGY6Lro4jAQef1"];
+// The UID the live rules are locked to (also in database.rules.json). SEC-REPO P1 (Architect 24 Dec): no longer in this
+// public file. It comes from VITE_LOCKED_UIDS at build time (scripts/build-pages.sh and build-native.sh pass the repo
+// secret LC_LOCKED_UIDS and refuse to build prod/beta/build without it). Not configured (outside dev) → deletions are
+// refused for everyone (lockedConfigured(), fail closed).
+export var LOCKED_UIDS = String(import.meta.env.VITE_LOCKED_UIDS || "").split(",").map(function(s) { return s.trim(); }).filter(Boolean);
+export function lockedConfigured() { return LOCKED_UIDS.length > 0 || !!import.meta.env.DEV; }
 export var RECENT_SIGN_IN_MS = 5 * 60 * 1000;
 export var PROTECTED_MSG = "This account can't be deleted here: contact the developer.";
 

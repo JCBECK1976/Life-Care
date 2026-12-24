@@ -18,7 +18,8 @@ cd "$(dirname "$0")/.."
 SHA=$(git rev-parse --short HEAD 2>/dev/null || echo local)
 echo "== native $VARIANT: web env $ENV, data root $ROOT, $SHA"
 VITE_APP_ENV=$ENV VITE_DATA_ROOT=$ROOT VITE_BUILD_SHA=$SHA VITE_NATIVE=1 \
-  npx vite build --base ./ --outDir dist-native --emptyOutDir --logLevel warn
+  [ "$VARIANT" != release ] || [ -n "${LC_LOCKED_UIDS:-}" ] || { echo "::error::LC_LOCKED_UIDS is not set (SEC-REPO P1): not building the app without the household UID"; exit 1; }
+  VITE_LOCKED_UIDS="$LC_LOCKED_UIDS" npx vite build --base ./ --outDir dist-native --emptyOutDir --logLevel warn
 case "$PLATFORM" in
   android) npx cap sync android; node scripts/check-native.mjs "$VARIANT" android/app/src/main/assets/public ;;
   ios)     npx cap sync ios;     node scripts/check-native.mjs "$VARIANT" ios/App/App/public ;;

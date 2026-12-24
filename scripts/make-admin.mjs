@@ -2,21 +2,22 @@
 // Run ONLY by the workflow "Make me admin (go-live switches)" (manual, main only, JC approves in the `production` environment),
 // with the deploy service account (FIREBASE_DEPLOY_SERVICE_ACCOUNT → GOOGLE_APPLICATION_CREDENTIALS). The Coder never runs it on live.
 // It writes exactly one value: platform/admins/<household uid> = true (boolean), then reads it back. Nothing else.
-// The uid comes from functions/src/config.js (LOCKED_UIDS[0], already in the repo); it is never printed.
+// The uid comes from LOCKED_UIDS in the environment (the workflow sets it from the repo secret LC_LOCKED_UIDS; SEC-REPO P1:
+// never in this public repo); it is never printed.
 // Usage: node scripts/make-admin.mjs [--dry-run]     (dry run: only reads and prints the current value)
 // Tests: with FIREBASE_DATABASE_EMULATOR_HOST set and LC_DB_URL pointing at an emulator namespace (functions/test/make-admin.test.mjs).
 import { createRequire } from "node:module";
-import { LOCKED_UIDS } from "../functions/src/config.js";
+import { lockedUids } from "../functions/src/config.js";
 
 const require = createRequire(new URL("../functions/package.json", import.meta.url));
 const { initializeApp, applicationDefault } = require("firebase-admin/app");
 const { getDatabase } = require("firebase-admin/database");
 
 export const DB_URL = "https://life-care-app-64d04-default-rtdb.europe-west1.firebasedatabase.app";
-export const ADMIN_UID = LOCKED_UIDS[0];
+export const ADMIN_UID = lockedUids()[0];
 
 export async function makeAdmin({ dryRun = false, dbUrl = process.env.LC_DB_URL || DB_URL } = {}) {
-  if (!ADMIN_UID || typeof ADMIN_UID !== "string") throw new Error("no household uid in functions/src/config.js");
+  if (!ADMIN_UID || typeof ADMIN_UID !== "string") throw new Error("no household uid: set LOCKED_UIDS (from the repo secret LC_LOCKED_UIDS)");
   const emulator = !!process.env.FIREBASE_DATABASE_EMULATOR_HOST;
   const app = initializeApp(emulator ? { projectId: "life-care-app-64d04", databaseURL: dbUrl } : { credential: applicationDefault(), databaseURL: dbUrl }, "make-admin-" + Date.now());
   const ref = getDatabase(app).ref("platform/admins/" + ADMIN_UID);

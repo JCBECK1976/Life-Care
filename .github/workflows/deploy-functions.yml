@@ -44,6 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SA: ${{ secrets.FIREBASE_DEPLOY_SERVICE_ACCOUNT }}
+      LOCKED_UIDS: ${{ secrets.LC_LOCKED_UIDS }}   # SEC-REPO P1: the household UID, never in the repo or the log
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -64,6 +65,10 @@ jobs:
             echo "APPLE_IAP_ISSUER_ID=${{ vars.APPLE_IAP_ISSUER_ID || '' }}"
           } > functions/.env.life-care-app-64d04
           cat functions/.env.life-care-app-64d04
+      - name: Household UID into the Functions config (SEC-REPO P1; never printed)
+        run: |
+          [ -n "$LOCKED_UIDS" ] || { echo "::error::LC_LOCKED_UIDS is not set: the server would refuse every account deletion"; exit 1; }
+          printf 'LOCKED_UIDS=%s\n' "$LOCKED_UIDS" >> functions/.env.life-care-app-64d04
       - name: Deploy
         run: |
           umask 077; printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"; export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"

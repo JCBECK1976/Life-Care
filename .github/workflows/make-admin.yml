@@ -24,11 +24,14 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SA: ${{ secrets.FIREBASE_DEPLOY_SERVICE_ACCOUNT }}
+      LOCKED_UIDS: ${{ secrets.LC_LOCKED_UIDS }}   # SEC-REPO P1: the household UID, never in the repo
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci --prefix functions --omit=dev --no-audit --no-fund
+      - name: Check the household UID is set (SEC-REPO P1)
+        run: '[ -n "$LOCKED_UIDS" ] || { echo "::error::LC_LOCKED_UIDS is not set"; exit 1; }'
       - name: Check the key is set
         run: '[ -n "$SA" ] || { echo "::error::FIREBASE_DEPLOY_SERVICE_ACCOUNT is not set"; exit 1; }'
       - name: ${{ inputs.dry_run && 'Read the admin entry' || 'Set the admin entry and read it back' }}

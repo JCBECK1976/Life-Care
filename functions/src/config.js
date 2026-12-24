@@ -25,8 +25,14 @@ export function costPence(usage) {
     + (u.cache_creation_input_tokens || 0) * PRICES.cacheWriteUsd + (u.cache_read_input_tokens || 0) * PRICES.cacheReadUsd) / 1e6;
   return Math.round(usd * USD_GBP * 100 * 10000) / 10000;   // pence, 4 dp
 }
-// v2.21.1 SAFETY: the UID the live database rules are locked to (database.rules.json). It is never deletable.
-export const LOCKED_UIDS = ["3iEIfsbZlaUMwUiGY6Lro4jAQef1"];
+// v2.21.1 SAFETY: the UID(s) the live database rules are locked to (database.rules.json). Never deletable.
+// SEC-REPO P1 (Architect 24 Dec): the value is no longer in this public file. It comes from LOCKED_UIDS in the
+// Functions environment (functions/.env, written at deploy from the repo secret LC_LOCKED_UIDS; comma-separated).
+// Read at call time. Not configured → lockedConfigured() is false and deletions are refused (fail closed); nobody
+// gains the household's exemptions (isLockedUid is false for everyone).
+export function lockedUids() { return String(process.env.LOCKED_UIDS || "").split(",").map((s) => s.trim()).filter(Boolean); }
+export function lockedConfigured() { return lockedUids().length > 0; }
+export function isLockedUid(uid) { return !!uid && lockedUids().indexOf(uid) >= 0; }
 export const P = {
   energy: (app, uid) => `apps/${app}/energy/${uid}`,
   ledger: (app, uid) => `apps/${app}/ledger/${uid}`,

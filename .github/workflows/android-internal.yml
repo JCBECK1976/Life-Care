@@ -67,6 +67,7 @@ jobs:
         run: npm ci --no-audit --no-fund --loglevel=error && npm run lint
       - name: Web build for the release (prod, data) + guard
         env:
+          LC_LOCKED_UIDS: ${{ secrets.LC_LOCKED_UIDS }}   # SEC-REPO P1
           VITE_GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
         run: bash scripts/build-native.sh release
       - name: Firebase config for the Android app (App Check / Play Integrity) — optional
