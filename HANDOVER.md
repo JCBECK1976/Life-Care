@@ -6477,3 +6477,56 @@ JC is busy. Work through the items below in order, as far as tokens allow. Updat
 - **Item 13, H7 draft:** docs/support/TESTER_GUIDE_DRAFT.md (cb4acd1) covers install, sign-in, Health Connect and the first week, with **GAP** marks where a real-phone rehearsal with JC is needed (Play opt-in, email-link tap, Health Connect screenshots, non-Samsung phones, which plan testers get).
 - High-risk areas touched: theme colours (wip only), the Today table / Nutrition Overview display (wip only), App.jsx section loading (wip only).
 - Resume point: build @ 65905de; v2.154.3 (P2 + N6 edge tests) in the gate. Next: items 8, 9 (journey e2e + tier gating), 11, 15, then the MORNING SUMMARY.
+
+### (Coder) 24 Dec 2026 — NIGHT RUN 2, items 3 (close), 8, 9, 11, 14, 15 + MORNING SUMMARY
+- **Item 3 close:** P2 landed on build (v2.154.3, c3fe8e5).
+  - The pii-gate **push** run on build is green.
+  - The **PR #86** run is **red, by design**: it scans build merged into beta, and beta's old copy of HANDOVER.md still has the 2 email lines and 1 UID line removed on main (8216f35).
+  - Fix (Architect): merge main into beta, as for #85. I made no beta changes (run rules).
+- **Item 8, accessibility:**
+  - axe (WCAG 2.0–2.2 A/AA) on all 7 pages + Help, Snap, Companion chat, Add Exercise, Log weigh-in and Send Feedback: **all clean**.
+  - One failure, in the My Eating day/week breakdown: green % labels #16a34a on white are 3.29:1 (WCAG 1.4.3). Fix on wip/a11y-pct (c2131b6): label text #15803d (5.0:1), bars unchanged; axe 1 → 0. Visual → review sheet item 5.
+  - Non-visual fixes: none needed. Focus order isn't covered by axe; left open.
+- **Item 9, tests:**
+  - N6 merge edge cases (v21542, in v2.154.3).
+  - Tier gating matrix (v21543, in v2.154.4, 8034dcc): every plan feature on Bronze, Silver, Gold and Platinum matches the plan table; every gate name used in the code is a real feature.
+  - Journey part 2 (v2.154.5, 10d68ca): Settings theme switch → App lock on → reopening asks first.
+  - The first gate run of v2.154.5 was red on v2250 (family invite). That test passes alone and right after the journey test (12/12), so it looked like a one-off; the gate was re-run once, clean.
+- **Item 11, dependencies:**
+  - Dev-only updates landed (v2.154.4): @axe-core/playwright 4.14.1, eslint-plugin-react 7.37.5, globals 17.15.1.
+  - **Held:** @playwright/test 1.66 (the browser installed here matches 1.63).
+  - **Not applied** (they change the Android app; need a phone check): @capacitor/core, android, ios and cli 8.5.3 → 8.7.2; app 8.1.3, filesystem 8.1.7, share 8.0.4, text-zoom 8.0.2.
+  - **Majors, listed only:** Capacitor 9, @capgo plugins 9, React 19, Vite 8, @vitejs/plugin-react 6, firebase 13, firebase-tools 16, eslint 10; functions: firebase-admin 14, firebase-functions 7, google-auth-library 11, stripe 23.
+- **Item 14, payments J22: not started** (it was "only if tokens remain").
+  - Found: Play Billing → server verification → plan is already built (src/lib/billing.js, functions/src/play.js playVerify/playNotify, with tests).
+  - A J22 design note should first map the brief against this. I couldn't identify "switch 7" from the code: Architect to name it.
+- **Item 15, docs:** LLD §2f (recents preview, colour tokens, personal-data gate, wip branches), HLD quality/constraints, docs/plan.json.
+- High-risk areas touched: CI workflows (pii-gate, on build), tests only otherwise; wip only for visual items.
+
+## ☀️ MORNING SUMMARY (night run 2, 24 Dec)
+**On build (all full gates green):**
+- v2.154.1 SEC-LOCK2: no app-switcher picture with the lock on (8e15db1; in PR #86).
+- v2.154.2 colour tokens: no visual change (65905de).
+- v2.154.3 personal-data gate in CI + N6 edge tests (c3fe8e5).
+- v2.154.4 tier gating test + dev-only updates (8034dcc).
+- v2.154.5 journey part 2 (10d68ca).
+- Item 1 release close: prod v2.153.0 smoke ok; Play internal upload **versionCode 1022**.
+
+**For the Architect:**
+- (a) Review PR #86 (now includes v2.154.1–v2.154.5). Merge main into beta first, so the personal-data gate on #86 goes green.
+- (b) SEC-REPO: the P1 code is on wip/sec-repo-p1p2 (held). It needs the repo secret **LC_LOCKED_UIDS** (JC) and a production deploy. **P1b** (the UID in the database rules) needs your decision; proposal in the vault (P1_P2_NOTES.md).
+- (c) Re-run P3 (repo-inventory.mjs) with the owner key, because 12 admin endpoints are unreadable from here.
+- (d) Runbook: vault P7_CUTOVER_RUNBOOK.md.
+- (e) F2 API-key restriction list + test plan (vault).
+- (f) Name "switch 7" for J22.
+- (g) wip/perf-lazy: lazy-loading saves 33 % of the first download, but the baselines aren't identical yet.
+
+**For JC: ONE review sheet (Classic blue vs Slate, before/after; synthetic data; 412 px). Reply e.g. "OK 1–5", or OK some and say what to change:**
+1. **Z3**: "+ Add" buttons in the My Day "Open" style; "My Comments (optional)" (wip/z3).
+2. **Z4**: Slate as the default theme vs Classic blue: Home, My Body, My Exercise (wip/z4-slate).
+3. **Z4**: Slate vs Classic blue: My Eating, My Shop, My Health. Every theme now passes AA (docs/design/Z4_THEME_CONTRAST.md).
+4. **Z5**: empty day "Nothing logged yet" (Home Today + Nutrition Overview), chart labels that fit, history "Open" in the Z3 style (wip/z5-fixes).
+5. **Accessibility**: darker green % text in the My Eating breakdown, WCAG 1.4.3 (wip/a11y-pct).
+
+**Waiting on JC:** the phone test of the app lock and the app-switcher (checklist 52a); the H7 rehearsal (docs/support/TESTER_GUIDE_DRAFT.md, GAP marks); the LC_LOCKED_UIDS secret.
+- Resume point: build @ 10d68ca (v2.154.5). wip: z3 93e7ab2, z4-slate cdbe80b, z5-fixes 64afc33, a11y-pct c2131b6, perf-lazy fe7daeb, sec-repo-p1p2 1c0300e. Next: JC's OKs → land each OK'd wip on build (baselines with an approval note first), then the Architect's merge of #86.
