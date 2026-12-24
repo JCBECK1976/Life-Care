@@ -6340,3 +6340,15 @@ High-risk areas touched: none (layout move; one approved baseline).
   1. Every "+ Add …" button (Add Exercise, Add Journal Entry, Add Week, Add Body Measurement and any other with this style) takes exactly the style of the "Open" buttons on Home → My Day: same border, radius, height, font size, weight and text colour. Only the label differs. Disabled stays visibly disabled.
   2. "My comments (optional)" becomes "My Comments (optional)" everywhere. "(optional)" stays lower case.
   - Before/after crops for JC's OK (visual freeze), then build.
+
+
+### (Coder) 24 Dec 2026 — PR #85 conflict fixed; Z3 crops for JC's OK
+- **PR #85 (beta → main, v2.153.0):** merged main into beta as **50209e5** (pushed to beta). The only conflict was TECHNICAL_REFERENCE.md, resolved to main's version; HANDOVER.md and docs are exactly as on main; no app (src) change. Checks on the merge: lint 0 errors, Playwright 965 passed / 8 skipped (normal), functions 52/52. GitHub now reports #85 mergeable (its CI was still running). Architect: merge when green; then I do the prod check and Play upload.
+- **Z3 (Architect 24 Dec 09:20), not built yet; waiting for JC's OK on the crops.** Uncommitted on build:
+  - every "+ Add …" button that uses the shared Add style (`btnAdd`: Add Journal Entry, Add Exercise, Add Week, Add to week, Add Body Measurement, Add Measurement Type) = the My Day "Open" style: person's colour at lightness 85, border at 80, radius 6, 11 px, weight 600, grey text. The per-button padding overrides are removed so the height matches. Disabled still fades.
+  - label "My Comments (optional)" (shared box + My Eating day box).
+  - Test v21550 (new); the v21530 navy-text check is superseded and will be updated; v21070/v21500 label text updated.
+  - Not changed (different style on purpose, JC to say if wanted): the dark "+ Add to …" save buttons (BoxForms, Shop, HRT) and three small grey "+ Add" (Tracker, Shop, Health).
+- **Security check-up (24 Dec, read-only):** findings given to JC in chat; no changes until JC decides.
+- High-risk areas touched: none (docs and a merge commit with no app change).
+- **Resume point:** build @ ba33ffa (+ uncommitted Z3 edits in /home/user/Life-Care); beta @ 50209e5. Next: Architect merges #85 → prod check + Play upload; on JC's Z3 OK → bump to v2.155.0, update v21530 + baselines (approval note first), ship.sh, add to PR #86 with SEC-LOCK2.
