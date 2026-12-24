@@ -1,5 +1,6 @@
 // v2.33.0 (Architect, cyber review 18 Nov): optional APP LOCK, "Sign out everywhere", and "confirm it's you" before
-// Delete my account and Download my data. Build only (flag useAppLock); with it off nothing changes.
+// Delete my account and Download my data. Flag useAppLock: on for /build/, and since v2.154.0 (SEC-LOCK) a go-live switch
+// for everyone (platform/publicFlags). With it off nothing changes.
 //   • The lock uses the phone's own fingerprint / face / PIN (Android BiometricPrompt, iPhone LocalAuthentication)
 //     through our small native plugin "LcAppLock". It is a setting of THIS device (localStorage), never synced.
 //   • It locks when the app opens and after it has been in the background for the chosen time (default 5 minutes).
@@ -7,10 +8,19 @@
 import { registerPlugin } from "@capacitor/core";
 import firebase, { auth, DATA_ROOT } from "./firebase.js";
 import { isNative, nativeGoogleSignIn, nativeSignOut } from "./native.js";
-import { buildFlag, callFunction } from "./platform.js";
+import { buildFlag, callFunction, remoteFlags, remoteFlagsLoaded } from "./platform.js";
 import { needsRecentSignIn } from "./accountGuard.js";
 
-export function appLockOn() { return buildFlag("useAppLock"); }
+/* v2.154.0 (SEC-LOCK, security): the go-live switch is read from the server at start-up. When that read didn't happen
+   (offline, airplane mode, a failed or slow read) the phone uses the value it LAST read, so the lock can't be skipped by
+   opening the app offline. When the server says off, it's off (the rollback), and the phone remembers that too. */
+var SEEN = "lc_app_lock_switch";
+export function appLockOn() {
+  if (buildFlag("useAppLock")) { if (remoteFlagsLoaded()) remember(remoteFlags().useAppLock === true); return true; }
+  if (remoteFlagsLoaded()) { remember(false); return false; }
+  try { return localStorage.getItem(SEEN) === "1"; } catch (e) { return false; }
+}
+function remember(on) { try { localStorage.setItem(SEEN, on ? "1" : "0"); } catch (e) { /* private mode */ } }
 
 var KEY = "lc_app_lock";
 export var LOCK_AFTER = [0, 1, 5, 15, 30];   // minutes in the background; 0 = as soon as you leave the app
