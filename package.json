@@ -21,7 +21,7 @@
     "@capacitor/share": "8.0.3",
     "@capacitor/text-zoom": "8.0.1",
     "@capgo/capacitor-health": "8.11.14",
-    "@capgo/capacitor-social-login": "8.7.13",
+    "@capgo/capacitor-social-login": "9.0.3",
     "@capgo/native-purchases": "8.9.17",
     "firebase": "10.12.0",
     "lc-age-signal": "file:native/lc-age-signal",
