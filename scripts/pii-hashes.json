@@ -1,0 +1,6 @@
+{
+  "note": "SEC-REPO P2: SHA-256 of the household account IDs the scan must never find. Values are never stored here.",
+  "ids": [
+    "bf12b2e3af6921fc6339eaeea2a0c63e648238999c37d119f366108412e1f82f"
+  ]
+}
