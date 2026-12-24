@@ -1,0 +1,25 @@
+# DRAFT (Coder, 20 Dec 2026 night run). Kept in docs/store/drafts so GitHub never runs it. To use it, the Architect
+# reviews it, then it is moved to .github/workflows/ (with scripts/play-products.mjs) in a normal PR that JC approves.
+name: Play products (subscriptions + top-up)
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (only list what would be created)"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  products:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production        # JC approves every run (required reviewer)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Create missing Play products
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: node scripts/play-products.mjs com.companionappsstudio.lifecare ${{ inputs.dry_run && ' ' || '--apply' }}
