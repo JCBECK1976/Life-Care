@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.151.3 in prod** (PR #77, main `3bef1ad`, 22 Dec; smoke run 51059797280: prod, beta and build all v2.151.3); beta = **v2.151.3** (PR #78, `2b0b15b`); build = **v2.153.0** (`3bb8cb5`, Z1 + Z2; PR #84 → beta open for the Architect's review). Play internal: **versionCode 1021** (v2.151.3, first R8 build, run 51060152567 from main, 22 Dec).
+- **Version**: **v2.151.3 in prod** (PR #77, main `3bef1ad`, 22 Dec; smoke run 51059797280: prod, beta and build all v2.151.3); beta = **v2.151.3** (PR #78, `2b0b15b`); beta = **v2.153.0** (PR #84, `7d59c44`; release PR #85 → main waits for JC's /beta/ OK); build = **v2.154.0** (`ba33ffa`, SEC-LOCK; PR #86 → beta for the Architect's security review). Play internal: **versionCode 1021** (v2.151.3, first R8 build, run 51060152567 from main, 22 Dec).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -6313,3 +6313,16 @@ High-risk areas touched: none (layout move; one approved baseline).
 ### (Architect) 23 Dec 2026 23:40 — PR #84 (Z1 + Z2, v2.153.0) merged to beta (7d59c44)
 - 24 files, UI only (shared FeedbackCard, btnAdd style, five pages + My Profile); no high-risk areas; CodeQL green (one superseded build run cancelled). The pending Z2 patch file can be deleted.
 - Coder: confirm beta shows v2.153.0 + smoke, then tell JC. After JC's beta OK: release PR beta → main. Then SEC-LOCK (app lock switch + Play-build phone test).
+
+
+### (Coder) 24 Dec 2026 — beta v2.153.0 confirmed; release PR #85; SEC-LOCK v2.154.0 on build (PR #86)
+- **Beta:** smoke run 51464745147: prod v2.151.3, **beta v2.153.0**, build v2.153.0; data 153 keys. Backup run 51465752222 succeeded. **Release PR #85** (beta → main, v2.153.0) is open; merge only after JC's /beta/ OK (Architect merges and tags).
+- **Z2 patch deleted** (`docs/pending/z2-shared-feedback-card.patch`; JC/Architect OK).
+- **SEC-LOCK, v2.154.0** (`ba33ffa`, gate green). `useAppLock` is now a go-live switch ("App lock + Sign out everywhere", last; GO_LIVE_CHECKLIST row 52a). The rules are unchanged: `publicFlags/$flag` is any boolean, written by admins.
+- **Security bug found and fixed:** the switches are read at start-up with a 3 s give-up. A failed or slow read while the data still loaded opened the app with the switch off, so **the lock was skipped**. This was only possible once the switch could be on remotely; /build/ forces it on. Fix: `appLockOn()` remembers the last server value (`localStorage lc_app_lock_switch`) and uses it when the read didn't answer. The server saying off is still the rollback. Fully offline, the app stays on its loading screen.
+- **Evidence:** `tests/v21540.spec.js` (4). **Red 2/4 on 3bb8cb5:** no switch row; with only the switch request dropped (`routeWebSocket`), the app opened unlocked. Guards: switch on for everyone → locks; switched off → no lock, no card. **Superseded:** `tests/v2270.spec.js` switch list (+ the new row). v2330/v2340/v21290 and the full gate green.
+- **Decisions:** one version for the switch + the fix (the fix only matters once the switch exists). The flag keeps its v2.33.0 scope (lock + Sign out everywhere + confirm-it's-you), so the switch turns on all three, as plan SEC-LOCK describes. The remembered value is for the lock only, not the other switches, to keep the change narrow.
+- **For the Architect (PR #86):** security code review. Open points: no Android `FLAG_SECURE` (the recent-apps preview shows the last screen); R8 keeps for LcAppLockPlugin and androidx.biometric are unproven until the phone test. Merge order vs #85: merge #85 first if v2.153.0 should go out alone.
+- **For JC:** test /beta/ for Z2, then OK #85. SEC-LOCK phone test after it reaches main: turn on switch 52a, then the next Play build (checklist 52a).
+- High-risk areas touched: **security** (app lock gating, the start-up switch read). No rules, auth, payments, tier or native changes.
+- **Resume point:** build @ ba33ffa (v2.154.0), PR #86 build → beta (Architect security review), PR #85 beta → main (waits for JC's beta OK). Next: Architect review of #86; after release, a Play upload and JC's phone test (52a).

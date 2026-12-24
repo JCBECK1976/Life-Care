@@ -1926,7 +1926,7 @@
       "priority": "High",
       "tokenPct": null,
       "version": "v2.33.0",
-      "notes": "Cyber review (Architect 18 Nov). Flag useAppLock. Native plugins LcAppLock (Android BiometricPrompt, iOS LocalAuthentication); server signOutEverywhere (deploy with the functions)."
+      "notes": "Cyber review (Architect 18 Nov). Flag useAppLock. Native plugins LcAppLock (Android BiometricPrompt, iOS LocalAuthentication); server signOutEverywhere (deploy with the functions). 23 Dec: v2.154.0 on build: go-live switch useAppLock (Settings → Go-live switches, 52a) + the phone remembers the last switch value when the start-up read fails (red v21540). Next: Architect security review → beta → main → JC switches it on → phone test on the next Play build (GO_LIVE_CHECKLIST 52a)."
     },
     {
       "id": "A11Y-NATIVE",
@@ -2157,7 +2157,7 @@
       "priority": "Medium",
       "tokenPct": null,
       "version": "v2.153.0",
-      "notes": "Architect 22 Dec 13:20 (JC design). On top of PR #84; before/after for JC's OK before baselines. Prepared 22 Dec: docs/pending/z2-shared-feedback-card.patch + docs/screens/z2; red 6/6 (tests/v21530). Waiting for JC's OK on the crops. Shipped to build 23 Dec (3bb8cb5, + My Profile per JC); PR #84 (Z1 + Z2) for the Architect."
+      "notes": "Architect 22 Dec 13:20 (JC design). On top of PR #84; before/after for JC's OK before baselines. Prepared 22 Dec: docs/pending/z2-shared-feedback-card.patch + docs/screens/z2; red 6/6 (tests/v21530). Waiting for JC's OK on the crops. Shipped to build 23 Dec (3bb8cb5, + My Profile per JC); PR #84 (Z1 + Z2) for the Architect. On beta 23 Dec (PR #84, 7d59c44); release PR #85 beta → main waits for JC's /beta/ OK."
     }
   ]
 }
