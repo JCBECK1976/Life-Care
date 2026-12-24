@@ -3,6 +3,10 @@ import { openApp, tab } from "./helpers.js";
 import { COLOUR_THEMES, DEFAULT_THEME } from "../src/constants/themes.js";
 import { themePairs } from "../scripts/theme-contrast.mjs";
 
+const NOPICK = async (page) => {   // the synthetic fixture saves a colour; remove it to see the default
+  await fetch("http://127.0.0.1:9000/data/user_colour_jc.json?ns=life-care-app-64d04-default-rtdb", { method: "DELETE", headers: { Authorization: "Bearer owner" } });
+  await page.reload(); await page.getByText("Week ", { exact: false }).first().waitFor({ timeout: 20000 });
+};
 // v2.156.0 Z4 (JC via Architect 24 Dec 14:55): Slate is the default theme; the old default is kept as "Classic blue";
 // every theme passes WCAG AA (4.5:1) for accent text, buttons and the RAG colours on its backgrounds.
 test("every theme passes WCAG AA on every pair", () => {
@@ -16,7 +20,7 @@ test("Slate is the default and Classic blue is the old Blue", () => {
   expect(COLOUR_THEMES.blue.label).toBe("Classic blue");
 });
 test("no theme picked: the app paints Slate and the picker marks it; picking Classic blue switches", async ({ page }) => {
-  await openApp(page, "jc");
+  await openApp(page, "jc"); await NOPICK(page);
   const tabColour = () => page.evaluate(() => getComputedStyle([...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Home")).color);
   expect(await tabColour()).toBe("rgb(71, 85, 105)");   // Slate accent #475569
   await tab(page, "Settings");
