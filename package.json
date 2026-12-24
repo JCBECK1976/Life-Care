@@ -27,7 +27,7 @@
     "lc-age-signal": "file:native/lc-age-signal",
     "lc-app-check": "file:native/lc-app-check",
     "lc-app-lock": "file:native/lc-app-lock",
-    "react": "18.2.0",
+    "react": "19.3.1",
     "react-dom": "18.2.0"
   },
   "devDependencies": {
