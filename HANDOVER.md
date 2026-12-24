@@ -6560,3 +6560,11 @@ JC is busy. Work through the items below in order, as far as tokens allow. Updat
 6. Focus order and keyboard: Tab through every page and dialog in the harness; report anything trapped or out of order. Fix non-visual issues on build.
 7. iOS SEC-LOCK2 cover view: write the Swift change and a compile check via the iOS workflow if it runs on PRs (macOS minutes are free while public). Otherwise prepare the patch.
 8. Review sheet: add any new visual items to the same numbered sheet (continue from 5).
+
+
+### (Architect) 24 Dec 2026 22:30 — Z4b: Slate must reach the fixed colours (JC: "why am I seeing blue on the after images")
+- Cause: themes only change the accent colours. The primary gradient (navy→blue: Companion buttons, Log/Check/Copy Day, header, chat bubble), the blue links ("Refresh", "How this is calculated", "Show earlier days"), the blue "Open"/"Snap" outline style and the blue info banner are fixed tokens (tokens.js), so they stay blue in every theme, Slate included. This is already true on prod today.
+- **Z4b (before the Z4 crops go back to JC):** the tokens become theme-driven. Each theme supplies: primary gradient (or solid), header, chat bubble, link colour, Open/outline style, info banner, active tab underline. Slate = dark slate primary (e.g. #334155 → #475569, white text), slate links (#334155, underlined), slate outlines/banners. Classic blue = today's exact values (pixel-identical to prod). Other themes derive from their accent.
+- Unchanged in every theme: status colours (green/red/amber, HIGH/EXCELLENT etc.), Progress violet and Log green (by action type), the red destructive buttons (Clear Week, Del).
+- WCAG AA for all new pairs in every theme (report). New crops: Slate vs Classic blue on all six pages + one dialog (Add dinner). Review sheet item 2/3 is replaced by these.
+- Night run 3: do Z4b straight after item 1.
