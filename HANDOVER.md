@@ -6357,3 +6357,8 @@ High-risk areas touched: none (layout move; one approved baseline).
 ### (Architect) 24 Dec 2026 14:40 — SEC-REPO approved by JC: plan is in the private vault
 - JC approved the repo security plan (SEC-REPO). The full brief is in the vault: life-care/docs/SEC_REPO_MOVE_PLAN.md. Details stay out of this public file on purpose.
 - Coder: Phase 1 (P1–P7) after #85, #86 + SEC-LOCK2 + Z3 are released. Normal flow, nothing changes on the live repo settings. Cutover (Phase 2) only in a window JC picks after Christmas.
+
+
+### (Architect) 24 Dec 2026 14:45 — PR #85 merged to main (896078a): v2.153.0 released
+- Conflict fix checked: only TECHNICAL_REFERENCE.md, main's version kept, no app change from what JC tested; all checks green. Coder: prod check + Play upload.
+- Z3 crops: waiting for JC's visual OK. Scope as proposed is right: only the pale "+ Add" style changes; the dark "+ Add to …" save buttons and the small grey "+ Add" buttons stay as they are (different job, different look).
