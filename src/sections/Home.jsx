@@ -1,4 +1,5 @@
 import MyComments from "../components/MyComments.jsx";
+import FeedbackCard from "../components/FeedbackCard.jsx";
 import { withMyComment, keepMyComment } from "../lib/myComments.js";
 import { readImageForAI } from "../lib/image.js";
 import TodayCard from "../components/TodayCard.jsx";
@@ -8,7 +9,7 @@ import LoadingDots from "../components/LoadingDots.jsx";
 import PrivacyNote from "../components/PrivacyNote.jsx";
 import React from "react";
 import { bodyTypeCheckRule, looseJson, photoIssues } from "../lib/bodyPhotoCheck.js";
-import { btnDelete, btnMuted, btnP, inputStyle, labelStyle } from "../constants/styles.js";
+import { btnDelete, btnMuted, btnP, inputStyle, labelStyle, btnAdd } from "../constants/styles.js";
 import { latestFirst } from "../lib/chat.js";
 import { mealName, namesLine } from "../lib/mealNames.js";
 import { accentVariant } from "../lib/colour.js";
@@ -235,6 +236,7 @@ export default function HomeSection({ ctx }) {
                   </div>
 
                   {/* My Companion Recommendations button */}
+                  <FeedbackCard id="plan">   {/* v2.153.0 (Z2, JC 23 Dec): My Profile's comments + Recommendations in the shared card */}
                   <MyComments id="plan" />
                   <button onClick={async function() {
                     setGenPlanLoading(true); setFormMsg("Generating recommendations...");
@@ -283,6 +285,7 @@ export default function HomeSection({ ctx }) {
                       {a.priorities.filter(function(pr) { return pr; }).slice(2).map(function(pr, i) { return <div key={"m"+i} style={{ fontSize: 12, marginBottom: 3, paddingLeft: 8, borderLeft: "2px solid rgba(255,255,255,0.3)" }}>{pr}</div>; })}
                     </div>)}
                   </div>); })()}
+                  </FeedbackCard>
 
                   {/* Recommendations section */}
                   <div style={{ marginTop: 16 }}>
@@ -689,7 +692,7 @@ export default function HomeSection({ ctx }) {
                 /* Mood face persists — NOT consumed on journal add. Resets only on new day or user tap. */
                 setFormMsg("✓ Journal entry added");
                 setTimeout(function() { setFormMsg(""); }, 3000);
-              }} disabled={!journalText.trim()} style={{ ...btnMuted, width: "100%", justifyContent: "center", marginTop: 8, padding: "6px 8px", cursor: journalText.trim() ? "pointer" : "not-allowed", opacity: journalText.trim() ? 1 : 0.5 }}>+ Add Journal Entry</button>
+              }} disabled={!journalText.trim()} style={{ ...btnAdd, width: "100%", justifyContent: "center", marginTop: 8, padding: "6px 8px", cursor: journalText.trim() ? "pointer" : "not-allowed", opacity: journalText.trim() ? 1 : 0.5 }}>+ Add Journal Entry</button>
 
             {/* Recent entries (last 4) */}
             {journalEntries.length > 0 && (<div style={{ borderTop: "1px solid #e2e8f0", marginTop: 10 }}>
@@ -745,6 +748,7 @@ export default function HomeSection({ ctx }) {
             </div>
           </div>
 
+          <FeedbackCard id="home">   {/* v2.153.0 (Z2): shared card, feedback + history inside the grey box */}
           <MyComments id="home" />
           <button onClick={generateFeedback} disabled={feedbackLoading} style={{ width: "100%", padding: 12, color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: feedbackLoading ? "not-allowed" : "pointer", opacity: feedbackLoading ? 0.7 : 1, background: feedbackLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", marginBottom: 14 }}>{feedbackLoading ? <span>Generating, please wait <LoadingDots /></span> : "My Companion Feedback"}</button>
           <button onClick={function(){setHomeFbExpanded(!homeFbExpanded);}} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:11,color:"#475569",cursor:"pointer",marginTop:4}}>{homeFbExpanded ? "▲ Hide Feedback" : "▼ Show Feedback"}</button>
@@ -776,6 +780,7 @@ export default function HomeSection({ ctx }) {
               </div>
             ))}
           </div>)}
+          </FeedbackCard>
 
         </div>
   );

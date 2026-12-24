@@ -1,5 +1,5 @@
 import React from "react";
-import { btnP, btnS, btnAction, btnEdit, btnOpen, btnSnap, btnProgress, btnLog, btnFilledOn, btnDelete, btnMuted, btnClose, btnClear } from "../constants/styles.js";
+import { btnP, btnS, btnAction, btnEdit, btnOpen, btnSnap, btnProgress, btnLog, btnFilledOn, btnDelete, btnMuted, btnClose, btnClear, btnAdd } from "../constants/styles.js";
 import { PAST_PILLS, SKIPPED_PILL } from "../lib/pills.js";
 import { MOOD_EMOJIS } from "../constants/mood.js";
 
@@ -22,7 +22,7 @@ export var GUIDE = [
     [sample(btnMuted, "Remove"), "Remove", "Take it out of this selection only; your lists keep it.", "Day plans and selections"],
     [sample(btnDelete, "🗑 Delete"), "Delete", "Permanently, after asking you first.", "Your lists and records"],
     [sample(btnMuted, "Undo"), "Undo", "Shown for a few seconds after a change: puts it back.", "A few seconds after a change"],
-    [<>{sample(btnAction, "Add")} {sample(btnMuted, "+ Add New")}</>, "Add / + Add New / + Add Exercise / + Add Week", "Add something new to that list or week.", "Under each list or day"],
+    [<>{sample(btnAction, "Add")} {sample(btnAdd, "+ Add New")}</>, "Add / + Add New / + Add Exercise / + Add Week", "Add something new to that list or week.", "Under each list or day"],
     [sample(btnLog, "📋 Log"), "Log", "Record an entry (a weigh-in, a session, a measurement).", "My Exercise, My Body"],
     [sample(btnSnap, "📷 Snap"), "Snap", "A photo of an item, analysed and never stored.", "The eating picker's action bar, Food Checker"],
     [sample(btnMuted, "📷 Upload"), "Upload", "Information or images for analysis, never stored.", "My Body, My Health"],
