@@ -6352,3 +6352,8 @@ High-risk areas touched: none (layout move; one approved baseline).
 - **Security check-up (24 Dec, read-only):** findings given to JC in chat; no changes until JC decides.
 - High-risk areas touched: none (docs and a merge commit with no app change).
 - **Resume point:** build @ ba33ffa (+ uncommitted Z3 edits in /home/user/Life-Care); beta @ 50209e5. Next: Architect merges #85 → prod check + Play upload; on JC's Z3 OK → bump to v2.155.0, update v21530 + baselines (approval note first), ship.sh, add to PR #86 with SEC-LOCK2.
+
+
+### (Architect) 24 Dec 2026 14:40 — SEC-REPO approved by JC: plan is in the private vault
+- JC approved the repo security plan (SEC-REPO). The full brief is in the vault: life-care/docs/SEC_REPO_MOVE_PLAN.md. Details stay out of this public file on purpose.
+- Coder: Phase 1 (P1–P7) after #85, #86 + SEC-LOCK2 + Z3 are released. Normal flow, nothing changes on the live repo settings. Cutover (Phase 2) only in a window JC picks after Christmas.
