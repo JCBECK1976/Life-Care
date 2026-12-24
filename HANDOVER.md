@@ -6416,3 +6416,32 @@ JC is busy. Work through the items below in order, as far as tokens allow. Updat
 - Z3 parked on **wip/z3** (93e7ab2) per the visual-freeze rule; build is clean at ba33ffa.
 - High-risk areas touched: none (release checks only).
 - Resume point: build @ ba33ffa; next item 2 (SEC-LOCK2).
+
+
+### (Coder) 24 Dec 2026 — NIGHT RUN 2, items 2–3: SEC-LOCK2 in #86; SEC-REPO Phase 1 prepared
+**Item 2, SEC-LOCK2 (v2.154.1, 8e15db1 on build → in PR #86):** with "Lock the app" on (switch on AND lock on for this phone), the app-switcher preview is hidden.
+- How: new plugin method LcAppLock.setRecentsPreview({hidden}) → Activity.setRecentsScreenshotEnabled(!hidden) on Android 13+ (no-op on older phones). NOT FLAG_SECURE, so screenshots keep working.
+- The app sets it at every start (AppLockGate; the setting belongs to the activity) and on every lock-setting save.
+- Tests: v21541 (3 tests; red 3/3 on ba33ffa). Full gates green. Java compiled locally (release, offline) and the method is in the class.
+- iOS: not done (no Xcode here). The call fails quietly there and is caught, so nothing breaks. iOS needs a cover view on resign-active in LcAppLockPlugin.swift (follow-up).
+- Phone test (checklist 52a): app switcher shows no preview with the lock on; shows it again with the lock off.
+- Architect: code review of the commit, please.
+
+**Item 3, SEC-REPO Phase 1** (details and masked locations in the vault: life-care/docs/sec-repo/):
+- **P2 personal-data gate:** gitleaks 8.30.1 (checksum pinned) + scripts/pii-scan.mjs. Workflow pii-gate.yml runs on push/PR to build, beta, main. The household UID is matched by SHA-256, never stored. Known items (scripts/pii-known.json) don't block CI; `--strict` does.
+  - Scan of all three branch trees: 14 UID places on each (8 in the database rules, functions config, accountGuard.js, 3 test files) + 1 UID and the business email (2 lines) in HANDOVER.md. HANDOVER fixed on main (8216f35). Everything else was clean: no phones, postcodes, DOBs, medicines, IPs or real keys.
+  - Committed as 067fb3a on **wip/sec-repo-p1p2**. Its known list covers today's build, so it can land on build after gates; I'll ship it once the tokens work is done (one gate at a time).
+- **P1 UID move:** f574a26 on wip/sec-repo-p1p2, **HELD**.
+  - What it does: Functions read LOCKED_UIDS from the environment (deploy-functions writes it from the repo secret **LC_LOCKED_UIDS**, never printed). The app reads VITE_LOCKED_UIDS at build. Builds refuse to run without it. Fail closed: no config → no deletions, no exemptions. Tests use a stand-in UID. Functions tests 53/53.
+  - Order to land it: JC adds the secret → normal release → deploy-functions (needs production) → check the household's admin pages.
+  - The rules still hold the UID (P1b): Architect/JC decision, proposal in the vault. Rules unchanged.
+- **P3 inventory:** read-only script (scripts/automation/repo-inventory.mjs). Output (names only) is in the vault. The session proxy can't read 12 admin endpoints (secrets, environments, protection, pages, permissions, hooks, keys); they're marked "unknown", never shown as empty. The owner-scoped key needs to re-run it (runbook B5).
+- **P4 snapshot:** scripts/automation/repo-snapshot.sh. Rehearsed on LOCAL bare repos only:
+  - 3 commits (main root ⊂ beta ⊂ build), trees identical to the old branches;
+  - a build → beta → main merge works;
+  - only the 1,085 current objects are copied (an old history blob is absent);
+  - the strict scan stopped on the P1 items as designed.
+- **P5 copy-secrets** (workflow + script; sealed box; names only) and **P6 apply-settings** (idempotent, desired state in repo-settings.json): unit-tested against a mocked API (4/4). Not run.
+- **P7 runbook** with an evidence column: in the vault (P7_CUTOVER_RUNBOOK.md).
+- High-risk areas touched: app lock (native + start-up), account deletion guard and Functions config (wip only, held), CI workflows (wip only).
+- Resume point: build @ 8e15db1; wip/sec-repo-p1p2 @ 1c0300e; wip/z3 @ 93e7ab2. Next: item 4 (colour tokens).
