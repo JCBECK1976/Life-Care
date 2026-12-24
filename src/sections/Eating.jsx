@@ -1689,7 +1689,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                               clampedDev !== 0 && React.createElement("div", { style: barStyle }),
                               React.createElement("div", { style: { position: "absolute", left: "50%", top: 0, bottom: 0, width: 2, background: "#334155", zIndex: 1, transform: "translateX(-1px)" } })
                             ),
-                            React.createElement("span", { style: { fontSize: 9, fontWeight: 600, color: dev === 0 ? "#15803d" : barColor, width: 42, textAlign: "right", marginLeft: 4 } }, (dev > 0 ? "+" : "") + dev + "%")
+                            React.createElement("span", { style: { fontSize: 9, fontWeight: 600, color: dev === 0 || barColor === "#16a34a" ? "#15803d" : barColor /* WCAG 1.4.3: green label text #15803d (5.0:1), bar stays */, width: 42, textAlign: "right", marginLeft: 4 } }, (dev > 0 ? "+" : "") + dev + "%")
                           );
                         })
                       );
@@ -2160,7 +2160,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                               clampedDev !== 0 && React.createElement("div", { style: barStyle }),
                               React.createElement("div", { style: { position: "absolute", left: "50%", top: 0, bottom: 0, width: 2, background: "#334155", zIndex: 1, transform: "translateX(-1px)" } })
                             ),
-                            React.createElement("span", { style: { fontSize: 9, fontWeight: 600, color: dev === 0 ? "#15803d" : barColor, width: 42, textAlign: "right", marginLeft: 4 } }, (dev > 0 ? "+" : "") + dev + "%")
+                            React.createElement("span", { style: { fontSize: 9, fontWeight: 600, color: dev === 0 || barColor === "#16a34a" ? "#15803d" : barColor /* WCAG 1.4.3: green label text #15803d (5.0:1), bar stays */, width: 42, textAlign: "right", marginLeft: 4 } }, (dev > 0 ? "+" : "") + dev + "%")
                           );
                         })
                       );
