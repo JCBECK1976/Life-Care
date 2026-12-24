@@ -28,7 +28,7 @@ export function lockSettings() {
   try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); return { on: s.on === true, minutes: LOCK_AFTER.indexOf(s.minutes) >= 0 ? s.minutes : 5 }; }
   catch (e) { return { on: false, minutes: 5 }; }
 }
-export function saveLockSettings(s) { try { localStorage.setItem(KEY, JSON.stringify({ on: !!s.on, minutes: s.minutes })); } catch (e) { /* private mode */ } }
+export function saveLockSettings(s) { try { localStorage.setItem(KEY, JSON.stringify({ on: !!s.on, minutes: s.minutes })); } catch (e) { /* private mode */ } applyRecentsPreview(); }
 /** Lock now? Only when it's on and the app was away for at least the chosen minutes. */
 export function shouldLock(s, hiddenAt, now) { return !!(s && s.on) && hiddenAt != null && now - hiddenAt >= s.minutes * 60000; }
 
@@ -43,6 +43,12 @@ export async function lockAvailable() {
   var p = lockPlugin(); if (!p) return { available: false, biometry: "none", reason: "web" };
   try { var r = await p.isAvailable(); return { available: !!(r && r.available), biometry: (r && r.biometry) || "none", reason: (r && r.reason) || "" }; }
   catch (e) { return { available: false, biometry: "none", reason: "no plugin" }; }
+}
+/** v2.154.0 (SEC-LOCK2): hide the app-switcher preview while the lock is on for this phone (switch on AND "Lock the app"
+ *  on); show it again when either is off. Android 13+ (native); a no-op on the web and older phones. Never throws. */
+export async function applyRecentsPreview() {
+  var p = lockPlugin(); if (!p || !p.setRecentsPreview) return null;
+  try { return await p.setRecentsPreview({ hidden: appLockOn() && lockSettings().on }); } catch (e) { return null; }
 }
 /** The phone's own prompt (fingerprint / face, or the phone's PIN). true only when the person passed it. */
 export async function deviceUnlock(reason) {
