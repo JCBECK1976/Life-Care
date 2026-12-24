@@ -6371,3 +6371,40 @@ High-risk areas touched: none (layout move; one approved baseline).
 1. Exercise progress charts (Progress → weight and volume charts): the x-axis labels W1…W22 overlap and the value labels run together ("225225225…"). Show labels only at intervals that fit (or the first, last and every n-th), and value labels only on change points or on tap. A missing week must not plot as 0 (the line drops to 0 at W1).
 2. An empty eating day reads as a success: Home "Today" shows On track −2,059 / −100% in green with 0 eaten, and the Nutrition Overview shows green bars at −100%. When nothing is logged for the day, show "Nothing logged yet" (neutral grey, no RAG, no %). RAG applies only once something is logged. Past days with nothing logged: "Not logged".
 3. Button consistency (fold into Z3 if it's simple): the exercise history "Open" buttons (blue outline) differ from Home's "Open". Use the same style as Z3. Progress (purple) and Log (green) keep their colours (intentional, by action type).
+
+
+### (Architect) 24 Dec 2026 15:05 — NIGHT RUN 2 (24–25 Dec): long run, no JC input needed until the morning
+JC is busy. Work through the items below in order, as far as tokens allow. Update HANDOVER after each item (short, factual). Supersedes the order in 14:55; the Z4/Z5 content stands.
+
+**Rules for the whole run**
+- No writes to live data. No runs that need the `production` environment. No merges to beta or main. No changes to live repo settings.
+- Visual-freeze rule: anything that changes how the app looks goes on its own wip branch with before/after crops (412 px) and staged baselines. Nothing visual lands on build until JC OKs it. Anything with pixel-identical baselines may land on build after full gates.
+- Personal-data rule: no emails, UIDs, DOB, medicines or health values in commits, docs, crops, logs or PR text. Crops use synthetic data only.
+- If an item is blocked, write down why and move on. Never wait for JC.
+- Finish with a one-page MORNING SUMMARY in HANDOVER: what's done, what needs the Architect's review (PRs), and ONE review sheet for JC with every crop set to OK in one go, numbered.
+
+**Items (in order)**
+1. **Release close:** prod check of v2.153.0 (smoke on prod), then the Play internal upload (android-internal from main). Record the versionCode.
+2. **SEC-LOCK2 into PR #86:** hide the recents preview when the lock is on (setRecentsScreenshotEnabled(false), Android 13+; turn it back on when the lock is off; no FLAG_SECURE). iOS cover view if the iOS project builds here, otherwise note it. Tests. No visual change. Push to #86 for the Architect's code review.
+3. **SEC-REPO Phase 1** (brief in the vault: life-care/docs/SEC_REPO_MOVE_PLAN.md):
+   - P2 personal-data gate in CI (can land on build after gates). Scan all three branch trees and fix the hits (report masked).
+   - P1 UID move: code and tests on build; hold the deploy (needs production).
+   - P3 inventory script: run read-only and save the output to the vault (names only).
+   - P4 snapshot script with a dry run against LOCAL bare repos only (prove the shared ancestry and that a build → beta → main merge works).
+   - P5 copy-secrets workflow and P6 apply-settings script: write and unit-test them against a mocked API. Don't run them.
+   - P7: write the cutover runbook as a checklist with an evidence column.
+4. **Colour tokens refactor (no visual change):** move hard-coded colours (button gradients, Progress purple, Log green, links, chat bubble, header) into one set of theme tokens. Proof = every existing baseline pixel-identical. Then it may land on build. Report the count of colours replaced.
+5. **Z4 Slate default** (wip branch on top of 4): Slate as the default for anyone who hasn't picked a theme; today's default kept as "Classic blue". WCAG AA contrast report for EVERY theme (text, buttons, RAG colours on each background); fix failing themes on the same wip. Crops: Home, My Body, My Exercise, My Eating, My Shop, My Health in Slate (default) and Classic blue.
+6. **Z5 fixes** (wip, crops):
+   - progress charts: labels that fit (first, last and every n-th), value labels only at change points or on tap, missing weeks not plotted as 0;
+   - empty eating day: "Nothing logged yet" (neutral, no RAG or %) on Home Today and in the Nutrition Overview; past empty days show "Not logged";
+   - exercise history "Open" buttons in the Z3 style.
+7. **Z3:** already prepared. Keep it on its wip branch and add it to the review sheet (JC may already have OK'd it; if HANDOVER shows his OK, ship it into #86).
+8. **Accessibility pass (non-visual only):** axe scan of every page and dialog in the test harness. Fix missing labels, roles, focus order and alt text where there's no visual change (may land on build). List anything visual for the review sheet.
+9. **Tests:** extend the journey test (sign-in → onboarding → log exercise → log meal → weigh-in → feedback → settings theme switch → app lock on build). Add unit tests for the weigh-in merge (N6) edge cases and for tier gating (every gated button, every tier).
+10. **Performance:** bundle report. Lazy-load the heavy pages and charts if baselines stay identical. Record before and after load size and time.
+11. **Dependencies:** safe patch/minor updates with full gates. Majors: list only.
+12. **F2 prep (no change in Google Cloud):** write the exact API-key restriction list (referrers incl. https://localhost for Capacitor and the auth domain; Android package + SHA-1s if the native SDK uses the key), plus a test plan. JC applies it later.
+13. **H7 tester guide draft:** step-by-step install, sign-in, Health Connect and first week, from the field logs. Synthetic screenshots from the emulator. Mark gaps where a clean real account is needed.
+14. **Payments J22 (only if tokens remain):** draft PR, never merged. Play Billing purchase → server verification function → tier update, behind switch 7 (OFF), emulator tests, rules unchanged unless essential (flag any rules change). This needs the Architect's line-by-line review, so make it reviewable: small commits and a written design note first.
+15. **Docs:** LLD/HLD/TECHNICAL_REFERENCE brought up to date with everything above.
