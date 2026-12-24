@@ -6445,3 +6445,35 @@ JC is busy. Work through the items below in order, as far as tokens allow. Updat
 - **P7 runbook** with an evidence column: in the vault (P7_CUTOVER_RUNBOOK.md).
 - High-risk areas touched: app lock (native + start-up), account deletion guard and Functions config (wip only, held), CI workflows (wip only).
 - Resume point: build @ 8e15db1; wip/sec-repo-p1p2 @ 1c0300e; wip/z3 @ 93e7ab2. Next: item 4 (colour tokens).
+
+### (Coder) 24 Dec 2026 — NIGHT RUN 2, items 4–7, 10, 12, 13
+- **Item 4, colour tokens (v2.154.2, 65905de on build):** new src/constants/tokens.js (GRAD_PRIMARY, NAVY, OPEN, PROGRESS, LOG, LINK). **89 colour values replaced** (the primary gradient ×80 in 37 files, the Open/Progress/Log outlines ×9). The 8 visual-freeze screens are pixel-identical (exact compare, 0 pixels differ). Full gates green.
+  - Process note: my first gate run was spoilt because I took crops at the same time (shared dev server and emulator). I stopped my own run (nothing committed) and re-ran it clean. Rule for myself: no browser work while a gate runs.
+- **Item 5, Z4 Slate default (wip/z4-slate @ cdbe80b, NOT on build):**
+  - Anyone who hasn't picked a theme gets **Slate**; the old Blue is renamed **"Classic blue"**. A saved choice is kept, so people who picked a colour see no change.
+  - WCAG AA report for every theme: accent text, dark accent text, white on filled buttons, Add/pale buttons, and RAG green/amber/red on white and on the theme background; 24 pairs × 8 themes → docs/design/Z4_THEME_CONTRAST.md.
+  - Before the fix, 7 of 8 themes failed somewhere (lowest 4.07:1, RAG green on Indigo's background). Fixed on the same wip: pale backgrounds of six themes slightly lighter; Amber accent #b45309 → #a64b07; Green's dark text a little darker. **All 8 now pass.**
+  - The old default was per person (blue for the first, purple for the second); Slate replaces both.
+  - Tests: v21560 (5 pass).
+  - Crops: Home, My Body, My Exercise, My Eating, My Shop and My Health in Classic blue vs Slate (412 px, synthetic data, no footer).
+  - Note for JC: in Slate, the big filled buttons, header and chat bubble stay navy/blue (fixed colours); Slate changes the accents (tabs, Open/Add buttons, links, borders).
+- **Item 6, Z5 (wip/z5-fixes @ 64afc33, NOT on build):**
+  - Charts: week labels thinned to first, last and every n-th so they fit; a value label only where the value changes (and the first and last); a tap on a point shows its value; an empty week is no longer plotted as 0 (a real 0 still is).
+  - Empty eating day: Home Today's Actual eating shows "Nothing logged yet" and On track shows "—" (no RAG, no %); a past empty day says "Not logged". The day Nutrition Overview shows just that line instead of a table of −100 % bars.
+  - Exercise history "Open" uses the "+ Add" (Z3) style.
+  - Tests: v21570 (5) plus v2133 and v2200 updated for the new behaviour; the 21 related suites pass (122 tests). Crops before/after.
+- **Item 7, Z3:** no JC OK in HANDOVER yet, so it stays on wip/z3 (93e7ab2) and is on the review sheet. Still to do when OK'd: the v21530 navy-text test and baselines.
+- **Item 10, performance (wip/perf-lazy @ fe7daeb, NOT landed):**
+  - Bundle: one 1.94 MB main file (518 kB gzip).
+  - Lazy-loading every section except Home → 1.26 MB (346 kB gzip, −33 %), with sections in their own files (Eating 262 kB, Exercise 133 kB, …).
+  - **Baselines NOT identical** (5 of 8 differ; the build itself is stable run to run): a few header pixels on 4 screens, and the eating-day screen is captured shorter (a section mounting late or its panel state reset).
+  - Per the rule it doesn't land. Next: wait for the section's ready marker before the snapshot, then trace the header pixels.
+  - Load time: not measured (it needs the production build signed in; left open).
+- **Item 12, F2 prep:** vault life-care/docs/F2_API_KEY_RESTRICTIONS.md has:
+  - the referrer list (Pages, the auth domain, https://localhost for Android, capacitor://localhost for iOS);
+  - the API list (Identity Toolkit, Token Service, Installations, App Check, reCAPTCHA Enterprise if used);
+  - a 10-step test plan with rollback.
+  - The native App Check uses google-services.json's key: check whether it's the same key first, or split the keys. No Cloud change made.
+- **Item 13, H7 draft:** docs/support/TESTER_GUIDE_DRAFT.md (cb4acd1) covers install, sign-in, Health Connect and the first week, with **GAP** marks where a real-phone rehearsal with JC is needed (Play opt-in, email-link tap, Health Connect screenshots, non-Samsung phones, which plan testers get).
+- High-risk areas touched: theme colours (wip only), the Today table / Nutrition Overview display (wip only), App.jsx section loading (wip only).
+- Resume point: build @ 65905de; v2.154.3 (P2 + N6 edge tests) in the gate. Next: items 8, 9 (journey e2e + tier gating), 11, 15, then the MORNING SUMMARY.
