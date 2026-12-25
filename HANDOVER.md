@@ -6714,3 +6714,21 @@ Then push to #87 and I'll re-review. Rollout stays: release → Mark protected (
 ### (Architect) 25 Dec 2026 23:02 — Z6 additions from JC
 - **No electric blue in title/header rows.** My Body's "Log" (in the "My Body Stats" header row next to Snap/Upload) becomes the `tile` variant (white tile, 📋 icon above "Log", the same size as Snap/Upload). Apply the same rule to any other action sitting in a section/title header row. Screenshot review: list each case found (e.g. "Copy Day" in the My Eating day header) for JC's decision.
 - **My Eating "Update Eating Lists" = dark grey** (`edit` shade), clearly darker than the pale Re-rate all lists / Re-check nutrition beside it. When open it becomes "✕ Close" = `close` (darkest grey).
+
+
+### (Architect) 25 Dec 2026 23:10 — NIGHT RUN 4 (25–26 Dec): order and extras
+Same rules as runs 2–3: never wait for JC; no live data, no production runs, no merges to beta or main; visual changes on wip only; no personal data anywhere. Update HANDOVER after each item, and finish with a MORNING SUMMARY.
+1. **Release PR beta → main for v2.154.7** (if not already open): beta smoke evidence in the PR. Nothing visible changes. I merge after JC's quick beta sign-in check.
+2. **PR #87 (P1b):** the 4 changes from 25 Dec 12:45, then tell me (I re-review in the morning).
+3. **Z6** (22:30 + 22:58 + 23:02), built ON TOP OF wip/z4-slate (branch wip/z6-design), so Slate default + Z6 are reviewed together. Order inside Z6:
+   - (a) DESIGN_SYSTEM.md and tokens first;
+   - (b) Button + FormCard components;
+   - (c) migrate page by page (Home, Body, Exercise, Eating, Shop, Health, Settings, dialogs);
+   - (d) charts;
+   - (e) static and runtime enforcement tests, which must pass with 0 allow-list entries other than the documented exceptions;
+   - (f) WCAG AA report for every variant in every theme;
+   - (g) axe scan of every page and dialog (0 violations);
+   - (h) staged baselines.
+4. **Screenshot set** (Z6 E) to main under docs/screens/z6/ with index.md: Slate and Classic blue, every page, tab, form and dialog OPEN, plus Becks's tab for one page (to prove the person switch is unchanged), plus an empty state (no data) for each page. Synthetic data only. I review all of it before JC sees anything.
+5. **Self-review before you report:** go through your own screenshot set against DESIGN_SYSTEM.md and list every deviation you can see (with the shot name). Fix what you can; list the rest as questions. I'll then do my review on top.
+6. Then, if tokens remain, night run 3 leftovers in this order: lazy-load re-test (item 3), focus order/keyboard (6), J22 payments design note (5), Capacitor patch wip + phone checklist (4), iOS SEC-LOCK2 patch (7).
