@@ -6662,3 +6662,44 @@ Good: no ID anywhere. The rules give `data`/`data_build` access only by the prot
 3. **Lockout guard on the rules deploy:** the "Deploy functions + rules" workflow gets a pre-flight step (service account, counts only) that refuses to deploy database rules unless platform/protected has at least one true entry. So deploying in the wrong order can't lock JC and Becks out, whatever order the buttons are pressed in. Test with the emulator.
 4. **make-admin:** retirement accepted. Delete its workflow file in this PR (one less button for JC); the notice text moves into the Go-live section of the docs.
 Then push to #87 and I'll re-review. Rollout stays: release → Mark protected (dry, then real) → deploy functions + rules, each with JC's approval.
+
+
+### (Architect) 25 Dec 2026 22:30 — Z6 DESIGN SYSTEM (JC, after a 2-hour review of the live app): buttons, forms, charts + enforcement
+**Why this keeps happening:** button and form styles are hand-written per screen, so every batch drifts and baselines don't stop it. Z6 fixes the rules AND makes drift fail the build. Z6 supersedes the visual parts of Z3 and Z5 (the "+ Add" and history "Open" styles) and applies to EVERY theme unless stated.
+
+**A. Button variants (one `Button` component, `variant` prop, `data-variant` attribute on every button):**
+1. `ai` (existing electric-blue gradient + white text): anything where the AI is used: every "My Companion …" button (Feedback, Generate Exercises, Shopping Generator, Session/Body/Eating/Health Feedback), food Check, find best option / Help Me with What to Eat actions, Snap (and Upload/Bar Code, see Q1), Regenerate Warm-Up & Cool-Down, chat bubble. NOT the header "Help" (unchanged).
+2. `primary` (the same electric blue): positive actions: Add, Save, Confirm, Apply, Copy Day, "Log <exercise>", and ALL "+ Add …" buttons (reverses Z3's pale style).
+3. Neutral greys (four fixed shades, the same in every theme): `close` = darkest grey, solid, white text (every Close / ✕ Close, including ✕ Progress, ✕ Full Breakdown, the nutrition ✕, the Add-dinner Close, and Update Eating Lists when it becomes Close); `edit` = dark grey; `secondary` = mid grey (Update, Update Eating Lists, Back, Edit Previous Entry); `cancel` = light grey (Cancel). Reference: Slate Home's My Day "Open" grey for the darker end, the current Cancel for the lightest.
+4. `select` on/off: option pickers (Single item / Build a meal / My own, st/lb | kg, portions ½ 1 1½ 2 3, Help-me meal chips, generator type choices). Selected = darker theme accent, unselected = lighter theme tint. Must differ from the electric blue, the view blues and the greys. EXCLUDED (unchanged): Session Quality toggles, person switch (JC/Becks), day and section tab bars.
+5. `view` (light fill, coloured border and text, like today's blue history "Open"): Open, Log, Progress (and Full Breakdown). Three DIFFERENT blues (e.g. Open = blue, Log = deeper navy-blue, Progress = indigo-blue), none equal to the electric blue or to any theme's pale background. My Day's Open buttons use this too.
+6. `danger` (unchanged): red solid (Delete, Clear Week) and pink (Remove, Del), plus **Stop → pink**. Cancel stays light grey (A3).
+7. `outline` (unchanged): Show Feedback and Show Feedback History: outline, same colour as the light-grey card. **Add Show Feedback (+ history) to the My Eating feedback card**, where it's missing.
+8. Kept as they are: Re-rate all lists, Re-check nutrition, Re-check (pale, with icon).
+9. Shadows on every button: subtle, scaled to size (small buttons barely), matching the floating Save and the chat bubble.
+
+**B. Forms (one `FormCard` shell, all themes):**
+1. Very light grey card, white fields, rounded corners, exactly as the new My Comments card.
+2. Lifted with a shadow like Save/chat; it stands out from the theme background (like the Cycling form does). It replaces the thick blue outline (Q2).
+3. Information boxes inside forms ("Set for this session / Last session", "Companion feedback (week n)", "Enter any differences…", hints) use the My Profile info style, not yellow or other colours.
+4. Session Quality keeps the theme background inside the form.
+5. Exercise note pills (the yellow "changed strategy…") use a darker tint of the theme background.
+6. My Eating Summary: same style as the Help Me with What to Eat box.
+7. Update Eating Lists panel: app pattern = light-grey page → theme box → white content box, with the lifted shadow (the item card, e.g. Hash Browns, is the nearest to target).
+8. All log forms (exercise log, body measurement log, weigh-in Body Composition, Confirm/Add exercise, Add breakfast/dinner sheet, list item view/edit, health log) use FormCard + the A variants.
+
+**C. Progress charts:**
+- Remove the visible "As text". Keep an accessible text table for screen readers only (visually hidden). Removing it entirely would fail accessibility.
+- X-axis labels vertical. Granularity steps up when labels stop fitting: weeks → months → quarters (Q1 2027) → years.
+
+**D. Enforcement (so this doesn't drift again):**
+- `docs/design/DESIGN_SYSTEM.md`: the rules above, the token table (hex for each variant and grey, per theme where themed), and which component to use.
+- Static test: no raw `<button>` with inline colour/background/border styles outside Button.jsx, and no form panels outside FormCard (allow-list only for documented exceptions).
+- Runtime test: walk every page, tab, form and dialog in the harness. Every button has a `data-variant`, and its computed colours match that variant's tokens for the active theme. Run it in Slate and Classic blue.
+- WCAG AA report for every variant, in every theme.
+
+**E. Evidence for JC (before anything lands on build):** a full screenshot set at 412 px with synthetic data, Slate AND Classic blue: every page, every tab, every form and dialog OPEN (exercise log, measurement log, weigh-in, add exercise/confirm, Add breakfast sheet, list item view, Update Eating Lists, Help Me…, health log, Settings, generator, charts). Commit it to main under docs/screens/z6/ with an index.md listing each shot. **The Architect reviews every shot for inconsistencies before JC sees it**, then JC gets one curated sheet. Work on wip/z6-design.
+
+**Open questions for JC (Coder proceeds on the defaults):**
+- Q1: Snap / Upload / Bar Code tiles sit together. Default: all three `ai` blue (they all feed the AI food check).
+- Q2: Open forms lose the thick blue outline in favour of the shadow. Default: yes.
