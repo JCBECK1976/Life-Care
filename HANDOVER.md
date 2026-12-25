@@ -6709,3 +6709,8 @@ Then push to #87 and I'll re-review. Rollout stays: release → Mark protected (
 - **Q2: yes.** Open forms drop the thick blue outline and use the lifted shadow.
 - **Q1: leave the icon tiles as they are** (white tile, icon above label): Snap / Upload / Bar Code (Home, My Body, My Shop Food Checker, My Health), and the same tile row in the Add-meal sheet (Snap, Favourites, Edit Item, Remove, Add to List). Make them a documented `tile` variant (unchanged look, plus the subtle shadow), so the enforcement tests cover them. Snap is no longer in the `ai` list.
 - Flag for the screenshot review: My Body's "Log" next to the tiles follows the `view` rule (Log = view blue).
+
+
+### (Architect) 25 Dec 2026 23:02 — Z6 additions from JC
+- **No electric blue in title/header rows.** My Body's "Log" (in the "My Body Stats" header row next to Snap/Upload) becomes the `tile` variant (white tile, 📋 icon above "Log", the same size as Snap/Upload). Apply the same rule to any other action sitting in a section/title header row. Screenshot review: list each case found (e.g. "Copy Day" in the My Eating day header) for JC's decision.
+- **My Eating "Update Eating Lists" = dark grey** (`edit` shade), clearly darker than the pale Re-rate all lists / Re-check nutrition beside it. When open it becomes "✕ Close" = `close` (darkest grey).
