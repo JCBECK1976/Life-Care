@@ -8,22 +8,32 @@ import firebase from "./firebase.js";
 export var RECENT_SIGN_IN_MS = 5 * 60 * 1000;
 export var PROTECTED_MSG = "This account can't be deleted here: contact the developer.";
 
-/** P1b (Architect 24 Dec 21:30): no account ID in the app. True when platform/protected/<uid> or platform/admins/<uid>
- *  is exactly true (each readable only by its own account), and (dev/emulator only) for the test household account.
- *  A REFUSED read of platform/protected counts as "no flag": that happens only before the P1b rules are deployed, when
- *  the household account is still recognised by its admin entry (it is an admin). Any other failure (offline, error)
- *  fails CLOSED: protected, so a deletion is refused, never allowed by mistake. */
-export async function isProtectedAccount(uid) {
-  if (!uid) return true;
-  if (import.meta.env.DEV && uid === "test-uid-jc") return true;   // the emulator's test household account
+// P1b (Architect 24 Dec 21:30) + review 25 Dec 12:45: no account ID in the app, and two guards split BY PURPOSE.
+// Both read only the signed-in account's own entries: platform/protected/<uid> and platform/admins/<uid> (exactly true).
+// The server stays authoritative for deletion, consent and AI calls; these guards decide what the app shows and does.
+function readFlags(uid) {
   var db = firebase.database();
   var denied = function(e) { return /permission/i.test(String((e && (e.code || e.message)) || e)); };
-  try {
-    var prot = null;
+  return (async function() {
+    var prot = null;   // a REFUSED read = "no flag" (only before the P1b rules deploy); other errors propagate
     try { prot = (await db.ref("platform/protected/" + uid).once("value")).val(); } catch (e) { if (!denied(e)) throw e; }
     if (prot === true) return true;
     return (await db.ref("platform/admins/" + uid).once("value")).val() === true;
-  } catch (e) { return true; }
+  })();
+}
+/** Deletion (and joint-vs-individual data space): fails CLOSED. No uid or any read failure = protected, so a deletion
+ *  is refused and the household is never routed into an empty individual space by mistake. */
+export async function isProtectedForDeletion(uid) {
+  if (!uid) return true;
+  if (import.meta.env.DEV && uid === "test-uid-jc") return true;   // the emulator's test household account
+  try { return await readFlags(uid); } catch (e) { return true; }
+}
+/** Consent exemption (and admin-only screens, plan reading): exempt ONLY on a flag that reads exactly true. Any error or
+ *  refusal = NOT exempt, so onboarding/consent is shown and admin cards stay hidden. */
+export async function isConsentExempt(uid) {
+  if (!uid) return false;
+  if (import.meta.env.DEV && uid === "test-uid-jc") return true;
+  try { return await readFlags(uid); } catch (e) { return false; }
 }
 /** A deletion needs a sign-in within the last 5 minutes. */
 export function needsRecentSignIn(lastSignInTime, now) {

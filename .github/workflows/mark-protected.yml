@@ -2,9 +2,11 @@
 # existing admin entry, so the database rules, the app and the server need no account ID anywhere in the repo.
 #  - MANUAL ONLY: JC starts it (Actions → "Mark protected (household account)" → Run workflow, branch main).
 #  - Runs only on main and waits for JC's approval (the `production` environment).
-#  - Dry run is the default: it only READS and prints counts ("admins: 1, already protected: 0, would mark: 1").
-#  - The real run copies each platform/admins/<uid> = true into platform/protected/<uid> = true, reads it back,
-#    and prints counts. It never removes or changes anything else, and never prints an account ID.
+#  - ONE-OFF BOOTSTRAP (Architect 25 Dec 12:45): it refuses unless there is exactly 1 admin entry and no protected entry
+#    yet, so another admin (e.g. a business account) can never get household-data access by a re-run.
+#  - Dry run is the default: it only READS and prints "admins: 1, protected: 0, would mark: 1" (or the refusal, counts only).
+#  - The real run marks that one account platform/protected/<uid> = true, reads it back and prints "admins: 1, marked: 1".
+#    It never removes or changes anything else, and never prints an account ID.
 #  - ORDER: run this (real) BEFORE deploying the P1b database rules; otherwise the rules would lock the household out.
 #  - Key: FIREBASE_DEPLOY_SERVICE_ACCOUNT (production environment), written to a temp file and removed.
 #  - Undo: Firebase console → Realtime Database → platform → protected → delete the entry (only after the old rules are back).

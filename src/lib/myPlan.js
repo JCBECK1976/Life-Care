@@ -10,7 +10,7 @@ import firebase, { auth } from "./firebase.js";
 import { flag, APP_ID } from "./platform.js";
 import { APP_ENV } from "../constants/version.js";
 import { DEFAULT_TIERS, TIER_ORDER, ENERGY_GUIDE, tierAllows, gateMessage } from "../constants/tiers.js";
-import { isProtectedAccount } from "./accountGuard.js";
+import { isConsentExempt } from "./accountGuard.js";
 import { loadAccountConsent, consentBlocks, NOTE } from "./accountConsent.js";
 
 export function tiersOn() { return APP_ENV === "build" || flag("useTiers"); }
@@ -34,7 +34,7 @@ export async function loadPlan() {
   if (!tiersOn() || !u) { set(Object.assign({}, ALL_ON, { loaded: !!u })); return current; }   /* plans off: all on (consent still applies) */
   var tiers = (await val("apps/" + APP_ID + "/config/tiers")) || DEFAULT_TIERS;
   var guide = (await val("apps/" + APP_ID + "/config/energyGuide")) || ENERGY_GUIDE;   /* v2.27.3: admin-configurable */
-  if (await isProtectedAccount(u.uid)) {
+  if (await isConsentExempt(u.uid)) {
     var pv = canPreview() ? readPreview() : null;
     if (pv) { set({ tier: pv.tier, role: pv.role || (pv.tier === "platinum" ? "owner" : "solo"), ownerName: pv.ownerName || "JC", preview: true, joint: true, source: "preview", tiers: tiers, guide: guide, loaded: true }); return current; }
     set(Object.assign({}, ALL_ON, { tiers: tiers, guide: guide, loaded: true }));

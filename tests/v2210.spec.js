@@ -54,7 +54,7 @@ test("a normal account: Download my data first is offered; after typing DELETE (
   expect(errors.filter((e) => !/permission|PERMISSION_DENIED/i.test(e))).toEqual([]);
 });
 
-test("guard (P1b): no account ID in rules, app or server; protection is the platform/protected flag, failing closed; old sign-ins must be confirmed", async ({ page, browser }) => {
+test("guard (P1b): no account ID in rules, app or server; protection is the platform/protected flag; deletion fails closed, consent exemption fails to not-exempt; old sign-ins must be confirmed", async ({ page, browser }) => {
   const FLAG = "root.child('platform').child('protected').child(auth.uid).val() === true";
   for (const f of ["database.rules.json", "database.rules.next.json"]) {
     const rules = fs.readFileSync(f, "utf8");
@@ -65,13 +65,16 @@ test("guard (P1b): no account ID in rules, app or server; protection is the plat
   const { errors } = await openApp(page);
   const r = await page.evaluate(async () => { const g = await import("/Life-Care/src/lib/accountGuard.js"); const now = Date.parse("2026-11-17T12:00:00Z");
     return [g.needsRecentSignIn("Tue, 17 Nov 2026 11:57:00 GMT", now), g.needsRecentSignIn("Tue, 17 Nov 2026 11:54:00 GMT", now), g.needsRecentSignIn("", now),
-      await g.isProtectedAccount(""), await g.isProtectedAccount("test-uid-jc"), await g.isProtectedAccount("test-uid-member")]; });
-  expect(r).toEqual([false, true, true, true, true, true]);   // someone else's flag can't be read → protected (fail closed)
+      await g.isProtectedForDeletion(""), await g.isProtectedForDeletion("test-uid-jc"), await g.isProtectedForDeletion("test-uid-member"), await g.isProtectedForDeletion("bad.path#x"),
+      await g.isConsentExempt(""), await g.isConsentExempt("test-uid-jc"), await g.isConsentExempt("test-uid-member"), await g.isConsentExempt("bad.path#x")]; });
+  // deletion fails CLOSED (no uid, someone else's unreadable flag, an error → protected);
+  // consent exemption fails OPEN to "not exempt" (no uid, unreadable, an error → consent is asked)
+  expect(r).toEqual([false, true, true, true, true, true, true, false, true, false, false]);
   expect(errors).toEqual([]);
   // an ordinary account reads its OWN flag: not protected, until the flag is set (only the server/workflow can set it)
   const ctx = await browser.newContext(); const p2 = await ctx.newPage();
   await openApp(p2, "member");
-  const own = () => p2.evaluate(async () => (await import("/Life-Care/src/lib/accountGuard.js")).isProtectedAccount("test-uid-member"));
+  const own = () => p2.evaluate(async () => { const g = await import("/Life-Care/src/lib/accountGuard.js"); const d = await g.isProtectedForDeletion("test-uid-member"), c = await g.isConsentExempt("test-uid-member"); return d === c ? d : "mismatch " + d + "/" + c; });
   expect(await own()).toBe(false);
   await fetch("http://127.0.0.1:9000/platform/protected/test-uid-member.json?ns=life-care-app-64d04-default-rtdb", { method: "PUT", headers: { Authorization: "Bearer owner" }, body: "true" });
   expect(await own()).toBe(true);
