@@ -53,7 +53,8 @@
 30c. **JC (J23)** — GitHub → Settings → Secrets and variables → Actions → **New repository secret** `GOOGLE_SERVICES_JSON` → paste the whole file → delete the downloaded file.
 30d. **JC (J23)** — For testing a **debug** build only: run it once, copy the "debug secret" it logs (Android Studio Logcat, tag DebugAppCheckProvider) → Firebase → App Check → the Android app → ⋮ → **Manage debug tokens** → add it. (Release builds from Play need nothing extra.)
 30e. **Check:** Firebase → App Check → the Android app shows requests after testers use the Play build. Leave **unenforced** until section E.
-31. **JC** — GitHub → Actions → **Make me admin (go-live switches)** (v2.129.0) → branch main, dry run ticked → approve → expect `admin: false`; run again with dry run unticked → approve → expect `admin: true`. No console edits.
+31. ~~Make me admin~~ **Done in December** (the admin entry is in live data). **Retired by P1b** (Architect 25 Dec 12:45): the workflow is removed and no account ID is kept in the repo. To add another admin later, use Firebase console → Realtime Database → platform → admins (an admin never gets household data; that needs the protected flag).
+31a. **JC (P1b, once PR #87 is released)** — GitHub → Actions → **Mark protected (household account)** → branch main, dry run ticked → approve → expect `admins: 1, protected: 0, would mark: 1`; run again with dry run unticked → approve → expect `admins: 1, marked: 1`. It is a **one-off**: it refuses if there isn't exactly one admin, or if a protected entry already exists. **Do this before any rules deploy**: "Deploy functions + rules" now refuses to deploy rules while `platform/protected` is empty (lockout guard).
 
 **Deploy (dry run first):**
 32. **JC** — Tell the Coder "prepare the rules release". **Coder** opens a PR that copies `database.rules.next.json` into `database.rules.json` (reviewed like any release; the daily rules check then compares against it).
