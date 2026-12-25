@@ -18,5 +18,7 @@ if (process.env.SEED_REAL === "1") {
   what = "synthetic data";
 }
 const res = await fetch(URL, { method: "PUT", headers: { Authorization: "Bearer owner" }, body: JSON.stringify(data) });
+// P1b: the test household account is marked protected, as the live one is by the "Mark protected" workflow.
+await fetch(URL.replace("/data.json", "/platform/protected/test-uid-jc.json"), { method: "PUT", headers: { Authorization: "Bearer owner" }, body: "true" });
 if (!res.ok) { console.error("Seed failed: HTTP " + res.status); process.exit(1); }
 console.log("Emulator seeded with " + what + ": " + Object.keys(data).length + " keys under /data");

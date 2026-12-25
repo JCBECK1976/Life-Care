@@ -50,8 +50,7 @@ test("A1: 'Make me admin (go-live switches)' is manual, main only, waits for JC,
   expect(w).toMatch(/dry_run:[\s\S]*?default: true/);
   expect(w).toMatch(/node scripts\/make-admin\.mjs \$\{\{ inputs\.dry_run && '--dry-run' \|\| '' \}\}/);
   expect(w).toMatch(/if: always\(\)\n\s+run: rm -f "\$RUNNER_TEMP\/sa\.json"/);
-  const uid = /LOCKED_UIDS = \["([^"]+)"\]/.exec(fs.readFileSync("functions/src/config.js", "utf8"))[1];
-  expect(w.includes(uid)).toBe(false);
-  expect(fs.readFileSync("scripts/make-admin.mjs", "utf8").includes(uid)).toBe(false);
-  expect(fs.readFileSync("scripts/make-admin.mjs", "utf8")).toMatch(/ref\("platform\/admins\/" \+ ADMIN_UID\)/);
+  // P1b: make-admin is retired (no account ID in the repo); the workflow stays manual and the script only explains.
+  expect(/[A-Za-z0-9]{28}/.test(w)).toBe(false);
+  expect(fs.readFileSync("scripts/make-admin.mjs", "utf8")).toMatch(/RETIRED by P1b/);
 });

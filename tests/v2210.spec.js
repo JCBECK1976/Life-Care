@@ -54,17 +54,43 @@ test("a normal account: Download my data first is offered; after typing DELETE (
   expect(errors.filter((e) => !/permission|PERMISSION_DENIED/i.test(e))).toEqual([]);
 });
 
-test("guard: the locked UID matches the live rules file; a sign-in older than 5 minutes must be confirmed first", async ({ page }) => {
-  const rules = fs.readFileSync("database.rules.json", "utf8");
-  const locked = /auth\.uid === '([^']+)'/.exec(rules)[1];
-  const guard = fs.readFileSync("src/lib/accountGuard.js", "utf8");
-  expect(guard).toContain('"' + locked + '"');
-  expect(fs.readFileSync("functions/src/config.js", "utf8")).toContain('"' + locked + '"');
+test("guard (P1b): no account ID in rules, app or server; protection is the platform/protected flag, failing closed; old sign-ins must be confirmed", async ({ page, browser }) => {
+  const FLAG = "root.child('platform').child('protected').child(auth.uid).val() === true";
+  for (const f of ["database.rules.json", "database.rules.next.json"]) {
+    const rules = fs.readFileSync(f, "utf8");
+    expect(rules).toContain(FLAG);
+    expect(/auth\.uid === '[^']+'/.test(rules)).toBe(false);
+  }
+  for (const f of ["src/lib/accountGuard.js", "functions/src/config.js", "functions/src/core.js", "functions/src/demo.js"]) expect(/"[A-Za-z0-9]{28}"/.test(fs.readFileSync(f, "utf8"))).toBe(false);
   const { errors } = await openApp(page);
   const r = await page.evaluate(async () => { const g = await import("/Life-Care/src/lib/accountGuard.js"); const now = Date.parse("2026-11-17T12:00:00Z");
-    return [g.needsRecentSignIn("Tue, 17 Nov 2026 11:57:00 GMT", now), g.needsRecentSignIn("Tue, 17 Nov 2026 11:54:00 GMT", now), g.needsRecentSignIn("", now), await g.isProtectedAccount(""), await g.isProtectedAccount("3iEIfsbZlaUMwUiGY6Lro4jAQef1"), await g.isProtectedAccount("test-uid-member")]; });
-  expect(r).toEqual([false, true, true, true, true, false]);
+    return [g.needsRecentSignIn("Tue, 17 Nov 2026 11:57:00 GMT", now), g.needsRecentSignIn("Tue, 17 Nov 2026 11:54:00 GMT", now), g.needsRecentSignIn("", now),
+      await g.isProtectedAccount(""), await g.isProtectedAccount("test-uid-jc"), await g.isProtectedAccount("test-uid-member")]; });
+  expect(r).toEqual([false, true, true, true, true, true]);   // someone else's flag can't be read → protected (fail closed)
   expect(errors).toEqual([]);
+  // an ordinary account reads its OWN flag: not protected, until the flag is set (only the server/workflow can set it)
+  const ctx = await browser.newContext(); const p2 = await ctx.newPage();
+  await openApp(p2, "member");
+  const own = () => p2.evaluate(async () => (await import("/Life-Care/src/lib/accountGuard.js")).isProtectedAccount("test-uid-member"));
+  expect(await own()).toBe(false);
+  await fetch("http://127.0.0.1:9000/platform/protected/test-uid-member.json?ns=life-care-app-64d04-default-rtdb", { method: "PUT", headers: { Authorization: "Bearer owner" }, body: "true" });
+  expect(await own()).toBe(true);
+  await fetch("http://127.0.0.1:9000/platform/protected/test-uid-member.json?ns=life-care-app-64d04-default-rtdb", { method: "DELETE", headers: { Authorization: "Bearer owner" } });
+  // Between the app release and the P1b rules deploy, platform/protected is not readable yet (refused). That must count
+  // as "no flag" (an ordinary account is NOT protected); the household is still recognised by its admin entry.
+  const RULES = "http://127.0.0.1:9000/.settings/rules.json?ns=life-care-app-64d04-default-rtdb", OWN = { Authorization: "Bearer owner" };
+  const now = await (await fetch(RULES, { headers: OWN })).text();
+  const old = JSON.parse(now); delete old.rules.platform.protected;
+  try {
+    expect((await fetch(RULES, { method: "PUT", headers: OWN, body: JSON.stringify(old) })).ok).toBe(true);
+    expect(await own()).toBe(false);
+    await fetch("http://127.0.0.1:9000/platform/admins/test-uid-member.json?ns=life-care-app-64d04-default-rtdb", { method: "PUT", headers: OWN, body: "true" });
+    expect(await own()).toBe(true);
+  } finally {
+    await fetch("http://127.0.0.1:9000/platform/admins/test-uid-member.json?ns=life-care-app-64d04-default-rtdb", { method: "DELETE", headers: OWN });
+    await fetch(RULES, { method: "PUT", headers: OWN, body: now });
+  }
+  await ctx.close();
 });
 
 test("public pages: delete-account.html (in-app steps + a way to ask without the app) and the privacy policy page", async () => {

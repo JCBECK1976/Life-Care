@@ -1,4 +1,6 @@
 # v2.129.0 (A1, Architect 13 Dec 18:10): one click to make the household account an admin for the go-live switches.
+# RETIRED by P1b (Architect 24 Dec 21:30): the admin entry is already in live data and no account ID is kept in the repo;
+# the script now only prints a notice and stops. Add admins in the Firebase console. (Removing this file: JC/Architect.)
 #  - MANUAL ONLY: JC starts it from the GitHub app (or Actions) → "Make me admin (go-live switches)" → Run workflow (branch main).
 #  - Runs only on main and waits for JC's approval (the `production` environment), like "Deploy functions + rules".
 #  - Dry run is the default: it only READS platform/admins/<household uid> and prints "admin: true/false".

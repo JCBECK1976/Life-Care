@@ -25,8 +25,8 @@ export function costPence(usage) {
     + (u.cache_creation_input_tokens || 0) * PRICES.cacheWriteUsd + (u.cache_read_input_tokens || 0) * PRICES.cacheReadUsd) / 1e6;
   return Math.round(usd * USD_GBP * 100 * 10000) / 10000;   // pence, 4 dp
 }
-// v2.21.1 SAFETY: the UID the live database rules are locked to (database.rules.json). It is never deletable.
-export const LOCKED_UIDS = ["3iEIfsbZlaUMwUiGY6Lro4jAQef1"];
+// P1b (Architect 24 Dec 21:30): no account ID in code. The household (joint) account is marked in live data at
+// platform/protected/<uid> = true (written only by the JC-approved "Mark protected" workflow); it is never deletable.
 export const P = {
   energy: (app, uid) => `apps/${app}/energy/${uid}`,
   ledger: (app, uid) => `apps/${app}/ledger/${uid}`,
@@ -36,6 +36,7 @@ export const P = {
   config: (app, k) => `apps/${app}/config/${k}`,   // v2.31.1: admin settings (e.g. allowDirectFallback)
   account: (app, uid) => `apps/${app}/admin/accounts/${uid}`,
   admin: (uid) => `platform/admins/${uid}`,
+  protected: (uid) => `platform/protected/${uid}`,   // P1b: the household account (never deletable, consent-exempt)
   // v2.22.0 Platinum: ONE shared Energy pool per family, keyed by the owner's uid (members' AI calls debit it)
   pool: (app, owner) => `apps/${app}/familyEnergy/${owner}`,
   poolLedger: (app, owner) => `apps/${app}/familyLedger/${owner}`,
