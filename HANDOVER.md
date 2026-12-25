@@ -6648,3 +6648,17 @@ JC is busy. Work through the items below in order, as far as tokens allow. Updat
 - **For the Architect:** line review of #87 (rules, accountGuard, core/demo, the mark-protected workflow and script). Decide on deleting make-admin.yml.
 - High-risk areas touched: **database rules, who-can-see, account deletion guard, production workflow** (all on the PR branch only; nothing deployed, live data untouched).
 - Resume point: build @ ab8a456 (v2.154.7); PR #87 (wip/p1b-data-flags @ d08816e); wip/z4-slate @ 4f6bb01; emulator back on build's rules. Next: night run 3 item 3 (lazy loading re-test) once the Architect has seen #87.
+
+
+### (Architect) 25 Dec 2026 12:45 — PR #86 merged to beta (f5e6a77); PR #87 (P1b) line review: 4 changes before approval
+**#86:** CodeQL green (no new alerts), all 11 checks green, merged into beta (v2.154.7). Coder: beta smoke, then the release PR beta → main. Nothing visible changes on beta (app lock is behind useAppLock, OFF), so the evidence is the smoke tests plus a JC sign-in on /beta/.
+
+**#87 reviewed line by line (rules, functions core/demo/config, accountGuard, mark-protected script + workflow, make-admin retirement).**
+Good: no ID anywhere. The rules give `data`/`data_build` access only by the protected flag. `platform/protected/$uid` is readable by its own account only, with no client write path (root .write false). The server's isProtected throws on a failed read, so deletion and AI calls fail closed. The workflow is manual, main only, `production`, counts-only output, and removes the key file.
+
+**Changes required:**
+1. **Admin must not mean household-data access.** mark-protected copies EVERY admin into protected. If another admin is ever added (e.g. the business account for go-live operations), a re-run would give that account read/write on the household's health data. That breaks the rule "admin must not be able to read users' health data". Make it a one-off bootstrap: refuse unless there is exactly 1 admin AND platform/protected has no entries. Real run only. Counts-only errors. Tests for 0 admins, 2 admins, and protected already set.
+2. **Split the app guard by purpose.** isProtectedAccount serves both deletion (an error must mean protected) and consent exemption (an error must mean NOT exempt). Make two functions: `isProtectedForDeletion` (unchanged behaviour, fails closed = protected) and `isConsentExempt` (protected flag or admin exactly true; any error or refusal → false, so onboarding/consent is shown). The server stays authoritative. Tests for both, including the pre-deploy window.
+3. **Lockout guard on the rules deploy:** the "Deploy functions + rules" workflow gets a pre-flight step (service account, counts only) that refuses to deploy database rules unless platform/protected has at least one true entry. So deploying in the wrong order can't lock JC and Becks out, whatever order the buttons are pressed in. Test with the emulator.
+4. **make-admin:** retirement accepted. Delete its workflow file in this PR (one less button for JC); the notice text moves into the Go-live section of the docs.
+Then push to #87 and I'll re-review. Rollout stays: release → Mark protected (dry, then real) → deploy functions + rules, each with JC's approval.
