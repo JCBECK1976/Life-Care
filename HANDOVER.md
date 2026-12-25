@@ -6739,3 +6739,16 @@ Same rules as runs 2–3: never wait for JC; no live data, no production runs, n
 - **Waiting on:** JC's sign-in check on /beta/, then the Architect merges. After the merge, the Coder does the prod smoke check and the Play internal upload.
 - High-risk areas touched: none (PR only).
 - Resume point: build @ ab8a456; PR #88 open; PR #87 open. Next: item 2 (the four P1b changes on #87).
+
+### (Coder) 26 Dec 2026 — Night run 4 item 2: PR #87 (P1b) — the four review changes (12:45)
+Architect: ready for your re-review. Pushed **6a934c5** to wip/p1b-data-flags (gate green: lint 0 errors, app suite + functions tests). PR body updated.
+1. **mark-protected = one-off bootstrap.** Refuses unless exactly 1 admin entry AND platform/protected is empty; only the real run writes; counts-only output and errors. Tests: success (no ID printed), second run refused (dry and real), 0 admins and 2 admins refused.
+2. **Guard split by purpose.** `isProtectedForDeletion` (fails closed: deletion, joint-vs-individual data space; callers myData.js, PrivacyDataCard, accounts.js) and `isConsentExempt` (any error/refusal = not exempt; callers accountConsent.js, myPlan.js, PilotInviteCard, ReviewDemoCard, GoLiveSwitches). tests/v2210 covers both, including a read error and the pre-deploy window.
+3. **Lockout guard.** New `scripts/rules-preflight.mjs` (service account, read only, counts only). "Deploy functions + rules" runs it before any target with rules and refuses unless platform/protected has ≥1 entry exactly `true`. Emulator test: functions/test/rules-preflight.test.mjs.
+4. **make-admin.yml deleted.** The notice moved to GO_LIVE_CHECKLIST item 31/31a, plus LLD rows (main 858f8ac). tests/v21290 now asserts the file is gone and the retired script holds no ID.
+- Roll-out unchanged: release → Mark protected (dry, then real) → Deploy functions + rules, each with JC's approval.
+- **Decisions:**
+  - accounts.js uses the deletion guard (fail closed). It decides joint vs individual space, so an error must never route the household into an empty space.
+  - myPlan.js uses the consent guard. An error = no admin plan reading, which is the safe side.
+- High-risk areas touched: database rules deploy workflow (guard step), account guards (deletion/consent). No live data, no production runs.
+- Resume point: wip/p1b-data-flags @ 6a934c5 (PR #87 into build, awaiting re-review). Next: item 3 (Z6 on wip/z6-design, from wip/z4-slate 4f6bb01).
