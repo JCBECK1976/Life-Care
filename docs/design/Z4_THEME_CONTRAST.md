@@ -1,10 +1,13 @@
 # Z4 + Z4b: WCAG AA contrast for every theme (wip/z4-slate; `node scripts/theme-contrast.mjs --md`; AA = 4.5:1)
 
-**Z4b (Architect 24 Dec 22:30):** the formerly fixed colours now follow the theme: primary buttons, the header, the chat bubble, links, the Open/outline style, info banners, navy headings, selected states and the keyboard focus ring. Each theme has 10 more checked pairs than in Z4, and 2 more for headings.
-- **Classic blue** sets no theme variables, so every screen shows today's values and is pixel-identical (exact compare of the 8 visual-freeze screens; the only change is the theme picker in Settings, which is Z4 itself). Its pale background is back to today's #dbeafe. On that background, RAG green and amber text are 4.11 and 4.12, as on prod today; this is listed as a known exception, not fixed, because Classic blue must stay identical.
-- **Slate** uses dark slate: primary #334155 → #475569 with white text, slate links (#334155, underlined), slate outlines and banners, focus ring #475569.
+**Z4b as corrected by JC (Architect 25 Dec 10:20):** the theme drives the links, the Open/outline style, info banners, navy headings, selected states, the keyboard focus ring and the active-tab accent.
+- **Fixed in every theme (today's values):** the blue gradient buttons (all "My Companion …" and the other primary buttons), the solid primary buttons, the chat bubble and the header.
+- **Classic blue** sets no theme variables, so its screens are pixel-identical to today. Exact compare of the 8 visual-freeze screens: the only difference is the theme picker in Settings, which is Z4 itself.
+- **Known exception, Classic blue only** (accepted by the Architect, 25 Dec 10:20): RAG green and amber text on its pale background #dbeafe are 4.11 and 4.12. This is as on prod today. Slate, the new default, passes.
+- **Slate:** accent **#334155**, so the active tab differs from the inactive grey #475569. Links are slate (#334155) and underlined; outlines #94a3b8 on #f8fafc; banners #f1f5f9 / #cbd5e1 / #334155; headings #1e293b; focus ring #475569.
 - The other themes derive their set from their own accent.
-- Never themed: status colours (green/red/amber/blue ratings such as STANDARD, HIGH, EXCELLENT), Progress violet, Log green and the red destructive buttons.
+- **Never themed:** status colours (e.g. the STANDARD / HIGH / EXCELLENT ratings), Progress violet, Log green, the red delete buttons and chart series colours.
+- The "white on primary, fixed" rows check today's gradient and solid primary, which every theme now keeps.
 
 ### Classic blue (`blue`, accent #1d4ed8, light #dbeafe)
 
@@ -34,9 +37,9 @@
 | red on light | #b91c1c | #dbeafe | 5.3 | ✅ |
 | redDark on white | #991b1b | #ffffff | 8.31 | ✅ |
 | redDark on light | #991b1b | #dbeafe | 6.81 | ✅ |
-| white on primary (dark end) | #ffffff | #1e3a5f | 11.5 | ✅ |
-| white on primary (light end) | #ffffff | #2563eb | 5.17 | ✅ |
-| white on solid primary | #ffffff | #1e3a5f | 11.5 | ✅ |
+| white on primary, fixed (dark end) | #ffffff | #1e3a5f | 11.5 | ✅ |
+| white on primary, fixed (light end) | #ffffff | #2563eb | 5.17 | ✅ |
+| white on solid primary, fixed | #ffffff | #1e3a5f | 11.5 | ✅ |
 | link on white | #1d4ed8 | #ffffff | 6.7 | ✅ |
 | link on page | #1d4ed8 | #f8fafc | 6.41 | ✅ |
 | link on info banner | #1d4ed8 | #eff6ff | 6.16 | ✅ |
@@ -75,9 +78,9 @@
 | red on light | #b91c1c | #f7f5ff | 6 | ✅ |
 | redDark on white | #991b1b | #ffffff | 8.31 | ✅ |
 | redDark on light | #991b1b | #f7f5ff | 7.7 | ✅ |
-| white on primary (dark end) | #ffffff | #2b0f57 | 16.05 | ✅ |
-| white on primary (light end) | #ffffff | #6d28d9 | 7.1 | ✅ |
-| white on solid primary | #ffffff | #2f115f | 15.37 | ✅ |
+| white on primary, fixed (dark end) | #ffffff | #1e3a5f | 11.5 | ✅ |
+| white on primary, fixed (light end) | #ffffff | #2563eb | 5.17 | ✅ |
+| white on solid primary, fixed | #ffffff | #1e3a5f | 11.5 | ✅ |
 | link on white | #35136c | #ffffff | 14.37 | ✅ |
 | link on page | #35136c | #f8fafc | 13.74 | ✅ |
 | link on info banner | #35136c | #f3eefc | 12.63 | ✅ |
@@ -116,9 +119,9 @@
 | red on light | #b91c1c | #dafbea | 5.84 | ✅ |
 | redDark on white | #991b1b | #ffffff | 8.31 | ✅ |
 | redDark on light | #991b1b | #dafbea | 7.51 | ✅ |
-| white on primary (dark end) | #ffffff | #036348 | 7.29 | ✅ |
-| white on primary (light end) | #ffffff | #047857 | 5.48 | ✅ |
-| white on solid primary | #ffffff | #036d4f | 6.36 | ✅ |
+| white on primary, fixed (dark end) | #ffffff | #1e3a5f | 11.5 | ✅ |
+| white on primary, fixed (light end) | #ffffff | #2563eb | 5.17 | ✅ |
+| white on solid primary, fixed | #ffffff | #1e3a5f | 11.5 | ✅ |
 | link on white | #047253 | #ffffff | 5.94 | ✅ |
 | link on page | #047253 | #f8fafc | 5.67 | ✅ |
 | link on info banner | #047253 | #ebfef9 | 5.68 | ✅ |
@@ -157,9 +160,9 @@
 | red on light | #b91c1c | #d2fafe | 5.81 | ✅ |
 | redDark on white | #991b1b | #ffffff | 8.31 | ✅ |
 | redDark on light | #991b1b | #d2fafe | 7.46 | ✅ |
-| white on primary (dark end) | #ffffff | #094b5d | 9.65 | ✅ |
-| white on primary (light end) | #ffffff | #0e7490 | 5.36 | ✅ |
-| white on solid primary | #ffffff | #0a5266 | 8.71 | ✅ |
+| white on primary, fixed (dark end) | #ffffff | #1e3a5f | 11.5 | ✅ |
+| white on primary, fixed (light end) | #ffffff | #2563eb | 5.17 | ✅ |
+| white on solid primary, fixed | #ffffff | #1e3a5f | 11.5 | ✅ |
 | link on white | #0b5d74 | #ffffff | 7.41 | ✅ |
 | link on page | #0b5d74 | #f8fafc | 7.09 | ✅ |
 | link on info banner | #0b5d74 | #ecfafd | 6.94 | ✅ |
@@ -198,9 +201,9 @@
 | red on light | #b91c1c | #fff0f1 | 5.85 | ✅ |
 | redDark on white | #991b1b | #ffffff | 8.31 | ✅ |
 | redDark on light | #991b1b | #fff0f1 | 7.51 | ✅ |
-| white on primary (dark end) | #ffffff | #5d091e | 13.79 | ✅ |
-| white on primary (light end) | #ffffff | #be123c | 6.29 | ✅ |
-| white on solid primary | #ffffff | #670a21 | 12.79 | ✅ |
+| white on primary, fixed (dark end) | #ffffff | #1e3a5f | 11.5 | ✅ |
+| white on primary, fixed (light end) | #ffffff | #2563eb | 5.17 | ✅ |
+| white on solid primary, fixed | #ffffff | #1e3a5f | 11.5 | ✅ |
 | link on white | #750b25 | #ffffff | 11.47 | ✅ |
 | link on page | #750b25 | #f8fafc | 10.96 | ✅ |
 | link on info banner | #750b25 | #fdecf1 | 10.07 | ✅ |
@@ -239,9 +242,9 @@
 | red on light | #b91c1c | #fef3c7 | 5.81 | ✅ |
 | redDark on white | #991b1b | #ffffff | 8.31 | ✅ |
 | redDark on light | #991b1b | #fef3c7 | 7.46 | ✅ |
-| white on primary (dark end) | #ffffff | #622d04 | 11.07 | ✅ |
-| white on primary (light end) | #ffffff | #a64b07 | 5.78 | ✅ |
-| white on solid primary | #ffffff | #6c3104 | 10.1 | ✅ |
+| white on primary, fixed (dark end) | #ffffff | #1e3a5f | 11.5 | ✅ |
+| white on primary, fixed (light end) | #ffffff | #2563eb | 5.17 | ✅ |
+| white on solid primary, fixed | #ffffff | #1e3a5f | 11.5 | ✅ |
 | link on white | #7a3805 | #ffffff | 8.77 | ✅ |
 | link on page | #7a3805 | #f8fafc | 8.38 | ✅ |
 | link on info banner | #7a3805 | #fef4eb | 8.08 | ✅ |
@@ -280,9 +283,9 @@
 | red on light | #b91c1c | #f0f3ff | 5.84 | ✅ |
 | redDark on white | #991b1b | #ffffff | 8.31 | ✅ |
 | redDark on light | #991b1b | #f0f3ff | 7.51 | ✅ |
-| white on primary (dark end) | #ffffff | #1a1551 | 16.54 | ✅ |
-| white on primary (light end) | #ffffff | #4338ca | 7.9 | ✅ |
-| white on solid primary | #ffffff | #1d1859 | 15.82 | ✅ |
+| white on primary, fixed (dark end) | #ffffff | #1e3a5f | 11.5 | ✅ |
+| white on primary, fixed (light end) | #ffffff | #2563eb | 5.17 | ✅ |
+| white on solid primary, fixed | #ffffff | #1e3a5f | 11.5 | ✅ |
 | link on white | #211b65 | #ffffff | 14.9 | ✅ |
 | link on page | #211b65 | #f8fafc | 14.24 | ✅ |
 | link on info banner | #211b65 | #f0effb | 13.09 | ✅ |
@@ -293,22 +296,22 @@
 | heading on white | #181349 | #ffffff | 17.1 | ✅ |
 | heading on info banner | #181349 | #f0effb | 15.02 | ✅ |
 
-### Slate (`slate`, accent #475569, light #f1f5f9)
+### Slate (`slate`, accent #334155, light #f1f5f9)
 
 | Pair | fg | bg | ratio | AA |
 |---|---|---|---|---|
-| accent text on white | #475569 | #ffffff | 7.58 | ✅ |
-| accent text on page | #475569 | #f8fafc | 7.24 | ✅ |
-| accent text on light | #475569 | #f1f5f9 | 6.92 | ✅ |
-| accent text on btn93 | #475569 | #eaedf1 | 6.45 | ✅ |
-| dark accent text on white | #343e4c | #ffffff | 10.83 | ✅ |
-| dark accent text on page | #343e4c | #f8fafc | 10.35 | ✅ |
-| dark accent text on light | #343e4c | #f1f5f9 | 9.88 | ✅ |
-| dark accent text on add | #343e4c | #ced5de | 7.32 | ✅ |
-| dark accent text on btn93 | #343e4c | #eaedf1 | 9.22 | ✅ |
-| white on filled accent | #ffffff | #475569 | 7.58 | ✅ |
-| Add button text on Add button | #343e4c | #ced5de | 7.32 | ✅ |
-| grey button text on pale accent (93) | #475569 | #eaedf1 | 6.45 | ✅ |
+| accent text on white | #334155 | #ffffff | 10.35 | ✅ |
+| accent text on page | #334155 | #f8fafc | 9.9 | ✅ |
+| accent text on light | #334155 | #f1f5f9 | 9.45 | ✅ |
+| accent text on btn93 | #334155 | #e9ecf2 | 8.75 | ✅ |
+| dark accent text on white | #303d50 | #ffffff | 11 | ✅ |
+| dark accent text on page | #303d50 | #f8fafc | 10.51 | ✅ |
+| dark accent text on light | #303d50 | #f1f5f9 | 10.04 | ✅ |
+| dark accent text on add | #303d50 | #ccd4e0 | 7.37 | ✅ |
+| dark accent text on btn93 | #303d50 | #e9ecf2 | 9.3 | ✅ |
+| white on filled accent | #ffffff | #334155 | 10.35 | ✅ |
+| Add button text on Add button | #303d50 | #ccd4e0 | 7.37 | ✅ |
+| grey button text on pale accent (93) | #475569 | #e9ecf2 | 6.4 | ✅ |
 | green on white | #15803d | #ffffff | 5.02 | ✅ |
 | green on light | #15803d | #f1f5f9 | 4.58 | ✅ |
 | greenDark on white | #166534 | #ffffff | 7.13 | ✅ |
@@ -321,9 +324,9 @@
 | red on light | #b91c1c | #f1f5f9 | 5.91 | ✅ |
 | redDark on white | #991b1b | #ffffff | 8.31 | ✅ |
 | redDark on light | #991b1b | #f1f5f9 | 7.59 | ✅ |
-| white on primary (dark end) | #ffffff | #334155 | 10.35 | ✅ |
-| white on primary (light end) | #ffffff | #475569 | 7.58 | ✅ |
-| white on solid primary | #ffffff | #334155 | 10.35 | ✅ |
+| white on primary, fixed (dark end) | #ffffff | #1e3a5f | 11.5 | ✅ |
+| white on primary, fixed (light end) | #ffffff | #2563eb | 5.17 | ✅ |
+| white on solid primary, fixed | #ffffff | #1e3a5f | 11.5 | ✅ |
 | link on white | #334155 | #ffffff | 10.35 | ✅ |
 | link on page | #334155 | #f8fafc | 9.9 | ✅ |
 | link on info banner | #334155 | #f1f5f9 | 9.45 | ✅ |

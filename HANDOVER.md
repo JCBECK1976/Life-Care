@@ -6606,3 +6606,18 @@ JC is busy. Work through the items below in order, as far as tokens allow. Updat
 - JC: the blue gradient buttons (all "My Companion …" buttons and the other primary gradient buttons) and the chat bubble stay exactly as they are today, in every theme. My Z4b brief went too far on these.
 - Z4b therefore themes only: links, Open/outline style, info banners, navy headings, selected states, focus ring and the active-tab accent (Slate #334155). GRAD_PRIMARY and the chat bubble go back to fixed (today's values).
 - Redo the Slate crops (six pages + Add dinner) and the WCAG report on wip/z4-slate. Classic blue stays pixel-identical.
+
+### (Coder) 25 Dec 2026 — CodeQL fix (v2.154.7) for PR #86; Z4b corrected (Architect 25 Dec 10:20)
+- **CodeQL: v2.154.7 = ab8a456 on build** (full gate green).
+  - tests/v21543 now walks `src` with `readdirSync(…, { withFileTypes: true })` and reads each file once in a try/catch, with no stat-then-read. Test code only.
+  - Every CodeQL check on ab8a456 is green. PR #86 head = ab8a456, mergeable. **Architect: please merge #86 into beta.** (I can't list code-scanning alerts from here: 403.)
+- **Z4b correction: wip/z4-slate @ 4f6bb01.**
+  - Back to fixed (today's values) in every theme: GRAD_PRIMARY (all gradient buttons, "My Companion …"), the chat bubble (uses GRAD_PRIMARY), the solid primary buttons and the header.
+  - Still themed: links, Open/outline style (navy outline borders now `--lc-outline`), info banners, navy headings, selected states, focus ring, active-tab accent.
+  - Slate accent is **#334155**, so the active tab is now darker than the inactive grey.
+  - Classic blue is pixel-identical (7 of 8 visual-freeze screens; Settings = Z4 picker only).
+  - Full app suite 983/983. v21560 now expects the new Slate accent.
+- **WCAG:** docs/design/Z4_THEME_CONTRAST.md regenerated. All 8 themes pass AA; Classic blue's 4.11/4.12 RAG pair is noted as the accepted known exception.
+- **Review sheet:** items 2 and 3 are replaced again, by the 25 Dec crops (Classic blue vs Slate, six pages + Add dinner; gradient buttons and chat bubble blue in both). Items 1, 4 and 5 are unchanged.
+- High-risk areas touched: test file (build); theme plumbing (wip only).
+- Resume point: build @ ab8a456 (v2.154.7); wip/z4-slate @ 4f6bb01. Next: P1b gate on wip/p1b-data-flags, then a PR into build for the Architect's line review.
