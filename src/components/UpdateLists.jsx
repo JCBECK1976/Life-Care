@@ -1,3 +1,4 @@
+import { GRAD_PRIMARY } from "../constants/tokens.js";
 import { setFav } from "../lib/favourites.js";
 import React from "react";
 import { sSet } from "../lib/storage.js";
@@ -17,7 +18,7 @@ import { SheetSelect } from "./BottomSheet.jsx";
 // "Add to <day/slot> now". v2.19.2: search forgives spelling and shows results as you type (own lists → built-in UK
 // generic foods → UK products); "Describe it instead" when nothing matches; a portion check for per-100 g / sauce
 // products; the earlier light-blue panel and deep-blue buttons (JC).
-var BLUE = "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)";
+var BLUE = GRAD_PRIMARY;
 var box = { background: "#fff", border: "1px solid #bfdbfe", borderRadius: 8, padding: 10, marginBottom: 8 };
 var inp = { width: "100%", boxSizing: "border-box", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, background: "#fff" };
 var btn = { padding: "8px 16px", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer", border: "1px solid #2563eb", background: "#fff", color: "#1e3a8a", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 4 };

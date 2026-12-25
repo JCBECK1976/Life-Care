@@ -1,3 +1,4 @@
+import { GRAD_PRIMARY } from "../constants/tokens.js";
 import React from "react";
 import { handleApiError } from "../lib/api.js";
 import { searchOffRaw } from "../lib/off.js";
@@ -9,7 +10,7 @@ import { CHECKING } from "../lib/checking.js";
 // what to save; a weak match is never offered. props.cats = [{ label, customs, setCustoms, storageKey }], props.save(key, list).
 var btn = { width: "100%", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, background: "#f1f5f9", color: "#334155", fontSize: 12, fontWeight: 700, cursor: "pointer", minHeight: 44 };
 var small = { padding: "6px 10px", border: "1px solid #cbd5e1", borderRadius: 6, background: "#f1f5f9", color: "#334155", fontSize: 11, fontWeight: 600, cursor: "pointer", minHeight: 32 };   // as "📷 Photo or bulk paste"
-var primary = Object.assign({}, btn, { background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none", flex: 1 });
+var primary = Object.assign({}, btn, { background: GRAD_PRIMARY, color: "#fff", border: "none", flex: 1 });
 
 /** v2.85.0 (G1): in batches of BATCH (one request for 100+ items was cut off → every item "not sure"). */
 async function classify(names) {
