@@ -5,19 +5,27 @@ export var FLAGS = ["useAiProxy", "useAccounts", "showBuyEnergy", "useTiers", "u
    before sign-in, written by platform admins only, under the NEXT rules; until those rules are deployed nothing can read
    it, so beta and prod behave exactly as before) or on this device (localStorage "lc_flags", for testing). */
 var remote = {};
+var loaded = false;   // v2.154.0: true once the switches were READ from the server (not on a failed read or the 3 s give-up)
 export function flag(name) {
   if (remote[name] === true) return true;
   try { var f = JSON.parse(localStorage.getItem("lc_flags") || "{}"); return f[name] === true; } catch (e) { return false; }
 }
-export var GO_LIVE_ORDER = ["useAiProxy", "useAccounts", "useTiers", "useOnboarding", "useSteps", "useWeighIns", "showBuyEnergy"];   // v2.129.0 (A2): + weigh-ins after steps
+export var GO_LIVE_ORDER = ["useAiProxy", "useAccounts", "useTiers", "useOnboarding", "useSteps", "useWeighIns", "showBuyEnergy", "useAppLock"];   // v2.129.0 (A2): + weigh-ins after steps; v2.154.0 (SEC-LOCK): + app lock, last
 /** Read the switches once at start-up (gives up after 3 s so the app never waits on it). */
+var settled = Promise.resolve({});
+/** v2.154.6 (Architect 24 Dec 21:30, SEC-LOCK2 nit): resolves when the server read itself finishes, even after the 3 s
+ *  start-up wait gave up, so settings that depend on a switch can be applied again with the real value. */
+export function remoteFlagsSettled() { return settled; }
 export function loadRemoteFlags(db) {
+  settled = db.ref("platform/publicFlags").once("value").then(function(s) { remote = s.val() || {}; loaded = true; return remote; }).catch(function() { remote = {}; return remote; });
   return Promise.race([
-    db.ref("platform/publicFlags").once("value").then(function(s) { remote = s.val() || {}; return remote; }).catch(function() { remote = {}; return remote; }),
+    settled,
     new Promise(function(res) { setTimeout(function() { res(remote); }, 3000); }),
   ]);
 }
 export function remoteFlags() { return Object.assign({}, remote); }
+/** v2.154.0: did this start read the switches from the server? (false offline, or when the read failed or was slow) */
+export function remoteFlagsLoaded() { return loaded; }
 /** v2.23.0: the overnight-batch features (useSteps, useOnboarding, useAccounts) are ON for /build/ only; beta and prod
  *  stay off unless the flag is set on the device. */
 export function buildFlag(name) { return (import.meta.env.VITE_APP_ENV === "build") || flag(name); }

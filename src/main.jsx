@@ -11,7 +11,8 @@ import Dashboard from "./App.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import AuthGate from "./components/AuthGate.jsx";
 import { startPlan } from "./lib/myPlan.js";
-import { loadRemoteFlags } from "./lib/platform.js";
+import { loadRemoteFlags, remoteFlagsSettled } from "./lib/platform.js";
+import { applyRecentsPreview } from "./lib/appLock.js";
 import firebase from "./lib/firebase.js";
 import { PlanGateHost, PreviewBar } from "./components/PlanGate.jsx";
 import Onboarding from "./components/Onboarding.jsx";
@@ -28,6 +29,7 @@ watchOrphanLabels();   // v2.34.0: screen readers get the name of every labelled
 installAutoSize();   // v2.146.0 (Y4): text boxes grow to fit their text (empty ones keep their height)
 /* v2.27.0: read the go-live switches first (max 3 s), then start */
 loadRemoteFlags(firebase.database()).then(function() {
+  remoteFlagsSettled().then(function() { applyRecentsPreview(); });   // v2.154.6: the app-lock switch can arrive after start-up
   captureInvite();   // v2.25.0: ?join= / ?pilot= links survive the sign-in
   startPlan();
   ReactDOM.createRoot(document.getElementById("root")).render(<ErrorBoundary name="App"><AuthGate><Dashboard /><PlanGateHost /><PreviewBar /><UndoToast /><InviteScreen /><Onboarding /></AuthGate></ErrorBoundary>);

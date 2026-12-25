@@ -1,0 +1,31 @@
+# SEC-REPO P2 (Architect 24 Dec): the personal-data gate. Every push and PR to build, beta and main. Blocks on any hit.
+# 1) gitleaks (secrets; pinned version, checksum checked) with .gitleaks.toml; 2) scripts/pii-scan.mjs (emails, phones,
+# postcodes, dates of birth, medicine + dose, private IPs, the household UID by hash). Output is masked: file, line, pattern.
+name: Personal-data gate
+on:
+  push:
+    branches: [build, beta, main]
+  pull_request:
+    branches: [build, beta, main]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: gitleaks (secrets)
+        run: |
+          f="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfLo "$RUNNER_TEMP/$f" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$f"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/$f" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" dir . --config .gitleaks.toml --redact --no-banner --exit-code 1
+      - name: Personal data (masked report)
+        run: node scripts/pii-scan.mjs

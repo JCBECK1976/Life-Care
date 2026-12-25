@@ -1,3 +1,4 @@
+import { GRAD_PRIMARY } from "../constants/tokens.js";
 import React, { useState } from "react";
 import { planAllows } from "../lib/myPlan.js";
 import { deviceSettings, saveDeviceSettings, getHealth, nativeSource } from "../lib/steps.js";
@@ -10,7 +11,7 @@ import { CONNECTIONS_PLACE, CONNECT_ON_PHONE, openStepsSettings } from "./StepsL
 // imported readings ("also recorded") is gone; each week's source and time are at the bottom of Progress → Open.
 var card = { borderRadius: 10, padding: 12, marginBottom: 12, fontSize: 13, color: "#0f172a", lineHeight: 1.5 };
 var btn = { padding: "8px 14px", minHeight: 44, borderRadius: 8, border: "1px solid #1e3a5f", background: "#fff", color: "#1e3a5f", fontWeight: 700, fontSize: 13, cursor: "pointer" };
-var btnP = Object.assign({}, btn, { background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none" });
+var btnP = Object.assign({}, btn, { background: GRAD_PRIMARY, color: "#fff", border: "none" });
 
 export default function WeighInsPanel({ p, data, activeTab, saveData }) {
   var [st, setSt] = useState(deviceSettings());

@@ -13,6 +13,7 @@ var INFO = {
   useSteps: ["Steps from Health Connect", "Settings → 🔗 Connections in the Android app."],
   useWeighIns: ["Weigh-ins from Health Connect", "My Body → Weigh In: smart scales and imported weigh-ins in the Android app."],   // v2.129.0 (A2, Architect 13 Dec 18:10)
   showBuyEnergy: ["Buying", "Upgrade and the £5 top-up through Google Play."],
+  useAppLock: ["App lock + Sign out everywhere", "Settings → Account in the phone app: lock with fingerprint, face or phone PIN (each person turns it on per phone); Sign out everywhere; confirm it's you before Delete my account / Download my data."],   // v2.154.0 (SEC-LOCK, Architect 23 Dec 14:15)
 };
 export default function GoLiveSwitches() {
   var [admin, setAdmin] = useState(false);

@@ -1,3 +1,4 @@
+import { GRAD_PRIMARY } from "../constants/tokens.js";
 import React from "react";
 import { runFoodCheck } from "../lib/foodCheck.js";
 import { decideAdditives } from "../lib/additives.js";   // v2.81.0 (F6)
@@ -19,7 +20,7 @@ import NutriKey from "./NutriKey.jsx";
 //    edits → Confirm saves. Nothing is saved before Confirm; the photo is never stored.
 var box = { background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: 10, padding: 10, margin: "0 0 8px" };
 var b = { minHeight: 40, padding: "8px 12px", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: "pointer" };
-var primary = Object.assign({}, b, { flex: 1, background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none" });
+var primary = Object.assign({}, b, { flex: 1, background: GRAD_PRIMARY, color: "#fff", border: "none" });
 var muted = Object.assign({}, b, { flex: 1, background: "#f1f5f9", color: "#334155", border: "1px solid #cbd5e1" });
 var input = { width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 6, fontSize: 13 };
 var Busy = function(p) { return <div role="status" style={{ fontSize: 12, fontWeight: 600, color: "#1e3a5f", marginBottom: 6 }}>⏳ {p.t}</div>; };

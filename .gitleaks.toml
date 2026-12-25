@@ -1,0 +1,17 @@
+# SEC-REPO P2: gitleaks (default rules) + the only intended exceptions. Run by .github/workflows/pii-gate.yml.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The Firebase WEB config apiKey: public by design (restricted by referrer, rules and App Check; F2)"
+regexTarget = "match"
+regexes = ['''AIzaSyDnNHlqyEg3IVxYo9M6Z_pfn5ABMp7Jbt4''']
+
+[[allowlists]]
+description = "Synthetic purchase tokens in tests"
+regexTarget = "match"
+regexes = ['''tok-[a-z0-9-]+''']
+
+[[allowlists]]
+description = "The household UID in the live rules: tracked by scripts/pii-known.json until SEC-REPO P1b (rules placeholder) lands"
+paths = ['''^database\.rules(\.next)?\.json$''']

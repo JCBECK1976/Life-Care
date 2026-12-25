@@ -1,3 +1,4 @@
+import { GRAD_PRIMARY } from "../constants/tokens.js";
 import React from "react";
 import { scrollOnMount } from "../lib/scrollIntoView.js";
 
@@ -9,7 +10,7 @@ import { scrollOnMount } from "../lib/scrollIntoView.js";
 // labels; equal-width buttons that fit at 360px. Pass dangerKind="remove" or "delete" (default "delete").
 var btn = { flex: 1, minWidth: 0, height: 38, padding: "0 6px", fontSize: 12, fontWeight: 600, borderRadius: 6, cursor: "pointer", whiteSpace: "nowrap", boxSizing: "border-box" };
 var styles = {
-  primary: Object.assign({}, btn, { background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none" }),
+  primary: Object.assign({}, btn, { background: GRAD_PRIMARY, color: "#fff", border: "none" }),
   delete: Object.assign({}, btn, { background: "#dc2626", color: "#fff", border: "1px solid #dc2626" }),
   remove: Object.assign({}, btn, { background: "#c2410c", color: "#fff", border: "1px solid #c2410c" }),
   grey: Object.assign({}, btn, { background: "#f1f5f9", color: "#475569", border: "1px solid #e2e8f0" }),

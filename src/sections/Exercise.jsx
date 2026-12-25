@@ -1,3 +1,4 @@
+import { GRAD_PRIMARY } from "../constants/tokens.js";
 import MyComments from "../components/MyComments.jsx";
 import FeedbackCard from "../components/FeedbackCard.jsx";
 import { withMyComment, keepMyComment } from "../lib/myComments.js";
@@ -654,7 +655,7 @@ export default function ExerciseSection({ ctx }) {
                             setAddExConfirm(function(prev){if(!prev)return prev;return Object.assign({},prev,{exerciseGuide:info3.exerciseGuide||prev.exerciseGuide||"",prePostGuide:info3.prePostGuide||prev.prePostGuide||""});});
                           } catch(ae3) { console.error("Guide update failed:", ae3); }
                           setAddExLoading(false);
-                        }} disabled={addExLoading} style={{width:"100%",fontSize:11,padding:"8px 0",color:"#fff",border:"none",borderRadius:6,fontWeight:600,cursor:addExLoading?"not-allowed":"pointer",opacity:addExLoading?0.7:1,background:addExLoading?"#94a3b8":"linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)",textAlign:"center",display:"flex",justifyContent:"center",alignItems:"center",gap:4}}>
+                        }} disabled={addExLoading} style={{width:"100%",fontSize:11,padding:"8px 0",color:"#fff",border:"none",borderRadius:6,fontWeight:600,cursor:addExLoading?"not-allowed":"pointer",opacity:addExLoading?0.7:1,background:addExLoading?"#94a3b8":GRAD_PRIMARY,textAlign:"center",display:"flex",justifyContent:"center",alignItems:"center",gap:4}}>
                           {addExLoading ? <span>Generating <LoadingDots /></span> : "🔄 Generate / Update Guides"}
                         </button>
                         {!addExConfirm.exerciseGuide && !addExConfirm.prePostGuide && <div style={{fontSize:9,color:"#475569",textAlign:"center",marginTop:4,fontStyle:"italic"}}>This exercise was added before guides were available — tap above to generate them</div>}
@@ -790,7 +791,7 @@ export default function ExerciseSection({ ctx }) {
                             setAddExConfirm(function(prev){if(!prev)return prev;return Object.assign({},prev,{exerciseGuide:info3.exerciseGuide||prev.exerciseGuide||"",prePostGuide:info3.prePostGuide||prev.prePostGuide||""});});
                           } catch(ae3) { console.error("Guide update failed:", ae3); }
                           setAddExLoading(false);
-                        }} disabled={addExLoading} style={{width:"100%",fontSize:11,padding:"8px 0",color:"#fff",border:"none",borderRadius:6,fontWeight:600,cursor:addExLoading?"not-allowed":"pointer",opacity:addExLoading?0.7:1,background:addExLoading?"#94a3b8":"linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)",textAlign:"center",display:"flex",justifyContent:"center",alignItems:"center",gap:4}}>
+                        }} disabled={addExLoading} style={{width:"100%",fontSize:11,padding:"8px 0",color:"#fff",border:"none",borderRadius:6,fontWeight:600,cursor:addExLoading?"not-allowed":"pointer",opacity:addExLoading?0.7:1,background:addExLoading?"#94a3b8":GRAD_PRIMARY,textAlign:"center",display:"flex",justifyContent:"center",alignItems:"center",gap:4}}>
                           {addExLoading ? <span>Generating <LoadingDots /></span> : "🔄 Generate / Update Guides"}
                         </button>
                         {!addExConfirm.exerciseGuide && !addExConfirm.prePostGuide && <div style={{fontSize:9,color:"#475569",textAlign:"center",marginTop:4,fontStyle:"italic"}}>This exercise was added before guides were available — tap above to generate them</div>}
@@ -856,7 +857,7 @@ export default function ExerciseSection({ ctx }) {
                         var allMatches = dbMatches.map(function(e){return {name:e.name,type:e.type,cat:e.category,isCustom:false};}).concat(customMatches.map(function(n){return {name:n,type:"weights",cat:"Custom",isCustom:true};}));
                         var openConfirmForm = function(match) { startExGen({ name: match.name, type: match.type, isCustom: match.isCustom }); };   /* v2.55.0 */
                         return (<div style={{maxHeight:260,overflowY:"auto",paddingTop:6}}>
-                          {allMatches.slice(0,8).map(function(m){ var tl = EXERCISE_TYPES[m.type] ? EXERCISE_TYPES[m.type].label : m.type; return (<button type="button" key={m.name} data-testid="ex-match" onClick={function(){openConfirmForm(m);}} style={{display:"flex",width:"100%",justifyContent:"center",alignItems:"center",minHeight:44,margin:"0 0 6px",padding:"10px 12px",border:"none",borderRadius:10,background:"linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)",color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>{m.name + " · " + tl}</button>);})}   {/* v2.55.0: the match is the main action, one label */}
+                          {allMatches.slice(0,8).map(function(m){ var tl = EXERCISE_TYPES[m.type] ? EXERCISE_TYPES[m.type].label : m.type; return (<button type="button" key={m.name} data-testid="ex-match" onClick={function(){openConfirmForm(m);}} style={{display:"flex",width:"100%",justifyContent:"center",alignItems:"center",minHeight:44,margin:"0 0 6px",padding:"10px 12px",border:"none",borderRadius:10,background:GRAD_PRIMARY,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>{m.name + " · " + tl}</button>);})}   {/* v2.55.0: the match is the main action, one label */}
                           {allMatches.length === 0 && addExSearch.trim() && (
                             <div style={{padding:"8px",fontSize:11,color:"#475569",textAlign:"center"}}>No matches found</div>
                           )}
@@ -896,7 +897,7 @@ export default function ExerciseSection({ ctx }) {
                           await saveData(nd);
                         } catch(ge) { console.error("Session guide generation failed:", ge); setFormMsg(window.isEnergyEmpty(ge) ? window.energyEmptyMsg : "✗ Could not generate — check API key in Admin"); setTimeout(function() { setFormMsg(""); }, 4000); }
                         setSessionGuideLoading(false);
-                      }} disabled={sessionGuideLoading} style={{ width: "100%", padding: "6px 0", background: sessionGuideLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", border: "none", borderRadius: 6, fontSize: 10, fontWeight: 600, color: "#fff", cursor: sessionGuideLoading ? "not-allowed" : "pointer", opacity: sessionGuideLoading ? 0.7 : 1, display: "flex", justifyContent: "center", alignItems: "center", gap: 4 }}>
+                      }} disabled={sessionGuideLoading} style={{ width: "100%", padding: "6px 0", background: sessionGuideLoading ? "#94a3b8" : GRAD_PRIMARY, border: "none", borderRadius: 6, fontSize: 10, fontWeight: 600, color: "#fff", cursor: sessionGuideLoading ? "not-allowed" : "pointer", opacity: sessionGuideLoading ? 0.7 : 1, display: "flex", justifyContent: "center", alignItems: "center", gap: 4 }}>
                         {sessionGuideLoading ? <span>Analysing, please wait <LoadingDots /></span> : (p.sessionGuides && p.sessionGuides[day] ? "🔄 Regenerate Warm-Up & Cool-Down" : "🔥 Generate Warm-Up & Cool-Down")}
                       </button>
                     </div>
@@ -1010,7 +1011,7 @@ export default function ExerciseSection({ ctx }) {
                         }
                     } catch(e) { setSessionFeedback(Object.assign({}, sessionFeedback || {}, { [activeTab + "_" + day]: { exercises: [], summary: window.isEnergyEmpty(e) ? window.energyEmptyMsg : "Error: " + String(e).substring(0, 100), nextSession: "" } })); }
                     setSessionFbLoading(false); setFbExpanded(true); revealFeedback("session");   /* v2.137.0 (N2): open + scroll to the new feedback */
-                  }} disabled={sessionFbLoading} style={{ width: "100%", padding: 12, color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: sessionFbLoading ? "not-allowed" : "pointer", opacity: sessionFbLoading ? 0.7 : 1, background: sessionFbLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)" }}>{sessionFbLoading ? <span>Generating <LoadingDots /></span> : "My Companion Session Feedback"}</button>
+                  }} disabled={sessionFbLoading} style={{ width: "100%", padding: 12, color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: sessionFbLoading ? "not-allowed" : "pointer", opacity: sessionFbLoading ? 0.7 : 1, background: sessionFbLoading ? "#94a3b8" : GRAD_PRIMARY }}>{sessionFbLoading ? <span>Generating <LoadingDots /></span> : "My Companion Session Feedback"}</button>
                   <button onClick={function(){setFbExpanded(!fbExpanded);}} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:11,color:"#475569",cursor:"pointer",marginTop:4}}>{fbExpanded ? "▲ Hide Feedback" : "▼ Show Feedback"}</button>
                   {fbExpanded && sessionFeedback && sessionFeedback[activeTab + "_" + day] && (<div data-fb-new="session" style={{ marginTop: 10 }}>
                     <div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", overflow: "hidden", marginBottom: 8 }}>

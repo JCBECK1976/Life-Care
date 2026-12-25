@@ -1,3 +1,4 @@
+import { GRAD_PRIMARY } from "../constants/tokens.js";
 import React from "react";
 import LegalViewer from "./LegalViewer.jsx";
 import { CHOICES, LEGAL_LABEL, saveConsent } from "../lib/consent.js";
@@ -28,7 +29,7 @@ export default function ConsentScreen(props) {
         <input type="checkbox" data-testid="consent-agree" checked={agree} onChange={function(e) { setAgree(e.target.checked); }} style={{ marginTop: 2, width: 18, height: 18 }} />
         <span>I have read the <b>Privacy Notice</b> and agree to the <b>Terms of Use</b> ({LEGAL_LABEL}). I agree to my health data being used as described, for the choices ticked above.</span>
       </label>
-      <button type="button" disabled={!agree || busy} data-testid="consent-continue" onClick={async function() { setBusy(true); var c = await saveConsent(props.person, ch); props.onDone(c); }} style={{ width: "100%", marginTop: 8, padding: 12, borderRadius: 8, border: "none", fontWeight: 700, fontSize: 13, color: "#fff", background: agree ? "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)" : "#94a3b8", cursor: agree ? "pointer" : "not-allowed" }}>Continue</button>
+      <button type="button" disabled={!agree || busy} data-testid="consent-continue" onClick={async function() { setBusy(true); var c = await saveConsent(props.person, ch); props.onDone(c); }} style={{ width: "100%", marginTop: 8, padding: 12, borderRadius: 8, border: "none", fontWeight: 700, fontSize: 13, color: "#fff", background: agree ? GRAD_PRIMARY : "#94a3b8", cursor: agree ? "pointer" : "not-allowed" }}>Continue</button>
       {!agree && <div style={{ fontSize: 11, color: "#475569", marginTop: 6 }}>Tick the agreement to continue.</div>}
     </div>
     {view && <LegalViewer which={view} onClose={function() { setView(null); }} />}

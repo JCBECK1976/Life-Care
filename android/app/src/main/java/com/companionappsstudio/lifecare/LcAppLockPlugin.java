@@ -37,6 +37,22 @@ public class LcAppLockPlugin extends Plugin {
         call.resolve(r);
     }
 
+    /**
+     * v2.154.0 (SEC-LOCK2, Architect 24 Dec 09:10): with "Lock the app" on, the app switcher (recent apps) shows no
+     * preview of the app. Android 13+ only (setRecentsScreenshotEnabled); older phones keep the preview. NOT FLAG_SECURE:
+     * the person's own screenshots must keep working. The setting lives on the activity, so the app sets it at every start.
+     */
+    @PluginMethod
+    public void setRecentsPreview(PluginCall call) {
+        boolean hidden = Boolean.TRUE.equals(call.getBoolean("hidden", false));
+        JSObject r = new JSObject();
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) { r.put("applied", false); r.put("reason", "android-12-or-older"); call.resolve(r); return; }
+        getActivity().runOnUiThread(() -> {
+            getActivity().setRecentsScreenshotEnabled(!hidden);
+            r.put("applied", true); r.put("hidden", hidden); call.resolve(r);
+        });
+    }
+
     @PluginMethod
     public void authenticate(PluginCall call) {
         String reason = call.getString("reason", "Unlock Lifecare Companion");

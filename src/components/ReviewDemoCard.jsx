@@ -1,3 +1,4 @@
+import { GRAD_PRIMARY } from "../constants/tokens.js";
 import React, { useEffect, useState } from "react";
 import { auth } from "../lib/firebase.js";
 import { callFunction, APP_ID } from "../lib/platform.js";
@@ -28,7 +29,7 @@ export default function ReviewDemoCard() {
     <div style={{ fontSize: 12, color: "#475569", margin: "4px 0 8px" }}>For Google Play and App Store reviewers: its own account with made-up data (never yours), Gold, no family. Use a Google account made only for review, before it first signs in.</div>
     <label htmlFor="demo-email" style={{ fontSize: 12, fontWeight: 600 }}>Review account's email</label>
     <input id="demo-email" type="email" value={email} onChange={function(e) { setEmail(e.target.value); }} placeholder="review account email" style={{ display: "block", width: "100%", boxSizing: "border-box", padding: "8px 10px", minHeight: 44, fontSize: 14, borderRadius: 8, border: "1px solid #cbd5e1", marginTop: 4 }} />
-    <button type="button" data-testid="demo-create" disabled={busy || !ok} onClick={create} style={{ marginTop: 10, padding: "10px 14px", minHeight: 44, borderRadius: 8, border: "none", background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", fontWeight: 700, fontSize: 13, cursor: busy || !ok ? "default" : "pointer", opacity: busy || !ok ? 0.6 : 1 }}>{busy ? "Creating…" : "Create review demo account"}</button>
+    <button type="button" data-testid="demo-create" disabled={busy || !ok} onClick={create} style={{ marginTop: 10, padding: "10px 14px", minHeight: 44, borderRadius: 8, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, fontSize: 13, cursor: busy || !ok ? "default" : "pointer", opacity: busy || !ok ? 0.6 : 1 }}>{busy ? "Creating…" : "Create review demo account"}</button>
     {msg && <div role="status" data-testid="demo-msg" style={{ marginTop: 8, fontSize: 12, wordBreak: "break-word", color: "#0f172a" }}>{msg}</div>}
   </div>);
 }

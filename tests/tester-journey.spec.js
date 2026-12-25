@@ -116,3 +116,34 @@ test("tester journey: a new account from sign-in to Send Feedback", async ({ pag
   await shot(page, "17-feedback-sent");
   expect(errors).toEqual([]);
 });
+
+// Night run 2 item 9 (Architect 24 Dec 15:05): the journey continues — Settings theme switch, then App lock turned on
+// in Settings (a phone stand-in; the go-live switch on) → on reopening, the lock screen asks first. Synthetic data only.
+test("tester journey, part 2: theme switch and App lock", async ({ page }) => {
+  test.setTimeout(120000);
+  await put("platform/publicFlags", { useAppLock: true });
+  await page.addInitScript(() => {
+    window.__prompts = [];
+    window.__lcAppLock = {
+      isAvailable: async () => ({ available: true, biometry: "fingerprint", reason: "" }),
+      authenticate: async ({ reason }) => { window.__prompts.push(reason); return { ok: true }; },
+      setRecentsPreview: async ({ hidden }) => ({ applied: true, hidden }),
+    };
+  });
+  try {
+    const { errors } = await openApp(page, "jc");
+    await tab(page, "Settings");
+    await page.getByRole("button", { name: /^Teal/ }).first().click();
+    await expect.poll(async () => (await fetch("http://127.0.0.1:9000/data/user_colour_jc.json" + NS, { headers: H })).json()).toBe("teal");   // the choice is saved
+    await shot(page, "18-theme-teal");
+    const toggle = page.getByTestId("app-lock-toggle");
+    await toggle.scrollIntoViewIfNeeded();
+    await toggle.check();
+    await expect(toggle).toBeChecked();
+    await shot(page, "19-app-lock-on");
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => window.__prompts.length)).toBeGreaterThan(0);   // the lock asked before the app opened
+    await expect(page.getByText("Week ", { exact: false }).first()).toBeVisible({ timeout: 20000 });   // and let the person in
+    expect(errors).toEqual([]);
+  } finally { await put("platform/publicFlags", null); }
+});
