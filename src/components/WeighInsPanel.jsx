@@ -10,7 +10,7 @@ import { CONNECTIONS_PLACE, CONNECT_ON_PHONE, openStepsSettings } from "./StepsL
 // (2) after 3 typed weigh-ins with no import, ONE gentle tip — never again once dismissed. v2.136.0 (M1): the list of
 // imported readings ("also recorded") is gone; each week's source and time are at the bottom of Progress → Open.
 var card = { borderRadius: 10, padding: 12, marginBottom: 12, fontSize: 13, color: "#0f172a", lineHeight: 1.5 };
-var btn = { padding: "8px 14px", minHeight: 44, borderRadius: 8, border: "1px solid var(--lc-primary-solid, #1e3a5f)", background: "#fff", color: "var(--lc-heading, #1e3a5f)", fontWeight: 700, fontSize: 13, cursor: "pointer" };
+var btn = { padding: "8px 14px", minHeight: 44, borderRadius: 8, border: "1px solid var(--lc-outline, #1e3a5f)", background: "#fff", color: "var(--lc-heading, #1e3a5f)", fontWeight: 700, fontSize: 13, cursor: "pointer" };
 var btnP = Object.assign({}, btn, { background: GRAD_PRIMARY, color: "#fff", border: "none" });
 
 export default function WeighInsPanel({ p, data, activeTab, saveData }) {

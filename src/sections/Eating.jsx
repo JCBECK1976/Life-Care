@@ -2570,7 +2570,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
               <button onClick={function(){ setBulkDone(null); }} style={{ ...btnActionLg, width: "100%", borderRadius: 8 }}>OK</button>
             </div>
           </div>)}
-          {pickToast && <div role="status" aria-live="polite" data-testid="pick-toast" style={{position:"fixed",left:12,right:12,bottom:"calc(84px + env(safe-area-inset-bottom))",zIndex:1200,maxWidth:456,margin:"0 auto",display:"flex",alignItems:"center",gap:12,padding:"10px 14px",borderRadius:10,background: "var(--lc-primary-solid, #1e3a5f)",color:"#fff",fontSize:13,boxShadow:"0 6px 20px rgba(0,0,0,0.25)"}}>
+          {pickToast && <div role="status" aria-live="polite" data-testid="pick-toast" style={{position:"fixed",left:12,right:12,bottom:"calc(84px + env(safe-area-inset-bottom))",zIndex:1200,maxWidth:456,margin:"0 auto",display:"flex",alignItems:"center",gap:12,padding:"10px 14px",borderRadius:10,background: "#1e3a5f",color:"#fff",fontSize:13,boxShadow:"0 6px 20px rgba(0,0,0,0.25)"}}>
             <span style={{flex:1,minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{pickToast.text}</span>
             {pickToast.undo && <button type="button" onClick={function(){ var u = pickToast.undo; setPickToast(null); setPickFlash(null); if (u) u(); }} style={{padding:"6px 12px",borderRadius:8,border:"1px solid #fff",background:"transparent",color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer"}}>Undo</button>}
           </div>}

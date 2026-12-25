@@ -12,7 +12,7 @@ import { callFunction, APP_ID } from "../lib/platform.js";
 // 4 the £5 top-up (Silver and up), 5 Platinum owner: My family. A Platinum member never sees this card (Settings shows
 // "You're on [owner]'s Platinum Family plan" instead).
 var card = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 0, marginBottom: 14 };
-var btn = { padding: "10px 14px", minHeight: 44, borderRadius: 8, border: "1px solid var(--lc-primary-solid, #1e3a5f)", background: "#fff", color: "var(--lc-heading, #1e3a5f)", fontWeight: 700, fontSize: 13, cursor: "pointer" };
+var btn = { padding: "10px 14px", minHeight: 44, borderRadius: 8, border: "1px solid var(--lc-outline, #1e3a5f)", background: "#fff", color: "var(--lc-heading, #1e3a5f)", fontWeight: 700, fontSize: 13, cursor: "pointer" };
 var btnP = Object.assign({}, btn, { background: GRAD_PRIMARY, color: "#fff", border: "none" });
 var ROWS = [
   ["Health, Eating, Exercise: track, progress, charts", function() { return true; }],
@@ -79,7 +79,7 @@ export default function MyPlanCard(props) {
       {/* 2. compare */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 12 }}>
         <div role="heading" aria-level={4} style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>Compare plans</div>
-        <div role="group" aria-label="Price period" style={{ display: "flex", border: "1px solid var(--lc-primary-solid, #1e3a5f)", borderRadius: 8, overflow: "hidden" }}>
+        <div role="group" aria-label="Price period" style={{ display: "flex", border: "1px solid var(--lc-outline, #1e3a5f)", borderRadius: 8, overflow: "hidden" }}>
           {[["Monthly", false], ["Yearly", true]].map(function(o) { var on = yearly === o[1]; return <button key={o[0]} type="button" aria-pressed={on} data-testid={"period-" + o[0].toLowerCase()} onClick={function() { setYearly(o[1]); }}
             style={{ padding: "6px 10px", minHeight: 36, border: "none", background: on ? "#1e3a5f" : "#fff", color: on ? "#fff" : "#1e3a5f", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>{o[0]}</button>; })}
         </div>

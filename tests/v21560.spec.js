@@ -22,7 +22,7 @@ test("Slate is the default and Classic blue is the old Blue", () => {
 test("no theme picked: the app paints Slate and the picker marks it; picking Classic blue switches", async ({ page }) => {
   await openApp(page, "jc"); await NOPICK(page);
   const tabColour = () => page.evaluate(() => getComputedStyle([...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Home")).color);
-  expect(await tabColour()).toBe("rgb(71, 85, 105)");   // Slate accent #475569
+  expect(await tabColour()).toBe("rgb(51, 65, 85)");   // Slate accent #334155 (Architect 25 Dec 10:20)
   await tab(page, "Settings");
   await page.getByRole("button", { name: /Classic blue/ }).first().click();
   await tab(page, "Home");

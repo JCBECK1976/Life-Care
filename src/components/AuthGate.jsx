@@ -11,7 +11,7 @@ import { openInAppLink } from "../lib/appLink.js";
 import { accountsOn, HOUSEHOLD_EMAIL_HINT, prepareAccount, sendEmailLink, completeEmailLink, appleSignIn, nativeEmailLinkOn, setSignInMethod } from "../lib/accounts.js";
 
 // v2.6.0: nothing reads or writes the database until a Google account is signed in and has access.
-const btn = { marginTop: 16, padding: "12px 20px", border: "none", borderRadius: 10, fontSize: 15, fontWeight: 700, cursor: "pointer", background: "var(--lc-primary-solid, #1e3a5f)", color: "#fff" };
+const btn = { marginTop: 16, padding: "12px 20px", border: "none", borderRadius: 10, fontSize: 15, fontWeight: 700, cursor: "pointer", background: "#1e3a5f", color: "#fff" };
 const isDenied = (e) => /permission[_ ]denied/i.test(String((e && (e.code || e.message)) || e));
 
 export function signOut() { nativeSignOut(); setSignInMethod(""); return auth.signOut(); }
@@ -82,7 +82,7 @@ export default function AuthGate({ children }) {
       {!accountsOn() && <p data-testid="household-email-hint" style={{ margin: "14px 0 4px", fontSize: 14, color: "#334155", textAlign: "center" }}>{HOUSEHOLD_EMAIL_HINT}</p>}{/* v2.125.0 (H4); v2.151.1 (JC 21 Dec 07:12): a line space above, centred */}
       <button style={btn} onClick={function() { signIn(); }}>{accountsOn() ? "Continue with Google" : "Sign in with Google"}</button>
       {accountsOn() && <MoreSignIn setMsg={setMsg} />}
-      {lookAroundAvailable() && <button type="button" data-testid="look-around" style={{ ...btn, background: "#fff", color: "var(--lc-heading, #1e3a5f)", border: "1px solid var(--lc-primary-solid, #1e3a5f)", marginTop: 10 }} onClick={function() { startLookAround(); setS({ phase: "look" }); }}>👀 Look around first</button>}
+      {lookAroundAvailable() && <button type="button" data-testid="look-around" style={{ ...btn, background: "#fff", color: "var(--lc-heading, #1e3a5f)", border: "1px solid var(--lc-outline, #1e3a5f)", marginTop: 10 }} onClick={function() { startLookAround(); setS({ phase: "look" }); }}>👀 Look around first</button>}
       {msg && <p role="alert" style={{ color: "#b91c1c" }}>{msg}</p>}
       {details && <SignInDetails rows={details} onTryOther={function() { signIn("bottom"); }} />}
     </div>
@@ -120,7 +120,7 @@ function OpenInApp({ href }) {
 function MoreSignIn({ setMsg }) {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
-  const alt = { ...btn, background: "#fff", color: "var(--lc-heading, #1e3a5f)", border: "1px solid var(--lc-primary-solid, #1e3a5f)", marginTop: 10 };
+  const alt = { ...btn, background: "#fff", color: "var(--lc-heading, #1e3a5f)", border: "1px solid var(--lc-outline, #1e3a5f)", marginTop: 10 };
   if (sent) return <p data-testid="email-link-sent" role="status" style={{ maxWidth: 320 }}>Check your inbox: we sent a sign-in link to <b>{email}</b>. Open it on this device.</p>;
   return (<div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, maxWidth: 320, width: "100%" }}>
     <button style={alt} data-testid="apple-sign-in" onClick={() => appleSignIn().catch((e) => { if (!/cancel|closed/i.test(String(e.code || e.message))) setMsg("Apple sign-in didn't work: " + (e.message || e)); })}> Continue with Apple</button>
@@ -144,6 +144,6 @@ function SignInDetails(props) {
     <dl style={{ margin: "6px 0", display: "grid", gridTemplateColumns: "auto 1fr", columnGap: 8, rowGap: 4 }}>
       {props.rows.map(function(r) { return [<dt key={r[0] + "t"} style={{ fontWeight: 700 }}>{r[0]}</dt>, <dd key={r[0] + "d"} data-testid={"signin-detail-" + r[0].toLowerCase().replace(/[^a-z0-9]+/g, "-")} style={{ margin: 0, wordBreak: "break-all" }}>{r[1]}</dd>]; })}
     </dl>
-    <button type="button" data-testid="signin-try-bottom" onClick={props.onTryOther} style={{ minHeight: 44, padding: "8px 12px", borderRadius: 8, border: "1px solid var(--lc-primary-solid, #1e3a5f)", background: "#fff", color: "var(--lc-heading, #1e3a5f)", fontWeight: 700, cursor: "pointer" }}>Try the other Google sign-in</button>
+    <button type="button" data-testid="signin-try-bottom" onClick={props.onTryOther} style={{ minHeight: 44, padding: "8px 12px", borderRadius: 8, border: "1px solid var(--lc-outline, #1e3a5f)", background: "#fff", color: "var(--lc-heading, #1e3a5f)", fontWeight: 700, cursor: "pointer" }}>Try the other Google sign-in</button>
   </details>);
 }

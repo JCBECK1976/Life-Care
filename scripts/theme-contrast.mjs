@@ -19,7 +19,7 @@ const TODAY = { "--lc-primary": "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100
   "--lc-open-bg": "#eff6ff", "--lc-banner-bg": "#eff6ff", "--lc-banner-text": "#1e40af", "--lc-banner-text2": "#1e3a8a", "--lc-heading": "#1e3a5f" };
 export function fixedPairs(key) {
   const v = Object.assign({}, TODAY, themeVars(key)); const ends = v["--lc-primary"].match(/#[0-9a-f]{6}/gi);
-  return [["white on primary (dark end)", "#ffffff", ends[0]], ["white on primary (light end)", "#ffffff", ends[1]], ["white on solid primary", "#ffffff", v["--lc-primary-solid"]],
+  return [["white on primary, fixed (dark end)", "#ffffff", ends[0]], ["white on primary, fixed (light end)", "#ffffff", ends[1]], ["white on solid primary, fixed", "#ffffff", v["--lc-primary-solid"]],
     ["link on white", v["--lc-link"], "#ffffff"], ["link on page", v["--lc-link"], "#f8fafc"], ["link on info banner", v["--lc-link"], v["--lc-banner-bg"]],
     ["Open text on Open bg", v["--lc-open-text"], v["--lc-open-bg"]], ["Open text on white", v["--lc-open-text"], "#ffffff"],
     ["banner text on banner", v["--lc-banner-text"], v["--lc-banner-bg"]], ["banner dark text on banner", v["--lc-banner-text2"], v["--lc-banner-bg"]], ["heading on white", v["--lc-heading"], "#ffffff"], ["heading on info banner", v["--lc-heading"], v["--lc-banner-bg"]]]

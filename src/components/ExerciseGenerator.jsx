@@ -22,7 +22,7 @@ import { GEN_DAYS, DAY_LABEL, batchPrompt, chatSystem, parseBatch, parseChat, ch
 // on Exit, if anything was added, the parent refreshes the warm-up / cool-down once per affected day.
 var BLUE = GRAD_PRIMARY;
 var genBtn = { width: "100%", minHeight: 44, padding: "10px 12px", border: "none", borderRadius: 10, background: BLUE, color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer", display: "flex", justifyContent: "center", alignItems: "center", gap: 6 };
-var outBtn = { minHeight: 40, padding: "8px 12px", background: "#fff", color: "var(--lc-heading, #1e3a5f)", border: "1px solid var(--lc-primary-solid, #1e3a5f)", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer" };
+var outBtn = { minHeight: 40, padding: "8px 12px", background: "#fff", color: "var(--lc-heading, #1e3a5f)", border: "1px solid var(--lc-outline, #1e3a5f)", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer" };
 var input = { width: "100%", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, boxSizing: "border-box", minHeight: 40 };
 var lab = { display: "block", fontSize: 11, fontWeight: 600, color: "#475569", marginBottom: 3 };
 var card = { background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 10, padding: 10, marginBottom: 8 };
@@ -165,7 +165,7 @@ export default function ExerciseGenerator(props) {
       <div style={lab}>Days</div>
       <div role="group" aria-label="Days" data-testid="exgen-days" style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4, marginBottom: 8 }}>
         {GEN_DAYS.map(function(d) { var on = form.days.indexOf(d) >= 0; return <button key={d} type="button" aria-pressed={on} aria-label={d.charAt(0).toUpperCase() + d.slice(1)} onClick={function() { set({ days: on ? form.days.filter(function(x) { return x !== d; }) : form.days.concat([d]) }); }}
-          style={{ minHeight: 40, padding: "6px 0", borderRadius: 8, fontSize: 11, fontWeight: 700, cursor: "pointer", border: "1px solid var(--lc-primary-solid, #1e3a5f)", background: on ? "#1e3a5f" : "#fff", color: on ? "#fff" : "#1e3a5f" }}>{DAY_LABEL[d]}</button>; })}
+          style={{ minHeight: 40, padding: "6px 0", borderRadius: 8, fontSize: 11, fontWeight: 700, cursor: "pointer", border: "1px solid var(--lc-outline, #1e3a5f)", background: on ? "#1e3a5f" : "#fff", color: on ? "#fff" : "#1e3a5f" }}>{DAY_LABEL[d]}</button>; })}
       </div>
       <div style={{ fontSize: 11, color: "#475569", marginBottom: 8 }}>Your first target is these starting values.</div>
       {form.err && <div role="alert" style={{ fontSize: 12, color: "#b91c1c", marginBottom: 6 }}>{form.err}</div>}
@@ -192,7 +192,7 @@ export default function ExerciseGenerator(props) {
       <div style={lab}>Focus</div>
       <div role="group" aria-label="Focus" data-testid="exgen-focus" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 4 }}>
         {["Cardio", "Resistance", "Both"].map(function(f) { var on = focus === f; return <button key={f} type="button" aria-pressed={on} disabled={busy && !on} onClick={function() { changeFocus(f); }}
-          style={{ minHeight: 40, padding: "6px 0", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: "pointer", border: "1px solid var(--lc-primary-solid, #1e3a5f)", background: on ? "#1e3a5f" : "#fff", color: on ? "#fff" : "#1e3a5f" }}>{f}</button>; })}
+          style={{ minHeight: 40, padding: "6px 0", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: "pointer", border: "1px solid var(--lc-outline, #1e3a5f)", background: on ? "#1e3a5f" : "#fff", color: on ? "#fff" : "#1e3a5f" }}>{f}</button>; })}
       </div>
       {(function() { var can = ready && !busy && !!equip.trim(); return <button type="button" data-testid="exgen-find" disabled={!can} onClick={find} style={Object.assign({}, genBtn, { minHeight: 40, marginTop: 8, opacity: can ? 1 : 0.6 })}>{found ? "Find new exercises" : "Find exercises"}</button>; })()}
     </div>

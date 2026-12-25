@@ -13,7 +13,7 @@ import { isoDay } from "../lib/calories.js";
 //   Then: "Do you use smart scales or a weight app?" → Yes → weight permission → "✓ Found weigh-ins from [app]" or how to
 //   turn on the scales app's sync. We never claim to see other apps before the person allows access.
 var box = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14 };
-var btn = { padding: "10px 14px", minHeight: 44, borderRadius: 8, border: "1px solid var(--lc-primary-solid, #1e3a5f)", background: "#fff", color: "var(--lc-heading, #1e3a5f)", fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "none", display: "inline-flex", alignItems: "center" };
+var btn = { padding: "10px 14px", minHeight: 44, borderRadius: 8, border: "1px solid var(--lc-outline, #1e3a5f)", background: "#fff", color: "var(--lc-heading, #1e3a5f)", fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "none", display: "inline-flex", alignItems: "center" };
 var btnP = Object.assign({}, btn, { background: GRAD_PRIMARY, color: "#fff", border: "none" });
 var note = { marginTop: 10, padding: 10, borderRadius: 8, background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 13, color: "#0f172a", lineHeight: 1.5 };
 var ok = Object.assign({}, note, { background: "#f0fdf4", border: "1px solid #bbf7d0" });

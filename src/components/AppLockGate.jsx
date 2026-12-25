@@ -4,7 +4,7 @@ import { signOut } from "./AuthGate.jsx";
 
 // v2.33.0: the app lock screen. The app stays underneath (nothing you were typing is lost) but is hidden and can't be
 // reached (inert) until the phone's fingerprint / face / PIN prompt is passed. Also watches for "Sign out everywhere".
-const btn = { marginTop: 16, padding: "12px 20px", minHeight: 48, border: "none", borderRadius: 10, fontSize: 16, fontWeight: 700, cursor: "pointer", background: "var(--lc-primary-solid, #1e3a5f)", color: "#fff" };
+const btn = { marginTop: 16, padding: "12px 20px", minHeight: 48, border: "none", borderRadius: 10, fontSize: 16, fontWeight: 700, cursor: "pointer", background: "#1e3a5f", color: "#fff" };
 
 export default function AppLockGate({ user, children }) {
   const on = appLockOn();
@@ -42,7 +42,7 @@ export default function AppLockGate({ user, children }) {
       <p style={{ margin: 0, color: "#334155", maxWidth: 320, textAlign: "center" }}>Use your fingerprint, face or phone PIN to open it.</p>
       <button type="button" style={btn} data-testid="app-unlock" onClick={unlock}>🔓 Unlock</button>
       {msg && <p role="alert" style={{ color: "#b91c1c" }}>{msg}</p>}
-      <button type="button" style={{ ...btn, background: "#fff", color: "var(--lc-heading, #1e3a5f)", border: "1px solid var(--lc-primary-solid, #1e3a5f)" }} onClick={signOut}>Sign out</button>
+      <button type="button" style={{ ...btn, background: "#fff", color: "var(--lc-heading, #1e3a5f)", border: "1px solid var(--lc-outline, #1e3a5f)" }} onClick={signOut}>Sign out</button>
     </div>}
   </>);
 }

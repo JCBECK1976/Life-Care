@@ -863,7 +863,7 @@ export default function ExerciseSection({ ctx }) {
                           )}
                         </div>);
                       })()}
-                      {addExSearch.trim() && (<button type="button" data-testid="ex-add-custom" onClick={function(){ startExGen({ name: addExSearch.trim(), type: "", isCustom: true }); }} style={{width:"100%",minHeight:40,padding:8,background:"#fff",color: "var(--lc-heading, #1e3a5f)",border:"1px solid var(--lc-primary-solid, #1e3a5f)",borderRadius:8,fontSize:12,fontWeight:600,cursor:"pointer",marginTop:4}}>Add custom: {addExSearch}</button>)}   {/* v2.55.0: secondary */}
+                      {addExSearch.trim() && (<button type="button" data-testid="ex-add-custom" onClick={function(){ startExGen({ name: addExSearch.trim(), type: "", isCustom: true }); }} style={{width:"100%",minHeight:40,padding:8,background:"#fff",color: "var(--lc-heading, #1e3a5f)",border:"1px solid var(--lc-outline, #1e3a5f)",borderRadius:8,fontSize:12,fontWeight:600,cursor:"pointer",marginTop:4}}>Add custom: {addExSearch}</button>)}   {/* v2.55.0: secondary */}
                       <button onClick={function(){setAddExOpen(false);setAddExSearch("");}} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:10,color:"#475569",cursor:"pointer",marginTop:4}}>Cancel</button>
                     </div>
                   )}

@@ -9,22 +9,22 @@ export const COLOUR_THEMES = {
   rose: { accent: "#be123c", light: "#fff0f1", label: "Rose" },
   amber: { accent: "#a64b07", light: "#fef3c7", label: "Amber" },
   indigo: { accent: "#4338ca", light: "#f0f3ff", label: "Indigo" },
-  slate: { accent: "#475569", light: "#f1f5f9", label: "Slate" }
+  slate: { accent: "#334155", light: "#f1f5f9", label: "Slate" }
 };
 
 // v2.156.0 (Z4): the theme for anyone who hasn't picked one.
 export const DEFAULT_THEME = "slate";
 
-// v2.156.0 (Z4b, Architect 24 Dec 22:30): the theme also drives the formerly fixed colours (primary buttons, header,
-// chat bubble, links, Open/outline style, info banners) through CSS variables. Classic blue sets NONE, so every
+// v2.156.0 (Z4b, Architect 24 Dec 22:30): the theme also drives the formerly fixed links, Open/outline style, info
+// banners, navy headings, selected states and focus ring. 25 Dec 10:20 (JC): the gradient buttons, solid primary buttons, chat
+// bubble and header stay fixed in every theme through CSS variables. Classic blue sets NONE, so every
 // variable falls back to today's value (pixel-identical). Slate has its own dark-slate set; the others derive from
 // their accent. Status colours, Progress violet, Log green and red destructive buttons are never themed.
 import { accentVariant } from "../lib/colour.js";
-export const THEME_VAR_NAMES = ["--lc-primary", "--lc-primary-solid", "--lc-header", "--lc-link", "--lc-open-text", "--lc-open-border", "--lc-open-bg",
+export const THEME_VAR_NAMES = ["--lc-outline", "--lc-link", "--lc-open-text", "--lc-open-border", "--lc-open-bg",
   "--lc-banner-bg", "--lc-banner-border", "--lc-banner-text", "--lc-banner-text2", "--lc-heading", "--lc-focus"];
 const SLATE_VARS = {
-  "--lc-primary": "linear-gradient(135deg, #334155 0%, #475569 100%)", "--lc-primary-solid": "#334155",
-  "--lc-header": "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)",
+  "--lc-outline": "#334155",
   "--lc-link": "#334155", "--lc-open-text": "#334155", "--lc-open-border": "#94a3b8", "--lc-open-bg": "#f8fafc",
   "--lc-banner-bg": "#f1f5f9", "--lc-banner-border": "#cbd5e1", "--lc-banner-text": "#334155", "--lc-banner-text2": "#1e293b",
   "--lc-heading": "#1e293b", "--lc-focus": "#475569",
@@ -35,8 +35,7 @@ export function themeVars(key) {
   if (key === "slate") return Object.assign({}, SLATE_VARS);
   const t = COLOUR_THEMES[key], a = t.accent, dark = accentVariant(a, t.darkL || 25);
   return {
-    "--lc-primary": "linear-gradient(135deg, " + accentVariant(a, 20) + " 0%, " + a + " 100%)", "--lc-primary-solid": accentVariant(a, 22),
-    "--lc-header": "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)",
+    "--lc-outline": accentVariant(a, 22),
     "--lc-link": dark, "--lc-open-text": dark, "--lc-open-border": accentVariant(a, 78), "--lc-open-bg": accentVariant(a, 97),
     "--lc-banner-bg": accentVariant(a, 96), "--lc-banner-border": accentVariant(a, 85), "--lc-banner-text": dark, "--lc-banner-text2": accentVariant(a, 20),
     "--lc-heading": accentVariant(a, 18), "--lc-focus": a,
