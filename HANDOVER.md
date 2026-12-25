@@ -6568,3 +6568,26 @@ JC is busy. Work through the items below in order, as far as tokens allow. Updat
 - Unchanged in every theme: status colours (green/red/amber, HIGH/EXCELLENT etc.), Progress violet and Log green (by action type), the red destructive buttons (Clear Week, Del).
 - WCAG AA for all new pairs in every theme (report). New crops: Slate vs Classic blue on all six pages + one dialog (Add dinner). Review sheet item 2/3 is replaced by these.
 - Night run 3: do Z4b straight after item 1.
+
+### (Coder) 25 Dec 2026 — Night run 3 item 1 (v2.154.6) + Z4b (Architect 24 Dec 22:30), review items 2–3 replaced
+- **Item 1, SEC-LOCK2 nit: v2.154.6 = bcbb17d on build** (full gate green).
+  - Change: `platform.remoteFlagsSettled()` resolves when the switch read itself finishes, even after the 3 s start-up wait. main.jsx then calls `applyRecentsPreview()` again.
+  - Test: v21541 "switch arriving late" (the read is held back 5 s). Red on 10d68ca, green now. No visual change.
+- **Z4b: on wip/z4-slate @ fcd5b42** (build merged in; not on build; visual, waiting for JC's OK).
+  - **Now theme-driven** (CSS variables set by `themes.applyThemeVars()` from App): primary gradient and solid, header, chat bubble, links, Open/outline style, info banners (bg/border/text), navy headings (#1e3a5f ×92), selected states (bg/border), keyboard focus ring (index.html).
+  - **Classic blue sets no variables**, so everything falls back to today's values. Exact pixel compare against build: 7 of 8 visual-freeze screens identical. Settings differs only in the Z4 theme picker ("Classic blue" label, lighter swatches).
+  - To get there, Classic blue's pale background goes back to today's #dbeafe (night 2 had lightened it).
+  - **Slate:** primary #334155 → #475569 with white text; links #334155, underlined; outlines #94a3b8 on #f8fafc; banners #f1f5f9 / #cbd5e1 / #334155; headings #1e293b; focus ring #475569.
+  - Other themes derive their set from their own accent.
+  - **Never themed:** status colours (e.g. the blue STANDARD rating on My Body), Progress violet, Log green, red destructive buttons, chart series colours.
+  - Slate screens: an exact pixel scan finds no blue left on 6 of the 7 crops; the 7th (My Body) has only the STANDARD rating, which is a status colour.
+- **WCAG:** docs/design/Z4_THEME_CONTRAST.md updated.
+  - 12 new pairs per theme (white on primary ×3, link ×3, Open ×2, banner ×2, heading ×2). All 8 themes pass AA.
+  - Known exception: Classic blue's RAG green/amber on #dbeafe (4.11/4.12), unchanged from prod today because Classic blue must stay identical.
+- **Tests:** full app suite on the branch 982/983. The one failure was people.spec "switching person changes the colour theme". That test read an inactive tab, whose grey #475569 is also Slate's accent. It now reads the active tab; 20/20 with v21560.
+- **For the Architect:**
+  - In Slate, active and inactive tab text are the same grey (#475569); the active tab differs only by bold text and the underline. Should Slate's accent go darker (#334155)? It would still pass AA, but it is a Z4 value, so I left it.
+  - Note that the night-2 Z4 test change (unpicked people now get Slate) made the old people.spec check meaningless; fixed as above.
+- **Review sheet:** items 2 and 3 are REPLACED by the two new Z4b sheets (Classic blue as today vs Slate). Item 2 covers Home, My Body, My Exercise and My Eating; item 3 covers My Shop, My Health and the Add dinner dialog. Synthetic data, 412 px. Items 1, 4 and 5 are unchanged.
+- High-risk areas touched: theme/colour plumbing across ~40 files (wip only); start-up switch read (build, tested).
+- Resume point: build @ bcbb17d (v2.154.6); wip/z4-slate @ fcd5b42. Next: night run 3 item 2 (P1b, data flags; separate PR into build for the Architect's line review).

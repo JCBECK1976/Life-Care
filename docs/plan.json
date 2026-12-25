@@ -2168,7 +2168,7 @@
       "title": "SEC-LOCK2: no app-switcher preview with the lock on (Android 13+)",
       "status": "On build",
       "version": "v2.154.1",
-      "notes": "Night run 2 (24 Dec). In PR #86. iOS cover view = follow-up."
+      "notes": "Night run 2 (24 Dec). In PR #86. iOS cover view = follow-up. Nit fixed in v2.154.6 (bcbb17d): re-applied when the switch read settles."
     },
     {
       "category": "Feature",
@@ -2221,9 +2221,9 @@
       "tokenPct": null,
       "id": "Z4",
       "title": "Slate default theme; Classic blue kept; all themes WCAG AA",
-      "status": "Waiting for JC",
+      "status": "review",
       "version": "",
-      "notes": "Night run 2 (24 Dec). wip/z4-slate; review sheet items 2-3."
+      "notes": "Z4 + Z4b (theme-driven fixed colours) on wip/z4-slate @ fcd5b42; Classic blue pixel-identical; all themes AA; crops = review items 2-3 (25 Dec)."
     },
     {
       "category": "Feature",
