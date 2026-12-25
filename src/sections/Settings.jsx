@@ -35,7 +35,7 @@ function AdminSection(props) {
   </div>);
 }
 function InfoRow(props) { return <div style={{ display: "flex", gap: 8, fontSize: 11, padding: "2px 0" }}><span style={{ color: "#475569", width: 96, flexShrink: 0 }}>{props.k}</span><span style={{ color: "#0f172a", fontWeight: 600, minWidth: 0, overflowWrap: "anywhere" }}>{props.v}</span></div>; }
-function Links(props) { return <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }}>{props.items.map(function(l) { return <a key={l[0]} href={l[1]} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: "#1d4ed8", fontWeight: 600, border: "1px solid #bfdbfe", background: "#eff6ff", borderRadius: 6, padding: "4px 8px", textDecoration: "none" }}>{l[0]}</a>; })}</div>; }
+function Links(props) { return <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }}>{props.items.map(function(l) { return <a key={l[0]} href={l[1]} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: "var(--lc-link, #1d4ed8)", fontWeight: 600, border: "1px solid var(--lc-banner-border, #bfdbfe)", background: "var(--lc-banner-bg, #eff6ff)", borderRadius: 6, padding: "4px 8px", textDecoration: "none" }}>{l[0]}</a>; })}</div>; }
 
 // Moved verbatim from Dashboard in App.jsx. It receives the Dashboard values it uses
 // (state, setters, handlers) as one `ctx` prop; state management is unchanged.
@@ -67,7 +67,7 @@ export default function SettingsSection({ ctx }) {
           {/* v2.22.0 (ADR 0017): My Plan, under the colour theme (flag useTiers). A Platinum family member sees only the theme. */}
           <AccountConsentCard />
           <FamilySharingCard />   {/* v2.28.1: What my family can see (individual accounts in a family) */}   {/* v2.24.0: an individual account's privacy choices (flag useOnboarding) */}
-          {tiersOn() && plan.role === "member" && <div data-testid="plan-member-note" style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 12, padding: 14, marginBottom: 14, fontSize: 13, color: "#0f172a" }}>You're on {plan.ownerName}'s Platinum Family plan.{plan.preview && <div><button type="button" onClick={function() { setPreview(null); }} style={{ marginTop: 8, padding: "8px 12px", minHeight: 44, borderRadius: 8, border: "1px solid #1e3a5f", background: "#fff", fontWeight: 700, cursor: "pointer" }}>Stop preview</button></div>}</div>}
+          {tiersOn() && plan.role === "member" && <div data-testid="plan-member-note" style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 12, padding: 14, marginBottom: 14, fontSize: 13, color: "#0f172a" }}>You're on {plan.ownerName}'s Platinum Family plan.{plan.preview && <div><button type="button" onClick={function() { setPreview(null); }} style={{ marginTop: 8, padding: "8px 12px", minHeight: 44, borderRadius: 8, border: "1px solid var(--lc-primary-solid, #1e3a5f)", background: "#fff", fontWeight: 700, cursor: "pointer" }}>Stop preview</button></div>}</div>}
           {tiersOn() && plan.role !== "member" && <MyPlanCard energyPct={companionEnergy && companionEnergy.pct} />}
           {plan.role !== "member" && (<>
           <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>Data Admin</div>

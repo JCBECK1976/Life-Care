@@ -10,7 +10,7 @@ import { CONNECTIONS_PLACE, CONNECT_ON_PHONE, openStepsSettings } from "./StepsL
 // (2) after 3 typed weigh-ins with no import, ONE gentle tip — never again once dismissed. v2.136.0 (M1): the list of
 // imported readings ("also recorded") is gone; each week's source and time are at the bottom of Progress → Open.
 var card = { borderRadius: 10, padding: 12, marginBottom: 12, fontSize: 13, color: "#0f172a", lineHeight: 1.5 };
-var btn = { padding: "8px 14px", minHeight: 44, borderRadius: 8, border: "1px solid #1e3a5f", background: "#fff", color: "#1e3a5f", fontWeight: 700, fontSize: 13, cursor: "pointer" };
+var btn = { padding: "8px 14px", minHeight: 44, borderRadius: 8, border: "1px solid var(--lc-primary-solid, #1e3a5f)", background: "#fff", color: "var(--lc-heading, #1e3a5f)", fontWeight: 700, fontSize: 13, cursor: "pointer" };
 var btnP = Object.assign({}, btn, { background: GRAD_PRIMARY, color: "#fff", border: "none" });
 
 export default function WeighInsPanel({ p, data, activeTab, saveData }) {
@@ -38,7 +38,7 @@ export default function WeighInsPanel({ p, data, activeTab, saveData }) {
   var ask = !mine && phone && !tips.scalesAsk;
   var tip = !mine && !ask && !tips.scalesTip && manualCount(p) >= 3 && days.length === 0;
   return (<div data-testid="weighins-panel">
-    {ask && <div data-testid="scales-ask" style={Object.assign({}, card, { background: "#eff6ff", border: "1px solid #bfdbfe" })}>
+    {ask && <div data-testid="scales-ask" style={Object.assign({}, card, { background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)" })}>
       <b>Do you use smart scales or a weight app?</b> <span style={{ color: "#475569" }}>(for example {SCALES_APPS})</span>
       <div style={{ fontSize: 12, color: "#475569" }}>If they share with {nativeSource() === "healthKit" ? "Apple Health" : "Health Connect"}, your weigh-ins can arrive here automatically. We'll ask your permission first.</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>

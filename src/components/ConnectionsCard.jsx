@@ -24,7 +24,7 @@ import LegalViewer from "./LegalViewer.jsx";
 //   permission screen 20 s; then a red reason with Details. Coming back to the app checks again.
 //   The root cause of "allowed, but the app doesn't see it" was in getHealth() (see lib/steps.js).
 var card = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14 };
-var btn = { padding: "8px 12px", minHeight: 44, borderRadius: 8, border: "1px solid #1e3a5f", background: "#fff", color: "#1e3a5f", fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "none", display: "inline-flex", alignItems: "center" };
+var btn = { padding: "8px 12px", minHeight: 44, borderRadius: 8, border: "1px solid var(--lc-primary-solid, #1e3a5f)", background: "#fff", color: "var(--lc-heading, #1e3a5f)", fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "none", display: "inline-flex", alignItems: "center" };
 var btnP = Object.assign({}, btn, { background: GRAD_PRIMARY, color: "#fff", border: "none" });
 var small = { fontSize: 12, color: "#475569", lineHeight: 1.45 };
 var title = { fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 4 };
@@ -241,7 +241,7 @@ export default function ConnectionsCard(props) {
       <div style={Object.assign({}, small, { marginLeft: 30 })}>
         {hc.avail && !hc.avail.ok && !ios ? <span data-testid="conn-hc-missing"><b style={{ color: "#b91c1c" }}>{hc.avail.reason === "update" ? "Health Connect needs an update." : "Health Connect isn't on this phone."}</b> </span> : null}
         <div data-testid="conn-step1-note" role="note" style={greyNote}>{ios ? "Your step counter and scales app need to save their data into Apple Health. In each of those apps, turn on sharing with Apple Health (Steps / Weight / Body fat). Then come back here." : "Your step counter (e.g. Samsung Health) and scales app (e.g. Fitdays) need to save their data into Health Connect. Open Health Connect → App permissions → choose each of those apps → allow it to write Steps / Weight / Body fat. Then come back here."}</div>
-        {!ios && <div data-testid="conn-step1-priority" role="note" style={greyNote}>If more than one app counts your steps (the phone at the top is usually the most complete): <button type="button" data-testid="conn-about-link" onClick={function() { var el = document.getElementById("conn-about-hc"); if (el && el.scrollIntoView) el.scrollIntoView({ block: "start", behavior: "smooth" }); }} style={{ background: "none", border: "none", padding: 0, color: "#1d4ed8", textDecoration: "underline", fontSize: 12, cursor: "pointer" }}>see About Health Connect above</button>.</div>}{/* v2.117.0 (F5): short, the box above covers it */}
+        {!ios && <div data-testid="conn-step1-priority" role="note" style={greyNote}>If more than one app counts your steps (the phone at the top is usually the most complete): <button type="button" data-testid="conn-about-link" onClick={function() { var el = document.getElementById("conn-about-hc"); if (el && el.scrollIntoView) el.scrollIntoView({ block: "start", behavior: "smooth" }); }} style={{ background: "none", border: "none", padding: 0, color: "var(--lc-link, #1d4ed8)", textDecoration: "underline", fontSize: 12, cursor: "pointer" }}>see About Health Connect above</button>.</div>}{/* v2.117.0 (F5): short, the box above covers it */}
         <div style={{ fontSize: 11, marginTop: 4 }}>The ✓ means {store} is on this phone. Whether the other apps write to it, Lifecare can't check this from here.</div>
         <div style={{ marginTop: 4 }}>{hc.avail && !hc.avail.ok && !ios
           ? <a data-testid="conn-hc-get" href={HC_PLAY_URL} target="_blank" rel="noopener noreferrer" style={btn}>Get Health Connect</a>
@@ -266,7 +266,7 @@ export default function ConnectionsCard(props) {
 
     <div data-testid="conn-step-3" style={stepBox}>
       <div style={{ display: "flex", gap: 8, alignItems: "center" }}><Mark n="3" done={step3} testid="conn-done-3" /><b style={{ fontSize: 13 }}>Step 3 – Choose what to sync</b></div>
-      <div data-testid="conn-step3-text" style={Object.assign({}, small, { marginLeft: 30 })}>Only your daily step total and one weigh-in a day (weight and body fat) are read from {store} and saved to your Lifecare record. Nothing else is read; nothing is sent to {store}. <button type="button" data-testid="conn-privacy" onClick={function() { setLegal(true); }} style={{ background: "none", border: "none", padding: 0, color: "#1d4ed8", textDecoration: "underline", fontSize: 12, cursor: "pointer" }}>Privacy Notice ({store} part)</button></div>
+      <div data-testid="conn-step3-text" style={Object.assign({}, small, { marginLeft: 30 })}>Only your daily step total and one weigh-in a day (weight and body fat) are read from {store} and saved to your Lifecare record. Nothing else is read; nothing is sent to {store}. <button type="button" data-testid="conn-privacy" onClick={function() { setLegal(true); }} style={{ background: "none", border: "none", padding: 0, color: "var(--lc-link, #1d4ed8)", textDecoration: "underline", fontSize: 12, cursor: "pointer" }}>Privacy Notice ({store} part)</button></div>
       {ITEMS.map(function(it) {
         return (<div key={it.k}>
           <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 40, fontSize: 13, marginLeft: 30 }}>

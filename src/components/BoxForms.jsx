@@ -23,7 +23,7 @@ var b = { minHeight: 40, padding: "8px 12px", borderRadius: 8, fontSize: 13, fon
 var primary = Object.assign({}, b, { flex: 1, background: GRAD_PRIMARY, color: "#fff", border: "none" });
 var muted = Object.assign({}, b, { flex: 1, background: "#f1f5f9", color: "#334155", border: "1px solid #cbd5e1" });
 var input = { width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 6, fontSize: 13 };
-var Busy = function(p) { return <div role="status" style={{ fontSize: 12, fontWeight: 600, color: "#1e3a5f", marginBottom: 6 }}>⏳ {p.t}</div>; };
+var Busy = function(p) { return <div role="status" style={{ fontSize: 12, fontWeight: 600, color: "var(--lc-heading, #1e3a5f)", marginBottom: 6 }}>⏳ {p.t}</div>; };
 var Err = function(p) { return p.t ? <div role="alert" style={{ fontSize: 12, color: "#991b1b", marginBottom: 6 }}>{p.t}</div> : null; };
 var today = function() { return isoDay(new Date()); };
 var errMsg = function(e) { return window.aiErrorMsg ? window.aiErrorMsg(e) : String((e && e.message) || e).slice(0, 80); };
@@ -51,7 +51,7 @@ export function FoodCheckForm(props) {
       <div style={{ display: "flex", gap: 6 }}><button type="button" onClick={function() { setRes(null); }} style={primary}>Try again</button><button type="button" onClick={props.onCancel} style={muted}>Cancel</button></div>
     </div>) : (<div data-testid="wit-food-result">
       <b style={{ display: "block", fontSize: 13, color: "#0f172a", marginBottom: 4 }}>📷 {res.name}</b>
-      {basisLine(res) && <div data-testid="snap-basis" style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f", marginBottom: 4 }}>{basisLine(res)}</div>}{/* v2.80.6 (F5) */}
+      {basisLine(res) && <div data-testid="snap-basis" style={{ fontSize: 11, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 4 }}>{basisLine(res)}</div>}{/* v2.80.6 (F5) */}
       {res.assumed && <div style={{ fontSize: 11, fontWeight: 600, marginBottom: 4 }}>{res.source === "barcode" ? "Per " + res.assumed + " · from Open Food Facts" : "Assumed: " + res.assumed}</div>}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", fontSize: 12, marginBottom: 6 }}>
         <span><b>{res.kcal}</b> kcal</span><span><NutriNum k="protein" info={res}>{res.protein}g</NutriNum> prot</span><span><NutriNum k="fat" info={res}>{res.fat}g</NutriNum> fat</span>
@@ -133,7 +133,7 @@ export function HealthForm(props) {
   return (<div data-testid="wit-health-form" style={box}>
     {kind === null && (<div>
       <div style={{ fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 6 }}>Which part of My Health?</div>
-      {ai && <button type="button" data-testid="wit-health-auto" onClick={function() { go(""); }} style={Object.assign({}, opt, { borderColor: "#2563eb" })}>✨ Let my Companion decide<div style={{ fontSize: 10, fontWeight: 400, color: "#475569" }}>it finds which tab(s) this belongs to — you check before anything is saved</div></button>}
+      {ai && <button type="button" data-testid="wit-health-auto" onClick={function() { go(""); }} style={Object.assign({}, opt, { borderColor: "var(--lc-open-text, #2563eb)" })}>✨ Let my Companion decide<div style={{ fontSize: 10, fontWeight: 400, color: "#475569" }}>it finds which tab(s) this belongs to — you check before anything is saved</div></button>}
       {HTABS.map(function(h) { return <button key={h[0]} type="button" data-testid={"wit-health-" + h[0]} onClick={function() { go(h[0]); }} style={opt}>{h[1]}<div style={{ fontSize: 10, fontWeight: 400, color: "#475569" }}>{h[2]}</div></button>; })}
       {!ai && <div style={{ fontSize: 11, color: "#475569", marginBottom: 6 }}>Reading photos isn't in your plan, so you'll fill the values in yourself.</div>}
       <button type="button" onClick={props.onCancel} style={Object.assign({}, muted, { width: "100%" })}>Cancel</button>

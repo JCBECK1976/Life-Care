@@ -12,7 +12,7 @@ import { loadSetup, saveSetup, stepsFor, emptySetup, checklist, SECTIONS, SECTIO
 // v2.38.0 (Architect brief 23 Nov, PART 5c): the set-up that follows the choice in onboarding (and Settings → Set-up
 // guide): the guide once, colour, health (quick); + a guided first visit to each section (full); the "Finish setting up"
 // checklist on Home (explore); first-visit tips in sections that were skipped. Saved after every step (resumable).
-var card = { background: "#fff", border: "1px solid #bfdbfe", borderRadius: 12, padding: 12, margin: "0 0 12px", fontSize: 12, color: "#0f172a" };
+var card = { background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 12, padding: 12, margin: "0 0 12px", fontSize: 12, color: "#0f172a" };
 var small = { fontSize: 11, color: "#475569" };
 
 export default function SetupGuide(props) {
@@ -112,7 +112,7 @@ export default function SetupGuide(props) {
 export function SetupChoice(props) {
   return (<div data-testid="setup-choice" role="radiogroup" aria-label="How would you like to get started?">
     {Object.keys(PATHS).map(function(k) { return (<button key={k} type="button" data-testid={"ob-path-" + k} onClick={function() { props.onChoose(k); }}
-      style={{ display: "block", width: "100%", textAlign: "left", padding: 12, marginTop: 8, borderRadius: 10, border: "1px solid #bfdbfe", background: "#fff", cursor: "pointer" }}>
+      style={{ display: "block", width: "100%", textAlign: "left", padding: 12, marginTop: 8, borderRadius: 10, border: "1px solid var(--lc-banner-border, #bfdbfe)", background: "#fff", cursor: "pointer" }}>
       <b style={{ fontSize: 14, color: "#0f172a" }}>{PATHS[k].label}</b><br /><span style={{ fontSize: 12, color: "#475569" }}>{PATHS[k].hint}</span></button>); })}
   </div>);
 }

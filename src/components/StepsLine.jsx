@@ -8,7 +8,7 @@ import { stepsDay, stepsSetUp, stepsText, stepsWeek } from "../lib/stepsView.js"
 // Read-only (what the steps sync already stored). Shown with the steps feature (useSteps: on /build/; off on beta/prod).
 export function stepsShown() { return buildFlag("useSteps"); }
 var DAY3 = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-var link = { background: "none", border: "none", padding: "0 0 0 6px", color: "#1d4ed8", fontSize: 11, fontWeight: 700, cursor: "pointer", textDecoration: "underline", minHeight: 24 };
+var link = { background: "none", border: "none", padding: "0 0 0 6px", color: "var(--lc-link, #1d4ed8)", fontSize: 11, fontWeight: 700, cursor: "pointer", textDecoration: "underline", minHeight: 24 };
 
 /** Settings → the steps card (where steps are connected). */
 export function openStepsSettings() {

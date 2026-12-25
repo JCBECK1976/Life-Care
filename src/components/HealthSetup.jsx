@@ -13,9 +13,9 @@ import { isoDay } from "../lib/calories.js";
 //   Then: "Do you use smart scales or a weight app?" → Yes → weight permission → "✓ Found weigh-ins from [app]" or how to
 //   turn on the scales app's sync. We never claim to see other apps before the person allows access.
 var box = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14 };
-var btn = { padding: "10px 14px", minHeight: 44, borderRadius: 8, border: "1px solid #1e3a5f", background: "#fff", color: "#1e3a5f", fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "none", display: "inline-flex", alignItems: "center" };
+var btn = { padding: "10px 14px", minHeight: 44, borderRadius: 8, border: "1px solid var(--lc-primary-solid, #1e3a5f)", background: "#fff", color: "var(--lc-heading, #1e3a5f)", fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "none", display: "inline-flex", alignItems: "center" };
 var btnP = Object.assign({}, btn, { background: GRAD_PRIMARY, color: "#fff", border: "none" });
-var note = { marginTop: 10, padding: 10, borderRadius: 8, background: "#eff6ff", border: "1px solid #bfdbfe", fontSize: 13, color: "#0f172a", lineHeight: 1.5 };
+var note = { marginTop: 10, padding: 10, borderRadius: 8, background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 13, color: "#0f172a", lineHeight: 1.5 };
 var ok = Object.assign({}, note, { background: "#f0fdf4", border: "1px solid #bbf7d0" });
 export var SCALES_APPS = "Fitdays, Renpho, Withings, Eufy, Garmin, Fitbit, Samsung Health";
 var SAMSUNG_HEALTH = "https://play.google.com/store/apps/details?id=com.sec.android.app.shealth";
@@ -132,6 +132,6 @@ export default function HealthSetup(props) {
     {msg && <div role="status" data-testid="hs-msg" style={{ marginTop: 8, fontSize: 12, color: "#0f172a" }}>{msg}
       {/* v2.111.0 (P1): any failure also offers Health Connect's own settings, to allow it there */}
       {nativeSource() === "healthConnect" && <div><button type="button" data-testid="hs-msg-open-hc" onClick={openHC} style={Object.assign({}, btn, { marginTop: 6 })}>Open Health Connect settings</button></div>}</div>}
-    {step !== "scales" && <button type="button" data-testid="hs-skip" style={{ marginTop: 10, background: "none", border: "none", color: "#1d4ed8", fontSize: 13, minHeight: 44, cursor: "pointer", padding: 0 }} onClick={done}>Skip for now</button>}
+    {step !== "scales" && <button type="button" data-testid="hs-skip" style={{ marginTop: 10, background: "none", border: "none", color: "var(--lc-link, #1d4ed8)", fontSize: 13, minHeight: 44, cursor: "pointer", padding: 0 }} onClick={done}>Skip for now</button>}
   </div>);
 }

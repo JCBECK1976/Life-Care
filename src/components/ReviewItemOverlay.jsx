@@ -37,8 +37,8 @@ export default function ReviewItemOverlay({ ctx }) {
           <div style={{ marginBottom: 8 }}>
             <div style={{ fontSize: 9, fontWeight: 600, color: "#475569", marginBottom: 4 }}>Type</div>
             <div style={{ display: "flex", gap: 4 }}>
-              <button onClick={function() { setCameraPreview(function(prev) { return Object.assign({}, prev, { itemType: "packaged" }); }); }} style={{ flex: 1, padding: "6px 8px", border: "1px solid " + (cameraPreview.itemType === "packaged" ? "#2563eb" : "#e2e8f0"), borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", background: cameraPreview.itemType === "packaged" ? "#eff6ff" : "#fff", color: cameraPreview.itemType === "packaged" ? "#1e3a5f" : "#475569" }}>📦 Packaged</button>
-              <button onClick={function() { setCameraPreview(function(prev) { return Object.assign({}, prev, { itemType: "ingredient" }); }); }} style={{ flex: 1, padding: "6px 8px", border: "1px solid " + (cameraPreview.itemType === "ingredient" ? "#2563eb" : "#e2e8f0"), borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", background: cameraPreview.itemType === "ingredient" ? "#eff6ff" : "#fff", color: cameraPreview.itemType === "ingredient" ? "#1e3a5f" : "#475569" }}>🍳 Ingredient Prepared</button>
+              <button onClick={function() { setCameraPreview(function(prev) { return Object.assign({}, prev, { itemType: "packaged" }); }); }} style={{ flex: 1, padding: "6px 8px", border: "1px solid " + (cameraPreview.itemType === "packaged" ? "var(--lc-open-text, #2563eb)" : "#e2e8f0"), borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", background: cameraPreview.itemType === "packaged" ? "var(--lc-open-bg, #eff6ff)" : "#fff", color: cameraPreview.itemType === "packaged" ? "#1e3a5f" : "#475569" }}>📦 Packaged</button>
+              <button onClick={function() { setCameraPreview(function(prev) { return Object.assign({}, prev, { itemType: "ingredient" }); }); }} style={{ flex: 1, padding: "6px 8px", border: "1px solid " + (cameraPreview.itemType === "ingredient" ? "var(--lc-open-text, #2563eb)" : "#e2e8f0"), borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", background: cameraPreview.itemType === "ingredient" ? "var(--lc-open-bg, #eff6ff)" : "#fff", color: cameraPreview.itemType === "ingredient" ? "#1e3a5f" : "#475569" }}>🍳 Ingredient Prepared</button>
             </div>
           </div>
           {cameraPreview.itemType === "ingredient" && (<div style={{ marginBottom: 8 }}>
@@ -51,7 +51,7 @@ export default function ReviewItemOverlay({ ctx }) {
             <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
               {["breakfast","lunch","dinner","snack","dessert","drink"].map(function(c) {
                 var sel = reviewCategories.indexOf(c) >= 0;
-                return (<button key={c} onClick={function() { setReviewCategories(function(prev) { return sel ? prev.filter(function(x){return x!==c;}) : prev.concat([c]); }); }} style={{ padding: "5px 10px", border: "1px solid " + (sel ? "#2563eb" : "#e2e8f0"), borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", background: sel ? "#eff6ff" : "#fff", color: sel ? "#1e3a5f" : "#475569", textTransform: "capitalize" }}>{sel ? "✓ " : ""}{c}</button>);
+                return (<button key={c} onClick={function() { setReviewCategories(function(prev) { return sel ? prev.filter(function(x){return x!==c;}) : prev.concat([c]); }); }} style={{ padding: "5px 10px", border: "1px solid " + (sel ? "var(--lc-open-text, #2563eb)" : "#e2e8f0"), borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", background: sel ? "var(--lc-open-bg, #eff6ff)" : "#fff", color: sel ? "var(--lc-heading, #1e3a5f)" : "#475569", textTransform: "capitalize" }}>{sel ? "✓ " : ""}{c}</button>);
               })}
             </div>
           </div>
@@ -60,7 +60,7 @@ export default function ReviewItemOverlay({ ctx }) {
             <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
               {[{k:"",label:"No — main dish"},{k:"potato",label:"🥔 Potato side"},{k:"veg",label:"🥦 Veg side"},{k:"salad",label:"🥗 Salad side"}].map(function(st) {
                 var sel = reviewSideType === st.k;
-                return (<button key={st.k} onClick={function() { setReviewSideType(st.k); }} style={{ padding: "5px 8px", border: "1px solid " + (sel ? "#2563eb" : "#e2e8f0"), borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", background: sel ? "#eff6ff" : "#fff", color: sel ? "#1e3a5f" : "#475569" }}>{st.label}</button>);
+                return (<button key={st.k} onClick={function() { setReviewSideType(st.k); }} style={{ padding: "5px 8px", border: "1px solid " + (sel ? "var(--lc-open-text, #2563eb)" : "#e2e8f0"), borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", background: sel ? "var(--lc-open-bg, #eff6ff)" : "#fff", color: sel ? "var(--lc-heading, #1e3a5f)" : "#475569" }}>{st.label}</button>);
               })}
             </div>
           </div>)}

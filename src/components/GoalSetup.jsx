@@ -58,7 +58,7 @@ export default function GoalSetup(props) {
       <div style={{ fontSize: 12, color: "#475569", marginBottom: 12 }}>Your goal sets your daily calorie goal and how your Companion frames its feedback. You can change it any time in My Profile. This is wellness guidance, not medical advice.</div>
 
       <fieldset style={{ border: "none", padding: 0, margin: "0 0 12px" }}><legend style={lab}>My goal</legend>
-        {GOALS.map(function(x) { var on = f.id === x.id; return (<label key={x.id} style={{ display: "flex", gap: 8, padding: 10, marginBottom: 6, borderRadius: 8, cursor: "pointer", background: on ? "#eff6ff" : "#fff", border: "1px solid " + (on ? "#1d4ed8" : "#e2e8f0") }}>
+        {GOALS.map(function(x) { var on = f.id === x.id; return (<label key={x.id} style={{ display: "flex", gap: 8, padding: 10, marginBottom: 6, borderRadius: 8, cursor: "pointer", background: on ? "var(--lc-open-bg, #eff6ff)" : "#fff", border: "1px solid " + (on ? "#1d4ed8" : "#e2e8f0") }}>
           <input type="radio" name="goal" value={x.id} checked={on} onChange={function() { set("id", x.id); }} />
           <span><b style={{ fontSize: 13, color: "#0f172a" }}>{x.label}</b><br /><span style={{ fontSize: 11, color: "#475569" }}>{x.desc}</span></span>
         </label>); })}

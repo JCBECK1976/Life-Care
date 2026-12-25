@@ -19,7 +19,7 @@ function DocView({ doc, testid }) {
   return (<div data-testid={testid} style={{ border: "1px solid #e2e8f0", borderRadius: 10, padding: 12, marginTop: 10, background: "#fff" }}>
     <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>{doc.title}</div>
     <div style={{ fontSize: 12, color: "#475569", marginBottom: 6 }}>{doc.period}</div>
-    {doc.sections.slice(1).map(function(s) { return (<div key={s.h} style={{ marginTop: 8 }}><div style={{ fontSize: 13, fontWeight: 700, color: "#1e3a5f" }}>{s.h}</div>{s.lines.map(function(l, i) { return (<div key={i} style={{ fontSize: 12, color: "#334155", padding: "2px 0" }}>{l}</div>); })}</div>); })}
+    {doc.sections.slice(1).map(function(s) { return (<div key={s.h} style={{ marginTop: 8 }}><div style={{ fontSize: 13, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)" }}>{s.h}</div>{s.lines.map(function(l, i) { return (<div key={i} style={{ fontSize: 12, color: "#334155", padding: "2px 0" }}>{l}</div>); })}</div>); })}
     <div role="note" style={note}>{doc.note}</div>
   </div>);
 }

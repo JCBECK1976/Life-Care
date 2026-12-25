@@ -63,7 +63,7 @@ function SummaryTable(props) {
         <td style={td} data-col="burn">{n(t.burn)}</td>
         <td style={td} data-col="target">{n(Math.abs(t.aim.kcal))}</td>
         <td style={td} data-col="exercise"><button type="button" data-testid="sum-benefit" aria-expanded={openBen === r.d} aria-label={"Exercise benefit " + n(t.exercise.actual) + " — show what it's made of"} onClick={function() { setOpenBen(openBen === r.d ? null : r.d); }}
-          style={{ background: "none", border: "none", padding: "2px 4px", font: "inherit", color: "#1d4ed8", textDecoration: "underline dotted", cursor: "pointer", minHeight: 24 }}>{n(t.exercise.actual)}</button></td>
+          style={{ background: "none", border: "none", padding: "2px 4px", font: "inherit", color: "var(--lc-link, #1d4ed8)", textDecoration: "underline dotted", cursor: "pointer", minHeight: 24 }}>{n(t.exercise.actual)}</button></td>
         <td style={Object.assign({}, td, { fontWeight: 700 })} data-col="goal">{n(t.goal.actual)}</td>
         <td style={td} data-col="actual">{future ? "—" : n(t.eating.actual)}</td>
         <td style={td} data-col="ontrack">{future || !t.hasActual ? "—" : <span style={{ color: COL[t.onTrack.colour] || "#475569", fontWeight: 700 }}>{signed(t.onTrack.kcal)}<span style={{ display: "block", fontSize: 9 }}>{signed(t.onTrack.pct)}%</span></span>}</td>
@@ -88,7 +88,7 @@ export function WeekSummary(props) {
       <Pill testid="sum-avg" ok={avg ? avg.ok : null}>Average daily calories: {avg ? n(avg.kcal) : "—"}</Pill>
       <Pill testid="sum-wtd" ok={wtd ? wtd.ok : null}>{wtdText(wtd)}</Pill>
     </div>
-    <button type="button" data-testid="sum-toggle" aria-expanded={!!props.open} onClick={function() { props.setOpen(!props.open); }} style={{ marginTop: 8, padding: 0, border: "none", background: "none", color: "#1d4ed8", fontSize: 12, fontWeight: 600, cursor: "pointer", minHeight: 24 }}>{props.open ? "▾ Hide days" : "▸ Show days"}</button>
+    <button type="button" data-testid="sum-toggle" aria-expanded={!!props.open} onClick={function() { props.setOpen(!props.open); }} style={{ marginTop: 8, padding: 0, border: "none", background: "none", color: "var(--lc-link, #1d4ed8)", fontSize: 12, fontWeight: 600, cursor: "pointer", minHeight: 24 }}>{props.open ? "▾ Hide days" : "▸ Show days"}</button>
     {props.open && <SummaryTable rows={rows} today={today} testid="week-sum-table" />}
   </div>);
 }

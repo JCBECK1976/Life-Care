@@ -19,13 +19,13 @@ import { SheetSelect } from "./BottomSheet.jsx";
 // generic foods → UK products); "Describe it instead" when nothing matches; a portion check for per-100 g / sauce
 // products; the earlier light-blue panel and deep-blue buttons (JC).
 var BLUE = GRAD_PRIMARY;
-var box = { background: "#fff", border: "1px solid #bfdbfe", borderRadius: 8, padding: 10, marginBottom: 8 };
+var box = { background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 8, padding: 10, marginBottom: 8 };
 var inp = { width: "100%", boxSizing: "border-box", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, background: "#fff" };
-var btn = { padding: "8px 16px", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer", border: "1px solid #2563eb", background: "#fff", color: "#1e3a8a", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 4 };
-var btnP = Object.assign({}, btn, { background: BLUE, color: "#fff", border: "1px solid #1e3a5f" });
-var opt = { display: "block", width: "100%", textAlign: "left", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: "1px solid #bfdbfe", background: "#fff", color: "#0f172a", fontSize: 12, cursor: "pointer" };
+var btn = { padding: "8px 16px", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer", border: "1px solid var(--lc-open-text, #2563eb)", background: "#fff", color: "var(--lc-banner-text2, #1e3a8a)", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 4 };
+var btnP = Object.assign({}, btn, { background: BLUE, color: "#fff", border: "1px solid var(--lc-primary-solid, #1e3a5f)" });
+var opt = { display: "block", width: "100%", textAlign: "left", marginTop: 4, padding: "8px 10px", borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)", background: "#fff", color: "#0f172a", fontSize: 12, cursor: "pointer" };
 var small = { fontSize: 11, color: "#475569" };
-var head = { fontSize: 11, fontWeight: 700, color: "#1e3a5f", marginTop: 8 };
+var head = { fontSize: 11, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginTop: 8 };
 var tag = { display: "inline-block", fontSize: 10, fontWeight: 700, color: "#92400e", background: "#fef3c7", border: "1px solid #fcd34d", borderRadius: 10, padding: "0 6px", marginRight: 4 };
 var RAGC = { RED: "#b91c1c", AMBER: "#b45309", GOOD: "#15803d", GREAT: "#15803d" };
 var num = function(v) { var x = parseFloat(v); return isFinite(x) ? x : 0; };
@@ -95,7 +95,7 @@ function FoodSearch(props) {
         <span style={{ display: "block", marginTop: 2 }}>{type && <span data-testid="off-type" style={tag}>{type}</span>}
           <span style={small}>{check ? "per 100 g: " + n0(o.per100.kcal) + " kcal" + (pack ? " · pack " + pack : "") + " · check the portion" : n0(it.kcal) + " kcal per portion of " + it.portion.grams + " g"}</span></span></button>; })}
     {s.term.length >= 2 && (nothing
-      ? <div data-testid="no-match" style={Object.assign({}, box, { marginTop: 8, background: "#eff6ff" })}><div style={{ fontSize: 12, marginBottom: 6 }}>Nothing matches “{s.term}”.</div>
+      ? <div data-testid="no-match" style={Object.assign({}, box, { marginTop: 8, background: "var(--lc-banner-bg, #eff6ff)" })}><div style={{ fontSize: 12, marginBottom: 6 }}>Nothing matches “{s.term}”.</div>
           <button type="button" data-testid="describe-instead" style={btnP} onClick={function() { setDescribe(true); }}>Describe it instead</button></div>
       : <div style={{ marginTop: 8 }}><button type="button" data-testid="describe-instead" style={Object.assign({}, btn, { padding: "4px 10px", fontSize: 11 })} onClick={function() { setDescribe(true); }}>Can't see it? Describe it instead</button></div>)}
   </div>);
@@ -214,7 +214,7 @@ function SavedCard(props) {
   return (<div ref={ref} data-testid="saved-card" style={Object.assign({}, box, { border: "2px solid #16a34a", background: "#f0fdf4" })}>
     <div role="status" aria-live="polite" style={{ fontSize: 14, fontWeight: 700, color: "#166534" }}>✓ Saved {sv.name} to {sv.lists.join(", ")} ({sv.kcal} kcal per portion)</div>
     {props.slotFor && props.onAddNow && (<div style={{ marginTop: 10 }}>
-      <div style={{ fontSize: 12, fontWeight: 700, color: "#1e3a5f", marginBottom: 6 }}>Add to a day</div>
+      <div style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 6 }}>Add to a day</div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
         <div><label style={Object.assign({}, small, { display: "block", marginBottom: 2 })} htmlFor="saved-day">Day</label>
           <select id="saved-day" value={day} onChange={function(e) { setDay(e.target.value); }} style={inp}>{DAYS.map(function(d) { return <option key={d} value={d}>{d === DAYS[new Date().getDay()] ? "Today" : DAYLABEL[d]}</option>; })}</select></div>
@@ -342,7 +342,7 @@ export function MealBuilder(props) {
   };
   return (<div data-testid="meal-builder" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
     <div data-testid="meal-avail" style={Object.assign({}, box, { flex: "1 1 240px", minWidth: 0 })}>
-      <div style={{ fontSize: 12, fontWeight: 700, color: "#1e3a5f", marginBottom: 4 }}>Available items</div>
+      <div style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 4 }}>Available items</div>
       <FoodSearch s={s} isJC={props.isJC} inputId="meal-search" ariaLabel="Search available items" label="" placeholder="Search my lists, common foods, UK products" prefix="+ " onPick={pickComp}
         testids={{ own: "avail-own", cat: "avail-catalogue", gen: "avail-generic", off: "avail-off" }} />
     </div>
@@ -359,7 +359,7 @@ export function MealBuilder(props) {
         <div data-testid="meal-comp-name" style={{ fontSize: 12, fontWeight: 600, color: "#0f172a", overflowWrap: "anywhere" }}>{c.name}</div>
         {c.check && <div style={Object.assign({}, small, { marginTop: 2 })}><span style={tag}>{c.check}</span>{c.hint || "check the amount — values are per 100 g"}</div>}
         <div style={{ display: "grid", gridTemplateColumns: "minmax(56px, 70px) minmax(76px, 100px) auto minmax(34px, 1fr)", alignItems: "center", columnGap: 8, marginTop: 6 }}>
-          <span style={{ display: "flex", alignItems: "center", gap: 2, minWidth: 0 }}>{c.unit !== "g" && <span data-testid="meal-comp-times" aria-hidden="true" style={{ fontSize: 13, fontWeight: 700, color: "#1e3a5f" }}>×</span>}{/* v2.101.0 (K7): each food's quantity */}
+          <span style={{ display: "flex", alignItems: "center", gap: 2, minWidth: 0 }}>{c.unit !== "g" && <span data-testid="meal-comp-times" aria-hidden="true" style={{ fontSize: 13, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)" }}>×</span>}{/* v2.101.0 (K7): each food's quantity */}
           <input aria-label={(c.unit === "g" ? "Amount of " : "Quantity of ") + c.name} type="number" inputMode="decimal" min="0" step="any" value={c.amount} onChange={function(e) { upd(i, { amount: e.target.value }); }} style={Object.assign({}, inp, { width: "100%", minWidth: 0, padding: "6px 6px", fontSize: 12 })} /></span>
           <SheetSelect label={"Unit for " + c.name} title={"Unit for " + c.name} testId="unit-choice" value={c.unit} options={[{ value: "portion", label: "portions" }].concat(canUseGrams(c) ? [{ value: "g", label: "grams" }] : [])} onChange={function(v) { upd(i, { unit: v }); }} style={{ width: "100%", padding: "6px 6px", fontSize: 12 }} />
           <span data-testid="meal-comp-kcal" style={{ fontSize: 12, color: "#334155", whiteSpace: "nowrap" }}>{n ? n0(n.kcal) + " kcal" : "—"}</span>
@@ -369,7 +369,7 @@ export function MealBuilder(props) {
       <label style={Object.assign({}, small, { display: "block", marginTop: 10, fontWeight: 700, color: "#0f172a" })} htmlFor="meal-serves">How many portions does this make? <span aria-hidden="true" style={{ color: "#b91c1c" }}>*</span></label>
       <input id="meal-serves" type="number" inputMode="numeric" min="1" required aria-required="true" placeholder="e.g. 4" style={Object.assign({}, inp, { width: 100 })} value={serves} onChange={function(e) { setServes(e.target.value); }} />
       {wholeHint && <div data-testid="serves-hint" style={{ marginTop: 6, fontSize: 11, color: "#92400e", background: "#fffbeb", border: "1px solid #fcd34d", borderRadius: 8, padding: "4px 8px" }}>Is this the whole dish? Most bakes serve 3–4.</div>}
-      <div data-testid="meal-summary" style={{ marginTop: 10, marginBottom: 12, padding: 8, borderRadius: 8, background: "#eff6ff", border: "1px solid #bfdbfe" }}>
+      <div data-testid="meal-summary" style={{ marginTop: 10, marginBottom: 12, padding: 8, borderRadius: 8, background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)" }}>
         {parseInt(serves, 10) >= 1 ? <PortionValues n={per} testid="meal-per-portion" /> : <div data-testid="meal-whole" style={{ fontSize: 11, color: "#0f172a" }}><b>Whole dish:</b> {n0(whole.kcal)} kcal — enter how many portions it makes to see the values per portion.</div>}
       </div>
       {init && <div style={Object.assign({}, small, { marginBottom: 8, fontStyle: "italic" })}>To change an ingredient's own nutrition, edit that item in your list.</div>}
@@ -401,7 +401,7 @@ export function ClarifyChat(props) {
   };
   return (<div data-testid="clarify-chat" style={box}>
     {turns.length === 0 && <div style={small}>Describe it: the ingredients and amounts, brand, and how many portions it makes if you know. Your Companion will ask about anything it needs.</div>}
-    {turns.map(function(t, i) { return <div key={i} data-testid={t.role === "assistant" ? "clarify-question" : "clarify-answer"} style={{ margin: "6px 0", padding: 8, borderRadius: 8, fontSize: 12, background: t.role === "assistant" ? "#f1f5f9" : "#eff6ff", textAlign: t.role === "assistant" ? "left" : "right" }}>{t.text}</div>; })}
+    {turns.map(function(t, i) { return <div key={i} data-testid={t.role === "assistant" ? "clarify-question" : "clarify-answer"} style={{ margin: "6px 0", padding: 8, borderRadius: 8, fontSize: 12, background: t.role === "assistant" ? "#f1f5f9" : "var(--lc-open-bg, #eff6ff)", textAlign: t.role === "assistant" ? "left" : "right" }}>{t.text}</div>; })}
     {!result && (<div style={{ display: "flex", gap: 12, marginTop: 8, alignItems: "flex-end" }}>
       <textarea aria-label={turns.length ? "Your answer" : "Describe your item"} value={text} onChange={function(e) { setText(e.target.value); }} style={Object.assign({}, inp, { minHeight: 44 })} />
       <button type="button" style={btnP} onClick={send} disabled={busy}>{busy ? "…" : "Send"}</button>
@@ -439,11 +439,11 @@ export default function UpdateLists(props) {
   var tabs = [["single", "Single item"], ["meal", "Build a meal"], ["own", "My own"]];
   var common = Object.assign({}, props, { onSaved: function() { if (props.onSaved) props.onSaved(); }, onDone: function() { setK(k + 1); } });
   return (<div id="update-lists" data-testid="update-lists" style={{ marginBottom: 10, background: props.accentLight || "#dbeafe", border: "1px solid " + (props.accentBorder || "#93c5fd"), borderRadius: 8, padding: 10 }}>
-    {props.returnTo && <div data-testid="return-to" style={{ fontSize: 12, color: "#1e3a8a", background: "#fff", border: "1px solid #bfdbfe", borderRadius: 8, padding: 8, marginBottom: 8 }}>
+    {props.returnTo && <div data-testid="return-to" style={{ fontSize: 12, color: "var(--lc-banner-text2, #1e3a8a)", background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 8, padding: 8, marginBottom: 8 }}>
       Adding for <b>{props.returnTo.label}</b>. <button type="button" style={Object.assign({}, btn, { padding: "2px 8px", fontSize: 11 })} onClick={props.onBackToSlot}>Back to {props.returnTo.label}</button></div>}
     <div role="tablist" aria-label="Update Lists" data-testid="ul-tabs" style={{ display: "grid", gridTemplateColumns: "repeat(" + tabs.length + ", minmax(0, 1fr))", gap: 6, marginBottom: 10 }}>
       {tabs.map(function(t) { var on = tab === t[0]; return <button key={t[0]} role="tab" aria-selected={on} type="button" onClick={function() { props.setTab(t[0]); setK(k + 1); }}
-        style={Object.assign({}, btn, { padding: "8px 4px", minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, on ? { background: BLUE, color: "#fff", border: "1px solid #1e3a5f" } : {})}>{t[1]}</button>; })}
+        style={Object.assign({}, btn, { padding: "8px 4px", minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, on ? { background: BLUE, color: "#fff", border: "1px solid var(--lc-primary-solid, #1e3a5f)" } : {})}>{t[1]}</button>; })}
     </div>
     {tab === "single" && <SingleItem key={"s" + k} {...common} />}
     {tab === "meal" && <MealBuilder key={"m" + k} {...common} />}

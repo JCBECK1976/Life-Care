@@ -159,7 +159,7 @@ export default function BodySection({ ctx }) {
             {bodyFbExpanded && bodyFeedback && bodyFeedback._at && (function() { var bfb = bodyFeedback; return React.createElement("div", { "data-fb-new": "body", style: { marginBottom: 10 } },
               React.createElement("div", { style: { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", overflow: "hidden" } },
                 bfb._when && React.createElement("div", { style: { padding: "6px 14px", background: "#f8fafc", fontSize: 10, color: "#475569", borderBottom: "1px solid #e2e8f0" } }, "Generated ", bfb._when, " for ", isJC ? "JC" : "Becks"),
-                React.createElement("div", { style: { padding: "8px 14px", borderBottom: "1px solid #e2e8f0" } }, React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } }, React.createElement("span", { style: { fontSize: 14 } }, "⚖️"), React.createElement("span", { style: { fontSize: 11, fontWeight: 700, color: "#1e3a5f" } }, "Body Companion Check-in"))),
+                React.createElement("div", { style: { padding: "8px 14px", borderBottom: "1px solid #e2e8f0" } }, React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } }, React.createElement("span", { style: { fontSize: 14 } }, "⚖️"), React.createElement("span", { style: { fontSize: 11, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)" } }, "Body Companion Check-in"))),
                 React.createElement("div", { style: { padding: "12px 14px", borderBottom: "1px solid #e2e8f0" } },
                   React.createElement("div", { style: { fontSize: 12, fontWeight: 700, color: "#0c4a6e" } }, "What’s going well"),
                   (bfb.wins || bfb.good || []).map(function(w, i) { return React.createElement("div", { key: i, style: { fontSize: 12, color: "#334155", marginTop: 4 } }, "✓ ", w); })
@@ -169,7 +169,7 @@ export default function BodySection({ ctx }) {
                   (bfb.tweaks || bfb.watch || []).map(function(t, i) { return React.createElement("div", { key: i, style: { fontSize: 12, color: "#334155", marginTop: 4 } }, "→ ", t); })
                 ),
                 React.createElement("div", { style: { padding: "12px 14px" } },
-                  React.createElement("div", { style: { fontSize: 12, fontWeight: 700, color: "#1e40af" } }, "Body comp outlook"),
+                  React.createElement("div", { style: { fontSize: 12, fontWeight: 700, color: "var(--lc-banner-text, #1e40af)" } }, "Body comp outlook"),
                   React.createElement("div", { style: { fontSize: 12, color: "#334155", marginTop: 4 } }, "★ ", bfb.outlook)
                 )
               ),
@@ -310,7 +310,7 @@ export default function BodySection({ ctx }) {
             {measFbExpanded2 && measFeedback && measFeedback._at && (function() { var mfb = measFeedback; return React.createElement("div", { "data-fb-new": "measure", style: { marginBottom: 10 } },
               React.createElement("div", { style: { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", overflow: "hidden" } },
                 mfb._when && React.createElement("div", { style: { padding: "6px 14px", background: "#f8fafc", fontSize: 10, color: "#475569", borderBottom: "1px solid #e2e8f0" } }, "Generated ", mfb._when, " for ", isJC ? "JC" : "Becks"),
-                React.createElement("div", { style: { padding: "8px 14px", borderBottom: "1px solid #e2e8f0" } }, React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } }, React.createElement("span", { style: { fontSize: 14 } }, "📏"), React.createElement("span", { style: { fontSize: 11, fontWeight: 700, color: "#1e3a5f" } }, "Measurement Companion Check-in"))),
+                React.createElement("div", { style: { padding: "8px 14px", borderBottom: "1px solid #e2e8f0" } }, React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } }, React.createElement("span", { style: { fontSize: 14 } }, "📏"), React.createElement("span", { style: { fontSize: 11, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)" } }, "Measurement Companion Check-in"))),
                 React.createElement("div", { style: { padding: "12px 14px", borderBottom: "1px solid #e2e8f0" } },
                   React.createElement("div", { style: { fontSize: 12, fontWeight: 700, color: "#0c4a6e" } }, "What’s going well"),
                   (mfb.wins || mfb.good || []).map(function(w, i) { return React.createElement("div", { key: i, style: { fontSize: 12, color: "#334155", marginTop: 4 } }, "✓ ", w); })
@@ -320,7 +320,7 @@ export default function BodySection({ ctx }) {
                   (mfb.tweaks || mfb.watch || []).map(function(t, i) { return React.createElement("div", { key: i, style: { fontSize: 12, color: "#334155", marginTop: 4 } }, "→ ", t); })
                 ),
                 React.createElement("div", { style: { padding: "12px 14px" } },
-                  React.createElement("div", { style: { fontSize: 12, fontWeight: 700, color: "#1e40af" } }, "Measurement outlook"),
+                  React.createElement("div", { style: { fontSize: 12, fontWeight: 700, color: "var(--lc-banner-text, #1e40af)" } }, "Measurement outlook"),
                   React.createElement("div", { style: { fontSize: 12, color: "#334155", marginTop: 4 } }, "★ ", mfb.outlook)
                 )
               ),

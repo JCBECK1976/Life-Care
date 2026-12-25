@@ -39,7 +39,7 @@ export default function HrtLog({ p, data, activeTab, saveData }) {
   };
 
   return (<div style={card} data-testid="hrt">
-    <div role="note" data-testid="hrt-record-only" style={{ background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 8, padding: 10, fontSize: 12, color: "#0f172a", lineHeight: 1.45 }}>
+    <div role="note" data-testid="hrt-record-only" style={{ background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 8, padding: 10, fontSize: 12, color: "#0f172a", lineHeight: 1.45 }}>
       <b>Your record only.</b> Keep track of what you use and when it changed, to share with your GP or nurse. The Companion never gives advice about HRT — please ask your GP, nurse or pharmacist.</div>
     <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginTop: 12 }}>Current HRT</div>
     {current.length === 0 ? <div style={{ fontSize: 12, color: "#475569", padding: "6px 0" }}>Nothing recorded as current.</div>

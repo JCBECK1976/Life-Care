@@ -80,8 +80,8 @@ export default function PersonTabs({ people, activeKey, onSelect, tabStyle, acti
         {people.map((p) => { const on = p.key === activeKey; return (
           <button key={p.key} type="button" role="option" aria-selected={on} aria-disabled={p.hidden || undefined}
             onClick={() => { if (p.hidden) { setNote(p.name); setSheet(false); return; } setSheet(false); onSelect(p.key); }}
-            style={{ display: "flex", width: "100%", alignItems: "center", justifyContent: "space-between", minHeight: 48, padding: "10px 12px", marginBottom: 4, border: "none", borderRadius: 10, background: on ? "#eff6ff" : "transparent", color: p.hidden ? "#64748b" : "#0f172a", fontSize: 15, fontWeight: on ? 700 : 500, textAlign: "left", cursor: "pointer", fontStyle: p.hidden ? "italic" : "normal" }}>
-            <span>{p.hidden ? "🔒 " + p.name + " (keeps this private)" : p.name}</span>{on && <span aria-hidden="true" style={{ color: "#2563eb" }}>✓</span>}
+            style={{ display: "flex", width: "100%", alignItems: "center", justifyContent: "space-between", minHeight: 48, padding: "10px 12px", marginBottom: 4, border: "none", borderRadius: 10, background: on ? "var(--lc-open-bg, #eff6ff)" : "transparent", color: p.hidden ? "#64748b" : "#0f172a", fontSize: 15, fontWeight: on ? 700 : 500, textAlign: "left", cursor: "pointer", fontStyle: p.hidden ? "italic" : "normal" }}>
+            <span>{p.hidden ? "🔒 " + p.name + " (keeps this private)" : p.name}</span>{on && <span aria-hidden="true" style={{ color: "var(--lc-open-text, #2563eb)" }}>✓</span>}
           </button>); })}
       </div>
     </BottomSheet>

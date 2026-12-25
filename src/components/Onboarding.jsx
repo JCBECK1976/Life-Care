@@ -18,7 +18,7 @@ var wrap = { maxWidth: 480, margin: "0 auto", padding: 16 };
 var cardS = { background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "4px 12px", marginTop: 10 };
 var row = { display: "flex", gap: 10, alignItems: "flex-start", padding: "10px 0", borderBottom: "1px solid #f1f5f9", fontSize: 13, color: "#0f172a", minHeight: 44 };
 var btnP = { width: "100%", marginTop: 12, padding: 12, minHeight: 48, borderRadius: 8, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" };
-var link = { flex: 1, padding: 10, minHeight: 44, borderRadius: 8, border: "1px solid #bfdbfe", background: "#fff", color: "#1d4ed8", fontWeight: 600, cursor: "pointer" };
+var link = { flex: 1, padding: 10, minHeight: 44, borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)", background: "#fff", color: "var(--lc-link, #1d4ed8)", fontWeight: 600, cursor: "pointer" };
 
 export default function Onboarding() {
   var plan = usePlan();
@@ -49,7 +49,7 @@ export default function Onboarding() {
       {step === 1 && <>
         <h2 id="ob-title" style={{ fontSize: 20, margin: "4px 0 6px", color: "#0f172a" }}>Welcome to Lifecare Companion</h2>
         {store.verdict !== "under18" && <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.55 }}>Lifecare Companion is for adults. Please confirm your age.</div>}
-        {store.verdict === "under18" ? <div role="alert" data-testid="ob-store-under18" style={{ marginTop: 10, padding: 14, borderRadius: 10, background: "#eff6ff", border: "1px solid #bfdbfe", fontSize: 14, lineHeight: 1.55, color: "#0f172a" }}>
+        {store.verdict === "under18" ? <div role="alert" data-testid="ob-store-under18" style={{ marginTop: 10, padding: 14, borderRadius: 10, background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 14, lineHeight: 1.55, color: "#0f172a" }}>
           <b>Sorry, Lifecare Companion is only for adults.</b><br />
           Your {store.source === "apple" ? "Apple account" : "Google Play account"} says you're under 18, so we can't set up an account for you. Nothing has been saved.<br />
           If that's not right, the age can be updated in your {store.source === "apple" ? "Apple Account settings" : "Google Account settings"}, or by the family organiser.
@@ -59,7 +59,7 @@ export default function Onboarding() {
           <label style={Object.assign({}, row, { borderBottom: "none" })}><input type="radio" name="ob-age" data-testid="ob-under18" disabled={store.verdict === "checking"} checked={adult === false} onChange={function() { setAdult(false); }} style={{ width: 20, height: 20 }} /> I am under 18</label>
         </div>
         {store.verdict === "checking" && <div role="status" style={{ fontSize: 12, color: "#475569", marginTop: 6 }}>Checking with your app store…</div>}</>}
-        {adult === false && <div role="alert" data-testid="ob-too-young" style={{ marginTop: 10, padding: 12, borderRadius: 8, background: "#eff6ff", border: "1px solid #bfdbfe", fontSize: 13, color: "#0f172a" }}>
+        {adult === false && <div role="alert" data-testid="ob-too-young" style={{ marginTop: 10, padding: 12, borderRadius: 8, background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 13, color: "#0f172a" }}>
           Sorry, Lifecare Companion is only for people aged 18 and over. Nothing has been saved.
           <button type="button" onClick={function() { auth.signOut(); }} style={Object.assign({}, link, { display: "block", marginTop: 8, flex: "none", width: "100%" })}>Sign out</button></div>}
         {store.verdict !== "under18" && <button type="button" data-testid="ob-next-1" disabled={adult !== true} style={Object.assign({}, btnP, { opacity: adult === true ? 1 : 0.5 })} onClick={function() { setStep(2); }}>Continue</button>}
@@ -84,7 +84,7 @@ export default function Onboarding() {
             <input type="checkbox" data-testid={"ob-" + o.k} disabled={dis} checked={!!ch[o.k]} onChange={function(e) { set(o.k, e.target.checked); }} style={{ width: 20, height: 20, marginTop: 2 }} />
             <span><b>{o.label}</b><br /><span style={{ color: "#475569", fontSize: 12 }}>{o.hint}</span></span></label>); })}
         </div>
-        {!ch.ai && <div data-testid="ob-no-ai-note" data-ai-ok="" style={{ marginTop: 10, padding: 10, borderRadius: 8, background: "#eff6ff", border: "1px solid #bfdbfe", fontSize: 12, color: "#0f172a" }}>That's fine: you can track your health, eating and exercise by hand. The Companion's feedback and other AI features stay off until you turn AI processing on.</div>}
+        {!ch.ai && <div data-testid="ob-no-ai-note" data-ai-ok="" style={{ marginTop: 10, padding: 10, borderRadius: 8, background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 12, color: "#0f172a" }}>That's fine: you can track your health, eating and exercise by hand. The Companion's feedback and other AI features stay off until you turn AI processing on.</div>}
         {err && <div role="alert" style={{ marginTop: 8, fontSize: 12, color: "#b91c1c" }}>{err}</div>}
         <button type="button" data-testid="ob-finish" disabled={busy} style={btnP} onClick={async function() { setBusy(true); setErr(""); try { await saveAccountConsent(ch); await loadPlan(); setBusy(false); setStep(5); }   /* v2.38.0 (brief P5c): then "How would you like to get started?" */ catch (e) { setErr("Couldn't save: " + ((e && e.message) || e)); setBusy(false); } }}>{busy ? "Saving…" : "Continue to set up your goals"}</button>
       </>}

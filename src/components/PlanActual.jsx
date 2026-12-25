@@ -64,13 +64,13 @@ export default function PlanActual(props) {
     <DayRows t={t} />
     {t.floored && <div data-testid="calorie-floor" style={{ fontSize: 10, color: "#9a3412", marginTop: 2 }}>Goal limited to your safe minimum ({n(t.minimum)} kcal).</div>}
     {t.estimate && <div style={{ fontSize: 10, color: "#9a3412", marginTop: 2 }}>BMR is an estimate — add a weigh-in with body fat % for a better figure.</div>}
-    {earlier.length > 0 && <button type="button" aria-expanded={early} onClick={function() { setEarly(!early); }} style={Object.assign({}, btn, { marginTop: 6, border: "none", background: "none", padding: 0, color: "#1d4ed8" })}>{early ? "▾ Hide earlier days this week" : "▸ Show earlier days this week"}</button>}
+    {earlier.length > 0 && <button type="button" aria-expanded={early} onClick={function() { setEarly(!early); }} style={Object.assign({}, btn, { marginTop: 6, border: "none", background: "none", padding: 0, color: "var(--lc-link, #1d4ed8)" })}>{early ? "▾ Hide earlier days this week" : "▸ Show earlier days this week"}</button>}
     {early && <div data-testid="pa-earlier">{earlier.map(function(d) { var dt = dayTable(p, d, props.doc); return (<div key={d} style={{ marginTop: 8 }}>
       <div style={{ fontSize: 11, fontWeight: 700, color: "#334155" }}>{DAYNAME[new Date(d + "T12:00:00").getDay()]}{dt.hasActual ? "" : " — not logged"}</div>
       <DayRows t={dt} testid="pa-table-earlier" /></div>); })}</div>}
     <div data-testid="pa-goalname" style={{ fontSize: 10, color: "#475569", marginTop: 6 }}>Goal: {aimText(t.aim)} ({signed(t.aim.kcal)} kcal a day). On track = eating − goal; green at or under, red over.</div>
     <div data-testid="pa-footnote" style={{ fontSize: 10, color: "#475569", marginTop: 4, fontStyle: "italic" }}>{FOOTNOTE}</div>
-    <button type="button" aria-expanded={how} onClick={function() { setHow(!how); }} style={Object.assign({}, btn, { marginTop: 4, border: "none", background: "none", padding: 0, color: "#1d4ed8" })}>{how ? "▾" : "▸"} How this is calculated</button>
+    <button type="button" aria-expanded={how} onClick={function() { setHow(!how); }} style={Object.assign({}, btn, { marginTop: 4, border: "none", background: "none", padding: 0, color: "var(--lc-link, #1d4ed8)" })}>{how ? "▾" : "▸"} How this is calculated</button>
     {how && (<div data-testid="calorie-how" style={{ fontSize: 10, color: "#334155", lineHeight: 1.6, marginTop: 4 }}>
       <div>BMR {n(t.bmr)} kcal ({t.method === "katch" ? "from your lean mass" : "estimate"}). Body burn = BMR × {t.measured ? "1.15 (step data today" + (t.exercise.source ? " from " + t.exercise.source : "") + ")" : (ACTIVITY[t.activity].factor + " (" + ACTIVITY[t.activity].label.toLowerCase() + ")")} = {n(t.burn)}.</div>
       <div>Aim {signed(t.aim.kcal)} kcal: {t.aim.approach}{t.aim.pace ? " — about " + t.aim.pace.kgPerWeek + " kg a week" : ""}{t.aim.capped ? " (limited for safety)" : ""}.</div>
@@ -83,13 +83,13 @@ export default function PlanActual(props) {
             <button type="button" style={btn} onClick={function() { setEdit(false); }}>Cancel</button></span>}
       </div>
     </div>)}
-    {sug && (<div data-testid="goal-suggestion" style={{ marginTop: 8, padding: 8, borderRadius: 6, background: "#eff6ff", border: "1px solid #bfdbfe", fontSize: 11, color: "#1e293b" }}>
+    {sug && (<div data-testid="goal-suggestion" style={{ marginTop: 8, padding: 8, borderRadius: 6, background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 11, color: "#1e293b" }}>
       {sug.text}
       <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
         <button type="button" style={Object.assign({}, btn, { background: "#166534", color: "#fff", border: "none" })} onClick={function() { save(function(pp) { pp.goal = Object.assign({}, pp.goal, sug.to, { setAt: isoDay(new Date()) }); if (sug.to.id === "maintain") { delete pp.goal.months; delete pp.goal.targetKg; } }, "✓ Goal updated"); }}>Accept</button>
         <button type="button" style={btn} onClick={function() { save(function(pp) { pp.goal = Object.assign({}, pp.goal); pp.goal.dismissed = Object.assign({}, pp.goal.dismissed); pp.goal.dismissed[sug.key] = isoDay(new Date()); }, "Kept your goal"); }}>Not now</button>
       </div></div>)}
-    {pending && (<div data-testid="adj-suggestion" style={{ marginTop: 8, padding: 8, borderRadius: 6, background: "#eff6ff", border: "1px solid #bfdbfe", fontSize: 11, color: "#1e293b" }}>
+    {pending && (<div data-testid="adj-suggestion" style={{ marginTop: 8, padding: 8, borderRadius: 6, background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 11, color: "#1e293b" }}>
       <b>Your Companion suggests an activity adjustment of {pending.value}%</b>{pending.reason ? " — " + pending.reason : ""}
       <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
         <button type="button" style={Object.assign({}, btn, { background: "#166534", color: "#fff", border: "none" })} onClick={function() { save(function(pp) { decideSuggestion(pp, "accepted"); }, "✓ Adjustment set to " + pending.value + "%"); }}>Accept</button>

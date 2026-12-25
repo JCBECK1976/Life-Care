@@ -18,7 +18,7 @@ export function PlanPanel({ ex, wk, init, onSave, onRemove, onClose }) {
   var slug = String(ex.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
   return (<div data-testid="plan-panel" style={panel}>
     {boxes.length > 0 && <>
-      <div style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f", marginBottom: 4 }}>Plan for week {wk}</div>
+      <div style={{ fontSize: 11, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 4 }}>Plan for week {wk}</div>
       <div style={{ display: "flex", gap: 6, alignItems: "flex-end" }}>
         {boxes.map(function(b) { var id = "plan-" + b.key + "-" + slug; return (<div key={b.key} style={{ flex: 1, minWidth: 0 }}>
           <label htmlFor={id} style={{ display: "block", fontSize: 10, color: "#475569", marginBottom: 2 }}>{b.label}</label>

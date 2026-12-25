@@ -5,7 +5,7 @@ import { useDialog } from "../lib/a11y.js";
 
 // v2.22.0 (ADR 0017): the gating prompt. "[Feature] is part of Silver." + See plans (opens Settings → My Plan).
 // A Platinum family member can't buy: "Ask [owner] about your family plan." and no button.
-var box = { background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 10, padding: 12, fontSize: 13, color: "#0f172a", lineHeight: 1.45 };   // v2.22.3: calm info style, not an error
+var box = { background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 10, padding: 12, fontSize: 13, color: "#0f172a", lineHeight: 1.45 };   // v2.22.3: calm info style, not an error
 var seeBtn = { marginTop: 8, padding: "10px 16px", minHeight: 44, borderRadius: 8, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, fontSize: 13, cursor: "pointer" };
 
 /** Inline prompt, shown where a feature the plan doesn't include would be. */
@@ -36,7 +36,7 @@ export function PlanGateHost() {
   // v2.22.3: an information card at the bottom (light backdrop), not an alarm; See plans and Not now side by side
   return (<div style={{ position: "fixed", inset: 0, zIndex: 3000, display: "flex", alignItems: "flex-end", justifyContent: "center", padding: 16 }}>
     <div onClick={close} style={{ position: "absolute", inset: 0, background: "rgba(15,23,42,0.15)" }} />
-    <div ref={ref} role="dialog" aria-modal="true" aria-label="Part of another plan" data-testid="plan-gate-dialog" style={{ position: "relative", background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 12, padding: 14, maxWidth: 420, width: "100%", boxShadow: "0 6px 20px rgba(15,23,42,0.15)", marginBottom: 72 }}>
+    <div ref={ref} role="dialog" aria-modal="true" aria-label="Part of another plan" data-testid="plan-gate-dialog" style={{ position: "relative", background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 12, padding: 14, maxWidth: 420, width: "100%", boxShadow: "0 6px 20px rgba(15,23,42,0.15)", marginBottom: 72 }}>
       <GatePrompt feature={feature} label={label} onSee={close} style={{ border: "none", padding: 0 }} actions={<button type="button" onClick={close} style={{ marginTop: 8, padding: "10px 16px", minHeight: 44, borderRadius: 8, border: "1px solid #94a3b8", background: "#fff", fontSize: 13, cursor: "pointer", color: "#0f172a" }}>Not now</button>} />
     </div>
   </div>);
