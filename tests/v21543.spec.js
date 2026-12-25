@@ -13,7 +13,10 @@ test.afterAll(async () => { await put("apps/lifecare", null); });
 
 test("every gate name the code uses is a real plan feature", () => {
   const used = new Set();
-  const walk = (d) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (/\.(js|jsx)$/.test(f)) for (const m of fs.readFileSync(p, "utf8").matchAll(/\b(?:planAllows|tapGate|showGate|gateText|gateReason)\("([a-zA-Z_]+)"/g)) used.add(m[1]); } };
+  // CodeQL (25 Dec): no stat-then-read; the directory entry says what it is, and each file is read once in a try/catch.
+  const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) { walk(p); continue; } if (!/\.(js|jsx)$/.test(e.name)) continue;
+    let text; try { text = fs.readFileSync(p, "utf8"); } catch { continue; }
+    for (const m of text.matchAll(/\b(?:planAllows|tapGate|showGate|gateText|gateReason)\("([a-zA-Z_]+)"/g)) used.add(m[1]); } };
   walk("src");
   expect(used.size).toBeGreaterThan(5);
   expect([...used].filter((f) => !(f in FEATURES))).toEqual([]);
