@@ -2199,9 +2199,9 @@
       "tokenPct": null,
       "id": "SEC-REPO-P1",
       "title": "Household UID out of the code (secret LC_LOCKED_UIDS)",
-      "status": "Held",
+      "status": "review",
       "version": "",
-      "notes": "Night run 2 (24 Dec). wip/sec-repo-p1p2; needs the secret + a production deploy; P1b rules = decision."
+      "notes": "Replaced by P1b (data flags): v2.157.0 on wip/p1b-data-flags @ d08816e, PR #87 into build; not deployed; roll-out = Mark protected, then Deploy functions+rules (25 Dec)."
     },
     {
       "category": "Feature",
@@ -2223,7 +2223,7 @@
       "title": "Slate default theme; Classic blue kept; all themes WCAG AA",
       "status": "review",
       "version": "",
-      "notes": "Z4 + Z4b (theme-driven fixed colours) on wip/z4-slate @ fcd5b42; Classic blue pixel-identical; all themes AA; crops = review items 2-3 (25 Dec)."
+      "notes": "Z4 + Z4b corrected 25 Dec (gradient buttons + chat bubble fixed; Slate accent #334155) on wip/z4-slate @ 4f6bb01; Classic blue pixel-identical; all themes AA; crops = review items 2-3."
     },
     {
       "category": "Feature",

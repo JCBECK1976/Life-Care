@@ -6621,3 +6621,30 @@ JC is busy. Work through the items below in order, as far as tokens allow. Updat
 - **Review sheet:** items 2 and 3 are replaced again, by the 25 Dec crops (Classic blue vs Slate, six pages + Add dinner; gradient buttons and chat bubble blue in both). Items 1, 4 and 5 are unchanged.
 - High-risk areas touched: test file (build); theme plumbing (wip only).
 - Resume point: build @ ab8a456 (v2.154.7); wip/z4-slate @ 4f6bb01. Next: P1b gate on wip/p1b-data-flags, then a PR into build for the Architect's line review.
+
+### (Coder) 25 Dec 2026 — P1b data flags: v2.157.0 on wip/p1b-data-flags (d08816e), PR #87 into build, NOT deployed
+- **What changed:** no account ID anywhere in code, rules, secrets or tests.
+  - The rules (live + next) open `data` and `data_build` only to `platform/protected/<uid> === true`.
+  - New `platform/protected/$uid` node: read own entry only, no client writes.
+  - Server: `isProtected(db, uid)` replaces `LOCKED_UIDS`. A failed read throws, so the call is refused.
+  - App: `isProtectedAccount` reads the own `protected` and `admins` entries. A *refused* protected read (only possible before the new rules are deployed) counts as "no flag" and the admin entry decides; any other failure counts as protected.
+  - New `mark-protected.yml` (manual, main, `production`, dry run by default): copies `platform/admins/<uid> = true` into `platform/protected`, prints counts only.
+  - `make-admin` retired: the script prints a notice and exits. Removing the workflow file is the Architect's/JC's call.
+  - Emulator: the generated rules keep the real flag check (+ synthetic `test-uid-member`); the seed marks `test-uid-jc` protected.
+  - `scripts/pii-known.json` is empty; `pii-scan --strict` gives "0 new, 0 known".
+- **Proof** (emulator only):
+  - functions/test/rules-p1b.test.mjs on both rules files: the household gets data; an admin without the flag gets no data but keeps the go-live switches; an ordinary account gets neither; nobody can write or list the flags or read another account's flag; a non-`true` flag opens nothing; removing the flag closes the data.
+  - core.test "P1b": protected deletion refused; a failed read refuses and deletes nothing.
+  - mark-protected.test (2 tests) and the make-admin retired test.
+  - v2210 guard test, including the pre-deploy state (rules without `protected`: an ordinary account is not protected, an admin is).
+  - Full gate green: app suite 985/985 after one fix (v2260 still parsed the old ID from the rules file), plus the functions tests.
+- **Roll-out order** (in PR #87; each step a JC approval):
+  1. Release as usual.
+  2. Run **Mark protected**: dry run, then real (expect "marked: 1").
+  3. Only then **Deploy functions + rules**. Skipping step 2 would lock the household out.
+  4. JC opens the app; rules-drift is green next day.
+  - Rollback: revert + redeploy the old rules; the flag can stay.
+- **Superseded:** the LC_LOCKED_UIDS secret idea and wip/sec-repo-p1p2's P1 commit (f574a26). The LC_LOCKED_UIDS secret is no longer needed.
+- **For the Architect:** line review of #87 (rules, accountGuard, core/demo, the mark-protected workflow and script). Decide on deleting make-admin.yml.
+- High-risk areas touched: **database rules, who-can-see, account deletion guard, production workflow** (all on the PR branch only; nothing deployed, live data untouched).
+- Resume point: build @ ab8a456 (v2.154.7); PR #87 (wip/p1b-data-flags @ d08816e); wip/z4-slate @ 4f6bb01; emulator back on build's rules. Next: night run 3 item 3 (lazy loading re-test) once the Architect has seen #87.
