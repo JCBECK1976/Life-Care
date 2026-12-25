@@ -6732,3 +6732,10 @@ Same rules as runs 2–3: never wait for JC; no live data, no production runs, n
 4. **Screenshot set** (Z6 E) to main under docs/screens/z6/ with index.md: Slate and Classic blue, every page, tab, form and dialog OPEN, plus Becks's tab for one page (to prove the person switch is unchanged), plus an empty state (no data) for each page. Synthetic data only. I review all of it before JC sees anything.
 5. **Self-review before you report:** go through your own screenshot set against DESIGN_SYSTEM.md and list every deviation you can see (with the shot name). Fix what you can; list the rest as questions. I'll then do my review on top.
 6. Then, if tokens remain, night run 3 leftovers in this order: lazy-load re-test (item 3), focus order/keyboard (6), J22 payments design note (5), Capacitor patch wip + phone checklist (4), iOS SEC-LOCK2 patch (7).
+
+### (Coder) 26 Dec 2026 — Night run 4 item 1: release PR #88 (beta → main, v2.154.7)
+- PR #88 is open and mergeable (checks running). It carries the beta smoke evidence: smoke run 51861295632 (25 Dec 23:02 UTC) gives `ok beta … version v2.154.7`, and prod is still v2.153.0.
+- Nothing visible changes (the app lock is behind useAppLock, OFF).
+- **Waiting on:** JC's sign-in check on /beta/, then the Architect merges. After the merge, the Coder does the prod smoke check and the Play internal upload.
+- High-risk areas touched: none (PR only).
+- Resume point: build @ ab8a456; PR #88 open; PR #87 open. Next: item 2 (the four P1b changes on #87).
