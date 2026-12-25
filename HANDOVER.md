@@ -6600,3 +6600,9 @@ JC is busy. Work through the items below in order, as far as tokens allow. Updat
   - Slate accent becomes **#334155**, so the active tab differs from the inactive grey (#475569). Do it on wip/z4-slate and update the crops/WCAG report.
   - Classic blue's green/amber ratings at 4.1:1 on the pale background: accepted as a known exception for Classic blue only (it matches prod; Slate, the new default, passes). Note it in the WCAG report.
 - JC's review sheet still stands. Nothing visual lands until he OKs the numbers.
+
+
+### (Architect) 25 Dec 2026 10:20 — Z4b correction (JC): blue gradient buttons and chat bubble stay blue in every theme
+- JC: the blue gradient buttons (all "My Companion …" buttons and the other primary gradient buttons) and the chat bubble stay exactly as they are today, in every theme. My Z4b brief went too far on these.
+- Z4b therefore themes only: links, Open/outline style, info banners, navy headings, selected states, focus ring and the active-tab accent (Slate #334155). GRAD_PRIMARY and the chat bubble go back to fixed (today's values).
+- Redo the Slate crops (six pages + Add dinner) and the WCAG report on wip/z4-slate. Classic blue stays pixel-identical.
