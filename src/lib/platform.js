@@ -12,9 +12,14 @@ export function flag(name) {
 }
 export var GO_LIVE_ORDER = ["useAiProxy", "useAccounts", "useTiers", "useOnboarding", "useSteps", "useWeighIns", "showBuyEnergy", "useAppLock"];   // v2.129.0 (A2): + weigh-ins after steps; v2.154.0 (SEC-LOCK): + app lock, last
 /** Read the switches once at start-up (gives up after 3 s so the app never waits on it). */
+var settled = Promise.resolve({});
+/** v2.154.6 (Architect 24 Dec 21:30, SEC-LOCK2 nit): resolves when the server read itself finishes, even after the 3 s
+ *  start-up wait gave up, so settings that depend on a switch can be applied again with the real value. */
+export function remoteFlagsSettled() { return settled; }
 export function loadRemoteFlags(db) {
+  settled = db.ref("platform/publicFlags").once("value").then(function(s) { remote = s.val() || {}; loaded = true; return remote; }).catch(function() { remote = {}; return remote; });
   return Promise.race([
-    db.ref("platform/publicFlags").once("value").then(function(s) { remote = s.val() || {}; loaded = true; return remote; }).catch(function() { remote = {}; return remote; }),
+    settled,
     new Promise(function(res) { setTimeout(function() { res(remote); }, 3000); }),
   ]);
 }

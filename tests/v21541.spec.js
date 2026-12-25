@@ -58,3 +58,19 @@ test("no lock on this phone → the preview stays (hidden: false)", async ({ pag
   await expect.poll(() => calls(page)).not.toEqual([]);
   expect(await calls(page)).not.toContain(true);
 });
+
+// v2.154.6 (Architect 24 Dec 21:30, nit): the switch read answers only after the 3 s start-up wait. The app starts
+// without the switch, then, when the read arrives, the preview setting is applied again with the real value.
+test("switch arriving late: the preview setting is applied again when the read settles", async ({ page }) => {
+  await put("platform/publicFlags", { useAppLock: true });
+  await page.routeWebSocket(/127\.0\.0\.1:9000/, (ws) => {
+    const server = ws.connectToServer();
+    ws.onMessage((m) => { if (typeof m === "string" && m.includes('"p":"/platform/publicFlags"')) { setTimeout(() => server.send(m), 5000); return; } server.send(m); });
+  });
+  await phone(page, true);
+  await start(page);
+  await expect.poll(() => calls(page), { timeout: 15000 }).toContain(true);   // the late read re-applied it…
+  const c = await calls(page);
+  expect(c[0]).toBe(false);                               // …after starting without the switch (no last value on this phone)
+  await put("platform/publicFlags", null);
+});
