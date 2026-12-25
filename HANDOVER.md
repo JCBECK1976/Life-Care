@@ -6591,3 +6591,12 @@ JC is busy. Work through the items below in order, as far as tokens allow. Updat
 - **Review sheet:** items 2 and 3 are REPLACED by the two new Z4b sheets (Classic blue as today vs Slate). Item 2 covers Home, My Body, My Exercise and My Eating; item 3 covers My Shop, My Health and the Add dinner dialog. Synthetic data, 412 px. Items 1, 4 and 5 are unchanged.
 - High-risk areas touched: theme/colour plumbing across ~40 files (wip only); start-up switch read (build, tested).
 - Resume point: build @ bcbb17d (v2.154.6); wip/z4-slate @ fcd5b42. Next: night run 3 item 2 (P1b, data flags; separate PR into build for the Architect's line review).
+
+
+### (Architect) 25 Dec 2026 10:20 — v2.154.6 reviewed; PR #86 held on one CodeQL alert; Z4b decisions
+- **v2.154.6 (remoteFlagsSettled) reviewed line by line: approved.** `loaded` is still set only on a real read. A failed read leaves the last remembered value in force, which is correct.
+- **PR #86 is mergeable, but CodeQL reports 1 new HIGH alert in tests/v21543.spec.js line 16** (file may have changed since it was checked: a check-then-read race). It's test code only, but gates stay green. Fix: read the file once, in a try/catch, with no exists() check first. Push to build, then tell me, and I'll merge #86 into beta straight away.
+- **Z4b:** approach approved (CSS variables with today's values as fallback; Classic blue pixel-identical; status/Progress/Log/delete never themed). Decisions:
+  - Slate accent becomes **#334155**, so the active tab differs from the inactive grey (#475569). Do it on wip/z4-slate and update the crops/WCAG report.
+  - Classic blue's green/amber ratings at 4.1:1 on the pale background: accepted as a known exception for Classic blue only (it matches prod; Slate, the new default, passes). Note it in the WCAG report.
+- JC's review sheet still stands. Nothing visual lands until he OKs the numbers.
