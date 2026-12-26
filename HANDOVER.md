@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.151.3 in prod** (PR #77, main `3bef1ad`, 22 Dec; smoke run 51059797280: prod, beta and build all v2.151.3); beta = **v2.151.3** (PR #78, `2b0b15b`); beta = **v2.153.0** (PR #84, `7d59c44`; release PR #85 → main waits for JC's /beta/ OK); build = **v2.154.0** (`ba33ffa`, SEC-LOCK; PR #86 → beta for the Architect's security review). Play internal: **versionCode 1021** (v2.151.3, first R8 build, run 51060152567 from main, 22 Dec).
+- **Version**: **v2.154.7 in prod** (PR #88, main `5520ff6`, 26 Dec; Play versionCode 1023); beta = **v2.154.7**; build = **v2.156.0** (`fb268b8`, Z6 design system, awaiting JC's /build/ OK; smoke run 51977760579: prod/beta v2.154.7, build v2.156.0).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -6953,3 +6953,16 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 ### (Coder) 26 Dec 2026 — Visual baseline approval note (Z6 → build, v2.156.0)
 - **JC-approval note:** "JC requested build review 26 Dec 15:10; final visual OK pending his /build/ check."
 - Covers the 8 visual baselines re-staged on the merged tree (`build` + `wip/z6-design`) for v2.156.0.
+
+### (Coder) 26 Dec 2026 — v2.156.0 on build: Z6 merged for JC's /build/ review
+- **Done:** merged `wip/z6-design` (Z4 Slate default + Z5 + Z6) into `build` as merge commit **fb268b8**. Gate green (lint, full suite, functions); push verified. Pages deploy + smoke run 51977760579: **/build/ = v2.156.0**; prod/beta unchanged at v2.154.7.
+- **Conflicts:** one, in App.jsx (Eating line). Kept build's lazy `React.Suspense` wrapper (v2.155.0) and added Z6's `eatFbHistory`. The rest merged cleanly: P1b #87 (areas.js already maps `eat_feedback_history`), keyboard fix v2.155.1, ship.sh v2.155.2.
+- **The two 14:55 fixes:**
+  1. Chart value labels use a density rule (`labelPoints` in charts.jsx). First, last, highest and lowest always show. Other change points show only if at least 28 px from the last label drawn and the next one that must show. Every value still shows on tap.
+  2. An empty day is never green. Home Today's Planned column shows "Nothing planned yet" in grey with "—" for On track (new `hasPlanned` in goals.js; the text wraps at 360 px for axe scrollable-region). The My Eating Summary "Day Calories" pill is grey until something is logged. The week tiles were already neutral.
+- **Sign out everywhere = `danger-soft`** (JC 15:10). DESIGN_SYSTEM.md updated (danger-soft row, label density, empty states).
+- **Tests:** v21570 has labelPoints spacing and the empty-day pill; v2200 has the neutral Planned case.
+- **Visual baselines:** re-staged on the merged tree. Approval note is above ("JC requested build review 26 Dec 15:10; final visual OK pending his /build/ check").
+- **High-risk areas touched:** App.jsx (merge line only); goals.js (new `hasPlanned` field only, no change to any calculation). No rules, no live data, nothing to beta/main.
+- **JC to test on /build/:** see the "what to look at" list sent to JC today.
+- **Resume point:** build @ fb268b8 (v2.156.0). Next: JC reviews /build/. Changes he asks for go on build. Only after his OK: PR build → beta.
