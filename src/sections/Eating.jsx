@@ -53,6 +53,7 @@ import { fuzzyFind } from "../lib/foodSearch.js";
 import { listDiff, diffLines, withSnapValues, NO_FOOD_MSG, NO_FOOD_RULE, compareLine, gramsLine, noFood, requestBody, scaleSnap, finishSnap, settleRecheck, basisLine, recheckLine } from "../lib/snap.js";
 import { PHASE_LABEL } from "../lib/eatPhase.js";
 import { dateOf, foodKey, loadWeekDoc, makeChild, occurrences, ragNote, recalcChild, reconcile, saveWeekDoc, viewFromDoc } from "../lib/children.js";
+import { useDialog } from "../lib/a11y.js";   // v2.155.1: the picker sheet
 
 // Moved verbatim from Dashboard in App.jsx. It receives the Dashboard values it uses
 // (state, setters, handlers) as one `ctx` prop; state management is unchanged.
@@ -86,6 +87,10 @@ export default function EatingSection({ ctx }) {
   const [portionUndo, setPortionUndo] = React.useState(null);
   const [pickToast, setPickToast] = React.useState(null);
   const [picker, setPicker] = React.useState(null);
+  /* v2.155.1 (night run 3 item 6, WCAG 2.1.2 / 2.4.3): the item picker sheet behaves like the other dialogs — Escape closes it,
+     Tab stays inside it. The close used is the open row's own (it also clears the slot it was opened from). */
+  const pickerCloseRef = React.useRef(null);
+  const pickerDlgRef = useDialog(!!picker, function() { if (pickerCloseRef.current) pickerCloseRef.current(); else setPicker(null); }, { noTypingFocus: true });
   const [weekSumOpen, setWeekSumOpen] = React.useState(false);   // v2.53.0: the Week Summary days (hidden until shown or Full Breakdown)   // v2.50.0: the open picker (row key, search, ♥ filter, item to confirm, quantity)
   React.useEffect(function() { setFavPerson(activeTab); }, [activeTab]);   // v2.50.0: favourites are per person
   useFavs();   // re-render when a favourite changes (the ♥ boxes and the picker)   // v2.20.0: { name, undo } — "Added: …" with Undo for ~5 s
@@ -1030,6 +1035,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             if (!search && value) { var _ci = allItemsLookup[value], _cid = _ci && _ci.parentId ? _ci.parentId : value; var _ix = filtered.findIndex(function(it) { return it.id === _cid || it.id === value; }); if (_ix > 0) filtered = [filtered[_ix]].concat(filtered.slice(0, _ix), filtered.slice(_ix + 1)); }
             var flash = !!value && !!pickFlash && (pickFlash === value || !!(allItemsLookup[value] && allItemsLookup[value].parentId === pickFlash));
             var close = function() { setOpen(false); if (slotOpen && slotOpen.inPicker) setSlotOpen(null); };
+            if (open) pickerCloseRef.current = close;
             var choose = function(item) {
               if (row) { var _st = row.mode === "defaults" ? pfStart((defs.__pf || {})[item.id], itemInfo(item)) : { qty: "1", res: null };   // v2.96.0 (K2): a default remembers its portion
                 upd({ pending: item, qty: _st.qty, pickRes: _st.res, pickDesc: "", snap: false, edit: null, saveList: false }); setTimeout(function() { if (bodyRef.current) bodyRef.current.scrollTop = 0; }, 0); return; }   // v2.50.0: confirm first; v2.93.0 (I1): another item swaps the card (typed values dropped) and shows it
@@ -1168,7 +1174,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
               </div>);
             }
             /* D16 + v2.50.0: a sheet sized to the VISIBLE viewport (the keyboard never covers the list), on every screen size */
-            return (<div role="dialog" aria-label={row ? "Choose a " + catName : "Choose an item"} data-testid="picker-sheet" style={{position:"fixed",left:0,right:0,top:vv.top,height:vv.height,zIndex:95,background:"rgba(15,23,42,0.35)",display:"flex",justifyContent:"center"}}>
+            return (<div ref={pickerDlgRef} role="dialog" aria-modal="true" aria-label={row ? "Choose a " + catName : "Choose an item"} data-testid="picker-sheet" style={{position:"fixed",left:0,right:0,top:vv.top,height:vv.height,zIndex:95,background:"rgba(15,23,42,0.35)",display:"flex",justifyContent:"center"}}>
               <div style={{ width: "100%", maxWidth: 560, background: "#fff", display: "flex", flexDirection: "column", boxShadow: "0 -4px 24px rgba(0,0,0,0.2)" }}>
                 <div style={{position:"sticky",top:0,zIndex:1,background:"#fff"}}>
                   <div style={{display:"flex",gap:6,padding:"10px 12px 6px",alignItems:"center"}}>
