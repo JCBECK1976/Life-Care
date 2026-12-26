@@ -1,0 +1,48 @@
+classic--Home--page: ok
+classic--Home--my-day: ok
+classic--Home--recent-entries: ok
+classic--Home--setup-tab-2: ok
+classic--Home--profile: ok
+classic--Home--feedback-history: ok
+classic--Home--show-feedback: ok
+classic--Home--send-feedback: ok
+classic--MyBody--page: ok
+classic--MyBody--weigh-in-form: ok
+classic--MyBody--weight-progress: ok
+classic--MyBody--measurements: ok
+classic--MyBody--measurement-log: ok
+classic--MyBody--add-measurement: ok
+classic--MyBody--measurement-progress: ok
+classic--MyExercise--page: ok
+classic--MyExercise--progress: ok
+classic--MyExercise--log-form: ok
+classic--MyExercise--add-exercise: ok
+classic--MyExercise--week-tab-mon: ok
+classic--MyExercise--viewed-entry: ok
+classic--MyExercise--show-feedback: ok
+classic--MyEating--page: ok
+classic--MyEating--add-dinner-sheet: ok
+classic--MyEating--update-lists: ok
+classic--MyEating--copy-day: ok
+classic--MyEating--help-what-to-eat: ok
+classic--MyEating--week: ok
+classic--MyEating--day-breakdown: ok
+classic--MyEating--meal-form: ok
+classic--MyEating--copy-week: ok
+classic--MyEating--show-feedback: ok
+classic--MyShop--page: ok
+classic--MyShop--shopping-generator: ok
+classic--MyHealth--page: ok
+classic--MyHealth--tab-2: ok
+classic--MyHealth--tab-3: ok
+classic--MyHealth--tab-4: ok
+classic--MyHealth--med-form: ok
+classic--MyHealth--bloods-form: ok
+classic--Settings--page: ok
+classic--Home--second-person-tab: ok
+
+AXE:
+
+
+UI_BASELINE:
+

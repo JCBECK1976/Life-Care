@@ -6994,3 +6994,31 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 ### (Coder) 26 Dec 2026 — Visual baseline approval note (Z7 → build, v2.157.0)
 - **Approval note:** "Architect requested Z7 (implement UI_BASELINE.md in full on build) 26 Dec 18:20; the visual change is the requested baseline. Final visual OK pending the UX Reviewer's 0 findings, then JC's /build/ check."
 - Covers the 8 visual baselines in `tests/visual-baseline/` re-staged for v2.157.0 (home, my-body, my-exercise-session, my-eating-day, my-eating-update-lists, my-shop, my-health, settings).
+
+### (Coder) 26 Dec 2026 — v2.157.0 on build: Z7, UI_BASELINE.md v1.0 implemented (for the UX Reviewer)
+- **Done:** `build` = **53e747a** (v2.157.0). Gate green (lint, full suite, functions); push verified. Pages deploy 52002880122; smoke 52002907272: **/build/ = v2.157.0**, prod/beta still v2.154.7. **Nothing to beta.** JC not asked to look (per 18:20).
+- **Tokens:** new `src/constants/ui.js` holds the document's values: layers L0–L4, the five shadows, message boxes I1–I7, field/label values, and the helpers `layer()`, `box()` and `attachedSection()`. `variants.js` = the §5 table B1–B15. Sizes are md 44/r10 and sm 32/r8, with shadow btn/btn-sm. Old names still work (open/log/progress/recheck → view-open/view-log/view-progress/soft). Every theme sets `--lc-note-bg` (L88), `--lc-info-bg` (L93), `--lc-info-border` (L80) and `--lc-accent`. Fields are white, r10, 1px #cbd5e1, with shadow-field and a 2px accent focus ring. Labels are 13/600 #334155. Page background is #f8fafc.
+- **Screens:** every container is tagged `data-layer` (section/panel/theme/card) or `data-box` (info/companion/editing/note/error/dismiss/chip) and nested per N1.
+  - Forms, sheets and the picker are grey (N2).
+  - All yellow, amber and green boxes are gone (I2), including the "just added" highlight, which is now the info fill with an accent outline.
+  - Companion text uses I3: Home, Health, Exercise session, eating/body feedback, the "Your Companion said" entry, last week's feedback in the log form, and "Your Companion recommends". The log editing banner uses I4.
+  - Components covered: C4 (viewed entry = card; editing = Panel), C5 (log form), C6 (meal card rows), C7 (Update Lists), C11 (Energy + Snap as cards on a theme box). Thread "Send" is now a Button (ai).
+  - Title Case: My Comments, My Goal, My Conditions.
+- **Enforcement:** `tests/ui-audit.js` holds the document's literal values, not the app's tokens. It runs on every state of the harness (`tests/z6-pages.spec.js`, in the gate) in Slate and Classic, and found **0** (axe also 0). `z6-design` and `z6-tokens` now check buttons against the document. The static check now also catches `createElement("button")`. `variant-contrast` uses the new table: all pairs pass AA in all 8 themes. About 15 older tests that asserted the old look were updated (C6 two rows, cards and Panels, I3 boxes, tile r12).
+- **Screens published:** `docs/screens/z7/` (90 shots, 412 px, synthetic data, Slate + Classic + empty states). It includes `index.md` and coverage files: every state reached, axe 0, audit 0.
+- **Known gaps (I found these myself; they are not audit findings because the audit only checks boxes that exist):**
+  1. **C8:** each exercise in the day list is not yet its own content card. The rows sit directly on the day Panel. Warm-up/cool-down headers are not in a card.
+  2. **I5:** note pills ("keep the back flat") are not all `data-box="note"` with 📋.
+  3. **C2:** body stat cards are cards on a theme grid, but their actions are not checked as view-progress + view-log sm.
+  4. **T2:** heading tiers are not audited.
+  5. **C9/C10/C12** are not machine-checked.
+  I expect the UX Reviewer to list these. I'll fix them in the first fix round, and extend the audit to check that each list item is a card.
+- **High-risk areas touched:** `Button.jsx` sizing (inferred md/sm; Cancel md; minHeight ≥40 → md; tiles keep their fixed size), `highlight.js`, `BottomSheet`, `FeedbackCard` (now wraps itself in a Section only when the page has none, via `EnsureSection`), the `App.jsx` thread Send button, visual baselines (approval note above).
+#### Decisions
+- **Help Me with What to Eat** moved out of the Daily Eating Tracker. Reason: N1, because a theme box can't sit in a Panel's theme box.
+- **Sections under tab bars:** use `attachedSection` (radius 0 0 16 16, no top border). Tab bars use radius 16 16 0 0 so the two join up.
+- **✓ / ⏳ messages:** shown as I1 info, not green. Errors stay I6. Reason: I2.
+- **Button size when none is given:** full width, flex 1 or font ≥13 → md; otherwise sm. Cancel is always md (it shares the Save row). Exception: "Cancel Edit" is sm, as JC asked earlier.
+- **Panels:** a list that opens forms inside it (exercise day, measurements, medications, bloods, the eating tracker, defaults, journal, profile) is a Panel, not a theme box. Reason: N1 lets a Panel hold Panels, but a theme box may hold only cards. Rejected: moving every form out of its list.
+- **Shared blocks** that appear both on the page and inside a Section (feedback card, Energy/Snap row, Update Lists, Send Feedback) wrap themselves in a Section only when they have none (`EnsureSection`).
+- **Resume point:** branch `build` @ 53e747a (local worktree branch `z7`). Done: Z7 implementation, gate, deploy, screens. Next: wait for the UX Reviewer's `docs/design/ux-reviews/<date>.md` and the Architect/JC triage. Then fix, starting with the known gaps above, and add audit checks for C8/I5/C2/T2.

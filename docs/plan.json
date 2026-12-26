@@ -2278,7 +2278,18 @@
       "id": "Z6",
       "title": "Design system: one Button variant set, FormCard, tiles, charts; AA + axe 0",
       "status": "review",
-      "notes": "26 Dec: on build as v2.156.0 (fb268b8, Z4+Z5+Z6 merged); JC reviewing /build/; beta only after his OK."
+      "notes": "26 Dec: on build as v2.156.0 (fb268b8, Z4+Z5+Z6 merged); JC reviewing /build/; beta only after his OK. 26 Dec 18:20: JC NOT OK; superseded by Z7 (UI_BASELINE.md)."
+    },
+    {
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "priority": "High",
+      "tokenPct": "None",
+      "version": "v2.157.0",
+      "id": "Z7",
+      "title": "UI_BASELINE.md v1.0 in full on build (layers L0–L4, shadows, fields, message boxes, button table, text, components)",
+      "status": "review",
+      "notes": "26 Dec: on build as v2.157.0 (53e747a), gate green; /build/ = v2.157.0. tests/ui-audit.js (doc's literal values) 0 findings on every harness state, Slate + Classic; axe 0. Next: UX Reviewer report docs/design/ux-reviews/<date>.md, Architect + JC triage, Coder fixes until 0 findings; only then JC looks at /build/. Nothing to beta."
     },
     {
       "category": "Feature",

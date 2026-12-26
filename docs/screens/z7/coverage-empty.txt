@@ -1,0 +1,10 @@
+classic--Home--empty-goal-dialog: ok
+classic--Home--empty: ok
+classic--MyBody--empty: ok
+classic--MyExercise--empty: ok
+classic--MyEating--empty: ok
+classic--MyShop--empty: ok
+classic--MyHealth--empty: ok
+
+AXE:
+
