@@ -60,7 +60,11 @@ export async function openApp(page, who = "jc") {
   return { errors, aiCalls };
 }
 
-export const tab = (page, name) => page.getByRole("button", { name, exact: true }).first().click();
+// v2.155.0: sections load on first open, so wait until the loading placeholder has gone (instant when already loaded)
+export const tab = async (page, name) => {
+  await page.getByRole("button", { name, exact: true }).first().click();
+  await page.locator('[data-testid="section-loading"]').waitFor({ state: "detached", timeout: 15000 });
+};
 export const person = (page, name) => page.getByRole("button", { name, exact: true }).first().click();
 /* v2.34.0: Progress buttons are announced with what they open ("Weight progress", "Close Weight progress"). */
 export const PROGRESS = /^(?!Close ).+ progress$/;

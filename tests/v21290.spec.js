@@ -16,7 +16,7 @@ test.afterEach(async () => { await put("platform/publicFlags", null); await put(
 test("A2: the switches list has 'Weigh-ins from Health Connect' (useWeighIns) after Steps; it flips the everyone-switch", async ({ page }) => {
   await put("platform/admins/test-uid-jc", true);
   await openApp(page, "jc");
-  await page.locator('button[title="Settings"]').first().click();
+  await page.locator('button[title="Settings"]').first().click(); await page.locator('[data-testid="section-loading"]').waitFor({ state: "detached", timeout: 15000 });   // v2.155.0: Settings loads on first open
   const card = page.getByTestId("go-live-switches");
   const labels = (await card.locator("label b").allInnerTexts()).map((l) => l.replace(/^\d+\. /, ""));
   expect(labels.indexOf("Weigh-ins from Health Connect")).toBe(labels.indexOf("Steps from Health Connect") + 1);
