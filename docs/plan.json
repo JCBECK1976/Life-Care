@@ -1,6 +1,6 @@
 {
   "about": "Single source of the plan. Published with every main deploy as /Life-Care/plan.json and loaded into Settings → 📝 Tracker. Update it whenever an item starts or finishes (Coder and Architect). tokenPct = estimated % of a weekly allowance. Statuses: New, Planned, In progress, Blocked, Done, Won't do.",
-  "updated": "2026-12-24",
+  "updated": "2026-12-26",
   "phases": [
     "Release",
     "JC actions",
@@ -2168,7 +2168,7 @@
       "title": "SEC-LOCK2: no app-switcher preview with the lock on (Android 13+)",
       "status": "On build",
       "version": "v2.154.1",
-      "notes": "Night run 2 (24 Dec). In PR #86. iOS cover view = follow-up. Nit fixed in v2.154.6 (bcbb17d): re-applied when the switch read settles."
+      "notes": "Night run 2 (24 Dec). In PR #86. iOS cover view = follow-up. Nit fixed in v2.154.6 (bcbb17d): re-applied when the switch read settles. iPhone cover view: wip/ios-seclock2 (night run 4), awaiting the iOS compile check + review."
     },
     {
       "category": "Feature",
@@ -2254,9 +2254,9 @@
       "tokenPct": null,
       "id": "NR2-PERF",
       "title": "Lazy-load sections (-33% first download)",
-      "status": "Paused",
-      "version": "",
-      "notes": "Night run 2 (24 Dec). wip/perf-lazy; baselines not identical yet."
+      "status": "On build",
+      "version": "v2.155.0",
+      "notes": "Night run 4 (26 Dec): pixel-identical (threshold 0, 2 runs each side); first download 1.89→1.23 MB; slow-4G load 2.89→2.00 s. build 520dbcd."
     },
     {
       "category": "Feature",
@@ -2268,6 +2268,50 @@
       "status": "On build",
       "version": "v2.154.5",
       "notes": "Night run 2 (24 Dec). "
+    },
+    {
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "priority": "Medium",
+      "tokenPct": "None",
+      "version": "",
+      "id": "Z6",
+      "title": "Design system: one Button variant set, FormCard, tiles, charts; AA + axe 0",
+      "status": "review",
+      "notes": "Night run 4: wip/z6-design 44946e2 (on Z4 slate); baselines staged; screens docs/screens/z6/index.md; 6 questions for JC."
+    },
+    {
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "priority": "Medium",
+      "tokenPct": "None",
+      "version": "v2.155.1",
+      "id": "NR3-FOCUS",
+      "title": "Keyboard: picker sheet keeps focus inside, Escape closes (WCAG 2.1.2/2.4.3)",
+      "status": "On build",
+      "notes": "Night run 4: Tab walk of all pages, Settings, 3 dialogs; only the picker sheet failed. build 4bfe614."
+    },
+    {
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "priority": "Medium",
+      "tokenPct": "None",
+      "version": "",
+      "id": "NR3-CAP",
+      "title": "Capacitor 8.x patch updates (8.5.3→8.7.2 etc.)",
+      "status": "Waiting for JC",
+      "notes": "wip/capacitor-8.7 4a30134; Android release compiles; phone check docs/store/CAPACITOR_PATCH_PHONE_CHECK.md."
+    },
+    {
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "priority": "Medium",
+      "tokenPct": "None",
+      "version": "",
+      "id": "NR3-J22NOTE",
+      "title": "J22 payments design note: gaps P1–P12",
+      "status": "review",
+      "notes": "docs/store/J22_PAYMENTS_DESIGN.md; P8 (tier from all active tokens) before switch 7."
     }
   ]
 }

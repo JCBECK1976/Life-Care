@@ -6772,3 +6772,36 @@ Architect: ready for your re-review. Pushed **6a934c5** to wip/p1b-data-flags (g
 - Observation (not a bug for real accounts): an account record with *no keys at all* shows the section's error screen. New accounts start from defaults, so this only affects hand-made data.
 - High-risk areas touched: every screen's buttons (visual only; behaviour unchanged, full suite green). No data, rules or server changes.
 - Resume point: wip/z6-design @ 44946e2. Next: the Architect reviews docs/screens/z6/index.md; JC answers the 6 questions; then fix B3–B7 + A7 on the branch and re-shoot.
+
+### (Coder) 26 Dec 2026 — Night run 4 item 6: night run 3 leftovers (lazy loading, keyboard, J22 note, Capacitor, iOS SEC-LOCK2)
+1. **Lazy loading = v2.155.0 on build (520dbcd).** I re-tested as the Architect asked (22:30 decision): the visual helper now waits until the section's loading placeholder is gone, not for a timer. Result: **pixel-identical** (threshold 0) on 2 runs of build and 2 runs of lazy.
+   - First download 1.89 MB → 1.23 MB (505 → 337 KB gzip).
+   - Load on a throttled slow-4G profile (6.4 Mbit/s, 150 ms) 2.89 s → 2.00 s (3 runs each).
+   - The first gate found 12 tests that measure a section straight after clicking its tab. The shared `tab()` helper and three Settings-gear tests now wait for the placeholder; no assertion changed.
+   - New: `tests/v21550.spec.js`.
+2. **Keyboard = v2.155.1 on build (4bfe614)** (WCAG 2.1.2 / 2.4.3).
+   - I did a Tab walk of all 6 pages, Settings and 3 dialogs. There were no invisible stops, no jumps back up the page, no traps, and focus rings everywhere. Help and Companion chat were OK.
+   - **Only the My Eating item picker sheet failed**: Tab escaped to the page behind it and Escape did nothing. It now uses the shared `useDialog` (`noTypingFocus`: no keyboard pop-up on phones) plus `aria-modal`.
+   - New: `tests/v21551.spec.js`.
+   - No visual change.
+3. **J22 payments design note:** `docs/store/J22_PAYMENTS_DESIGN.md` (main a430c79). 12 small items with effort.
+   - **Two real risks before switch 7:**
+     - P8: a plan change can leave two subscriptions, and the old one's expiry sets the person to Bronze.
+     - P5: a purchase interrupted before `playVerify` is never acknowledged, so Google refunds it after 3 days.
+   - It ends with 3 questions.
+4. **Capacitor 8.x patches: wip/capacitor-8.7 @ 4a30134** (gate green, not landed).
+   - core/android/ios/cli 8.5.3 → 8.7.2, plus the plugins' latest 8.x patches.
+   - The Android release bundle compiles here (SDK 36, unsigned, 0 warnings, not uploaded).
+   - JC's phone checklist: `docs/store/CAPACITOR_PATCH_PHONE_CHECK.md` (10 rows).
+5. **iOS SEC-LOCK2: wip/ios-seclock2 @ e918a5d** (gate green, not landed).
+   - `setRecentsPreview` in the iOS app-lock plugin: a navy cover with a lock while the app is inactive, only with the lock on. Not a screenshot block. JS unchanged.
+   - **iOS compile check: ios-build run 51887041806 = success** (unsigned simulator build, run by hand on the branch; the plugin compiled).
+   - Still needs a real iPhone (TestFlight) before it lands.
+- **Found, not fixed (scope):** `scripts/ship.sh` pushes the *local branch named* `<branch>`, not HEAD. From a worktree on another branch or a detached HEAD, it printed "pushed <sha> to build" while the push was a no-op, or failed.
+  - Both builds tonight were pushed by hand, exactly the gated commits (fast-forwards).
+  - One-line fix for the Architect to approve: `git push -q -u origin "HEAD:$branch"`.
+- **Decisions:**
+  - Lazy loading counts as a feature-level version (v2.155.0); the picker fix as a bug fix (v2.155.1). One deploy each.
+  - Rejected: one push for both.
+- High-risk areas touched: section loading (all pages; full suite + pixel-identical baselines); the picker sheet's keyboard handling. No data, rules, server or payment code changes.
+- Resume point: build @ 4bfe614 (v2.155.1); wip/z6-design @ 44946e2; wip/capacitor-8.7 @ 4a30134; wip/ios-seclock2 @ e918a5d; PR #87 and #88 open. Next: the Architect checks /build/ (v2.155.0–.1), reviews the Z6 set, and approves or declines the ship.sh fix.
