@@ -1,4 +1,6 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
+import { formCard } from "./FormCard.jsx";
+import Button from "./Button.jsx";
 import React from "react";
 import { usePlan, planAllows, tapGate } from "../lib/myPlan.js";
 import { EXERCISE_TYPES } from "../constants/exercise.js";
@@ -141,12 +143,12 @@ export default function ExerciseGenerator(props) {
     setChatBusy(false);
   };
 
-  if (!open) return (<button type="button" data-testid="exgen-open" onClick={start} style={Object.assign({}, genBtn, { marginTop: 8 })}>✨ My Companion Generate Exercises</button>);
+  if (!open) return (<Button variant="ai" type="button" data-testid="exgen-open" onClick={start} style={Object.assign({}, genBtn, { marginTop: 8 })}>✨ My Companion Generate Exercises</Button>);
 
   var types = Object.keys(EXERCISE_TYPES).map(function(t) { return { value: t, label: EXERCISE_TYPES[t].label }; });
   if (form) {
     var tc = getExerciseTypeConfig(form.type), set = function(patch) { setForm(Object.assign({}, form, patch, { err: "" })); };
-    return (<div data-testid="exgen-add-form" style={{ marginTop: 8, padding: 10, background: "#fff", borderRadius: 10, border: "2px solid var(--lc-open-text, #2563eb)" }}>
+    return (<div data-testid="exgen-add-form" data-formcard="true" style={formCard({ marginTop: 8, padding: 10 })}>
       <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>Add: {form.name}</div>
       <label style={lab} htmlFor="exgen-name">Exercise</label>
       <input id="exgen-name" value={form.name} onChange={function(e) { set({ name: e.target.value }); }} style={Object.assign({}, input, { marginBottom: 8 })} />
@@ -164,14 +166,14 @@ export default function ExerciseGenerator(props) {
       <textarea id="exgen-notes" value={form.notes} onChange={function(e) { set({ notes: e.target.value }); }} style={Object.assign({}, input, { minHeight: 40, marginBottom: 8 })} />
       <div style={lab}>Days</div>
       <div role="group" aria-label="Days" data-testid="exgen-days" style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4, marginBottom: 8 }}>
-        {GEN_DAYS.map(function(d) { var on = form.days.indexOf(d) >= 0; return <button key={d} type="button" aria-pressed={on} aria-label={d.charAt(0).toUpperCase() + d.slice(1)} onClick={function() { set({ days: on ? form.days.filter(function(x) { return x !== d; }) : form.days.concat([d]) }); }}
-          style={{ minHeight: 40, padding: "6px 0", borderRadius: 8, fontSize: 11, fontWeight: 700, cursor: "pointer", border: "1px solid var(--lc-outline, #1e3a5f)", background: on ? "#1e3a5f" : "#fff", color: on ? "#fff" : "#1e3a5f" }}>{DAY_LABEL[d]}</button>; })}
+        {GEN_DAYS.map(function(d) { var on = form.days.indexOf(d) >= 0; return <Button variant="select" on={on} key={d} type="button" aria-pressed={on} aria-label={d.charAt(0).toUpperCase() + d.slice(1)} onClick={function() { set({ days: on ? form.days.filter(function(x) { return x !== d; }) : form.days.concat([d]) }); }}
+          style={{ minHeight: 40, padding: "6px 0", borderRadius: 8, fontSize: 11, fontWeight: 700, cursor: "pointer", border: "1px solid var(--lc-outline, #1e3a5f)", background: on ? "#1e3a5f" : "#fff", color: on ? "#fff" : "#1e3a5f" }}>{DAY_LABEL[d]}</Button>; })}
       </div>
       <div style={{ fontSize: 11, color: "#475569", marginBottom: 8 }}>Your first target is these starting values.</div>
       {form.err && <div role="alert" style={{ fontSize: 12, color: "#b91c1c", marginBottom: 6 }}>{form.err}</div>}
       <div style={{ display: "flex", gap: 8 }}>
-        <button type="button" data-testid="exgen-add-confirm" disabled={!form.days.length || !form.name.trim()} onClick={confirmAdd} style={Object.assign({}, genBtn, { flex: 1, opacity: form.days.length ? 1 : 0.5 })}>{"Add to " + form.days.length + (form.days.length === 1 ? " day" : " days")}</button>
-        <button type="button" onClick={function() { setForm(null); }} style={outBtn}>Back</button>
+        <Button variant="primary" type="button" data-testid="exgen-add-confirm" disabled={!form.days.length || !form.name.trim()} onClick={confirmAdd} style={Object.assign({}, genBtn, { flex: 1, opacity: form.days.length ? 1 : 0.5 })}>{"Add to " + form.days.length + (form.days.length === 1 ? " day" : " days")}</Button>
+        <Button variant="secondary" type="button" onClick={function() { setForm(null); }} style={outBtn}>Back</Button>
       </div>
     </div>);
   }
@@ -179,7 +181,7 @@ export default function ExerciseGenerator(props) {
   return (<div data-testid="exgen-panel" style={{ marginTop: 8, padding: 10, background: "var(--lc-banner-bg, #eff6ff)", borderRadius: 10, border: "1px solid var(--lc-banner-border, #bfdbfe)" }}>
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 2 }}>
       <div style={{ fontSize: 13, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)" }}>✨ My Companion Generate Exercises</div>
-      <button type="button" data-testid="exgen-exit-top" onClick={exit} style={Object.assign({}, outBtn, { flexShrink: 0, minHeight: 36, padding: "6px 12px" })}>Exit</button>
+      <Button variant="close" type="button" data-testid="exgen-exit-top" onClick={exit} style={Object.assign({}, outBtn, { flexShrink: 0, minHeight: 36, padding: "6px 12px" })}>Exit</Button>
     </div>
     <div style={{ fontSize: 11, color: "#475569", marginBottom: 8 }}>Suggestions for you, starting from {open.day.charAt(0).toUpperCase() + open.day.slice(1)}. Please check them — your Companion isn't a medical professional.</div>
     <div data-testid="exgen-setup" style={{ background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 10, padding: 8, marginBottom: 8 }}>
@@ -187,14 +189,14 @@ export default function ExerciseGenerator(props) {
       <textarea id="exgen-equip" value={equip} rows={1} placeholder="Tell me what equipment you have (e.g. home multi gym, dumbbells, bands)" onChange={function(e) { setEquip(e.target.value); setReady(true); }} onBlur={function() { if (!asking) saveEquip(equip); }} style={Object.assign({}, input, { minHeight: 40, marginBottom: 6, resize: "vertical" })} />
       {asking && <div data-testid="exgen-equip-ask" style={{ marginBottom: 6 }}>
         <div style={{ fontSize: 11, color: "var(--lc-heading, #1e3a5f)", marginBottom: 6 }}>Tell me what equipment you have first, so I only suggest exercises you can do. It's saved to My Profile.</div>
-        <button type="button" onClick={noEquip} style={Object.assign({}, outBtn, { width: "100%" })}>None (bodyweight only)</button>
+        <Button variant="select" on={false} type="button" onClick={noEquip} style={Object.assign({}, outBtn, { width: "100%" })}>None (bodyweight only)</Button>
       </div>}
       <div style={lab}>Focus</div>
       <div role="group" aria-label="Focus" data-testid="exgen-focus" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 4 }}>
-        {["Cardio", "Resistance", "Both"].map(function(f) { var on = focus === f; return <button key={f} type="button" aria-pressed={on} disabled={busy && !on} onClick={function() { changeFocus(f); }}
-          style={{ minHeight: 40, padding: "6px 0", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: "pointer", border: "1px solid var(--lc-outline, #1e3a5f)", background: on ? "#1e3a5f" : "#fff", color: on ? "#fff" : "#1e3a5f" }}>{f}</button>; })}
+        {["Cardio", "Resistance", "Both"].map(function(f) { var on = focus === f; return <Button variant="select" on={on} key={f} type="button" aria-pressed={on} disabled={busy && !on} onClick={function() { changeFocus(f); }}
+          style={{ minHeight: 40, padding: "6px 0", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: "pointer", border: "1px solid var(--lc-outline, #1e3a5f)", background: on ? "#1e3a5f" : "#fff", color: on ? "#fff" : "#1e3a5f" }}>{f}</Button>; })}
       </div>
-      {(function() { var can = ready && !busy && !!equip.trim(); return <button type="button" data-testid="exgen-find" disabled={!can} onClick={find} style={Object.assign({}, genBtn, { minHeight: 40, marginTop: 8, opacity: can ? 1 : 0.6 })}>{found ? "Find new exercises" : "Find exercises"}</button>; })()}
+      {(function() { var can = ready && !busy && !!equip.trim(); return <Button variant="ai" type="button" data-testid="exgen-find" disabled={!can} onClick={find} style={Object.assign({}, genBtn, { minHeight: 40, marginTop: 8, opacity: can ? 1 : 0.6 })}>{found ? "Find new exercises" : "Find exercises"}</Button>; })()}
     </div>
     {recs.map(function(r) { var a = added[r.name]; return (<div key={r.name} data-testid="exgen-card" data-name={r.name} style={card}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "flex-start" }}>
@@ -205,21 +207,21 @@ export default function ExerciseGenerator(props) {
           <div data-testid="exgen-card-start" style={{ fontSize: 11, color: "var(--lc-heading, #1e3a5f)", marginTop: 3 }}>{EXERCISE_TYPES[r.type].label}{startValues(r) ? " · start " + startValues(r) : ""}{r.repRange ? " · " + r.repRange : ""}</div>
           {a && <div data-testid="exgen-card-added" style={{ fontSize: 11, color: "#15803d", fontWeight: 600, marginTop: 3 }}>✓ Added to {a.map(function(d) { return DAY_LABEL[d]; }).join(", ")}</div>}
         </div>
-        <button type="button" aria-label={"Add " + r.name} onClick={function() { setMsg(""); setForm(Object.assign(addFormFor(r, open.day), { recName: r.name, err: "" })); }} style={Object.assign({}, outBtn, { flexShrink: 0 })}>Add</button>
+        <Button variant="primary" type="button" aria-label={"Add " + r.name} onClick={function() { setMsg(""); setForm(Object.assign(addFormFor(r, open.day), { recName: r.name, err: "" })); }} style={Object.assign({}, outBtn, { flexShrink: 0 })}>Add</Button>
       </div>
-      {a && lastAdded === r.name && <button type="button" data-testid="exgen-card-exit" onClick={exit} style={Object.assign({}, outBtn, { width: "100%", marginTop: 8 })}>Exit</button>}
+      {a && lastAdded === r.name && <Button variant="close" type="button" data-testid="exgen-card-exit" onClick={exit} style={Object.assign({}, outBtn, { width: "100%", marginTop: 8 })}>Exit</Button>}
     </div>); })}
     {busy && <div role="status" data-testid="exgen-loading" style={{ fontSize: 12, fontWeight: 600, color: "var(--lc-heading, #1e3a5f)", padding: 8 }}>Your Companion is choosing exercises for you <LoadingDots /></div>}
     {!busy && note && <div data-testid="exgen-note" style={{ fontSize: 11, color: "#475569", margin: "4px 0 8px" }}>{note}</div>}
     {msg && <div role="status" data-testid="exgen-msg" style={{ fontSize: 12, color: /^✓/.test(msg) ? "#15803d" : "#92400e", margin: "4px 0 8px" }}>{msg}</div>}
-    {found && <button type="button" data-testid="exgen-more" disabled={busy} onClick={function() { batch(open.day); }} style={Object.assign({}, outBtn, { width: "100%", marginBottom: 10, opacity: busy ? 0.6 : 1 })}>More Options</button>}
+    {found && <Button variant="secondary" type="button" data-testid="exgen-more" disabled={busy} onClick={function() { batch(open.day); }} style={Object.assign({}, outBtn, { width: "100%", marginBottom: 10, opacity: busy ? 0.6 : 1 })}>More Options</Button>}
     <div data-testid="exgen-chat" style={{ background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 10, padding: 8, marginBottom: 10 }}>
       <div style={{ fontSize: 11, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 6 }}>💬 Talk it through with your Companion</div>
       {chat.map(function(m, i) { return <div key={i} data-testid={"exgen-chat-" + m.who} style={{ fontSize: 12, lineHeight: 1.45, whiteSpace: "pre-wrap", margin: "0 0 6px", padding: 8, borderRadius: 8, background: m.who === "you" ? "#dbeafe" : "#f8fafc", marginLeft: m.who === "you" ? 24 : 0, marginRight: m.who === "you" ? 0 : 24 }}>{m.text}</div>; })}
       {chatBusy && <div role="status" style={{ fontSize: 11, color: "#475569" }}>Your Companion is replying <LoadingDots /></div>}
       <textarea aria-label="Message your Companion" value={draft} onChange={function(e) { setDraft(e.target.value); }} placeholder="e.g. Something for my shoulders that's easy on my wrists" style={Object.assign({}, input, { minHeight: 44, marginBottom: 6 })} />
-      <button type="button" data-testid="exgen-send" disabled={chatBusy || !draft.trim()} onClick={send} style={Object.assign({}, genBtn, { minHeight: 40, opacity: chatBusy || !draft.trim() ? 0.6 : 1 })}>Send</button>
+      <Button variant="primary" type="button" data-testid="exgen-send" disabled={chatBusy || !draft.trim()} onClick={send} style={Object.assign({}, genBtn, { minHeight: 40, opacity: chatBusy || !draft.trim() ? 0.6 : 1 })}>Send</Button>
     </div>
-    <button type="button" data-testid="exgen-exit" onClick={exit} style={Object.assign({}, outBtn, { width: "100%" })}>Exit</button>
+    <Button variant="close" type="button" data-testid="exgen-exit" onClick={exit} style={Object.assign({}, outBtn, { width: "100%" })}>Exit</Button>
   </div>);
 }

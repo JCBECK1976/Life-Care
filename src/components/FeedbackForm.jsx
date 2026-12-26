@@ -1,4 +1,5 @@
 import React from "react";
+import Button from "./Button.jsx";
 import { btnP, btnS } from "../constants/styles.js";
 import { currentEmail, feedbackEntry, saveEntry } from "../lib/tracker.js";
 import { SHOT_NOTE, describeShot, deviceInfo } from "../lib/feedbackInfo.js";
@@ -20,13 +21,13 @@ export default function FeedbackForm({ ctx }) {
 
   return (<>
 <div style={{ padding: "8px 16px", textAlign: "center" }}>
-        {!feedbackOpen && !feedbackSent && <button onClick={function(){ setFeedbackOpen(true); setFeedbackType("bug"); setFeedbackText(""); }} style={{ padding: "6px 16px", background: "none", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 10, fontWeight: 600, color: "#475569", cursor: "pointer" }}>💬 Send Feedback</button>}
+        {!feedbackOpen && !feedbackSent && <Button variant="primary" onClick={function(){ setFeedbackOpen(true); setFeedbackType("bug"); setFeedbackText(""); }} style={{ padding: "6px 16px", background: "none", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 10, fontWeight: 600, color: "#475569", cursor: "pointer" }}>💬 Send Feedback</Button>}
         {feedbackSent && <div data-testid="feedback-done" role="status" style={{ fontSize: 11, color: "#15803d", fontWeight: 600, padding: 8, lineHeight: 1.5 }}>{doneMsg || "✓ Saved to the Tracker for the app owner — thank you!"}</div>}
         {feedbackOpen && (<div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, textAlign: "left", marginTop: 6 }}>
           <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>Send Feedback</div>
           <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
-            <button onClick={function(){ setFeedbackType("bug"); }} style={{ flex: 1, padding: "6px 10px", background: feedbackType === "bug" ? "#fef2f2" : "#f8fafc", border: "1px solid " + (feedbackType === "bug" ? "#fca5a5" : "#e2e8f0"), borderRadius: 6, fontSize: 11, fontWeight: 600, color: feedbackType === "bug" ? "#b91c1c" : "#475569", cursor: "pointer" }}>🐛 Bug</button>
-            <button onClick={function(){ setFeedbackType("feature"); }} style={{ flex: 1, padding: "6px 10px", background: feedbackType === "feature" ? "#f0fdf4" : "#f8fafc", border: "1px solid " + (feedbackType === "feature" ? "#86efac" : "#e2e8f0"), borderRadius: 6, fontSize: 11, fontWeight: 600, color: feedbackType === "feature" ? "#15803d" : "#475569", cursor: "pointer" }}>✨ Feature</button>
+            <Button variant="primary" onClick={function(){ setFeedbackType("bug"); }} style={{ flex: 1, padding: "6px 10px", background: feedbackType === "bug" ? "#fef2f2" : "#f8fafc", border: "1px solid " + (feedbackType === "bug" ? "#fca5a5" : "#e2e8f0"), borderRadius: 6, fontSize: 11, fontWeight: 600, color: feedbackType === "bug" ? "#b91c1c" : "#475569", cursor: "pointer" }}>🐛 Bug</Button>
+            <Button variant="primary" onClick={function(){ setFeedbackType("feature"); }} style={{ flex: 1, padding: "6px 10px", background: feedbackType === "feature" ? "#f0fdf4" : "#f8fafc", border: "1px solid " + (feedbackType === "feature" ? "#86efac" : "#e2e8f0"), borderRadius: 6, fontSize: 11, fontWeight: 600, color: feedbackType === "feature" ? "#15803d" : "#475569", cursor: "pointer" }}>✨ Feature</Button>
           </div>
           <textarea value={feedbackText} onChange={function(e){ setFeedbackText(e.target.value); }} placeholder={feedbackType === "bug" ? "What were you trying to do when the issue occurred?" : "Describe the feature you'd like to see..."} style={{ width: "100%", minHeight: 80, padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, resize: "vertical", boxSizing: "border-box", lineHeight: 1.4 }} />
           {/* v2.118.4 (G3): a screenshot is photo analysis (the consent names it), so it needs AI + photo consent */}
@@ -36,13 +37,13 @@ export default function FeedbackForm({ ctx }) {
               📎 {shot ? "Change screenshot" : "Attach a screenshot"}
               <input data-testid="feedback-shot" type="file" accept="image/*" onChange={function(e) { var f = e.target.files && e.target.files[0]; setShot(f || null); e.target.value = ""; }} style={{ display: "none" }} />
             </label>
-            {shot && <span data-testid="feedback-shot-name" style={{ fontSize: 10, color: "#475569", marginLeft: 6 }}>{shot.name || "screenshot"} <button type="button" data-testid="feedback-shot-remove" onClick={function() { setShot(null); }} style={{ background: "none", border: "none", color: "#b91c1c", fontSize: 11, cursor: "pointer", padding: "0 4px" }} aria-label="Remove the screenshot">✕</button></span>}
+            {shot && <span data-testid="feedback-shot-name" style={{ fontSize: 10, color: "#475569", marginLeft: 6 }}>{shot.name || "screenshot"} <Button variant="close" type="button" data-testid="feedback-shot-remove" onClick={function() { setShot(null); }} style={{ background: "none", border: "none", color: "#b91c1c", fontSize: 11, cursor: "pointer", padding: "0 4px" }} aria-label="Remove the screenshot">✕</Button></span>}
             <div data-testid="feedback-shot-note" style={{ fontSize: 10, color: "#475569", marginTop: 4 }}>{SHOT_NOTE}</div>
           </div>
           </>}
           <div data-testid="feedback-how" style={{ fontSize: 10, color: "#475569", lineHeight: 1.5, marginTop: 6 }}>It's saved to the Tracker for the app owner, with your app version and device details.</div>
           <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-            <button data-testid="feedback-send" onClick={async function(){
+            <Button variant="primary" data-testid="feedback-send" onClick={async function(){
               if (!feedbackText.trim()) return;
               setFeedbackSending(true);
               var file = shot; setShot(null);
@@ -57,8 +58,8 @@ export default function FeedbackForm({ ctx }) {
               setFeedbackSent(true);
               setTimeout(function(){ setFeedbackSent(false); }, 4000);
               setFeedbackSending(false);
-            }} disabled={feedbackSending || !feedbackText.trim()} style={{ ...btnP(!!feedbackText.trim()), flex: 1 }}>{feedbackSending ? "Saving..." : "Send Feedback"}</button>
-            <button onClick={function(){ setFeedbackOpen(false); }} style={btnS}>Cancel</button>
+            }} disabled={feedbackSending || !feedbackText.trim()} style={{ ...btnP(!!feedbackText.trim()), flex: 1 }}>{feedbackSending ? "Saving..." : "Send Feedback"}</Button>
+            <Button variant="cancel" onClick={function(){ setFeedbackOpen(false); }} style={btnS}>Cancel</Button>
           </div>
         </div>)}
       </div>

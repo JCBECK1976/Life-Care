@@ -1,4 +1,5 @@
 import React from "react";
+import Button from "./Button.jsx";
 import { btnAction, btnOpen, inputStyle } from "../constants/styles.js";
 import { loadContactEmail, saveContactEmail, validEmail } from "../lib/contact.js";
 
@@ -22,11 +23,11 @@ export default function ContactEmailCard() {
     <div style={{ fontSize: 10, color: "#475569", lineHeight: 1.5, marginBottom: 8 }}>Feedback is always saved to the 📝 Tracker. If an address is set here, 💬 Send Feedback also opens the person's email app with a message to it filled in (they press Send there). Also shown as the contact in the Privacy Policy.</div>
     {draft === null ? (<div style={{ display: "flex", gap: 6, alignItems: "center" }}>
       <div data-testid="contact-email-value" style={{ flex: 1, minWidth: 0, fontSize: 12, color: saved ? "#0f172a" : "#475569", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{saved || "Not set (Tracker only)"}</div>
-      <button onClick={function() { setDraft(saved); setMsg(""); }} style={btnOpen}>Edit</button>
+      <Button variant="edit" onClick={function() { setDraft(saved); setMsg(""); }} style={btnOpen}>Edit</Button>
     </div>) : (<div style={{ display: "flex", gap: 6 }}>
       <input aria-label="Feedback email" type="email" value={draft} onChange={function(e) { setDraft(e.target.value); setMsg(""); }} placeholder="name@example.com" style={Object.assign({}, inputStyle, { flex: 1, minWidth: 0 })} />
-      <button onClick={save} style={Object.assign({}, btnAction, { padding: "8px 12px", fontSize: 12 })}>Save</button>
-      <button onClick={function() { setDraft(null); setMsg(""); }} style={Object.assign({}, btnOpen, { height: "auto" })}>Cancel</button>
+      <Button variant="primary" onClick={save} style={Object.assign({}, btnAction, { padding: "8px 12px", fontSize: 12 })}>Save</Button>
+      <Button variant="cancel" onClick={function() { setDraft(null); setMsg(""); }} style={Object.assign({}, btnOpen, { height: "auto" })}>Cancel</Button>
     </div>)}
     {msg && <div role="status" style={{ fontSize: 11, fontWeight: 600, marginTop: 6, color: msg.charAt(0) === "✓" ? "#166534" : "#991b1b" }}>{msg}</div>}
   </div>);

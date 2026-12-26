@@ -1,4 +1,5 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
+import Button from "../components/Button.jsx";
 import MyComments from "../components/MyComments.jsx";
 import FeedbackCard from "../components/FeedbackCard.jsx";
 import { withMyComment, keepMyComment } from "../lib/myComments.js";
@@ -112,7 +113,7 @@ export default function HomeSection({ ctx }) {
               </div>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 <div style={{ fontSize: 9, color: "#475569" }}>{statusEmoji}{statusLabel}</div>
-                  <button onClick={checkCompanionEnergy} disabled={energyLoading} style={{ background: "none", border: "none", fontSize: 9, color: "var(--lc-link, #1d4ed8)", cursor: energyLoading ? "not-allowed" : "pointer", padding: "2px 6px" }}>↻ Refresh</button>
+                  <Button variant="keep" keep="link" onClick={checkCompanionEnergy} disabled={energyLoading} style={{ background: "none", border: "none", fontSize: 9, color: "var(--lc-link, #1d4ed8)", cursor: energyLoading ? "not-allowed" : "pointer", padding: "2px 6px" }}>↻ Refresh</Button>
               </div>
             </div>} />);
           })()}
@@ -196,13 +197,13 @@ export default function HomeSection({ ctx }) {
                   <div style={{ display: "flex", gap: 0, background: accentMid, borderRadius: 8, padding: 2, marginBottom: 2 }}>
                     {SETUP_TABS.slice(0, 4).map(function(tab) {
                       var active = setupTab === tab.id;
-                      return (<button key={tab.id} onClick={function() { setSetupTab(tab.id); }} style={{ flex: 1, padding: "6px 0", border: "none", borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", background: active ? "#fff" : "transparent", color: active ? "#0f172a" : "rgba(255,255,255,0.9)" }}>{tab.l}</button>);
+                      return (<Button variant="keep" keep="tabs" key={tab.id} onClick={function() { setSetupTab(tab.id); }} style={{ flex: 1, padding: "6px 0", border: "none", borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", background: active ? "#fff" : "transparent", color: active ? "#0f172a" : "rgba(255,255,255,0.9)" }}>{tab.l}</Button>);
                     })}
                   </div>
                   <div style={{ display: "flex", gap: 0, background: accentMid, borderRadius: 8, padding: 2 }}>
                     {SETUP_TABS.slice(4).map(function(tab) {
                       var active = setupTab === tab.id;
-                      return (<button key={tab.id} onClick={function() { setSetupTab(tab.id); }} style={{ flex: 1, padding: "6px 0", border: "none", borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", background: active ? "#fff" : "transparent", color: active ? "#0f172a" : "rgba(255,255,255,0.9)" }}>{tab.l}</button>);
+                      return (<Button variant="keep" keep="tabs" key={tab.id} onClick={function() { setSetupTab(tab.id); }} style={{ flex: 1, padding: "6px 0", border: "none", borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", background: active ? "#fff" : "transparent", color: active ? "#0f172a" : "rgba(255,255,255,0.9)" }}>{tab.l}</Button>);
                     })}
                   </div>
                 </div>
@@ -214,7 +215,7 @@ export default function HomeSection({ ctx }) {
                   {/* v2.18.0: the person's goal */}
                   <div data-testid="my-goal" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 11, color: "#0f172a", padding: 10, marginBottom: 8, background: "var(--lc-banner-bg, #eff6ff)", borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)" }}>
                     <span style={{ flex: 1 }}><b>My goal:</b> {goalDef(p.goal && p.goal.id) ? (function() { var _t = dayTable(p, isoDay(new Date()), null); return _t.ready ? aimText(_t.aim) : goalDef(p.goal.id).label; })() : "not set yet"}</span>
-                    <button type="button" onClick={openGoalSetup} style={{ padding: "4px 10px", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer", border: "1px solid #1d4ed8", background: "#fff", color: "var(--lc-link, #1d4ed8)" }}>Change my goal</button>
+                    <Button variant="edit" type="button" onClick={openGoalSetup} style={{ padding: "4px 10px", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer", border: "1px solid #1d4ed8", background: "#fff", color: "var(--lc-link, #1d4ed8)" }}>Change my goal</Button>
                   </div>
                   {(function() { var _r = recommendedTarget(p); if (!_r) return null; var _g = p.goal || {}; return (<div data-testid="my-target" style={{ fontSize: 11, color: "#0f172a", padding: 10, marginBottom: 8, background: "#f8fafc", borderRadius: 8, border: "1px solid #e2e8f0" }}>
                     <div>Your Companion recommends: <b>{_r.kg} kg</b> (range {_r.minKg}–{_r.maxKg} kg){_r.estimate ? " — estimate" : ""}</div>
@@ -239,7 +240,7 @@ export default function HomeSection({ ctx }) {
                   {/* My Companion Recommendations button */}
                   <FeedbackCard id="plan">   {/* v2.153.0 (Z2, JC 23 Dec): My Profile's comments + Recommendations in the shared card */}
                   <MyComments id="plan" />
-                  <button onClick={async function() {
+                  <Button variant="ai" onClick={async function() {
                     setGenPlanLoading(true); setFormMsg("Generating recommendations...");
                     try {
                       var obd = p.onboarding || onboardInputs;
@@ -270,10 +271,10 @@ export default function HomeSection({ ctx }) {
                       }
                     } catch(e) { setFormMsg(window.isEnergyEmpty(e) ? window.energyEmptyMsg : "✗ Could not generate — check API key in Admin"); setTimeout(function() { setFormMsg(""); }, 4000); }
                     setGenPlanLoading(false);
-                  }} disabled={genPlanLoading} style={{ width: "100%", marginTop: 12, padding: 10, color: "#fff", border: "none", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: genPlanLoading ? "not-allowed" : "pointer", background: genPlanLoading ? "#94a3b8" : GRAD_PRIMARY }}>{genPlanLoading ? <span>Generating, please wait <LoadingDots /></span> : "My Companion Recommendations"}</button>
+                  }} disabled={genPlanLoading} style={{ width: "100%", marginTop: 12, padding: 10, color: "#fff", border: "none", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: genPlanLoading ? "not-allowed" : "pointer", background: genPlanLoading ? "#94a3b8" : GRAD_PRIMARY }}>{genPlanLoading ? <span>Generating, please wait <LoadingDots /></span> : "My Companion Recommendations"}</Button>
 
                   {/* Assessment toggle */}
-                  {(assessment || p.profileAssessment) && <button onClick={function(){ setAssessmentExpanded(!assessmentExpanded); }} style={{ width: "100%", padding: 6, background: "none", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 11, color: "#475569", cursor: "pointer", marginTop: 8, marginBottom: 6 }}>{assessmentExpanded ? "▲ Hide Recommendations" : "▼ Show Recommendations"}</button>}
+                  {(assessment || p.profileAssessment) && <Button variant="outline" onClick={function(){ setAssessmentExpanded(!assessmentExpanded); }} style={{ width: "100%", padding: 6, background: "none", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 11, color: "#475569", cursor: "pointer", marginTop: 8, marginBottom: 6 }}>{assessmentExpanded ? "▲ Hide Recommendations" : "▼ Show Recommendations"}</Button>}
                   {assessmentExpanded && (assessment || p.profileAssessment) && (() => { var a = assessment || p.profileAssessment; return (<div style={{ marginTop: 4, background: "linear-gradient(135deg, #1e1b4b 0%, #4c1d95 100%)", borderRadius: 12, padding: 14, color: "#fff" }}>
                     <div style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", opacity: 0.7, marginBottom: 8 }}>My Companion Recommendations</div>
                     {a.assessment && <div style={{ fontSize: 12, lineHeight: 1.6, marginBottom: 10 }}>{a.assessment}</div>}
@@ -367,9 +368,9 @@ export default function HomeSection({ ctx }) {
                       {bodyTypeIssues.map(function(x) { return <div key={x.photo} role="alert" data-testid="bodytype-issue" style={{ fontSize: 11, fontWeight: 600, color: "#92400e", marginBottom: 4 }}>Photo {x.photo}: {x.msg}</div>; })}
                       <div style={{ fontSize: 10, color: "#475569", marginBottom: 6 }}>No analysis was done and nothing was saved.</div>
                       <div style={{ display: "flex", gap: 6 }}>
-                        <button disabled style={{ flex: 1, padding: 8, background: GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 600, opacity: 0.45, cursor: "not-allowed" }}>Save</button>
-                        <button onClick={function() { var el = document.getElementById("bodytype-photos"); if (el) el.click(); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Retake</button>
-                        <button onClick={function() { setBodyTypeIssues(null); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Cancel</button>
+                        <Button variant="primary" disabled style={{ flex: 1, padding: 8, background: GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 600, opacity: 0.45, cursor: "not-allowed" }}>Save</Button>
+                        <Button variant="secondary" onClick={function() { var el = document.getElementById("bodytype-photos"); if (el) el.click(); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Retake</Button>
+                        <Button variant="cancel" onClick={function() { setBodyTypeIssues(null); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Cancel</Button>
                       </div>
                     </div>)}
                   </div>
@@ -378,7 +379,7 @@ export default function HomeSection({ ctx }) {
                   <div style={{ marginTop: 10, padding: 12, background: "var(--lc-banner-bg, #eff6ff)", borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)" }}>
                     <div style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 6 }}>🔍 My Companion Body Type Check</div>
                     <div style={{ fontSize: 10, color: "#475569", lineHeight: 1.5, marginBottom: 8 }}>Uses your answers, photos, and body comp data to determine body type, fibre dominance, ideal weight, and personalised assessment.</div>
-                    <button onClick={async function() {
+                    <Button variant="ai" onClick={async function() {
                       setGenPlanLoading(true); setFormMsg("Analysing body type...");
                       try {
                         var obd = p.onboarding || onboardInputs;
@@ -407,7 +408,7 @@ export default function HomeSection({ ctx }) {
                         }
                       } catch(e) { setFormMsg(window.isEnergyEmpty(e) ? window.energyEmptyMsg : "\u2717 Could not generate \u2014 check API key in Admin"); setTimeout(function() { setFormMsg(""); }, 4000); }
                       setGenPlanLoading(false);
-                    }} disabled={genPlanLoading} style={{ width: "100%", padding: 10, color: "#fff", border: "none", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: genPlanLoading ? "not-allowed" : "pointer", background: genPlanLoading ? "#94a3b8" : GRAD_PRIMARY }}>{genPlanLoading ? <span>Analysing, please wait <LoadingDots /></span> : "\ud83d\udd0d My Companion Body Type Check"}</button>
+                    }} disabled={genPlanLoading} style={{ width: "100%", padding: 10, color: "#fff", border: "none", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: genPlanLoading ? "not-allowed" : "pointer", background: genPlanLoading ? "#94a3b8" : GRAD_PRIMARY }}>{genPlanLoading ? <span>Analysing, please wait <LoadingDots /></span> : "\ud83d\udd0d My Companion Body Type Check"}</Button>
                   </div>
 
                   {/* Baseline Body Comp Upload */}
@@ -521,7 +522,7 @@ export default function HomeSection({ ctx }) {
                 </div>)}
 
                 {/* Save Setup button - below form */}
-                <button onClick={async function() { var nd = JSON.parse(JSON.stringify(data)); nd[activeTab].onboarding = onboardInputs; if (!nd[activeTab].profile) nd[activeTab].profile = {}; var ob = onboardInputs; if (ob.name) nd[activeTab].profile.name = ob.name; if (ob.dob) { nd[activeTab].profile.dob = ob.dob; nd[activeTab].profile.age = calcAge(ob.dob); } if (ob.sex) nd[activeTab].profile.sex = ob.sex; if (ob.height) nd[activeTab].profile.height = ob.height; if (ob.conditions) { nd[activeTab].healthProfile = ob.conditions; } if (ob.painAreas) { nd[activeTab].healthNotes = ob.painAreas; } if (ob.medications) { if (!Array.isArray(nd[activeTab].meds)) nd[activeTab].meds = []; var newMeds = ob.medications.split(",").map(function(m){return m.trim();}).filter(function(m){return m && !nd[activeTab].meds.some(function(em){return (em.name||em).toLowerCase() === m.toLowerCase();});}); newMeds.forEach(function(m){ nd[activeTab].meds.push({name:m,dose:"",freq:"",time:"",notes:"",started:new Date().toISOString().slice(0,10),active:true}); }); } if (ob.bloods) { var bl = nd[activeTab].bloods || []; bl.push({date:new Date().toISOString().slice(0,10),notes:ob.bloods,source:"setup"}); nd[activeTab].bloods = bl; } await saveData(nd); setSetupDirty(false); setFormMsg("✓ Setup saved"); setTimeout(function() { setFormMsg(""); }, 3000); }} disabled={!setupDirty} style={{ width: "100%", marginTop: 12, marginBottom: 10, padding: 10, color: setupDirty ? "#fff" : "#475569", border: setupDirty ? "none" : "1px solid #e2e8f0", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: setupDirty ? "pointer" : "default", background: setupDirty ? GRAD_PRIMARY : "#f1f5f9" }}>{setupDirty ? "Save Setup" : "✓ Saved"}</button>
+                <Button variant="primary" onClick={async function() { var nd = JSON.parse(JSON.stringify(data)); nd[activeTab].onboarding = onboardInputs; if (!nd[activeTab].profile) nd[activeTab].profile = {}; var ob = onboardInputs; if (ob.name) nd[activeTab].profile.name = ob.name; if (ob.dob) { nd[activeTab].profile.dob = ob.dob; nd[activeTab].profile.age = calcAge(ob.dob); } if (ob.sex) nd[activeTab].profile.sex = ob.sex; if (ob.height) nd[activeTab].profile.height = ob.height; if (ob.conditions) { nd[activeTab].healthProfile = ob.conditions; } if (ob.painAreas) { nd[activeTab].healthNotes = ob.painAreas; } if (ob.medications) { if (!Array.isArray(nd[activeTab].meds)) nd[activeTab].meds = []; var newMeds = ob.medications.split(",").map(function(m){return m.trim();}).filter(function(m){return m && !nd[activeTab].meds.some(function(em){return (em.name||em).toLowerCase() === m.toLowerCase();});}); newMeds.forEach(function(m){ nd[activeTab].meds.push({name:m,dose:"",freq:"",time:"",notes:"",started:new Date().toISOString().slice(0,10),active:true}); }); } if (ob.bloods) { var bl = nd[activeTab].bloods || []; bl.push({date:new Date().toISOString().slice(0,10),notes:ob.bloods,source:"setup"}); nd[activeTab].bloods = bl; } await saveData(nd); setSetupDirty(false); setFormMsg("✓ Setup saved"); setTimeout(function() { setFormMsg(""); }, 3000); }} disabled={!setupDirty} style={{ width: "100%", marginTop: 12, marginBottom: 10, padding: 10, color: setupDirty ? "#fff" : "#475569", border: setupDirty ? "none" : "1px solid #e2e8f0", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: setupDirty ? "pointer" : "default", background: setupDirty ? GRAD_PRIMARY : "#f1f5f9" }}>{setupDirty ? "Save Setup" : "✓ Saved"}</Button>
 
                 {/* Privacy notice */}
                 <div style={{ padding: 10, background: "linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%)", borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)", marginBottom: 10, fontSize: 10, color: "#475569", lineHeight: 1.6 }}>
@@ -538,11 +539,11 @@ export default function HomeSection({ ctx }) {
                 {[["name","Name"],["age","Age"],["sex","Sex"],["height","Height"],["bodyType","Body Type"],["fibreType","Fibre Type"],["idealWeight","Ideal Weight"]].map(function(pair) { return (<div key={pair[0]}><label htmlFor={"pf-new-" + pair[0]} style={labelStyle}>{pair[1]}</label><input id={"pf-new-" + pair[0]} value={profileInputs[pair[0]] || ""} onChange={function(e) { setProfileInputs(function(q) { var n = Object.assign({}, q); n[pair[0]] = e.target.value; return n; }); }} style={inputStyle} /></div>); })}
               </div>
               <div style={{ marginTop: 8 }}><label htmlFor="pf-new-notes" style={labelStyle}>My Notes</label><textarea id="pf-new-notes" value={profileInputs.notes || ""} onChange={function(e) { setProfileInputs(function(q) { return Object.assign({}, q, { notes: e.target.value }); }); }} style={{ ...inputStyle, minHeight: 50, resize: "vertical" }} /></div>
-              <button onClick={async function() { var nd = JSON.parse(JSON.stringify(data)); nd[activeTab].profile = profileInputs; await saveData(nd); setShowProfile(false); setFormMsg("✓ Profile updated"); setTimeout(function() { setFormMsg(""); }, 3000); }} style={{ ...btnP(), marginTop: 8 }}>Save Profile</button>
+              <Button variant="primary" onClick={async function() { var nd = JSON.parse(JSON.stringify(data)); nd[activeTab].profile = profileInputs; await saveData(nd); setShowProfile(false); setFormMsg("✓ Profile updated"); setTimeout(function() { setFormMsg(""); }, 3000); }} style={{ ...btnP(), marginTop: 8 }}>Save Profile</Button>
             </div>)}
 
             <div style={{ textAlign: "center", padding: showOnboarding ? "8px 14px 10px" : "0 14px 10px", borderTop: showOnboarding ? "1px solid #e2e8f0" : "none" }}>
-              <button onClick={() => { if (!showOnboarding) { var ob2 = p.onboarding || {}; setOnboardInputs(Object.assign({ conditions: "", medications: "", neurodiversity: "", bloods: "", goals: "", activity: "", equipment: "", dietary: "", allergies: "", livingSituation: "", familyHistory: "", personalityType: "", motivationStyle: "", whatDerails: "", accountabilityPref: "", occupation: "", workPattern: "", workHours: "", commute: "", sleepHours: "", sleepQuality: "", sleepIssues: "", screensBed: "", caffeineCutoff: "", cookingConfidence: "", eatingOutFreq: "", whoCooks: "", mealRegularity: "", emotionalEating: "", waterIntake: "", caffeineDaily: "", alcoholFrequency: "", stressLevel: "", mainStressors: "", copingStrategies: "", mentalHealth: "", currentSupport: "", injuries: "", painAreas: "", weightHighest: "", weightLowest: "", previousDiets: "" }, ob2, { name: ob2.name || prof.name || "", dob: ob2.dob || prof.dob || "", sex: ob2.sex || prof.sex || "", height: ob2.height || prof.height || "" })); setSetupTab("profile"); } setShowOnboarding(!showOnboarding); }} style={{ background: "none", border: "none", fontSize: 11, color: "#475569", cursor: "pointer", padding: "4px 12px" }}>{showOnboarding ? "▲ Hide Profile" : "▼ My Profile"}</button>
+              <Button variant="keep" keep="link" onClick={() => { if (!showOnboarding) { var ob2 = p.onboarding || {}; setOnboardInputs(Object.assign({ conditions: "", medications: "", neurodiversity: "", bloods: "", goals: "", activity: "", equipment: "", dietary: "", allergies: "", livingSituation: "", familyHistory: "", personalityType: "", motivationStyle: "", whatDerails: "", accountabilityPref: "", occupation: "", workPattern: "", workHours: "", commute: "", sleepHours: "", sleepQuality: "", sleepIssues: "", screensBed: "", caffeineCutoff: "", cookingConfidence: "", eatingOutFreq: "", whoCooks: "", mealRegularity: "", emotionalEating: "", waterIntake: "", caffeineDaily: "", alcoholFrequency: "", stressLevel: "", mainStressors: "", copingStrategies: "", mentalHealth: "", currentSupport: "", injuries: "", painAreas: "", weightHighest: "", weightLowest: "", previousDiets: "" }, ob2, { name: ob2.name || prof.name || "", dob: ob2.dob || prof.dob || "", sex: ob2.sex || prof.sex || "", height: ob2.height || prof.height || "" })); setSetupTab("profile"); } setShowOnboarding(!showOnboarding); }} style={{ background: "none", border: "none", fontSize: 11, color: "#475569", cursor: "pointer", padding: "4px 12px" }}>{showOnboarding ? "▲ Hide Profile" : "▼ My Profile"}</Button>
             </div>
           </div>); })()}
 
@@ -556,7 +557,7 @@ export default function HomeSection({ ctx }) {
               {MOOD_EMOJIS.map(function(emoji, idx) {
                 var currentMood = dailyMood ? dailyMood.mood : null;
                 var isSelected = currentMood === idx;
-                return (<button key={idx} onClick={async function() {
+                return (<Button variant="select" on={isSelected} key={idx} onClick={async function() {
                   var todayStr = new Date().toISOString().split("T")[0];
                   var newMood = currentMood === idx ? null : idx;
                   var newDailyMood = newMood !== null ? { date: todayStr, mood: newMood } : null;
@@ -564,7 +565,7 @@ export default function HomeSection({ ctx }) {
                   setUserMood(newMood);
                   await sSet("daily_mood_" + activeTab, JSON.stringify(newDailyMood));
                   await sSet("user_mood_" + activeTab, JSON.stringify(newMood));
-                }} title={MOOD_LABELS[idx]} aria-label={"Mood: " + MOOD_LABELS[idx]} aria-pressed={isSelected} style={{ flex: 1, padding: "6px 0", border: isSelected ? "2px solid " + MOOD_COLORS[idx] : "1px solid " + accentBorder, borderRadius: 8, background: isSelected ? MOOD_COLORS[idx] + "18" : accentLight, fontSize: 16, cursor: "pointer", transition: "all 0.2s ease", transform: isSelected ? "scale(1.08)" : "scale(1)", filter: (currentMood !== null && !isSelected) ? "grayscale(0.5) opacity(0.5)" : "none" }}>{emoji}</button>);
+                }} title={MOOD_LABELS[idx]} aria-label={"Mood: " + MOOD_LABELS[idx]} aria-pressed={isSelected} style={{ flex: 1, padding: "6px 0", border: isSelected ? "2px solid " + MOOD_COLORS[idx] : "1px solid " + accentBorder, borderRadius: 8, background: isSelected ? MOOD_COLORS[idx] + "18" : accentLight, fontSize: 16, cursor: "pointer", transition: "all 0.2s ease", transform: isSelected ? "scale(1.08)" : "scale(1)", filter: (currentMood !== null && !isSelected) ? "grayscale(0.5) opacity(0.5)" : "none" }}>{emoji}</Button>);
               })}
             </div>
           </div>
@@ -627,7 +628,7 @@ export default function HomeSection({ ctx }) {
                     </div>);
                   })}
                   </div>
-                  <button onClick={function() { setSection("meals"); setEatDay(todayFull); }} style={{ ...btnMT, width: "100%", justifyContent: "center", marginTop: 6, gap: 4, fontSize: 11, background: accentVariant(accent, 85) }}><span style={{ fontSize: 11 }}>🍽️</span> Open</button>
+                  <Button variant="open" onClick={function() { setSection("meals"); setEatDay(todayFull); }} style={{ ...btnMT, width: "100%", justifyContent: "center", marginTop: 6, gap: 4, fontSize: 11, background: accentVariant(accent, 85) }}><span style={{ fontSize: 11 }}>🍽️</span> Open</Button>
                 </div>
               </div>);
             };
@@ -646,19 +647,19 @@ export default function HomeSection({ ctx }) {
                   })}
                   {todayExercises.length > 5 && <div style={{ fontSize: 10, color: "#475569", padding: "2px 0" }}>+{todayExercises.length - 5} more</div>}
                   </div>
-                  <button onClick={function() { setSection("weights"); setExerciseDay(todayFull); }} style={{ ...btnMT, width: "100%", justifyContent: "center", marginTop: 6, gap: 4, fontSize: 11, background: accentVariant(accent, 85) }}><span style={{ fontSize: 11 }}>🏋️</span> Open</button>
+                  <Button variant="open" onClick={function() { setSection("weights"); setExerciseDay(todayFull); }} style={{ ...btnMT, width: "100%", justifyContent: "center", marginTop: 6, gap: 4, fontSize: 11, background: accentVariant(accent, 85) }}><span style={{ fontSize: 11 }}>🏋️</span> Open</Button>
                 </div>
               </div>);
             };
 
             return (<div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", marginBottom: 14, overflow: "hidden" }}>
-              <button onClick={function() { setShowMyDay(!showMyDay); }} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 16px", background: "none", border: "none", cursor: "pointer" }}>
+              <Button variant="keep" keep="accordion" onClick={function() { setShowMyDay(!showMyDay); }} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 16px", background: "none", border: "none", cursor: "pointer" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <span role="heading" aria-level={3} style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>My Day</span>
                   <span style={{ fontSize: 11, color: "#475569" }}>{todayLabel}</span>
                 </div>
                 <span style={{ fontSize: 11, color: "#475569" }}>{showMyDay ? "▲" : "▼"}</span>
-              </button>
+              </Button>
               {showMyDay && (<div style={{ padding: "0 12px 12px" }}>
                 <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
                   <div style={{ flex: 1, background: accentLight, borderRadius: 8, border: "1px solid #cbd5e1", display: "flex", flexDirection: "column", overflow: "hidden" }}>{renderEating()}</div>
@@ -682,7 +683,7 @@ export default function HomeSection({ ctx }) {
             <div style={{ margin: "0 12px 12px", background: accentLight, borderRadius: 8, border: "1px solid " + accentBorder, padding: 12 }}>
               <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>Journal Entry</div>
               <textarea value={journalText} onChange={function(e) { setJournalText(e.target.value); }} placeholder="How are you feeling? What's on your mind today..." style={{ width: "100%", minHeight: 60, padding: "10px 12px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 12, lineHeight: 1.5, color: "#334155", resize: "vertical", fontFamily: "inherit", boxSizing: "border-box", background: "#fff" }} />
-              <button onClick={async function() {
+              <Button variant="primary" onClick={async function() {
                 if (!journalText.trim()) return;
                 var todayStr = new Date().toISOString().split("T")[0];
                 var newEntry = { id: Date.now().toString(), date: todayStr, text: journalText.trim(), mood: dailyMood ? dailyMood.mood : null, ts: new Date().toISOString() };
@@ -693,14 +694,14 @@ export default function HomeSection({ ctx }) {
                 /* Mood face persists — NOT consumed on journal add. Resets only on new day or user tap. */
                 setFormMsg("✓ Journal entry added");
                 setTimeout(function() { setFormMsg(""); }, 3000);
-              }} disabled={!journalText.trim()} style={{ ...btnAdd, width: "100%", justifyContent: "center", marginTop: 8, padding: "6px 8px", cursor: journalText.trim() ? "pointer" : "not-allowed", opacity: journalText.trim() ? 1 : 0.5 }}>+ Add Journal Entry</button>
+              }} disabled={!journalText.trim()} style={{ ...btnAdd, width: "100%", justifyContent: "center", marginTop: 8, padding: "6px 8px", cursor: journalText.trim() ? "pointer" : "not-allowed", opacity: journalText.trim() ? 1 : 0.5 }}>+ Add Journal Entry</Button>
 
             {/* Recent entries (last 4) */}
             {journalEntries.length > 0 && (<div style={{ borderTop: "1px solid #e2e8f0", marginTop: 10 }}>
-              <button onClick={function() { setShowRecentJournal(!showRecentJournal); }} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0", background: "none", border: "none", cursor: "pointer" }}>
+              <Button variant="keep" keep="accordion" onClick={function() { setShowRecentJournal(!showRecentJournal); }} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0", background: "none", border: "none", cursor: "pointer" }}>
                 <span style={{ fontSize: 11, fontWeight: 600, color: "#475569" }}>Recent Entries</span>
                 <span style={{ fontSize: 10, color: "#475569" }}>{showRecentJournal ? "▲" : "▼"}</span>
-              </button>
+              </Button>
               {showRecentJournal && (<div>
                 {journalEntries.slice(0, 4).map(function(entry) {
                   var entryDate = new Date(entry.ts || entry.date);
@@ -712,12 +713,12 @@ export default function HomeSection({ ctx }) {
                         {entry.mood !== null && entry.mood !== undefined && <span style={{ fontSize: 13 }}>{MOOD_EMOJIS[entry.mood]}</span>}
                         <span style={{ fontSize: 10, color: "#475569", fontWeight: 600 }}>{dateLabel}{timeLabel ? " · " + timeLabel : ""}</span>
                       </div>
-                      <button onClick={async function() {
+                      <Button variant="danger-soft" onClick={async function() {
                         if (!window.confirm("Delete this journal entry? This can't be undone.")) return;
                         var updated = journalEntries.filter(function(e) { return e.id !== entry.id; });
                         setJournalEntries(updated);
                         await sSet("journal_" + activeTab, JSON.stringify(updated));
-                      }} style={btnDelete} title="Delete entry">🗑 Del</button>
+                      }} style={btnDelete} title="Delete entry">🗑 Del</Button>
                     </div>
                     <div style={{ fontSize: 12, lineHeight: 1.5, color: "#334155", whiteSpace: "pre-wrap" }}>{entry.text}</div>
                   </div>);
@@ -727,10 +728,10 @@ export default function HomeSection({ ctx }) {
 
             {/* Full history */}
             {journalEntries.length > 4 && (<div style={{ borderTop: "1px solid #e2e8f0" }}>
-              <button onClick={function() { setShowFullJournal(!showFullJournal); }} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0", background: "none", border: "none", cursor: "pointer" }}>
+              <Button variant="keep" keep="accordion" onClick={function() { setShowFullJournal(!showFullJournal); }} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0", background: "none", border: "none", cursor: "pointer" }}>
                 <span style={{ fontSize: 11, fontWeight: 600, color: "#475569" }}>Full History ({journalEntries.length} entries)</span>
                 <span style={{ fontSize: 10, color: "#475569" }}>{showFullJournal ? "▲" : "▼"}</span>
-              </button>
+              </Button>
               {showFullJournal && (<div style={{ maxHeight: 400, overflowY: "auto" }}>
                 {journalEntries.slice(4).map(function(entry) {
                   var entryDate = new Date(entry.ts || entry.date);
@@ -751,8 +752,8 @@ export default function HomeSection({ ctx }) {
 
           <FeedbackCard id="home">   {/* v2.153.0 (Z2): shared card, feedback + history inside the grey box */}
           <MyComments id="home" />
-          <button onClick={generateFeedback} disabled={feedbackLoading} style={{ width: "100%", padding: 12, color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: feedbackLoading ? "not-allowed" : "pointer", opacity: feedbackLoading ? 0.7 : 1, background: feedbackLoading ? "#94a3b8" : GRAD_PRIMARY, marginBottom: 14 }}>{feedbackLoading ? <span>Generating, please wait <LoadingDots /></span> : "My Companion Feedback"}</button>
-          <button onClick={function(){setHomeFbExpanded(!homeFbExpanded);}} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:11,color:"#475569",cursor:"pointer",marginTop:4}}>{homeFbExpanded ? "▲ Hide Feedback" : "▼ Show Feedback"}</button>
+          <Button variant="ai" onClick={generateFeedback} disabled={feedbackLoading} style={{ width: "100%", padding: 12, color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: feedbackLoading ? "not-allowed" : "pointer", opacity: feedbackLoading ? 0.7 : 1, background: feedbackLoading ? "#94a3b8" : GRAD_PRIMARY, marginBottom: 14 }}>{feedbackLoading ? <span>Generating, please wait <LoadingDots /></span> : "My Companion Feedback"}</Button>
+          <Button variant="outline" onClick={function(){setHomeFbExpanded(!homeFbExpanded);}} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:11,color:"#475569",cursor:"pointer",marginTop:4}}>{homeFbExpanded ? "▲ Hide Feedback" : "▼ Show Feedback"}</Button>
           {homeFbExpanded && feedbackResults[activeTab] && (() => { const fb = feedbackResults[activeTab]; return (<div data-fb-new="home" style={{ marginBottom: 14 }}><div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", overflow: "hidden" }}>
             {fb._when && <div style={{ padding: "6px 14px", background: "#f8fafc", fontSize: 10, color: "#475569", borderBottom: "1px solid #e2e8f0" }}>Generated {fb._when} for {isJC ? "JC" : "Becks"}</div>}
             <div style={{ padding: "8px 14px", borderBottom: "1px solid #e2e8f0" }}><div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ fontSize: 14 }}>☕</span><span style={{ fontSize: 11, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)" }}>Companion Check-in</span></div></div>
@@ -765,9 +766,9 @@ export default function HomeSection({ ctx }) {
           {renderThread(fb, "home", activeTab, updateHomeFb, activeTab)}
           </div>); })()}
           {feedbackHistory[activeTab] && feedbackHistory[activeTab].length > 0 && (<div style={{ marginBottom: 14, marginTop: 10, textAlign: "center" }}>
-            <button onClick={() => setShowFbHistory(!showFbHistory)} style={{ fontSize: 11, color: "#475569", background: accentBtnLight, border: "1px solid " + accentBtnBorder, borderRadius: 6, padding: "6px 12px", cursor: "pointer", marginBottom: 8 }}>{showFbHistory ? "Hide" : "Show"} Feedback History ({feedbackHistory[activeTab].length})</button>
+            <Button variant="outline" onClick={() => setShowFbHistory(!showFbHistory)} style={{ fontSize: 11, color: "#475569", background: accentBtnLight, border: "1px solid " + accentBtnBorder, borderRadius: 6, padding: "6px 12px", cursor: "pointer", marginBottom: 8 }}>{showFbHistory ? "Hide" : "Show"} Feedback History ({feedbackHistory[activeTab].length})</Button>
             {showFbHistory && feedbackHistory[activeTab].map((hb, hi) => (
-              <div key={hi} style={{ background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", marginBottom: 8, overflow: "hidden", opacity: 0.8 }}>
+              <div key={hi} style={{ background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", marginBottom: 8, overflow: "hidden" }}>
                 <div style={{ padding: "6px 12px", background: "#f8fafc", fontSize: 10, color: "#475569", borderBottom: "1px solid #e2e8f0" }}>Generated {hb._when}</div>
                 <div style={{ padding: "8px 12px", fontSize: 11 }}>
                   {hb.chat ? (<div style={{ color: "#334155", lineHeight: 1.5 }}>{hb.chat.split("\n\n").map(function(para, pi) { return <p key={pi} style={{ margin: pi === 0 ? 0 : "6px 0 0 0" }}>{para}</p>; })}</div>) : (<div>

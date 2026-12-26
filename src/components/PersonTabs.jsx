@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import Button from "./Button.jsx";
 import { BottomSheet } from "./BottomSheet.jsx";
 
 // A row of person tabs, used in the header and in the exercise log (v2.5.0).
@@ -58,31 +59,31 @@ export default function PersonTabs({ people, activeKey, onSelect, tabStyle, acti
     <div ref={rowRef} data-testid={testId} style={{ display: "flex", gap: 4, flex: 1, minWidth: 0, overflowX: "auto", scrollbarWidth: "none", ...rowStyle }}>
       {people.map((p) => {
         if (p.hidden) return (   /* v2.27.3: a greyed tab — tapping it only says why; it never switches person */
-          <button key={p.key} type="button" data-testid="hidden-tab" aria-disabled="true" title={p.name + " keeps this private"}
+          <Button variant="keep" keep="person-switch" key={p.key} type="button" data-testid="hidden-tab" aria-disabled="true" title={p.name + " keeps this private"}
             onClick={() => setNote(note === p.name ? "" : p.name)}
             style={{ ...tabStyle, ...inactiveStyle, flex: "1 0 0", minWidth: "max-content", whiteSpace: "nowrap", opacity: 0.55, fontStyle: "italic", cursor: "default" }}>
             <span aria-hidden="true">🔒 </span>{tabLabel(p.name)}
-          </button>);
+          </Button>);
         const active = p.key === activeKey;
         return (
-          <button key={p.key} data-active={active ? "true" : "false"} aria-pressed={active} title={p.name} onClick={() => onSelect(p.key)}
+          <Button variant="keep" keep="person-switch" key={p.key} data-active={active ? "true" : "false"} aria-pressed={active} title={p.name} onClick={() => onSelect(p.key)}
             style={{ ...tabStyle, ...(active ? activeStyle : inactiveStyle), flex: "1 0 0", minWidth: "max-content", whiteSpace: "nowrap" }}>
             {tabLabel(p.name)}
-          </button>
+          </Button>
         );
       })}
     </div>
-    {many && <button type="button" data-testid={(testId || "person") + "-all"} aria-haspopup="dialog" aria-label="Choose a person" onClick={() => setSheet(true)}
-      style={{ ...tabStyle, ...inactiveStyle, flex: "0 0 auto", minWidth: 44, whiteSpace: "nowrap" }}><span aria-hidden="true">👥 All</span></button>}
+    {many && <Button variant="keep" keep="person-switch" type="button" data-testid={(testId || "person") + "-all"} aria-haspopup="dialog" aria-label="Choose a person" onClick={() => setSheet(true)}
+      style={{ ...tabStyle, ...inactiveStyle, flex: "0 0 auto", minWidth: 44, whiteSpace: "nowrap" }}><span aria-hidden="true">👥 All</span></Button>}
     </div>
     <BottomSheet open={sheet} title="Choose a person" onClose={() => setSheet(false)} testId={(testId || "person") + "-sheet"}>
       <div role="listbox" aria-label="People">
         {people.map((p) => { const on = p.key === activeKey; return (
-          <button key={p.key} type="button" role="option" aria-selected={on} aria-disabled={p.hidden || undefined}
+          <Button variant="keep" keep="person-switch" key={p.key} type="button" role="option" aria-selected={on} aria-disabled={p.hidden || undefined}
             onClick={() => { if (p.hidden) { setNote(p.name); setSheet(false); return; } setSheet(false); onSelect(p.key); }}
             style={{ display: "flex", width: "100%", alignItems: "center", justifyContent: "space-between", minHeight: 48, padding: "10px 12px", marginBottom: 4, border: "none", borderRadius: 10, background: on ? "var(--lc-open-bg, #eff6ff)" : "transparent", color: p.hidden ? "#64748b" : "#0f172a", fontSize: 15, fontWeight: on ? 700 : 500, textAlign: "left", cursor: "pointer", fontStyle: p.hidden ? "italic" : "normal" }}>
             <span>{p.hidden ? "🔒 " + p.name + " (keeps this private)" : p.name}</span>{on && <span aria-hidden="true" style={{ color: "var(--lc-open-text, #2563eb)" }}>✓</span>}
-          </button>); })}
+          </Button>); })}
       </div>
     </BottomSheet>
     {note && <div role="status" data-testid="hidden-note" style={{ fontSize: 12, color: "rgba(255,255,255,0.8)", padding: "6px 4px 2px" }}>{note} keeps this private.</div>}

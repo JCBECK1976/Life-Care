@@ -1,4 +1,5 @@
 import React from "react";
+import Button from "./Button.jsx";
 import { APP_ENV } from "../constants/version.js";
 import { auth } from "../lib/firebase.js";
 import { lookingAround } from "../lib/lookAround.js";
@@ -10,8 +11,8 @@ import { firstName } from "../lib/firstName.js";
 //   Signed in on prod: the account's first name in the pill spot. On beta/build: the BETA/BUILD pill stays, with the
 //   first name next to it (it wraps below when the row is tight). No name on the account → nothing extra.
 export default function HeaderAccount() {
-  if (lookingAround()) return (<button type="button" data-testid="header-signin" onClick={function() { window.dispatchEvent(new CustomEvent("lc-lookaround-signin")); }}
-    style={{ minHeight: 24, padding: "2px 8px", borderRadius: 6, border: "1px solid rgba(255,255,255,0.5)", background: "#fff", color: "#0f172a", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>Sign in / Sign up</button>);
+  if (lookingAround()) return (<Button variant="primary" type="button" data-testid="header-signin" onClick={function() { window.dispatchEvent(new CustomEvent("lc-lookaround-signin")); }}
+    style={{ minHeight: 24, padding: "2px 8px", borderRadius: 6, border: "1px solid rgba(255,255,255,0.5)", background: "#fff", color: "#0f172a", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>Sign in / Sign up</Button>);
   var name = firstName(auth.currentUser), pill = APP_ENV === "build" || APP_ENV === "beta";
   if (!name) return <EnvBadge />;
   return (<span style={{ display: "inline-flex", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", gap: 4, maxWidth: 150 }}>

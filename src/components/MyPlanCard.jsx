@@ -1,4 +1,5 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
+import Button from "./Button.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { usePlan, loadPlan, setPreview, canPreview } from "../lib/myPlan.js";
 import { TIER_ORDER, TIER_NAMES, TOP_UP, money, tierAllows } from "../constants/tiers.js";
@@ -52,11 +53,11 @@ export default function MyPlanCard(props) {
   var cell = { padding: "6px 2px", textAlign: "center", fontSize: 12, borderBottom: "1px solid #f1f5f9" };
 
   return (<div ref={ref} data-testid="my-plan" style={card}>
-    <button type="button" aria-expanded={open} aria-controls="my-plan-body" data-testid="my-plan-toggle" onClick={function() { setOpen(!open); }}
+    <Button variant="keep" keep="accordion" type="button" aria-expanded={open} aria-controls="my-plan-body" data-testid="my-plan-toggle" onClick={function() { setOpen(!open); }}
       style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", background: "none", border: "none", padding: 0, minHeight: 44, cursor: "pointer", textAlign: "left" }}>
       <span style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>💳 My Plan <span style={{ fontWeight: 500, color: "#475569" }}>· {TIER_NAMES[cur]}</span></span>
       <span aria-hidden="true" style={{ fontSize: 14, color: "#475569" }}>{open ? "▲" : "▼"}</span>
-    </button>
+    </Button>
     {open && <div id="my-plan-body">
       {/* 1. current plan */}
       <div data-testid="plan-current" style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: 10, marginTop: 8, fontSize: 13, color: "#0f172a", lineHeight: 1.5 }}>
@@ -80,8 +81,8 @@ export default function MyPlanCard(props) {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 12 }}>
         <div role="heading" aria-level={4} style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>Compare plans</div>
         <div role="group" aria-label="Price period" style={{ display: "flex", border: "1px solid var(--lc-outline, #1e3a5f)", borderRadius: 8, overflow: "hidden" }}>
-          {[["Monthly", false], ["Yearly", true]].map(function(o) { var on = yearly === o[1]; return <button key={o[0]} type="button" aria-pressed={on} data-testid={"period-" + o[0].toLowerCase()} onClick={function() { setYearly(o[1]); }}
-            style={{ padding: "6px 10px", minHeight: 36, border: "none", background: on ? "#1e3a5f" : "#fff", color: on ? "#fff" : "#1e3a5f", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>{o[0]}</button>; })}
+          {[["Monthly", false], ["Yearly", true]].map(function(o) { var on = yearly === o[1]; return <Button variant="select" on={on} key={o[0]} type="button" aria-pressed={on} data-testid={"period-" + o[0].toLowerCase()} onClick={function() { setYearly(o[1]); }}
+            style={{ padding: "6px 10px", minHeight: 36, border: "none", background: on ? "#1e3a5f" : "#fff", color: on ? "#fff" : "#1e3a5f", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>{o[0]}</Button>; })}
         </div>
       </div>
       <table data-testid="plan-compare" style={{ width: "100%", borderCollapse: "collapse", marginTop: 6, tableLayout: "fixed" }}>
@@ -89,12 +90,12 @@ export default function MyPlanCard(props) {
         <thead><tr><th scope="col" style={{ width: "36%" }}><span style={{ position: "absolute", left: -9999 }}>Feature</span></th>
           {TIER_ORDER.map(function(t) { var on = t === cur; var sel = t === choice; return <th key={t} scope="col" data-testid={"plan-col-" + t} aria-current={on ? "true" : undefined}
             style={{ padding: 0, background: on ? "#dbeafe" : "transparent", borderRadius: "8px 8px 0 0", border: sel ? "2px solid #2563eb" : "none" }}>
-            <button type="button" disabled={plan.role === "member" || plan.joint && !plan.preview || t === "bronze"} onClick={function() { setPick(t); setMsg(""); }} aria-label={"Choose " + TIER_NAMES[t]}
+            <Button variant="keep" keep="link" type="button" disabled={plan.role === "member" || plan.joint && !plan.preview || t === "bronze"} onClick={function() { setPick(t); setMsg(""); }} aria-label={"Choose " + TIER_NAMES[t]}
               style={{ width: "100%", padding: "6px 0", minHeight: 44, background: "none", border: "none", cursor: "pointer", color: "#0f172a" }}>
               <div style={{ fontSize: 11, fontWeight: 800 }}>{SHORT[t]}</div>
               <div style={{ fontSize: 10, color: "#475569" }}>{t === "bronze" ? "Free" : money(yearly ? T[t].yearlyPence : T[t].pricePence) + (yearly ? "/yr" : "/mo")}</div>
               {on && <div style={{ fontSize: 9, fontWeight: 700, color: "var(--lc-link, #1d4ed8)" }}>Yours</div>}
-            </button></th>; })}</tr></thead>
+            </Button></th>; })}</tr></thead>
         <tbody>
           {ROWS.filter(function(r) { return r[2] !== "pilot" || pilotOn(); }).map(function(r) { return <tr key={r[0]}><th scope="row" style={{ fontSize: 11, fontWeight: 500, textAlign: "left", color: "#0f172a", padding: "6px 4px 6px 0", borderBottom: "1px solid #f1f5f9", lineHeight: 1.3 }}>{r[0]}</th>
             {TIER_ORDER.map(function(t) { var v = r[1](t, T); return <td key={t} style={Object.assign({}, cell, { background: t === cur ? "var(--lc-open-bg, #eff6ff)" : "transparent", color: v ? "#166534" : "#94a3b8", fontWeight: 700 })}>
@@ -121,14 +122,14 @@ export default function MyPlanCard(props) {
       {/* 3. buttons */}
       {!(plan.joint && !plan.preview) && <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
         {cur === "bronze"
-          ? <button type="button" data-testid="plan-upgrade" disabled={busy} style={btnP} onClick={function() { if (!choice) { setMsg("Tap a plan above (Silver, Gold or Platinum) to choose it."); return; } run(function() { return buyPlan(choice, yearly ? "yearly" : "monthly"); }); }}>{choice ? "Upgrade to " + SHORT[choice] + " · " + money(yearly ? T[choice].yearlyPence : T[choice].pricePence) + (yearly ? "/yr" : "/mo") : "Upgrade"}</button>
-          : <button type="button" data-testid="plan-change" disabled={busy || plan.source === "admin"} style={btnP} onClick={function() { if (!choice) { setMsg("Tap the plan you'd like above."); return; } run(function() { return buyPlan(choice, yearly ? "yearly" : "monthly"); }); }}>{choice ? "Change to " + SHORT[choice] : "Change plan"}</button>}
+          ? <Button variant="primary" type="button" data-testid="plan-upgrade" disabled={busy} style={btnP} onClick={function() { if (!choice) { setMsg("Tap a plan above (Silver, Gold or Platinum) to choose it."); return; } run(function() { return buyPlan(choice, yearly ? "yearly" : "monthly"); }); }}>{choice ? "Upgrade to " + SHORT[choice] + " · " + money(yearly ? T[choice].yearlyPence : T[choice].pricePence) + (yearly ? "/yr" : "/mo") : "Upgrade"}</Button>
+          : <Button variant="edit" type="button" data-testid="plan-change" disabled={busy || plan.source === "admin"} style={btnP} onClick={function() { if (!choice) { setMsg("Tap the plan you'd like above."); return; } run(function() { return buyPlan(choice, yearly ? "yearly" : "monthly"); }); }}>{choice ? "Change to " + SHORT[choice] : "Change plan"}</Button>}
         {cur !== "bronze" && plan.source !== "admin" && <a data-testid="plan-manage" href={manageUrl(cur)} target="_blank" rel="noopener noreferrer" style={Object.assign({}, btn, { display: "inline-flex", alignItems: "center", textDecoration: "none" })}>Manage or cancel</a>}
       </div>}
       {cur !== "bronze" && <div style={{ fontSize: 11, color: "#475569", marginTop: 6 }}>If you move to a smaller plan or cancel, everything you've recorded stays. Only new Companion features stop.</div>}
 
       {/* 4. top-up */}
-      {tierAllows(cur, "buyEnergy", T) && !(plan.joint && !plan.preview) && <button type="button" data-testid="plan-topup" disabled={busy} style={Object.assign({}, btn, { marginTop: 10, width: "100%" })} onClick={function() { run(function() { return buyTopUp(); }); }}>⚡ Top up Companion Energy: {money(TOP_UP.pricePence)}</button>}
+      {tierAllows(cur, "buyEnergy", T) && !(plan.joint && !plan.preview) && <Button variant="primary" type="button" data-testid="plan-topup" disabled={busy} style={Object.assign({}, btn, { marginTop: 10, width: "100%" })} onClick={function() { run(function() { return buyTopUp(); }); }}>⚡ Top up Companion Energy: {money(TOP_UP.pricePence)}</Button>}
       {msg && <div role="status" aria-live="polite" data-testid="plan-msg" style={{ marginTop: 8, fontSize: 12, padding: 8, borderRadius: 8, background: /^✓/.test(msg) ? "#dcfce7" : "#f1f5f9", color: "#0f172a" }}>{msg}</div>}
 
       {/* 5. Platinum owner: My family */}
@@ -141,20 +142,20 @@ export default function MyPlanCard(props) {
             <ul style={{ listStyle: "none", padding: 0, margin: "6px 0" }}>
               {((plan.family && plan.family.members) || [{ uid: "me", name: "You", owner: true }]).map(function(m) { return <li key={m.uid} data-testid="family-member" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "6px 0", borderBottom: "1px solid #f1f5f9", fontSize: 13 }}>
                 <span>{m.name}{m.owner ? " (you, owner)" : ""}</span>
-                {!m.owner && <button type="button" style={Object.assign({}, btn, { padding: "6px 10px", fontSize: 12, borderColor: "#b91c1c", color: "#b91c1c" })} onClick={function() { if (window.confirm("Remove " + m.name + " from your family plan? Their records stay theirs.")) fam("removeMember", { uid: m.uid }); }}>Remove</button>}
+                {!m.owner && <Button variant="danger-soft" type="button" style={Object.assign({}, btn, { padding: "6px 10px", fontSize: 12, borderColor: "#b91c1c", color: "#b91c1c" })} onClick={function() { if (window.confirm("Remove " + m.name + " from your family plan? Their records stay theirs.")) fam("removeMember", { uid: m.uid }); }}>Remove</Button>}
               </li>; })}
               {((plan.family && plan.family.invites) || []).map(function(i) { return <li key={i.code} style={{ fontSize: 12, color: "#475569", padding: "4px 0" }}>Invited: {i.email}</li>; })}
             </ul>
             <label htmlFor="family-invite" style={{ fontSize: 12, fontWeight: 600, color: "#0f172a" }}>Invite by email ({Math.max(0, (T.platinum.maxMembers || 5) - ((plan.family && plan.family.members.length) || 1) - ((plan.family && plan.family.invites.length) || 0))} places left)</label>
             <div style={{ display: "flex", gap: 6, marginTop: 4 }}>
               <input id="family-invite" type="email" value={email} onChange={function(e) { setEmail(e.target.value); }} placeholder="name@example.com" style={{ flex: 1, minWidth: 0, padding: "8px 10px", fontSize: 14, borderRadius: 8, border: "1px solid #cbd5e1" }} />
-              <button type="button" data-testid="family-invite-btn" disabled={busy || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)} style={btnP} onClick={function() { var e = email; setEmail(""); run(async function() {
+              <Button variant="primary" type="button" data-testid="family-invite-btn" disabled={busy || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)} style={btnP} onClick={function() { var e = email; setEmail(""); run(async function() {
                 var t = await auth.currentUser.getIdToken();
                 var hid = plan.family && plan.family.hid;
                 if (!hid) hid = ((await callFunction("createHousehold", { appId: APP_ID }, t).catch(function() { return {}; })) || {}).hid || plan.hid;
                 var r = await callFunction("inviteMember", { appId: APP_ID, email: e }, t);
                 return { ok: true, msg: "✓ Invite ready for " + e + ". Send them this link: " + location.origin + location.pathname + "?join=" + encodeURIComponent((hid || "") + "." + ((r && r.code) || "")) };
-              }); }}>Invite</button>
+              }); }}>Invite</Button>
             </div>
           </>}
       </div>}

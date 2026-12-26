@@ -1,4 +1,5 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
+import Button from "./Button.jsx";
 import React from "react";
 import { analyzeSnap } from "../lib/snapCheck.js";
 import { NO_FOOD_MSG, basisLine, gramsLine, noFood, recheckLine, scaleSnap } from "../lib/snap.js";
@@ -50,8 +51,8 @@ export default function SnapEatForm(props) {
     {!res && (<div>
       <div style={yellow}><div style={tipText}>{TIP}</div><input aria-label="Photo description" value={desc} onChange={function(e) { setDesc(e.target.value); }} placeholder="Optional: size and detail, e.g. 'large plate', '2 sausages'" style={detail} /></div>
       <div style={{ display: "flex", gap: 6 }}>
-        <button type="button" data-testid="wit-eat-check" disabled={busy} onClick={function() { check(false); }} style={primary}>{busy ? CHECKING : "Check with my Companion"}</button>
-        <button type="button" onClick={props.onCancel} style={muted}>Cancel</button>
+        <Button variant="ai" type="button" data-testid="wit-eat-check" disabled={busy} onClick={function() { check(false); }} style={primary}>{busy ? CHECKING : "Check with my Companion"}</Button>
+        <Button variant="cancel" type="button" onClick={props.onCancel} style={muted}>Cancel</Button>
       </div>
     </div>)}
     {res && <FoodConfirmCard info={res} onAddCount={function(v) { setRes(setUserAdditives(res, v)); }} qty={qty} setQty={setQty} drink={cat === "drink"} limits={props.limits} desc={desc} setDesc={setDesc} busy={busy}

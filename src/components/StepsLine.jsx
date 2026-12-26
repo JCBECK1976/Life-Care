@@ -1,4 +1,5 @@
 import React from "react";
+import Button from "./Button.jsx";
 import { buildFlag } from "../lib/platform.js";
 import { nativeSource, deviceSettings, SOURCES } from "../lib/steps.js";
 import { isoDay } from "../lib/calories.js";
@@ -22,7 +23,7 @@ export function openStepsSettings() {
 export var CONNECTIONS_PLACE = "Settings → 🔗 Connections";
 export var CONNECT_ON_PHONE = "Connect in the Lifecare phone app (Android)";
 export function ConnectHint(props) {
-  if (nativeSource() !== "none") return <button type="button" data-testid={props.testid} onClick={openStepsSettings} style={props.style || link}>{CONNECTIONS_PLACE}</button>;
+  if (nativeSource() !== "none") return <Button variant="keep" keep="link" type="button" data-testid={props.testid} onClick={openStepsSettings} style={props.style || link}>{CONNECTIONS_PLACE}</Button>;
   return <span data-testid={props.testid} style={{ padding: "0 0 0 6px", fontSize: 11, color: "#475569" }}>{CONNECT_ON_PHONE}</span>;
 }
 

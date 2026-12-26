@@ -1,4 +1,5 @@
 import React from "react";
+import Button from "./Button.jsx";
 import WeightInput from "./WeightInput.jsx";
 import { legacyCode, readWeight } from "../lib/weight.js";
 import OpenForm, { Field, inputStyle } from "./OpenForm.jsx";
@@ -40,8 +41,8 @@ export default function HistoryRows(props) {
       return (<div key={r.i}>
         <div data-testid={pre + "-row"} data-highlight={props.highlightWk != null && e.wk === props.highlightWk ? "1" : undefined} style={hlStyle(props.highlightWk != null && e.wk === props.highlightWk, { display: "flex", gap: 6, alignItems: "center", padding: "4px 0", borderBottom: "1px solid #f1f5f9", fontSize: 11 })}>
           <span data-testid={pre + "-wk"} style={{ width: 40, color: "#475569", fontWeight: 600 }}>{e.wk}</span>
-          <span data-testid={pre + "-v"} style={{ flex: 1, minWidth: 0, fontWeight: 700, color: "#0f172a" }}>{show(e)}{props.badge && props.badge(e) && props.onBadge ? <button type="button" data-testid={pre + "-badge"} onClick={function() { props.onBadge(r.i, e); }} style={{ marginLeft: 6, minHeight: 28, fontSize: 11, fontWeight: 700, color: "#92400e", background: "#fffbeb", border: "1px solid #fcd34d", borderRadius: 6, padding: "1px 8px", cursor: "pointer" }}>⚠ {props.badge(e)} — fix</button> : props.badge && props.badge(e) ? <span data-testid={pre + "-badge"} style={{ marginLeft: 6, fontSize: 11, fontWeight: 600, color: "#92400e", background: "#fffbeb", border: "1px solid #fcd34d", borderRadius: 6, padding: "1px 6px" }}>⚠ {props.badge(e)}</span> : null}</span>
-          <button aria-label={"Open week " + e.wk} onClick={function() { setOpen(isOpen ? null : { i: r.i, editing: false, msg: "", draft: { wk: String(e.wk), v: String(e.v), note: e.note || "", kg: kgOf(e) } }); }} style={btnOpen}>Open</button>
+          <span data-testid={pre + "-v"} style={{ flex: 1, minWidth: 0, fontWeight: 700, color: "#0f172a" }}>{show(e)}{props.badge && props.badge(e) && props.onBadge ? <Button variant="keep" keep="warning-badge" type="button" data-testid={pre + "-badge"} onClick={function() { props.onBadge(r.i, e); }} style={{ marginLeft: 6, minHeight: 28, fontSize: 11, fontWeight: 700, color: "#92400e", background: "#fffbeb", border: "1px solid #fcd34d", borderRadius: 6, padding: "1px 8px", cursor: "pointer" }}>⚠ {props.badge(e)} — fix</Button> : props.badge && props.badge(e) ? <span data-testid={pre + "-badge"} style={{ marginLeft: 6, fontSize: 11, fontWeight: 600, color: "#92400e", background: "#fffbeb", border: "1px solid #fcd34d", borderRadius: 6, padding: "1px 6px" }}>⚠ {props.badge(e)}</span> : null}</span>
+          <Button variant="open" aria-label={"Open week " + e.wk} onClick={function() { setOpen(isOpen ? null : { i: r.i, editing: false, msg: "", draft: { wk: String(e.wk), v: String(e.v), note: e.note || "", kg: kgOf(e) } }); }} style={btnOpen}>Open</Button>
         </div>
         {isOpen && (function() {
           var d = open.draft; var ed = open.editing;

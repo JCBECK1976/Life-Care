@@ -1,4 +1,5 @@
 import { useDialog } from "../lib/a11y.js";
+import Button from "./Button.jsx";
 import React from "react";
 import { loadContactEmail } from "../lib/contact.js";
 // Moved verbatim from Dashboard in App.jsx. It receives the Dashboard values it uses
@@ -18,7 +19,7 @@ export default function PrivacyPolicy({ ctx }) {
         <div ref={dlgRef} role="dialog" aria-modal="true" aria-label="Privacy policy" data-ai-ok="" style={{ background: "#fff", borderRadius: 16, maxWidth: 500, width: "100%", maxHeight: "85vh", overflow: "auto", padding: "24px 20px", boxShadow: "0 20px 60px rgba(0,0,0,0.3)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
             <div style={{ fontSize: 18, fontWeight: 800, color: "#0f172a" }}>Privacy Policy</div>
-            <button aria-label="Close privacy policy" onClick={function(){ setShowPrivacy(false); }} style={{ background: "#f1f5f9", border: "none", borderRadius: 8, width: 32, height: 32, fontSize: 16, cursor: "pointer", color: "#475569", display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>
+            <Button variant="close" aria-label="Close privacy policy" onClick={function(){ setShowPrivacy(false); }} style={{ background: "#f1f5f9", border: "none", borderRadius: 8, width: 32, height: 32, fontSize: 16, cursor: "pointer", color: "#475569", display: "flex", alignItems: "center", justifyContent: "center" }}>✕</Button>
           </div>
           <div style={{ fontSize: 10, color: "#475569", marginBottom: 16 }}>Last updated: 28 October 2026</div>
 
@@ -86,7 +87,7 @@ export default function PrivacyPolicy({ ctx }) {
             <p style={{ marginBottom: 14, paddingLeft: 12 }}>Contact: {contact}</p>
           </div>
 
-          <button onClick={function(){ setShowPrivacy(false); }} style={{ width: "100%", padding: "10px 0", background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 8, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer", marginTop: 8 }}>Close</button>
+          <Button variant="close" onClick={function(){ setShowPrivacy(false); }} style={{ width: "100%", padding: "10px 0", background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 8, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer", marginTop: 8 }}>Close</Button>
         </div>
       </div>)}
   </>);

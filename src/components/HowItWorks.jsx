@@ -1,4 +1,5 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
+import Button from "./Button.jsx";
 import React from "react";
 import { btnP, btnS, btnAction, btnEdit, btnOpen, btnSnap, btnProgress, btnLog, btnFilledOn, btnDelete, btnMuted, btnClose, btnClear, btnAdd } from "../constants/styles.js";
 import { PAST_PILLS, SKIPPED_PILL } from "../lib/pills.js";
@@ -134,11 +135,11 @@ export function HowItWorksDialog(props) {
     <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="hiw-title" data-testid="how-it-works-dialog" style={{ background: "#fff", width: "100%", maxWidth: 480, maxHeight: "88vh", overflowY: "auto", borderRadius: "16px 16px 0 0", padding: 16 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
         <h2 id="hiw-title" style={{ fontSize: 17, margin: 0, color: "#0f172a" }}>How Lifecare works</h2>
-        <button type="button" aria-label="Close the guide" data-testid="how-it-works-close" onClick={props.onClose} style={Object.assign({}, btnClose, { fontSize: 14, padding: "4px 8px" })}>✕</button>
+        <Button variant="close" type="button" aria-label="Close the guide" data-testid="how-it-works-close" onClick={props.onClose} style={Object.assign({}, btnClose, { fontSize: 14, padding: "4px 8px" })}>✕</Button>
       </div>
       <HowItWorks />
       <p style={{ fontSize: 11, color: "#475569", margin: "8px 0 0" }}>You can see this again any time: <b>Help</b>, at the top.</p>
-      <button type="button" onClick={props.onClose} style={Object.assign({}, btnP(true), { width: "100%", marginTop: 10, padding: 12 })}>Got it</button>
+      <Button variant="close" type="button" onClick={props.onClose} style={Object.assign({}, btnP(true), { width: "100%", marginTop: 10, padding: 12 })}>Got it</Button>
     </div>
   </div>);
 }

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import Button from "./Button.jsx";
 import { useDialog } from "../lib/a11y.js";
 
 // v2.30.1 (FINAL DROP Part 6): bottom-sheet pickers — big rows within thumb reach instead of the small native list.
@@ -13,7 +14,7 @@ export function BottomSheet({ open, title, onClose, children, testId }) {
       <div aria-hidden="true" style={{ width: 40, height: 4, borderRadius: 2, background: "#cbd5e1", margin: "8px auto 4px" }} />
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 12px 8px 16px" }}>
         <div style={{ fontSize: 16, fontWeight: 700, color: "#0f172a" }}>{title}</div>
-        <button type="button" aria-label="Close" onClick={onClose} style={{ minWidth: 44, minHeight: 44, border: "none", background: "transparent", fontSize: 22, color: "#475569", cursor: "pointer" }}>×</button>
+        <Button variant="close" type="button" aria-label="Close" onClick={onClose} style={{ minWidth: 44, minHeight: 44, border: "none", background: "transparent", fontSize: 22, color: "#475569", cursor: "pointer" }}>×</Button>
       </div>
       <div style={{ overflowY: "auto", padding: "0 8px 12px" }}>{children}</div>
     </div>
@@ -28,16 +29,16 @@ export function SheetSelect({ value, options, onChange, label, title, testId, st
   var shown = q ? options.filter(function(o) { return String(o.label).toLowerCase().indexOf(q.toLowerCase()) >= 0; }) : options;
   var pick = function(o) { if (o.disabled) return; setOpen(false); setQ(""); if (o.value !== value) onChange(o.value); };
   return (<>
-    <button type="button" aria-haspopup="dialog" aria-label={label + ": " + (cur ? cur.label : "choose")} data-testid={testId} onClick={function() { setOpen(true); }}
+    <Button variant="keep" keep="accordion" type="button" aria-haspopup="dialog" aria-label={label + ": " + (cur ? cur.label : "choose")} data-testid={testId} onClick={function() { setOpen(true); }}
       style={Object.assign({ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, minHeight: 44, padding: "6px 10px", border: "1px solid #cbd5e1", borderRadius: 8, background: "#fff", fontSize: 13, color: "#0f172a", cursor: "pointer", textAlign: "left", minWidth: 0 }, style)}>
       <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{cur ? cur.label : "Choose…"}</span><span aria-hidden="true" style={{ color: "#475569" }}>▾</span>
-    </button>
+    </Button>
     <BottomSheet open={open} title={title || label} onClose={function() { setOpen(false); setQ(""); }} testId={testId ? testId + "-sheet" : undefined}>
       {options.length > 12 && <input type="search" aria-label={"Search " + (title || label)} value={q} onChange={function(e) { setQ(e.target.value); }} placeholder="Search" style={{ width: "100%", boxSizing: "border-box", minHeight: 44, padding: "8px 12px", margin: "0 0 8px", border: "1px solid #cbd5e1", borderRadius: 10, fontSize: 15 }} />}
       <div role="listbox" aria-label={title || label}>
-        {shown.map(function(o) { var on = o.value === value; return (<button key={String(o.value)} type="button" role="option" aria-selected={on} aria-disabled={o.disabled || undefined} data-testid={testId ? testId + "-opt" : undefined} onClick={function() { pick(o); }}
+        {shown.map(function(o) { var on = o.value === value; return (<Button variant="select" on={on} key={String(o.value)} type="button" role="option" aria-selected={on} aria-disabled={o.disabled || undefined} data-testid={testId ? testId + "-opt" : undefined} onClick={function() { pick(o); }}
           style={{ display: "flex", width: "100%", alignItems: "center", justifyContent: "space-between", minHeight: 56, padding: "10px 12px", marginBottom: 4, border: "none", borderRadius: 10, background: on ? "var(--lc-open-bg, #eff6ff)" : "transparent", color: o.disabled ? "#64748b" : "#0f172a", fontSize: 15, fontWeight: on ? 700 : 500, textAlign: "left", cursor: o.disabled ? "default" : "pointer" }}>
-          <span>{o.label}</span>{on && <span aria-hidden="true" style={{ color: "var(--lc-open-text, #2563eb)" }}>✓</span>}</button>); })}
+          <span>{o.label}</span>{on && <span aria-hidden="true" style={{ color: "var(--lc-open-text, #2563eb)" }}>✓</span>}</Button>); })}
         {!shown.length && <div style={{ padding: 12, fontSize: 13, color: "#475569" }}>Nothing matches.</div>}
       </div>
     </BottomSheet>

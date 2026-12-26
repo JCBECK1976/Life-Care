@@ -1,4 +1,5 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
+import Button from "./Button.jsx";
 import React, { useState } from "react";
 import { BottomSheet } from "./BottomSheet.jsx";
 import WeightInput from "./WeightInput.jsx";
@@ -20,7 +21,7 @@ export default function WeightFix({ entry, unit, onUnit, onSave, onClose }) {
       <div style={{ fontSize: 12, color: "#475569", marginBottom: 4 }}>Or type it:</div>
       <WeightInput id="wfix" label="Weight" kg={kg} unit={unit} onUnit={onUnit} onChange={function(k) { setKg(k); }} />
     </div>
-    <button type="button" data-testid="weight-fix-save" disabled={!kg || busy} onClick={async function() { setBusy(true); try { await onSave(kg); } finally { setBusy(false); } }}
-      style={{ width: "100%", minHeight: 48, marginTop: 8, borderRadius: 10, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, fontSize: 15, opacity: kg ? 1 : 0.5, cursor: kg ? "pointer" : "default" }}>Save this weigh-in</button>
+    <Button variant="primary" type="button" data-testid="weight-fix-save" disabled={!kg || busy} onClick={async function() { setBusy(true); try { await onSave(kg); } finally { setBusy(false); } }}
+      style={{ width: "100%", minHeight: 48, marginTop: 8, borderRadius: 10, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, fontSize: 15, opacity: kg ? 1 : 0.5, cursor: kg ? "pointer" : "default" }}>Save this weigh-in</Button>
   </BottomSheet>);
 }

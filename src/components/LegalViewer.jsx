@@ -1,4 +1,5 @@
 import React from "react";
+import Button from "./Button.jsx";
 import MarkdownText from "./MarkdownText.jsx";
 import { LEGAL_DOCS } from "../lib/consent.js";
 import { stripReviewNotes } from "../lib/legalStrip.js";
@@ -19,7 +20,7 @@ export default function LegalViewer(props) {
   return (<div role="dialog" aria-modal="true" aria-label={doc.title} data-testid={"legal-" + props.which} data-ai-ok="" style={{ position: "fixed", inset: 0, zIndex: 140, background: "rgba(15,23,42,0.5)", display: "flex", justifyContent: "center" }}>
     <div ref={box} style={{ background: "#fff", width: "100%", maxWidth: 480, margin: "24px 8px", borderRadius: 12, padding: 16, overflowY: "auto", boxSizing: "border-box" }}>
       <MarkdownText text={text} testid={"legal-text-" + props.which} />
-      <button onClick={props.onClose} style={{ width: "100%", marginTop: 12, padding: 10, borderRadius: 8, border: "1px solid #cbd5e1", background: "#f1f5f9", fontWeight: 600, cursor: "pointer" }}>Close</button>
+      <Button variant="close" onClick={props.onClose} style={{ width: "100%", marginTop: 12, padding: 10, borderRadius: 8, border: "1px solid #cbd5e1", background: "#f1f5f9", fontWeight: 600, cursor: "pointer" }}>Close</Button>
     </div>
   </div>);
 }

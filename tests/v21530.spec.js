@@ -84,7 +84,7 @@ test.describe("v2.153.0 Z2 shared feedback card", () => {
     expect(errors).toEqual([]);
   });
 
-  test('"+ Add" buttons: stronger blue, navy text, same on every page; disabled still looks disabled', async ({ page }) => {
+  test('"+ Add" buttons: Z6 A2 primary (the electric gradient, white text), same on every page; disabled still looks disabled', async ({ page }) => {
     const { errors } = await openApp(page, "jc");
     const look = async (loc) => loc.evaluate((el) => { const s = getComputedStyle(el); return { bg: s.backgroundColor, img: s.backgroundImage, color: s.color, op: s.opacity }; });
     await tab(page, "Home");
@@ -99,15 +99,11 @@ test.describe("v2.153.0 Z2 shared feedback card", () => {
     await tab(page, "My Body");
     await page.getByRole("button", { name: "Measurements", exact: true }).click();
     const bm = await look(page.getByRole("button", { name: "+ Add Body Measurement" }));
-    for (const [name, s] of Object.entries({ ex, wk, bm, j })) {
-      expect(s.img, name + ": no gradient").toBe("none");
-      expect(s.bg, name + ": not the pale grey").not.toBe(GREY);
-      const [r, g, b] = s.bg.match(/\d+/g).map(Number);
-      expect(b > r && b > g && b < 250, name + ": a stronger blue (" + s.bg + ")").toBe(true);
-      const [tr, tg, tb] = s.color.match(/\d+/g).map(Number);
-      expect(tr + tg + tb < 200, name + ": dark (navy) text (" + s.color + ")").toBe(true);
+    for (const [name, s] of Object.entries({ ex, wk, bm, j })) {   // Z6 A2 (reverses Z3): every "+ Add …" is primary
+      expect(s.img, name + ": the electric gradient").toContain("linear-gradient");
+      expect(s.color, name + ": white text").toBe("rgb(255, 255, 255)");
     }
-    expect(new Set([ex.bg, wk.bg, bm.bg, j.bg]).size, "same colour across the app").toBe(1);
+    expect(new Set([ex.img, wk.img, bm.img, j.img]).size, "same look across the app").toBe(1);
     expect(Number(j.op), "empty journal: still visibly disabled").toBeLessThan(1);
     expect(errors).toEqual([]);
   });

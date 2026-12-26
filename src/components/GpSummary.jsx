@@ -1,4 +1,5 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
+import Button from "./Button.jsx";
 import React, { useState } from "react";
 import { GatePrompt } from "./PlanGate.jsx";
 import { planAllows, usePlan } from "../lib/myPlan.js";
@@ -88,14 +89,14 @@ export default function GpSummary({ p, data, activeTab, saveData }) {
         <label style={{ fontSize: 12, fontWeight: 600, color: "#334155" }}>To<input type="date" data-testid="gp-to" value={to} max={today} onChange={function(e) { setTo(e.target.value); }} style={inp} /></label>
       </div>
       <div role="group" aria-label="Quick periods" style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
-        {[[1, 29], [3, 89], [6, 182]].map(function(m) { return (<button key={m[0]} type="button" data-testid={"gp-last-" + m[0]} onClick={function() { setFrom(addDays(today, -m[1])); setTo(today); }} style={{ minHeight: 44, padding: "4px 12px", borderRadius: 8, border: "1px solid #94a3b8", background: "#fff", fontSize: 12, cursor: "pointer", color: "#0f172a" }}>Last {m[0]} month{m[0] > 1 ? "s" : ""}</button>); })}
+        {[[1, 29], [3, 89], [6, 182]].map(function(m) { return (<Button variant="select" on={false} key={m[0]} type="button" data-testid={"gp-last-" + m[0]} onClick={function() { setFrom(addDays(today, -m[1])); setTo(today); }} style={{ minHeight: 44, padding: "4px 12px", borderRadius: 8, border: "1px solid #94a3b8", background: "#fff", fontSize: 12, cursor: "pointer", color: "#0f172a" }}>Last {m[0]} month{m[0] > 1 ? "s" : ""}</Button>); })}
       </div>
       <fieldset style={{ border: "1px solid #e2e8f0", borderRadius: 8, marginTop: 10, padding: "4px 10px 8px" }}>
         <legend style={{ fontSize: 12, fontWeight: 600, color: "#334155", padding: "0 4px" }}>Include</legend>
         {GP_AREAS.filter(function(a) { return !a.needs || sym; }).map(function(a) { return (<label key={a.k} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44, fontSize: 13, color: "#0f172a" }}>
           <input type="checkbox" data-testid={"gp-area-" + a.k} checked={areas.indexOf(a.k) >= 0} onChange={function(e) { setAreas(e.target.checked ? areas.concat([a.k]) : areas.filter(function(x) { return x !== a.k; })); }} style={{ width: 20, height: 20 }} />{a.l}</label>); })}
       </fieldset>
-      <button type="button" data-testid="gp-prepare" disabled={busy} aria-busy={busy} onClick={prepare} style={Object.assign({}, btnMain, { opacity: busy ? 0.6 : 1 })}>{busy ? "Preparing…" : "Prepare summary"}</button>
+      <Button variant="primary" type="button" data-testid="gp-prepare" disabled={busy} aria-busy={busy} onClick={prepare} style={Object.assign({}, btnMain, { opacity: busy ? 0.6 : 1 })}>{busy ? "Preparing…" : "Prepare summary"}</Button>
     </>}
     {busy && !draft && <SkeletonLines lines={6} label="Preparing your summary…" testId="gp-skeleton" />}
     {draft && <div data-testid="gp-review">
@@ -105,9 +106,9 @@ export default function GpSummary({ p, data, activeTab, saveData }) {
         <textarea data-testid="gp-text" value={draft.text} onChange={function(e) { setDraft({ facts: draft.facts, text: e.target.value }); }} rows={10} style={Object.assign({}, inp, { minHeight: 180, lineHeight: 1.45 })} /></label>
       <DocView doc={doc} testid="gp-doc" />
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
-        <button type="button" data-testid="gp-save" disabled={busy} onClick={save} style={Object.assign({}, btnMain, { marginTop: 0, flex: 2, minWidth: 160 })}>Save summary</button>
-        <button type="button" data-testid="gp-pdf" onClick={function() { pdf(doc); }} style={btn2}>Share / PDF</button>
-        <button type="button" data-testid="gp-discard" onClick={function() { setDraft(null); }} style={btn2}>Discard</button>
+        <Button variant="primary" type="button" data-testid="gp-save" disabled={busy} onClick={save} style={Object.assign({}, btnMain, { marginTop: 0, flex: 2, minWidth: 160 })}>Save summary</Button>
+        <Button variant="primary" type="button" data-testid="gp-pdf" onClick={function() { pdf(doc); }} style={btn2}>Share / PDF</Button>
+        <Button variant="cancel" type="button" data-testid="gp-discard" onClick={function() { setDraft(null); }} style={btn2}>Discard</Button>
       </div>
     </div>}
     {err && <div role="alert" data-testid="gp-err" style={{ fontSize: 12, marginTop: 8, color: "#b91c1c" }}>{err}</div>}
@@ -118,9 +119,9 @@ export default function GpSummary({ p, data, activeTab, saveData }) {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <span style={{ fontSize: 12, color: "#0f172a" }}><b>{niceDate(s.from)} – {niceDate(s.to)}</b><br /><span style={{ color: "#475569" }}>made {niceDate(String(s.at).slice(0, 10))}</span></span>
           <span style={{ display: "flex", gap: 6 }}>
-            <button type="button" aria-expanded={openSaved === i} onClick={function() { setOpenSaved(openSaved === i ? null : i); }} style={Object.assign({}, btn2, { minWidth: 64, flex: "none", minHeight: 44, padding: "4px 10px", fontSize: 12 })}>{openSaved === i ? "Hide" : "View"}</button>
-            <button type="button" onClick={function() { pdf(s.doc); }} style={Object.assign({}, btn2, { minWidth: 64, flex: "none", minHeight: 44, padding: "4px 10px", fontSize: 12 })}>PDF</button>
-            <button type="button" aria-label={"Delete the summary for " + niceDate(s.from) + " to " + niceDate(s.to)} onClick={function() { if (confirm("Delete this summary?")) del(i); }} style={{ minHeight: 44, minWidth: 44, padding: "4px 10px", borderRadius: 8, border: "1px solid #fecaca", background: "#fef2f2", color: "#b91c1c", fontSize: 12, cursor: "pointer" }}>🗑</button>
+            <Button variant="open" type="button" aria-expanded={openSaved === i} onClick={function() { setOpenSaved(openSaved === i ? null : i); }} style={Object.assign({}, btn2, { minWidth: 64, flex: "none", minHeight: 44, padding: "4px 10px", fontSize: 12 })}>{openSaved === i ? "Hide" : "View"}</Button>
+            <Button variant="primary" type="button" onClick={function() { pdf(s.doc); }} style={Object.assign({}, btn2, { minWidth: 64, flex: "none", minHeight: 44, padding: "4px 10px", fontSize: 12 })}>PDF</Button>
+            <Button variant="danger-soft" type="button" aria-label={"Delete the summary for " + niceDate(s.from) + " to " + niceDate(s.to)} onClick={function() { if (confirm("Delete this summary?")) del(i); }} style={{ minHeight: 44, minWidth: 44, padding: "4px 10px", borderRadius: 8, border: "1px solid #fecaca", background: "#fef2f2", color: "#b91c1c", fontSize: 12, cursor: "pointer" }}>🗑</Button>
           </span></div>
         {openSaved === i && <><div style={{ fontSize: 12, color: "#334155", whiteSpace: "pre-wrap", marginTop: 6 }}>{(s.doc.sections[0] || { lines: [] }).lines.join("\n")}</div><DocView doc={s.doc} testid="gp-saved-doc" /></>}
       </div>); })}

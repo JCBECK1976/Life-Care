@@ -1,4 +1,5 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
+import Button from "./Button.jsx";
 import React, { useState } from "react";
 import { planAllows } from "../lib/myPlan.js";
 import { GatePrompt } from "./PlanGate.jsx";
@@ -42,7 +43,7 @@ export default function HealthSetup(props) {
   var [found, setFound] = useState(null);
   var update = function(p) { setSt(saveDeviceSettings(p)); };
   var done = function() { if (props.onDone) props.onDone(); };
-  if (!planAllows("healthSync")) return (<div style={box} data-testid="health-setup"><b>🔗 Connections</b><GatePrompt feature="healthSync" style={{ marginTop: 8 }} /><button type="button" style={Object.assign({}, btn, { marginTop: 8 })} onClick={done}>Skip for now</button></div>);
+  if (!planAllows("healthSync")) return (<div style={box} data-testid="health-setup"><b>🔗 Connections</b><GatePrompt feature="healthSync" style={{ marginTop: 8 }} /><Button variant="cancel" type="button" style={Object.assign({}, btn, { marginTop: 8 })} onClick={done}>Skip for now</Button></div>);
   var save = window._lcSaveData || props.saveData;
 
   var allow = async function() {
@@ -84,7 +85,7 @@ export default function HealthSetup(props) {
   if (nativeSource() === "none") return (<div style={box} data-testid="health-setup">
     <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>🔗 Connections</div>
     <div data-testid="hs-web" style={Object.assign({}, note, { marginTop: 6 })}>📱 Available in the Lifecare phone app (Android). Health data comes from Health Connect on your phone, so connect it there.</div>
-    <button type="button" data-testid="hs-web-done" style={Object.assign({}, btn, { marginTop: 8 })} onClick={done}>OK</button>
+    <Button variant="primary" type="button" data-testid="hs-web-done" style={Object.assign({}, btn, { marginTop: 8 })} onClick={done}>OK</Button>
   </div>);
   return (<div style={box} data-testid="health-setup">
     <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>🔗 Connections</div>
@@ -93,26 +94,26 @@ export default function HealthSetup(props) {
     {step === "whose" && <fieldset style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: "8px 10px" }}>
       <legend style={{ fontSize: 13, fontWeight: 700, padding: "0 4px" }}>Whose data is on this phone?</legend>
       {people.map(function(x) { return <label key={x.key} style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44, fontSize: 14 }}><input type="radio" name="hs-whose" data-testid={"hs-whose-" + x.key} checked={st.person === x.key} onChange={function() { update({ person: x.key }); }} /> {x.name}</label>; })}
-      <button type="button" data-testid="hs-next" disabled={!st.person} style={Object.assign({}, btnP, { marginTop: 6, opacity: st.person ? 1 : 0.5 })} onClick={function() { setStep("allow"); }}>Continue</button>
+      <Button variant="primary" type="button" data-testid="hs-next" disabled={!st.person} style={Object.assign({}, btnP, { marginTop: 6, opacity: st.person ? 1 : 0.5 })} onClick={function() { setStep("allow"); }}>Continue</Button>
     </fieldset>}
 
     {step === "allow" && <div>
       <div style={{ fontSize: 13, color: "#0f172a" }}>{ios ? "Apple Health will ask you which data to share. Allow Steps." : "Health Connect will ask you which data to share. Allow Steps."}</div>
-      <button type="button" data-testid="hs-allow" disabled={busy} style={Object.assign({}, btnP, { marginTop: 8 })} onClick={allow}>{busy ? "Checking…" : "Allow"}</button>
+      <Button variant="primary" type="button" data-testid="hs-allow" disabled={busy} style={Object.assign({}, btnP, { marginTop: 8 })} onClick={allow}>{busy ? "Checking…" : "Allow"}</Button>
     </div>}
 
     {fix === "web" && <div data-testid="hs-fix-web" style={note}>Health data comes from your phone. Open <b>Lifecare Companion on your phone</b> (Google Play or the App Store) and connect there.</div>}
     {(fix === "not-installed" || fix === "update") && !ios && <div data-testid="hs-fix-install" style={note}><b>Health Connect {fix === "update" ? "needs an update" : "isn't on this phone yet"}.</b> On Android 14 and later it's built in; on older phones get it from Google Play, then come back and tap Allow again.<div><a data-testid="hs-play-link" href={HC_PLAY_URL} target="_blank" rel="noopener noreferrer" style={Object.assign({}, btn, { marginTop: 8 })}>Get Health Connect</a></div></div>}
     {fix === "unsupported" && ios && <div style={note}><b>Apple Health isn't available on this device</b> (iPads don't have it). Use the app on your iPhone.</div>}
     {fix === "denied" && <div data-testid="hs-fix-denied" style={note}><b>Steps weren't allowed.</b> {ios ? <>Open the <b>Health</b> app → tap your picture → <b>Apps</b> → <b>Lifecare Companion</b> → turn on <b>Steps</b>.</> : <>Open Health Connect → <b>App permissions</b> → <b>Lifecare Companion</b> → turn on <b>Steps</b>.</>}
-      {!ios && <div><button type="button" style={Object.assign({}, btn, { marginTop: 8 })} onClick={openHC}>Open Health Connect</button></div>}</div>}
+      {!ios && <div><Button variant="primary" type="button" style={Object.assign({}, btn, { marginTop: 8 })} onClick={openHC}>Open Health Connect</Button></div>}</div>}
     {fix === "no-data" && <div data-testid="hs-fix-nodata" style={note}><b>Connected, but no steps have arrived in the last 24 hours.</b>
       {ios ? <div>Carry your iPhone for a few minutes, or check the <b>Health</b> app → <b>Browse</b> → <b>Activity</b> → <b>Steps</b> shows today's steps.</div>
         : maker === "samsung" ? <div data-testid="hs-fix-samsung">On a Samsung phone, <b>Samsung Health</b> counts your steps: open <b>Samsung Health → ⋮ → Settings → Health Connect</b> and allow it to share <b>Steps</b>.<div><a href={SAMSUNG_HEALTH} target="_blank" rel="noopener noreferrer" style={Object.assign({}, btn, { marginTop: 8 })}>Open Samsung Health</a></div></div>
         : maker === "pixel" ? <div data-testid="hs-fix-pixel">On a Pixel, steps come from <b>Fitbit</b> or <b>Google Fit</b>: open it → <b>Settings</b> → <b>Health Connect</b> and turn on sync.</div>
         : <div data-testid="hs-fix-other">Your phone's own health app counts steps: open it and turn on <b>Sync to Health Connect</b> (often under Settings → Health Connect).</div>}
-      {!ios && <div><button type="button" data-testid="hs-open-hc" style={Object.assign({}, btn, { marginTop: 8 })} onClick={openHC}>Open Health Connect</button></div>}
-      <button type="button" data-testid="hs-check-again" disabled={busy} style={Object.assign({}, btnP, { marginTop: 8 })} onClick={function() { setBusy(true); check().catch(function(e) { setMsg(String(e)); }).then(function() { setBusy(false); }); }}>Check again</button></div>}
+      {!ios && <div><Button variant="primary" type="button" data-testid="hs-open-hc" style={Object.assign({}, btn, { marginTop: 8 })} onClick={openHC}>Open Health Connect</Button></div>}
+      <Button variant="secondary" type="button" data-testid="hs-check-again" disabled={busy} style={Object.assign({}, btnP, { marginTop: 8 })} onClick={function() { setBusy(true); check().catch(function(e) { setMsg(String(e)); }).then(function() { setBusy(false); }); }}>Check again</Button></div>}
 
     {step === "scales" && <div>
       <div data-testid="hs-connected" role="status" style={ok}>✓ Connected: today so far <b>{(stepsToday || 0).toLocaleString("en-GB")}</b> steps.</div>
@@ -120,18 +121,18 @@ export default function HealthSetup(props) {
         <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>Do you use smart scales or a weight app?</div>
         <div style={{ fontSize: 12, color: "#475569" }}>For example {SCALES_APPS}. If they share with {ios ? "Apple Health" : "Health Connect"}, your weigh-ins can arrive here automatically.</div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
-          <button type="button" data-testid="hs-scales-yes" disabled={busy} style={btnP} onClick={yesScales}>{busy ? "Checking…" : "Yes"}</button>
-          <button type="button" data-testid="hs-scales-no" style={btn} onClick={done}>No</button>
+          <Button variant="primary" type="button" data-testid="hs-scales-yes" disabled={busy} style={btnP} onClick={yesScales}>{busy ? "Checking…" : "Yes"}</Button>
+          <Button variant="cancel" type="button" data-testid="hs-scales-no" style={btn} onClick={done}>No</Button>
         </div></div>}
       {scales === "found" && found && <div data-testid="hs-scales-found" role="status" style={ok}>✓ Found weigh-ins from <b>{found.source}</b> — latest {found.kg} kg{found.fatPct != null ? " · " + found.fatPct + "% body fat" : ""}. They'll arrive automatically.</div>}
       {scales === "none" && <div data-testid="hs-scales-none" style={note}><b>No weigh-ins yet.</b> Turn on {ios ? "Apple Health" : "Health Connect"} sync in your scales app (for example in Fitdays or Renpho: Settings → {ios ? "Apple Health" : "Health Connect"}), weigh yourself, then open Lifecare Companion again.
-        {!ios && <div><button type="button" style={Object.assign({}, btn, { marginTop: 8 })} onClick={openHC}>Open Health Connect</button></div>}</div>}
-      {(scales !== null || !weighInsOn()) && <button type="button" data-testid="hs-done" style={Object.assign({}, btnP, { marginTop: 10 })} onClick={done}>Done</button>}
+        {!ios && <div><Button variant="primary" type="button" style={Object.assign({}, btn, { marginTop: 8 })} onClick={openHC}>Open Health Connect</Button></div>}</div>}
+      {(scales !== null || !weighInsOn()) && <Button variant="close" type="button" data-testid="hs-done" style={Object.assign({}, btnP, { marginTop: 10 })} onClick={done}>Done</Button>}
     </div>}
 
     {msg && <div role="status" data-testid="hs-msg" style={{ marginTop: 8, fontSize: 12, color: "#0f172a" }}>{msg}
       {/* v2.111.0 (P1): any failure also offers Health Connect's own settings, to allow it there */}
-      {nativeSource() === "healthConnect" && <div><button type="button" data-testid="hs-msg-open-hc" onClick={openHC} style={Object.assign({}, btn, { marginTop: 6 })}>Open Health Connect settings</button></div>}</div>}
-    {step !== "scales" && <button type="button" data-testid="hs-skip" style={{ marginTop: 10, background: "none", border: "none", color: "var(--lc-link, #1d4ed8)", fontSize: 13, minHeight: 44, cursor: "pointer", padding: 0 }} onClick={done}>Skip for now</button>}
+      {nativeSource() === "healthConnect" && <div><Button variant="primary" type="button" data-testid="hs-msg-open-hc" onClick={openHC} style={Object.assign({}, btn, { marginTop: 6 })}>Open Health Connect settings</Button></div>}</div>}
+    {step !== "scales" && <Button variant="keep" keep="link" type="button" data-testid="hs-skip" style={{ marginTop: 10, background: "none", border: "none", color: "var(--lc-link, #1d4ed8)", fontSize: 13, minHeight: 44, cursor: "pointer", padding: 0 }} onClick={done}>Skip for now</Button>}
   </div>);
 }

@@ -1,4 +1,5 @@
 import React from "react";
+import Button from "./Button.jsx";
 import { dayTable, weekToDate, aimText, goalSuggestion, ACTIVITY } from "../lib/goals.js";
 import { weekDates, isoDay, decideSuggestion, pendingSuggestion, recordAdj } from "../lib/calories.js";
 
@@ -48,7 +49,7 @@ export default function PlanActual(props) {
   if (!t.ready) return (<div data-testid={props.testid || "plan-actual"} style={box}>
     <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>{props.title || "Today"}</div>
     <div data-testid="pa-setup-needed" style={{ fontSize: 12, color: "#334155", marginBottom: 6 }}>Finish your goal setup and the app will work out your daily calorie goal.</div>
-    {props.onSetup && <button type="button" style={btn} onClick={props.onSetup}>Set up my goal</button>}
+    {props.onSetup && <Button variant="primary" type="button" style={btn} onClick={props.onSetup}>Set up my goal</Button>}
   </div>);
   var save = async function(mutate, ok) { var nd = JSON.parse(JSON.stringify(data)); mutate(nd[who]); await props.saveData(nd); setMsg(ok); setTimeout(function() { setMsg(""); }, 3000); };
   var wtd = props.showWeek ? weekToDate(p, props.doc, now) : null;
@@ -64,36 +65,36 @@ export default function PlanActual(props) {
     <DayRows t={t} />
     {t.floored && <div data-testid="calorie-floor" style={{ fontSize: 10, color: "#9a3412", marginTop: 2 }}>Goal limited to your safe minimum ({n(t.minimum)} kcal).</div>}
     {t.estimate && <div style={{ fontSize: 10, color: "#9a3412", marginTop: 2 }}>BMR is an estimate — add a weigh-in with body fat % for a better figure.</div>}
-    {earlier.length > 0 && <button type="button" aria-expanded={early} onClick={function() { setEarly(!early); }} style={Object.assign({}, btn, { marginTop: 6, border: "none", background: "none", padding: 0, color: "var(--lc-link, #1d4ed8)" })}>{early ? "▾ Hide earlier days this week" : "▸ Show earlier days this week"}</button>}
+    {earlier.length > 0 && <Button variant="outline" type="button" aria-expanded={early} onClick={function() { setEarly(!early); }} style={Object.assign({}, btn, { marginTop: 6, border: "none", background: "none", padding: 0, color: "var(--lc-link, #1d4ed8)" })}>{early ? "▾ Hide earlier days this week" : "▸ Show earlier days this week"}</Button>}
     {early && <div data-testid="pa-earlier">{earlier.map(function(d) { var dt = dayTable(p, d, props.doc); return (<div key={d} style={{ marginTop: 8 }}>
       <div style={{ fontSize: 11, fontWeight: 700, color: "#334155" }}>{DAYNAME[new Date(d + "T12:00:00").getDay()]}{dt.hasActual ? "" : " — not logged"}</div>
       <DayRows t={dt} testid="pa-table-earlier" /></div>); })}</div>}
     <div data-testid="pa-goalname" style={{ fontSize: 10, color: "#475569", marginTop: 6 }}>Goal: {aimText(t.aim)} ({signed(t.aim.kcal)} kcal a day). On track = eating − goal; green at or under, red over.</div>
     <div data-testid="pa-footnote" style={{ fontSize: 10, color: "#475569", marginTop: 4, fontStyle: "italic" }}>{FOOTNOTE}</div>
-    <button type="button" aria-expanded={how} onClick={function() { setHow(!how); }} style={Object.assign({}, btn, { marginTop: 4, border: "none", background: "none", padding: 0, color: "var(--lc-link, #1d4ed8)" })}>{how ? "▾" : "▸"} How this is calculated</button>
+    <Button variant="outline" type="button" aria-expanded={how} onClick={function() { setHow(!how); }} style={Object.assign({}, btn, { marginTop: 4, border: "none", background: "none", padding: 0, color: "var(--lc-link, #1d4ed8)" })}>{how ? "▾" : "▸"} How this is calculated</Button>
     {how && (<div data-testid="calorie-how" style={{ fontSize: 10, color: "#334155", lineHeight: 1.6, marginTop: 4 }}>
       <div>BMR {n(t.bmr)} kcal ({t.method === "katch" ? "from your lean mass" : "estimate"}). Body burn = BMR × {t.measured ? "1.15 (step data today" + (t.exercise.source ? " from " + t.exercise.source : "") + ")" : (ACTIVITY[t.activity].factor + " (" + ACTIVITY[t.activity].label.toLowerCase() + ")")} = {n(t.burn)}.</div>
       <div>Aim {signed(t.aim.kcal)} kcal: {t.aim.approach}{t.aim.pace ? " — about " + t.aim.pace.kgPerWeek + " kg a week" : ""}{t.aim.capped ? " (limited for safety)" : ""}.</div>
       <div>Exercise: {t.exercise.mode === "total" ? "device total " + n(t.exercise.totalBurned || 0) + " − body burn" : t.exercise.mode === "active" ? "active calories " + n(t.exercise.activeKcal || 0) + " (already net of resting; nothing added on top)" : "steps above " + n(t.stepAllowance) + " (+" + n(t.exercise.steps) + ") + logged exercise (+" + n(t.exercise.logged) + "), net of resting"}{t.adjPct !== 100 ? ", at " + t.adjPct + "%" : ""}. Planned = that day's planned exercises.</div>
       <div>Safe minimum {n(t.minimum)} kcal (90% of BMR, at least 1,200 women / 1,500 men).</div>
       <div style={{ marginTop: 4 }}>Activity adjustment: <b data-testid="adj-pct">{t.adjPct}%</b>{" "}
-        {!edit ? <button type="button" style={btn} onClick={function() { setEdit(true); setVal(String(t.adjPct)); }}>Change adjustment</button>
+        {!edit ? <Button variant="edit" type="button" style={btn} onClick={function() { setEdit(true); setVal(String(t.adjPct)); }}>Change adjustment</Button>
           : <span style={{ display: "inline-flex", gap: 4, alignItems: "center" }}><input aria-label="Activity adjustment %" type="number" value={val} onChange={function(e) { setVal(e.target.value); }} style={{ width: 60, padding: 4, border: "1px solid #cbd5e1", borderRadius: 8 }} />%
-            <button type="button" style={btn} onClick={async function() { var v = Math.round(parseFloat(val)); if (!(v >= 50 && v <= 150)) { setMsg("Choose 50–150%"); return; } setEdit(false); await save(function(pp) { recordAdj(pp, { kind: "manual", value: v }); }, "✓ Adjustment set to " + v + "%"); }}>Save</button>
-            <button type="button" style={btn} onClick={function() { setEdit(false); }}>Cancel</button></span>}
+            <Button variant="primary" type="button" style={btn} onClick={async function() { var v = Math.round(parseFloat(val)); if (!(v >= 50 && v <= 150)) { setMsg("Choose 50–150%"); return; } setEdit(false); await save(function(pp) { recordAdj(pp, { kind: "manual", value: v }); }, "✓ Adjustment set to " + v + "%"); }}>Save</Button>
+            <Button variant="cancel" type="button" style={btn} onClick={function() { setEdit(false); }}>Cancel</Button></span>}
       </div>
     </div>)}
     {sug && (<div data-testid="goal-suggestion" style={{ marginTop: 8, padding: 8, borderRadius: 6, background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 11, color: "#1e293b" }}>
       {sug.text}
       <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
-        <button type="button" style={Object.assign({}, btn, { background: "#166534", color: "#fff", border: "none" })} onClick={function() { save(function(pp) { pp.goal = Object.assign({}, pp.goal, sug.to, { setAt: isoDay(new Date()) }); if (sug.to.id === "maintain") { delete pp.goal.months; delete pp.goal.targetKg; } }, "✓ Goal updated"); }}>Accept</button>
-        <button type="button" style={btn} onClick={function() { save(function(pp) { pp.goal = Object.assign({}, pp.goal); pp.goal.dismissed = Object.assign({}, pp.goal.dismissed); pp.goal.dismissed[sug.key] = isoDay(new Date()); }, "Kept your goal"); }}>Not now</button>
+        <Button variant="primary" type="button" style={Object.assign({}, btn, { background: "#166534", color: "#fff", border: "none" })} onClick={function() { save(function(pp) { pp.goal = Object.assign({}, pp.goal, sug.to, { setAt: isoDay(new Date()) }); if (sug.to.id === "maintain") { delete pp.goal.months; delete pp.goal.targetKg; } }, "✓ Goal updated"); }}>Accept</Button>
+        <Button variant="cancel" type="button" style={btn} onClick={function() { save(function(pp) { pp.goal = Object.assign({}, pp.goal); pp.goal.dismissed = Object.assign({}, pp.goal.dismissed); pp.goal.dismissed[sug.key] = isoDay(new Date()); }, "Kept your goal"); }}>Not now</Button>
       </div></div>)}
     {pending && (<div data-testid="adj-suggestion" style={{ marginTop: 8, padding: 8, borderRadius: 6, background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 11, color: "#1e293b" }}>
       <b>Your Companion suggests an activity adjustment of {pending.value}%</b>{pending.reason ? " — " + pending.reason : ""}
       <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
-        <button type="button" style={Object.assign({}, btn, { background: "#166534", color: "#fff", border: "none" })} onClick={function() { save(function(pp) { decideSuggestion(pp, "accepted"); }, "✓ Adjustment set to " + pending.value + "%"); }}>Accept</button>
-        <button type="button" style={btn} onClick={function() { save(function(pp) { decideSuggestion(pp, "declined"); }, "Kept at " + t.adjPct + "%"); }}>Decline</button>
+        <Button variant="primary" type="button" style={Object.assign({}, btn, { background: "#166534", color: "#fff", border: "none" })} onClick={function() { save(function(pp) { decideSuggestion(pp, "accepted"); }, "✓ Adjustment set to " + pending.value + "%"); }}>Accept</Button>
+        <Button variant="cancel" type="button" style={btn} onClick={function() { save(function(pp) { decideSuggestion(pp, "declined"); }, "Kept at " + t.adjPct + "%"); }}>Decline</Button>
       </div></div>)}
     {msg && <div role="status" style={{ marginTop: 4, fontSize: 11, fontWeight: 600, color: msg.charAt(0) === "✓" ? "#166534" : "#475569" }}>{msg}</div>}
   </div>);
