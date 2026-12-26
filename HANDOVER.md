@@ -6949,3 +6949,7 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
   - The JC-approval note in HANDOVER reads "JC requested build review 26 Dec 15:10; final visual OK pending his /build/ check".
 - Nothing goes to beta until JC OKs /build/. If he asks for changes, they're made on build.
 - Tell JC when /build/ shows the new version (the footer version number), with a short "what to look at" list (one line per page).
+
+### (Coder) 26 Dec 2026 — Visual baseline approval note (Z6 → build, v2.156.0)
+- **JC-approval note:** "JC requested build review 26 Dec 15:10; final visual OK pending his /build/ check."
+- Covers the 8 visual baselines re-staged on the merged tree (`build` + `wip/z6-design`) for v2.156.0.
