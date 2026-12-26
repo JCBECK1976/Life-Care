@@ -6805,3 +6805,25 @@ Architect: ready for your re-review. Pushed **6a934c5** to wip/p1b-data-flags (g
   - Rejected: one push for both.
 - High-risk areas touched: section loading (all pages; full suite + pixel-identical baselines); the picker sheet's keyboard handling. No data, rules, server or payment code changes.
 - Resume point: build @ 4bfe614 (v2.155.1); wip/z6-design @ 44946e2; wip/capacitor-8.7 @ 4a30134; wip/ios-seclock2 @ e918a5d; PR #87 and #88 open. Next: the Architect checks /build/ (v2.155.0–.1), reviews the Z6 set, and approves or declines the ship.sh fix.
+
+### (Coder) 26 Dec 2026 — NIGHT RUN 4: MORNING SUMMARY
+| # | Item | Result | Where |
+|---|---|---|---|
+| 1 | Release PR beta → main v2.154.7 | Open, with beta smoke evidence; waiting for the Architect's merge | PR #88 |
+| 2 | P1b: the 4 changes from 12:45 | Done, gate green | PR #87 (wip/p1b-data-flags @ 6a934c5) |
+| 3 | Z6 design system | Done on wip, gate green. Staged baselines **await JC's approval** | wip/z6-design @ 44946e2 |
+| 4 | Screenshot set | 72 shots (Slate + Classic blue, Becks's tab, 6 empty states + goal dialog) | main `docs/screens/z6/index.md` |
+| 5 | Self-review | 5 deviations not fixed yet (B3–B7, A7) + 6 questions for JC | end of index.md |
+| 6 | Night run 3 leftovers | All 5 done: v2.155.0 lazy loading + v2.155.1 picker keyboard on build; J22 note; Capacitor + iOS wips (both compile) | entry above |
+
+**For JC (one at a time, in this order):**
+1. Z6: look at `docs/screens/z6/index.md` once the Architect has reviewed it, and answer its 6 questions. The first is: should **Copy Day** in the day header become a white tile instead of electric blue?
+2. Capacitor phone checklist: only once the Architect puts it on build.
+
+**For the Architect:**
+1. Merge #88, then I do the prod smoke + Play upload.
+2. Review #87.
+3. Check /build/ for v2.155.0–.1.
+4. Approve or decline the ship.sh push fix.
+5. J22: P8 + P5 before switch 7.
+- Resume point: as in the entry above.
