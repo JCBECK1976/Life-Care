@@ -1,6 +1,6 @@
 # Z6 screenshot set (412 px, synthetic emulator data)
 
-Branch `wip/z6-design` (on top of `wip/z4-slate`). Each state is shown OPEN, in **Slate** (the new default) and **Classic blue**.
+Branch `wip/z6-design` @ 79bb628 (re-shoot after the Architect's 26 Dec 11:30 review; en-GB). Each state is shown OPEN, in **Slate** (the new default) and **Classic blue**.
 Made by `tests/z6-pages.spec.js` (`SHOTDIR=… npx playwright test tests/z6-pages.spec.js`), which also runs axe on every state.
 The footer is hidden in every shot. Rules: `docs/design/DESIGN_SYSTEM.md` (on the branch).
 
@@ -79,41 +79,29 @@ The footer is hidden in every shot. Rules: `docs/design/DESIGN_SYSTEM.md` (on th
 |---|---|---|
 | `page` | ![slate--Settings--page](slate--Settings--page.png) | ![classic--Settings--page](classic--Settings--page.png) |
 
-## Self-review against DESIGN_SYSTEM.md (Coder, 26 Dec)
+## Self-review against DESIGN_SYSTEM.md (re-shoot after the Architect's 26 Dec 11:30 review + JC's 11:50 answers)
 
-**Checked and as specified:**
-- Every button is a `<Button variant>`. The runtime test passes on all six pages in both themes (computed colours = tokens).
-- `ai` / `primary` gradient: Log Leg Press, + Add …, My Companion …, food Check.
-- Greys:
-  - `close`: ✕ Close / ✕ Progress.
-  - `edit`: Update Eating Lists (closed), Edit.
-  - `secondary`: Edit Previous Entry, Restart.
-  - `cancel` grey.
-- Three view blues: Open, 📋 Log, 👁 Progress / Full Breakdown.
-- `select` on/off: st/lb | kg, Single item / Build a meal / My own, Individual / All.
-- Tiles: Snap / Upload / Bar Code, the Add-dinner sheet row, and My Body's header Log (📋 above "Log").
-- FormCard on the log forms: weigh-in, exercise log, Add Medication.
-- Charts: vertical axis labels; no visible "As text".
-- Person switch unchanged: `classic--Home--second-person-tab`.
-- axe: 0 violations in all 72 states. Fixed on the way:
-  - green text on pale backgrounds;
-  - two faded cards (opacity);
-  - the meal picker's name;
-  - an unlabelled minutes box;
-  - twelve 14 px buttons, now 24 px.
+Branch `wip/z6-design` (merged with `wip/z5-fixes`). 72 states, Slate + Classic blue, 412 px, en-GB dates, synthetic data, footer hidden. axe: **0 violations**, every state reached. Contrast report: every variant and the new note/info tokens pass 4.5:1 in all 8 themes.
 
-**Deviations not fixed yet (shot → what):**
-1. `slate--MyExercise--log-form`: B3. The info boxes ("Last session", "Notes from last session", "Companion feedback (week n)") still have their amber/blue look, not the My Profile info style.
-2. `slate--MyExercise--log-form`: B4/B5. Session Quality's theme background and the darker note pills are not done.
-3. `*--MyEating--page`: B6. The Summary box is not yet in the Help Me with What to Eat style.
-4. `*--MyEating--update-lists`: B7. The light-grey page → theme box → white content box layering is not done.
-5. A7: My Eating's feedback card has Show Feedback, but no Feedback **History**. There is no stored history for eating feedback yet, so this needs a small data change.
+**The 13 items:**
+1. Z5 merged: Z6 vertical/stepped axis kept; Z5 value labels at change points only, no zero for missing weeks, neutral empty day (`*--MyBody--weight-progress`, `*--MyExercise--progress`).
+2. No value = no rating ("—", no rating chip) in the body cards.
+3. My Eating Week tab is back in the tab style (`*--MyEating--week`).
+4. One select rule: unselected white + theme-accent border + dark-accent text; selected solid dark accent + white (Classic `#1e3a8a`). Update Lists tabs, st/lb | kg, Individual / All, portions, meal chips, My Shop Default, Send Feedback Bug / Feature.
+5. Copy Week and Copy Day = `edit` (dark grey); open = "✕ Close" (`close`) (`*--MyEating--copy-day`).
+6. Settings: Sign out and the Debug toggle = `secondary`, Show audit trail = `open`, Download my data stays `primary` (`*--Settings--page`).
+7. My Shop "Plan your week…" notice uses the My Profile info style; red stays for errors only (`*--MyShop--shopping-generator`).
+8. Floating Save: the page gets extra bottom room while it shows. Chat bubble: lifts to the first clear height, or fades and lets taps through in a dense column. Tested by scrolling four pages in 60 px steps: 0 overlaps (`tests/z6-bubble.spec.js`). Note: the full-page shots still draw the fixed bubble and Save bar where the first screen ends; that is how a full-page capture works, not what a scrolling user sees.
+9. FormCard (grey `#f1f5f9`, lifted) on every form panel, now also Copy Day / Copy Week, Manage Lists and Send Feedback. **Why the static test missed it:** it only looked for the thick accent outline, so 1 px tinted or white toggled panels slipped through. It now flags every `xOpen / xForm / showX && (<div style={{ background…` panel that isn't a FormCard, with a documented allow-list (the two Nutrition Overview panels).
+10. Cool-Down is a plain header like Warm-Up. The underline came from Slate underlining anything coloured with the link token.
+11. "+ Not in my list?" = small `primary`, now a real button placed just after the list (axe: a listbox may only hold options).
+12. Harness runs in en-GB / Europe/London.
+13. B3 info boxes in the info style; B4 Session Quality on the theme background; B5 note pills `--lc-note-bg` / `--lc-note-text`; B6 Summary = the What-to-Eat box (on-track green/red darkened to keep 4.5:1); B7 Update Lists = grey FormCard → theme box → white lifted boxes; A7 My Eating **Feedback History** (`eat_feedback_history`, same shape as `feedback_history`; included in Download my data and account deletion; filed under "companion" on app and server).
 
-**Questions for JC (23:02 header-row rule and close calls):**
-1. `*--MyEating--page`: **Copy Day** sits in the day header row and is electric blue (`primary`). Should it become a `tile`?
-2. `slate--MyHealth--med-form`: **📤 Upload** next to the "My Medications" title is electric blue. Same question.
-3. `classic--MyEating--update-lists`, `classic--MyBody--weigh-in-form`: in Classic blue the selected option (`#1e40af`) is close to the electric blue. Is that OK, or should it be darker (e.g. `#1e3a8a`)?
-4. `slate--MyBody--weigh-in-form`: in Slate the unselected option (`#e2e8f0`) reads like a grey. Is that OK, or should it be a lighter tint?
-5. Exercise search: "Add custom: …" is `secondary` (grey) under the `primary` match, to keep one main action. Or should both be `primary`?
-6. The Snap button in My Eating rows is a `tile` like the other Snaps. Is that OK?
+**JC's answers:** Copy Day dark grey / ✕ Close darkest grey (done); Medications / Bloods header Upload and + Add are tiles (`*--MyHealth--med-form`, `tab-3`, `tab-4`); footer Send Feedback outline everywhere; the round "+" in meal boxes stays subtle grey, documented as `exception:meal-row-plus` and pinned by the static test.
+
+**Questions (one at a time for JC, via the Architect):**
+1. "Sign out everywhere" (Settings → Account) is still `primary`. Should it be `secondary` like Sign out, or `danger-soft` because it ends every session?
+
+**Open / not done:** the visual-freeze baselines are re-staged on the branch and wait for JC's approval note.
 

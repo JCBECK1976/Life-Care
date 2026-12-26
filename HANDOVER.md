@@ -6886,3 +6886,40 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - High-risk areas touched: the commit gate script (no app code).
 - JC/Architect: nothing to test in the app (version footer on /build/ shows v2.155.2).
 - **Resume point:** build @ 60c689b. Done: ship.sh fix. Next: Z6 review fixes on wip/z6-design (in progress), then re-shoot.
+
+### (Coder) 26 Dec 2026 — Z6 review fixes on wip/z6-design + re-shoot
+- **Branch** `wip/z6-design` @ **79bb628**, a merge commit with `wip/z5-fixes`. Gate green: lint, full suite, functions. Nothing goes to build/beta/main.
+- **All 13 items from the Architect's 11:30 entry are fixed, plus JC's 4 answers from 11:50.**
+  - Z5 merged (Z6 axis kept + Z5 change-point labels / no zero / neutral empty day).
+  - No value = no rating; Week tab style restored.
+  - One select rule for every theme (Classic selected `#1e3a8a`).
+  - Copy Day/Week = `edit`, open = `close`.
+  - Sign out + Debug = `secondary`, audit trail = `open`.
+  - Shop notice in the info style.
+  - Floating Save bottom room; the chat bubble lifts (or fades and lets taps through) over right-edge controls.
+  - FormCard `#f1f5f9` everywhere it was missing.
+  - Cool-Down a plain header; "+ Not in my list?" small `primary`; harness in en-GB.
+  - B3–B7 done; A7 eating Feedback History.
+  - Med/Bloods header tiles; footer Send Feedback outline; meal-row "+" a documented exception.
+- **Why the static test missed item 9:** it only caught the thick accent outline. It now flags any toggled `xOpen/xForm/showX` panel that isn't a FormCard, with a documented allow-list.
+- **New tests:**
+  - `tests/z6-bubble.spec.js`: the bubble never covers a control while scrolling (4 pages, 60 px steps), plus the floating Save room.
+  - `tests/z6-eat-history.spec.js`.
+  - Updated: v21060, v2400, v2133, v2192, food D16 (the Z6 rules supersede older colour assertions).
+- **A7 data change:** new key `eat_feedback_history` = `{ person: [previous feedback + _key, newest first, max 10] }`, the same shape as `feedback_history`. Added to `SHARED_BY_PERSON` (Download my data + account deletion) and to the "companion" area in `areas.js` (app + server copies).
+- **New theme tokens:** `--lc-note-bg` / `--lc-note-text` (note pills, What-to-Eat + Summary). The contrast report passes 4.5:1 in all 8 themes.
+- **Re-shoot:** `docs/screens/z6/index.md` (72 states, Slate + Classic, axe 0, every state reached) with the self-review at the end.
+- **Visual baselines:** re-staged on the branch; they **need JC's approval note** before any merge.
+- **High-risk areas touched:**
+  - personal-data export/deletion key list (`myDataCore.js`);
+  - server `functions/src/areas.js` (key → area mapping);
+  - App.jsx feedback storage (archive-before-replace);
+  - no rules, no live data.
+- **Question for JC (one):** "Sign out everywhere" is still `primary`. Should it be `secondary` like Sign out, or `danger-soft`?
+- **Resume point:** wip/z6-design @ 79bb628. Next: the Architect reviews index.md and curates one sheet for JC; then JC's approval note for the baselines.
+
+#### Decisions
+- Chat bubble overlap (item 8): lift to the first clear height (64 px steps, up to 256). In a dense column with no clear height, fade to 40% and pass taps through. Rejected: fixed right padding on every row (changes layouts everywhere).
+- Shop notice: info messages start with "ℹ" and render in the info style. Error and ✓ colours are unchanged.
+- "+ Not in my list?" moved just after the listbox (axe aria-required-children); still the same place visually.
+- Summary on-track green/red darkened (`#166534` / `#991b1b`) to keep 4.5:1 on the What-to-Eat tint (WCAG 1.4.3).
