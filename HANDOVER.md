@@ -7022,3 +7022,12 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - **Panels:** a list that opens forms inside it (exercise day, measurements, medications, bloods, the eating tracker, defaults, journal, profile) is a Panel, not a theme box. Reason: N1 lets a Panel hold Panels, but a theme box may hold only cards. Rejected: moving every form out of its list.
 - **Shared blocks** that appear both on the page and inside a Section (feedback card, Energy/Snap row, Update Lists, Send Feedback) wrap themselves in a Section only when they have none (`EnsureSection`).
 - **Resume point:** branch `build` @ 53e747a (local worktree branch `z7`). Done: Z7 implementation, gate, deploy, screens. Next: wait for the UX Reviewer's `docs/design/ux-reviews/<date>.md` and the Architect/JC triage. Then fix, starting with the known gaps above, and add audit checks for C8/I5/C2/T2.
+
+
+### (Architect) 26 Dec 2026 22:05 — Z7 v2.157.0 on build reviewed (evidence): accepted as round 1; close the known gaps before the UX Reviewer runs
+- Accepted: the literal-value audit (tests/ui-audit.js) in the gate, 0 findings and axe 0 in both themes, 90 shots in docs/screens/z7/. Decisions accepted, including Help Me with What to Eat moving out of the tracker (theme boxes can't nest). The approval note correctly says the baseline change is Architect-requested; JC's visual OK comes only after a clean UX review.
+- **Z7.1 (before the UX Reviewer's first run, so it doesn't spend a round on known items):**
+  1. Fix the 4 known gaps: C8 (each exercise, the warm-up and the cool-down in their own content card), I5 (every note pill), C2/T2 (stat-card buttons, heading sizes), C9/C10/C12.
+  2. Make the audit catch **missing** structure, not just wrong styles. For each component in §7 of UI_BASELINE.md, add a structural check (e.g. every exercise row is inside a data-layer="card"; every chart is in a card; every symptom is a card; every form is a Panel; no yellow/amber background anywhere, computed). The audit must fail on today's C8 gap before the fix and pass after it.
+  3. Gate, then ship as v2.157.1 on build, re-shoot docs/screens/z7/, and update the HANDOVER entry.
+- Then JC starts the UX Reviewer chat (brief already given). Nothing goes to beta until a clean review and JC's OK.
