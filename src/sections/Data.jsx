@@ -1,4 +1,5 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
+import Button from "../components/Button.jsx";
 import firebase, { DATA_ROOT } from "../lib/firebase.js";
 import { auditLog } from "../lib/audit.js";
 import { btnMuted } from "../constants/styles.js";
@@ -111,12 +112,12 @@ export default function DataSection({ ctx }) {
 
   return (
 <div>
-  <button onClick={function() { setSection("admin"); }} style={{ ...btnMuted, marginBottom: 12 }}>← Back to Settings</button>
+  <Button variant="secondary" onClick={function() { setSection("admin"); }} style={{ ...btnMuted, marginBottom: 12 }}>← Back to Settings</Button>
   <div style={{ fontSize: 16, fontWeight: 700, color: "#0f172a", marginBottom: 12 }}>Firebase Data Viewer</div>
-  <div data-testid="backup" style={{ padding: 10, background: "#eff6ff", borderRadius: 8, border: "1px solid #bfdbfe", marginBottom: 12 }}>
-    <div style={{ fontSize: 12, fontWeight: 700, color: "#1e3a5f", marginBottom: 4 }}>Backup</div>
+  <div data-testid="backup" style={{ padding: 10, background: "var(--lc-banner-bg, #eff6ff)", borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)", marginBottom: 12 }}>
+    <div style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 4 }}>Backup</div>
     <div style={{ fontSize: 10, color: "#475569", marginBottom: 6, lineHeight: 1.4 }}>Downloads all real data ("data", shared by the app and beta) {DATA_ROOT !== "data" ? <> and this test app's own copy ({DATA_ROOT})</> : null} as one dated file, in the same layout as a Firebase console export. Keep it somewhere safe; it contains health data.</div>
-    <button onClick={downloadBackup} disabled={backupBusy} style={{ width: "100%", padding: 8, background: GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>{backupBusy ? "Preparing…" : "⬇️ Download backup"}</button>
+    <Button variant="primary" onClick={downloadBackup} disabled={backupBusy} style={{ width: "100%", padding: 8, background: GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>{backupBusy ? "Preparing…" : "⬇️ Download backup"}</Button>
     {backupMsg && <div data-testid="backup-msg" style={{ fontSize: 11, fontWeight: 600, color: backupMsg.charAt(0) === "✓" ? "#166534" : "#991b1b", marginTop: 6 }}>{backupMsg}</div>}
   </div>
   <div data-testid="data-viewer" style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>Data viewer</div>
@@ -168,7 +169,7 @@ export default function DataSection({ ctx }) {
       })}
       <div style={{ marginTop: 16, padding: 10, background: accentLight, borderRadius: 8, border: "1px solid " + accentBorder }}>
         <div style={{ fontSize: 11, fontWeight: 700, marginBottom: 6 }}>Raw Firebase Keys</div>
-        <button onClick={async function() {
+        <Button variant="primary" onClick={async function() {
           setFormMsg("Reading Firebase...");
           try {
             var snap = await firebase.database().ref(DATA_ROOT).once("value");
@@ -181,12 +182,12 @@ export default function DataSection({ ctx }) {
             setFormMsg(summary.join("\n"));
           } catch(e) { setFormMsg(window.aiErrorMsg(e)); }
           setTimeout(function(){setFormMsg("");}, 30000);
-        }} style={{ width: "100%", padding: 8, background: accent, color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>Show All Firebase Keys</button>
+        }} style={{ width: "100%", padding: 8, background: accent, color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>Show All Firebase Keys</Button>
       </div>
       <div style={{ marginTop: 10, padding: 10, background: "#fef3c7", borderRadius: 8, border: "1px solid #fcd34d" }}>
         <div style={{ fontSize: 11, fontWeight: 700, marginBottom: 6 }}>Recovery: Read Comment Keys</div>
         <div style={{ fontSize: 10, color: "#475569", marginBottom: 6 }}>Comments are saved separately at log time. Missing weeks may be recoverable.</div>
-        <button onClick={async function() {
+        <Button variant="primary" onClick={async function() {
           setFormMsg("Reading all comment keys...");
           try {
             var snap = await firebase.database().ref(DATA_ROOT).once("value");
@@ -222,8 +223,8 @@ export default function DataSection({ ctx }) {
             setFormMsg(summary.join("\n"));
           } catch(e) { setFormMsg(window.aiErrorMsg(e)); }
           setTimeout(function(){setFormMsg("");}, 60000);
-        }} style={{ width: "100%", padding: 8, background: "#d97706", color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer", marginBottom: 6 }}>Show Comment Data</button>
-        <button onClick={async function() {
+        }} style={{ width: "100%", padding: 8, background: "#d97706", color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer", marginBottom: 6 }}>Show Comment Data</Button>
+        <Button variant="primary" onClick={async function() {
           setFormMsg("Rebuilding from comments...");
           try {
             var snap = await firebase.database().ref(DATA_ROOT).once("value");
@@ -267,23 +268,23 @@ export default function DataSection({ ctx }) {
             }
           } catch(e) { setFormMsg(window.aiErrorMsg(e)); }
           setTimeout(function(){setFormMsg("");}, 30000);
-        }} style={{ width: "100%", padding: 8, background: "#dc2626", color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>Restore Missing Weeks from Comments</button>
+        }} style={{ width: "100%", padding: 8, background: "#dc2626", color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>Restore Missing Weeks from Comments</Button>
       </div>
       <div data-testid="restore-export" style={{ marginTop: 10, padding: 10, background: "#ecfdf5", borderRadius: 8, border: "1px solid #86efac" }}>
         <div style={{ fontSize: 11, fontWeight: 700, marginBottom: 6, color: "#0c4a6e" }}>Restore from Firebase Export</div>
         <div style={{ fontSize: 10, color: "#475569", marginBottom: 6 }}>Paste a Download-backup file or a Firebase JSON export and press Preview. Merge adds missing exercise weeks only; Full restore replaces everything in data (on Build: the build copy) and asks you to type RESTORE first.</div>
         <textarea id="restore-json" placeholder="Paste the full JSON here..." style={{ width: "100%", padding: 8, border: "1px solid #86efac", borderRadius: 8, fontSize: 10, minHeight: 80, resize: "vertical", boxSizing: "border-box", marginBottom: 6, fontFamily: "monospace" }}></textarea>
         {/* v2.7.0: preview first (counts only), then Merge (safe) or Full restore (double confirm) */}
-        <button onClick={function() {
+        <Button variant="primary" onClick={function() {
           var raw = document.getElementById("restore-json").value.trim();
           setRestoreMsg(""); setRestoreParsed(null);
           if (!raw) { setRestoreMsg("Paste the JSON first"); return; }
           try { var p = parseBackupInput(raw); setRestoreParsed(p); }
           catch (e) { setRestoreMsg("Can't read this: " + String(e.message || e).substring(0, 100)); }
-        }} style={{ width: "100%", padding: 10, background: "#fff", color: "#166534", border: "1px solid #16a34a", borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: "pointer", marginBottom: 6 }}>Preview</button>
+        }} style={{ width: "100%", padding: 10, background: "#fff", color: "#166534", border: "1px solid #16a34a", borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: "pointer", marginBottom: 6 }}>Preview</Button>
         {restoreParsed && (function() { var c = backupCounts(restoreParsed); return (<div data-testid="restore-preview" style={{ fontSize: 11, color: "#0f172a", lineHeight: 1.5, marginBottom: 6 }}>Found: {restoreParsed.kind}{restoreParsed.dataRoot ? " · " + c.keys + " items in data (" + c.mealWeeks + " meal weeks)" : ""}{c.people.length ? " · exercise data for " + c.people.length + " people, " + c.exerciseWeeks + " logged weeks" : ""}</div>); })()}
         {restoreParsed && (<div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <button disabled={!restoreParsed.dash || restoreBusy} onClick={async function() {
+          <Button variant="primary" disabled={!restoreParsed.dash || restoreBusy} onClick={async function() {
             var backup = restoreParsed.dash; if (!backup) return;
             setRestoreBusy(true);
             try {
@@ -294,8 +295,8 @@ export default function DataSection({ ctx }) {
               setRestoreParsed(null);
             } catch(e) { setRestoreMsg(window.aiErrorMsg(e)); }
             setRestoreBusy(false);
-          }} style={{ width: "100%", padding: 10, background: "#16a34a", color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: "pointer", opacity: restoreParsed.dash ? 1 : 0.5 }}>Merge missing exercise weeks</button>
-          <button disabled={!restoreParsed.dataRoot || restoreBusy} onClick={async function() {
+          }} style={{ width: "100%", padding: 10, background: "#16a34a", color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: "pointer", opacity: restoreParsed.dash ? 1 : 0.5 }}>Merge missing exercise weeks</Button>
+          <Button variant="primary" disabled={!restoreParsed.dataRoot || restoreBusy} onClick={async function() {
             var target = restoreTarget(DATA_ROOT); var src = restoreParsed.dataRoot; if (!src) return;
             var n = Object.keys(src).length;
             if (!confirm("Full restore: overwrite EVERYTHING in \"" + target + "\" with the " + n + " items from this file? Anything added since the backup will be lost.")) return;
@@ -310,7 +311,7 @@ export default function DataSection({ ctx }) {
               setRestoreParsed(null);
             } catch(e) { setRestoreMsg("Full restore failed: " + String(e.message || e).substring(0, 120) + ". Nothing was changed."); }
             setRestoreBusy(false);
-          }} style={{ width: "100%", padding: 10, background: restoreParsed.dataRoot ? "#dc2626" : "#e2e8f0", color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Full restore of {DATA_ROOT === "data" ? "data" : DATA_ROOT + " (this test app)"}</button>
+          }} style={{ width: "100%", padding: 10, background: restoreParsed.dataRoot ? "#dc2626" : "#e2e8f0", color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Full restore of {DATA_ROOT === "data" ? "data" : DATA_ROOT + " (this test app)"}</Button>
         </div>)}
         {restoreMsg && <div data-testid="restore-msg" style={{ fontSize: 11, fontWeight: 600, color: restoreMsg.charAt(0) === "✓" ? "#166534" : "#991b1b", marginTop: 6 }}>{restoreMsg}</div>}
       </div>

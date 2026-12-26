@@ -1,4 +1,5 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
+import Button from "./Button.jsx";
 import React, { useState } from "react";
 import firebase, { auth } from "../lib/firebase.js";
 import { callFunction, APP_ID } from "../lib/platform.js";
@@ -14,7 +15,7 @@ var box = { maxWidth: 480, margin: "0 auto", padding: 16 };
 var cardS = { background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "4px 12px", marginTop: 10 };
 var row = { display: "flex", gap: 10, alignItems: "flex-start", padding: "10px 0", borderBottom: "1px solid #f1f5f9", fontSize: 13, color: "#0f172a", minHeight: 44 };
 var btnP = { width: "100%", marginTop: 12, padding: 12, minHeight: 48, borderRadius: 8, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" };
-var btn2 = Object.assign({}, btnP, { background: "#fff", color: "#1e3a5f", border: "1px solid #1e3a5f" });
+var btn2 = Object.assign({}, btnP, { background: "#fff", color: "var(--lc-heading, #1e3a5f)", border: "1px solid var(--lc-outline, #1e3a5f)" });
 
 export default function InviteScreen() {
   var [inv, setInv] = useState(pendingInvite());
@@ -50,8 +51,8 @@ export default function InviteScreen() {
       </div>
       {inv.kind === "family" && <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.55, marginTop: 8 }}>Joining gives you every Platinum feature, sharing the family's Companion Energy. <b>Your data stays private unless you choose to share it</b> (next step). Being in a family never gives the owner access to your data.</div>}
       {err && <div role="alert" data-testid="invite-error" style={{ marginTop: 10, padding: 10, borderRadius: 8, background: "#fef2f2", border: "1px solid #fecaca", fontSize: 13, color: "#991b1b" }}>{err}{/email/i.test(err) ? " Sign out and sign in with the invited address." : ""}</div>}
-      <button type="button" data-testid="invite-join" disabled={busy} style={btnP} onClick={join}>{busy ? "Joining…" : inv.kind === "family" ? "Join the family" : "Accept the invite"}</button>
-      <button type="button" data-testid="invite-not-now" style={btn2} onClick={close}>Not now</button>
+      <Button variant="primary" type="button" data-testid="invite-join" disabled={busy} style={btnP} onClick={join}>{busy ? "Joining…" : inv.kind === "family" ? "Join the family" : "Accept the invite"}</Button>
+      <Button variant="cancel" type="button" data-testid="invite-not-now" style={btn2} onClick={close}>Not now</Button>
     </>}
     {step === "privacy" && <>
       <h2 id="inv-title" style={{ fontSize: 20, margin: "8px 0 6px", color: "#0f172a" }}>Sharing with your family</h2>
@@ -64,12 +65,12 @@ export default function InviteScreen() {
         <input type="checkbox" data-testid="log-for-me" disabled={!visible} checked={visible && logForMe} onChange={function(e) { setLogForMe(e.target.checked); }} style={{ width: 20, height: 20, marginTop: 2 }} />
         <span><b>Household members can log for me</b><br /><span style={{ fontSize: 12, color: "#475569" }}>Lets them add entries for you, e.g. after a joint workout. Only when Visible.</span></span></label>
       {err && <div role="alert" style={{ marginTop: 8, fontSize: 13, color: "#991b1b" }}>{err}</div>}
-      <button type="button" data-testid="privacy-save" disabled={busy} style={btnP} onClick={savePrivacy}>Save and continue</button>
+      <Button variant="primary" type="button" data-testid="privacy-save" disabled={busy} style={btnP} onClick={savePrivacy}>Save and continue</Button>
     </>}
     {step === "done" && <>
       <h2 id="inv-title" style={{ fontSize: 20, margin: "8px 0 6px", color: "#0f172a" }}>{inv.kind === "family" ? "Welcome to the family" : "You're all set"}</h2>
       <div data-testid="invite-done" style={{ fontSize: 13, color: "#334155", lineHeight: 1.55 }}>{inv.kind === "family" ? (visible ? "Your data is visible to the family" + (logForMe ? ", and they can log for you." : ".") : "Your data is hidden from the family.") : "Your test plan is active. Thank you for helping!"}</div>
-      <button type="button" data-testid="invite-continue" style={btnP} onClick={close}>Continue</button>
+      <Button variant="primary" type="button" data-testid="invite-continue" style={btnP} onClick={close}>Continue</Button>
     </>}
   </div></div>);
 }

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { Z6 } from "./z6-tokens.js";
 import { openApp, tab, PROGRESS, withBodyPhotos } from "./helpers.js";
 import { syncAfterProgChange } from "../src/lib/exercise.js";
 import { parseReading, readingPrompt } from "../src/lib/measureReading.js";
@@ -56,7 +57,7 @@ test("D20 + D17 + D21: removing or editing an OLDER week never puts a Reduce pil
   // remove week 1 (an older week) — the old code recomputed the status here and showed "Reduce"
   await page.getByRole("button", { name: "Open week 1" }).click();
   form = page.getByTestId("prog-open-form");
-  await expect(form.getByRole("button", { name: "Remove", exact: true })).toHaveCSS("background-color", "rgb(194, 65, 12)");   // deep orange
+  await expect(form.getByRole("button", { name: "Remove", exact: true })).toHaveCSS("background-color", Z6.dangerSoft.bg);   // Z6 A6: Remove = pink (danger-soft)
   await form.getByRole("button", { name: "Remove", exact: true }).click();
   await expect.poll(async () => (await getDash()).jc.exercises.sunday[i].prog.length).toBe(2);
   expect((await getDash()).jc.exercises.sunday[i]).toMatchObject({ status: "building", current: "60kg" });

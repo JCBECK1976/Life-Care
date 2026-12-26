@@ -1,4 +1,5 @@
 import React from "react";
+import Button from "./Button.jsx";
 import { HIGH_RISK, OFF_ATTRIBUTION } from "../data/offHighRiskAdditives.js";
 import { addOf, boxValue, userCanEdit } from "../lib/additives.js";
 
@@ -25,10 +26,10 @@ export default function Additives(props) {
   var a = additiveInfo(ad.tags);
   if (!a) return <span data-testid="additives" data-known="0" title="Additives not known from a photo" style={{ color: GREY, fontSize: props.fontSize || 10 }}>Add. ?</span>;
   return (<span data-testid="additives" data-known="1" style={{ fontSize: props.fontSize || 10 }}>
-    <button type="button" data-testid="additives-chip" aria-expanded={open} onClick={function() { setOpen(!open); }}
+    <Button variant="keep" keep="status-chip" type="button" data-testid="additives-chip" aria-expanded={open} onClick={function() { setOpen(!open); }}
       style={Object.assign({}, chip, { color: a.high ? AMBER : GREY, borderColor: a.high ? "#f59e0b" : "#cbd5e1" })}>
       Add. {a.count}{ad.source === "estimate" ? " (est.)" : ""}{a.high ? <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}> ({a.high} high risk of over exposure)</span> : null}
-    </button>
+    </Button>
     {open && (<div data-testid="additives-list" style={{ marginTop: 4, padding: 6, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 6, color: GREY, fontWeight: 400 }}>
       {a.count === 0 ? <div>No additives listed.</div> : a.list.map(function(x, i) { return <div key={i} data-high={x.high ? "1" : "0"} style={{ color: x.high ? AMBER : GREY, fontWeight: x.high ? 700 : 400 }}>{x.e}{x.name ? " " + x.name : ""}{x.high ? " · high risk of over exposure" : ""}</div>; })}
       {ad.source === "estimate" && <div data-testid="additives-estimate" style={{ marginTop: 4 }}>Estimated: what this product usually contains (no label read).</div>}

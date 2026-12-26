@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import Button from "./Button.jsx";
 import { LIMITS, fromKgText, fromStLb, toStLb } from "../lib/weight.js";
 
 // v2.32.3 (Architect, 18 Nov — WEIGH-IN ENTRY): unit-aware weight boxes, used everywhere weight is typed or edited
@@ -28,8 +29,8 @@ export default function WeightInput({ kg, unit, onUnit, onChange, id, label, dis
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 4 }}>
       <span style={{ fontSize: 12, fontWeight: 600, color: "#334155" }}>{label || "Weight"}</span>
       <span role="group" aria-label="Weight unit" style={{ display: "inline-flex", border: "1px solid #cbd5e1", borderRadius: 8, overflow: "hidden" }}>
-        {[["st", "st/lb"], ["kg", "kg"]].map(function(o) { var on = u === o[0]; return (<button key={o[0]} type="button" data-testid={pre + "-unit-" + o[0]} aria-pressed={on} disabled={disabled} onClick={function() { switchTo(o[0]); }}
-          style={{ minHeight: 32, minWidth: 48, padding: "2px 10px", border: "none", background: on ? "#1e3a5f" : "#fff", color: on ? "#fff" : "#0f172a", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>{o[1]}</button>); })}
+        {[["st", "st/lb"], ["kg", "kg"]].map(function(o) { var on = u === o[0]; return (<Button variant="select" on={on} key={o[0]} type="button" data-testid={pre + "-unit-" + o[0]} aria-pressed={on} disabled={disabled} onClick={function() { switchTo(o[0]); }}
+          style={{ minHeight: 32, minWidth: 48, padding: "2px 10px", border: "none", background: on ? "#1e3a5f" : "#fff", color: on ? "#fff" : "#0f172a", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>{o[1]}</Button>); })}
       </span>
     </div>
     {u === "st" ? <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>

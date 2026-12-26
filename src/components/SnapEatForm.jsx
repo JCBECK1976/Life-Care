@@ -1,4 +1,5 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
+import Button from "./Button.jsx";
 import React from "react";
 import { analyzeSnap } from "../lib/snapCheck.js";
 import { NO_FOOD_MSG, basisLine, gramsLine, noFood, recheckLine, scaleSnap } from "../lib/snap.js";
@@ -45,13 +46,13 @@ export default function SnapEatForm(props) {
     <select id="wit-eat-cat" value={cat} onChange={function(e) { setCat(e.target.value); }} style={{ width: "100%", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 14, marginBottom: 8, background: "#fff" }}>
       {EAT_CATEGORIES.map(function(o) { return <option key={o[0]} value={o[0]}>{o[1]}</option>; })}
     </select>
-    {busy && <div role="status" style={{ fontSize: 12, fontWeight: 600, color: "#1e3a5f", marginBottom: 6 }}>⏳ Your Companion is looking at your photo…</div>}
+    {busy && <div role="status" style={{ fontSize: 12, fontWeight: 600, color: "var(--lc-heading, #1e3a5f)", marginBottom: 6 }}>⏳ Your Companion is looking at your photo…</div>}
     {err && <div role="alert" style={{ fontSize: 12, color: "#991b1b", marginBottom: 6 }}>{err}</div>}
     {!res && (<div>
       <div style={yellow}><div style={tipText}>{TIP}</div><input aria-label="Photo description" value={desc} onChange={function(e) { setDesc(e.target.value); }} placeholder="Optional: size and detail, e.g. 'large plate', '2 sausages'" style={detail} /></div>
       <div style={{ display: "flex", gap: 6 }}>
-        <button type="button" data-testid="wit-eat-check" disabled={busy} onClick={function() { check(false); }} style={primary}>{busy ? CHECKING : "Check with my Companion"}</button>
-        <button type="button" onClick={props.onCancel} style={muted}>Cancel</button>
+        <Button variant="ai" type="button" data-testid="wit-eat-check" disabled={busy} onClick={function() { check(false); }} style={primary}>{busy ? CHECKING : "Check with my Companion"}</Button>
+        <Button variant="cancel" type="button" onClick={props.onCancel} style={muted}>Cancel</Button>
       </div>
     </div>)}
     {res && <FoodConfirmCard info={res} onAddCount={function(v) { setRes(setUserAdditives(res, v)); }} qty={qty} setQty={setQty} drink={cat === "drink"} limits={props.limits} desc={desc} setDesc={setDesc} busy={busy}

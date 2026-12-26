@@ -1,4 +1,5 @@
 import React from "react";
+import Button from "./Button.jsx";
 import { dayStatus, dayTable, weekToDate } from "../lib/goals.js";
 import { isoDay } from "../lib/calories.js";
 
@@ -9,11 +10,13 @@ import { isoDay } from "../lib/calories.js";
 var n = function(x) { return Math.round(x).toLocaleString("en-GB"); };
 var signed = function(x) { return (x > 0 ? "+" : x < 0 ? "−" : "±") + n(Math.abs(x)); };
 var DAYNAME = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-var box = { background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "10px 12px", marginBottom: 12 };
+// Z6 B6 (Architect 26 Dec 11:30): the Summary uses the "Help Me with What to Eat" box style (theme tint, accent border).
+export var WHAT_TO_EAT_BOX = { background: "var(--lc-note-bg, #c9d6f8)", borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)" };
+var box = Object.assign({}, WHAT_TO_EAT_BOX, { padding: "10px 12px", marginBottom: 12 });
 /* v2.56.2: every row the same height (room for the two-line On Track cell), headers and numbers centred, Day left */
 var td = { padding: "4px 3px", borderTop: "1px solid #f1f5f9", textAlign: "center", whiteSpace: "nowrap", height: 40, boxSizing: "border-box", verticalAlign: "middle" };
 var thc = Object.assign({}, td, { borderTop: "none", color: "#475569", fontSize: 10, fontWeight: 700, whiteSpace: "normal", lineHeight: 1.2, verticalAlign: "bottom", height: "auto" });
-var COL = { green: "#15803d", red: "#b91c1c" };
+var COL = { green: "#166534", red: "#991b1b" };   // Z6 B6: darker so they keep 4.5:1 on the What-to-Eat tint in every theme (WCAG 1.4.3)
 
 function Pill(props) {
   var tone = props.ok == null ? { background: "#f1f5f9", color: "#334155" } : props.ok ? { background: "#dcfce7", color: "#166534" } : { background: "#fee2e2", color: "#991b1b" };
@@ -62,8 +65,8 @@ function SummaryTable(props) {
         <th scope="row" style={Object.assign({}, td, { textAlign: "left", fontWeight: 700 })}>{DAYNAME[new Date(r.d + "T12:00:00").getDay()].slice(0, 3)}{r.d === today && <span data-testid="sum-today" style={{ display: "block", fontSize: 8, fontWeight: 500, lineHeight: 1.1, whiteSpace: "normal", color: "#475569" }}>(today, so far)</span>}</th>
         <td style={td} data-col="burn">{n(t.burn)}</td>
         <td style={td} data-col="target">{n(Math.abs(t.aim.kcal))}</td>
-        <td style={td} data-col="exercise"><button type="button" data-testid="sum-benefit" aria-expanded={openBen === r.d} aria-label={"Exercise benefit " + n(t.exercise.actual) + " — show what it's made of"} onClick={function() { setOpenBen(openBen === r.d ? null : r.d); }}
-          style={{ background: "none", border: "none", padding: "2px 4px", font: "inherit", color: "#1d4ed8", textDecoration: "underline dotted", cursor: "pointer", minHeight: 24 }}>{n(t.exercise.actual)}</button></td>
+        <td style={td} data-col="exercise"><Button variant="keep" keep="link" type="button" data-testid="sum-benefit" aria-expanded={openBen === r.d} aria-label={"Exercise benefit " + n(t.exercise.actual) + " — show what it's made of"} onClick={function() { setOpenBen(openBen === r.d ? null : r.d); }}
+          style={{ background: "none", border: "none", padding: "2px 4px", font: "inherit", color: "var(--lc-link, #1d4ed8)", textDecoration: "underline dotted", cursor: "pointer", minHeight: 24 }}>{n(t.exercise.actual)}</Button></td>
         <td style={Object.assign({}, td, { fontWeight: 700 })} data-col="goal">{n(t.goal.actual)}</td>
         <td style={td} data-col="actual">{future ? "—" : n(t.eating.actual)}</td>
         <td style={td} data-col="ontrack">{future || !t.hasActual ? "—" : <span style={{ color: COL[t.onTrack.colour] || "#475569", fontWeight: 700 }}>{signed(t.onTrack.kcal)}<span style={{ display: "block", fontSize: 9 }}>{signed(t.onTrack.pct)}%</span></span>}</td>
@@ -88,7 +91,7 @@ export function WeekSummary(props) {
       <Pill testid="sum-avg" ok={avg ? avg.ok : null}>Average daily calories: {avg ? n(avg.kcal) : "—"}</Pill>
       <Pill testid="sum-wtd" ok={wtd ? wtd.ok : null}>{wtdText(wtd)}</Pill>
     </div>
-    <button type="button" data-testid="sum-toggle" aria-expanded={!!props.open} onClick={function() { props.setOpen(!props.open); }} style={{ marginTop: 8, padding: 0, border: "none", background: "none", color: "#1d4ed8", fontSize: 12, fontWeight: 600, cursor: "pointer", minHeight: 24 }}>{props.open ? "▾ Hide days" : "▸ Show days"}</button>
+    <Button variant="outline" type="button" data-testid="sum-toggle" aria-expanded={!!props.open} onClick={function() { props.setOpen(!props.open); }} style={{ marginTop: 8, padding: 0, border: "none", background: "none", color: "var(--lc-link, #1d4ed8)", fontSize: 12, fontWeight: 600, cursor: "pointer", minHeight: 24 }}>{props.open ? "▾ Hide days" : "▸ Show days"}</Button>
     {props.open && <SummaryTable rows={rows} today={today} testid="week-sum-table" />}
   </div>);
 }
@@ -103,7 +106,7 @@ export function DaySummary(props) {
     <div style={{ fontSize: 12, fontWeight: 800, color: "#0f172a" }}>Summary</div>
     <div style={{ height: 8 }} />
     <div style={{ display: "flex", gap: 8 }}>
-      <Pill testid="sum-day" ok={dayStatus(p, props.date, props.doc, kcal).colour !== "red"}>Day Calories: {n(kcal)}</Pill>
+      <Pill testid="sum-day" ok={kcal > 0 ? dayStatus(p, props.date, props.doc, kcal).colour !== "red" : null}>{/* Z6 (26 Dec 14:55): neutral grey until something is logged */}Day Calories: {n(kcal)}</Pill>
       <Pill testid="sum-wtd" ok={w ? w.ok : null}>{wtdText(w)}</Pill>
     </div>
     <div style={{ marginTop: 8 }}><SummaryTable rows={[{ d: props.date, t: t }]} today={today} testid="day-sum-table" /></div>

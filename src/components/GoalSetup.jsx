@@ -1,4 +1,5 @@
 import React from "react";
+import Button from "./Button.jsx";
 import { GOALS, ACTIVITY, MONTHS_MIN, MONTHS_MAX, DEFAULT_MONTHS, goalDef, recommendedTarget, isOwnTarget, currentKg, healthyRange, paceCheck, targetAllowed, conditionsOf, setupMissing, typicalBurn } from "../lib/goals.js";
 import { bmrOf, heightCm, ageOf, isMale, isoDay } from "../lib/calories.js";
 import WeightInput from "./WeightInput.jsx";
@@ -58,7 +59,7 @@ export default function GoalSetup(props) {
       <div style={{ fontSize: 12, color: "#475569", marginBottom: 12 }}>Your goal sets your daily calorie goal and how your Companion frames its feedback. You can change it any time in My Profile. This is wellness guidance, not medical advice.</div>
 
       <fieldset style={{ border: "none", padding: 0, margin: "0 0 12px" }}><legend style={lab}>My goal</legend>
-        {GOALS.map(function(x) { var on = f.id === x.id; return (<label key={x.id} style={{ display: "flex", gap: 8, padding: 10, marginBottom: 6, borderRadius: 8, cursor: "pointer", background: on ? "#eff6ff" : "#fff", border: "1px solid " + (on ? "#1d4ed8" : "#e2e8f0") }}>
+        {GOALS.map(function(x) { var on = f.id === x.id; return (<label key={x.id} style={{ display: "flex", gap: 8, padding: 10, marginBottom: 6, borderRadius: 8, cursor: "pointer", background: on ? "var(--lc-open-bg, #eff6ff)" : "#fff", border: "1px solid " + (on ? "#1d4ed8" : "#e2e8f0") }}>
           <input type="radio" name="goal" value={x.id} checked={on} onChange={function() { set("id", x.id); }} />
           <span><b style={{ fontSize: 13, color: "#0f172a" }}>{x.label}</b><br /><span style={{ fontSize: 11, color: "#475569" }}>{x.desc}</span></span>
         </label>); })}
@@ -71,15 +72,15 @@ export default function GoalSetup(props) {
           <div>Your Companion recommends: <b data-testid="goal-recommend-kg">{rec.kg} kg</b> (range {rec.minKg}–{rec.maxKg} kg){rec.estimate ? " — estimate" : ""}</div>
           <div style={{ fontSize: 11, color: "#475569", marginTop: 2 }}>{rec.why}</div>
           {!f.changing ? (<div style={{ display: "flex", gap: 6, marginTop: 6, alignItems: "center" }}><span data-testid="goal-target-accepted" style={{ fontSize: 11, color: "#166534", fontWeight: 600 }}>✓ Using the recommended target</span>
-            <button type="button" onClick={function() { set("changing", true); set("own", String(rec.kg)); }} style={{ padding: "4px 10px", borderRadius: 6, border: "1px solid #cbd5e1", background: "#fff", color: "#334155", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>Change</button></div>)
+            <Button variant="edit" type="button" onClick={function() { set("changing", true); set("own", String(rec.kg)); }} style={{ padding: "4px 10px", borderRadius: 6, border: "1px solid #cbd5e1", background: "#fff", color: "#334155", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>Change</Button></div>)
           : (<div style={{ marginTop: 6 }}><div style={{ display: "flex", gap: 6, alignItems: "flex-end" }}><div style={{ flex: 1 }}><WeightInput id="goal-target" label="My target weight" kg={parseFloat(f.own) || null} unit={f.unit} onUnit={function(u) { set("unit", u); }} onChange={function(k) { set("own", k ? String(Math.round(k * 10) / 10) : ""); }} /></div>
-            <button type="button" onClick={function() { set("changing", false); set("own", ""); }} style={{ padding: "4px 10px", borderRadius: 6, border: "1px solid #166534", background: "#fff", color: "#166534", fontSize: 11, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap" }}>Accept recommendation</button></div>
+            <Button variant="primary" type="button" onClick={function() { set("changing", false); set("own", ""); }} style={{ padding: "4px 10px", borderRadius: 6, border: "1px solid #166534", background: "#fff", color: "#166534", fontSize: 11, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap" }}>Accept recommendation</Button></div>
             {own && !blocked && <div data-testid="goal-own-note" style={{ marginTop: 4, padding: 6, borderRadius: 6, background: "#fef3c7", color: "#92400e", fontSize: 11 }}>This isn't your Companion's recommendation based on your profile.</div>}</div>)}
         </div>)}
         {blocked && <div data-testid="goal-bmi-block" role="alert" style={{ fontSize: 11, color: "#991b1b", marginTop: 4 }}>That's below a healthy weight for your height (BMI 18.5). Please choose {range.minKg} kg or more.</div>}
         {pace && (<div data-testid="goal-pace" data-level={pace.level} style={{ marginTop: 8, padding: 8, borderRadius: 6, background: COL[pace.level][0], color: COL[pace.level][1], fontSize: 11, lineHeight: 1.5 }}>
           {pace.level === "green" ? "✓ A healthy, sustainable pace: about " + pace.kgPerWeek + " kg a week." : (pace.level === "amber" ? "! A brisk pace" : "✕ That pace is too fast to be healthy") + " — about " + pace.kgPerWeek + " kg a week" + (pace.reasons.length ? " (" + pace.reasons.join("; ") + ")" : "") + ". A steadier pace is easier to keep up:"}
-          {pace.alternatives.length > 0 && <div style={{ display: "flex", gap: 6, marginTop: 6, flexWrap: "wrap" }}>{pace.alternatives.map(function(a) { return <button key={a.label} type="button" onClick={function() { set("months", a.months); }} style={{ padding: "4px 10px", borderRadius: 6, border: "1px solid currentColor", background: "#fff", color: "inherit", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>{a.label}: {a.months} months</button>; })}</div>}
+          {pace.alternatives.length > 0 && <div style={{ display: "flex", gap: 6, marginTop: 6, flexWrap: "wrap" }}>{pace.alternatives.map(function(a) { return <Button variant="select" on={false} key={a.label} type="button" onClick={function() { set("months", a.months); }} style={{ padding: "4px 10px", borderRadius: 6, border: "1px solid currentColor", background: "#fff", color: "inherit", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>{a.label}: {a.months} months</Button>; })}</div>}
         </div>)}
       </div>)}
 
@@ -100,8 +101,8 @@ export default function GoalSetup(props) {
 
       {msg && <div role="alert" style={{ fontSize: 12, color: "#991b1b", marginBottom: 8 }}>{msg}</div>}
       <div style={{ display: "flex", gap: 8 }}>
-        <button type="button" onClick={save} style={{ flex: 1, padding: 10, borderRadius: 8, border: "none", background: "#1e3a8a", color: "#fff", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>Save my goal</button>
-        {props.onLater && <button type="button" onClick={props.onLater} style={{ padding: 10, borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", color: "#334155", fontSize: 13, cursor: "pointer" }}>{props.laterLabel || "Later"}</button>}
+        <Button variant="primary" type="button" onClick={save} style={{ flex: 1, padding: 10, borderRadius: 8, border: "none", background: "#1e3a8a", color: "#fff", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>Save my goal</Button>
+        {props.onLater && <Button variant="cancel" type="button" onClick={props.onLater} style={{ padding: 10, borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", color: "#334155", fontSize: 13, cursor: "pointer" }}>{props.laterLabel || "Later"}</Button>}
       </div>
       {props.onLater && !props.editing && <div style={{ fontSize: 11, color: "#475569", marginTop: 6 }}>Until this is done the app won't work out your calorie goal.</div>}
     </div>

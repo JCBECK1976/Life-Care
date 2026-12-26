@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { Z6 } from "./z6-tokens.js";
 import { openApp, tab } from "./helpers.js";
 const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);   // fixtures relative to today (fixed dates went stale as weeks passed)
 
@@ -130,7 +131,7 @@ test("X3 + X4: editing — the amber box at the very top, then Logging for, Log:
   const card = page.getByRole("button", { name: "📋 Log", exact: true }).first();
   const s = await cancel.evaluate((e) => { const c = getComputedStyle(e), b = e.getBoundingClientRect(), f = e.parentElement.getBoundingClientRect(); return { bg: c.backgroundColor, bd: c.borderTopColor, fs: c.fontSize, pad: c.paddingTop + " " + c.paddingLeft, h: b.height, w: b.width, fw: f.width }; });
   const c = await card.evaluate((e) => { const x = getComputedStyle(e); return { fs: x.fontSize, pad: x.paddingTop + " " + x.paddingLeft, h: e.getBoundingClientRect().height }; });
-  expect([s.bg, s.bd]).toEqual(["rgb(241, 245, 249)", "rgb(203, 213, 225)"]);
+  expect([s.bg, s.bd]).toEqual([Z6.cancel.bg, Z6.cancel.border]);   // Z6: the cancel grey
   expect([s.fs, s.pad]).toEqual([c.fs, c.pad]);
   expect(Math.abs(s.h - c.h)).toBeLessThanOrEqual(2);
   expect(s.w).toBeLessThan(s.fw * 0.8);

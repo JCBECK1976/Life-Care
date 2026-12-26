@@ -1,4 +1,5 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
+import Button from "./Button.jsx";
 import { readImageForAI } from "../lib/image.js";
 import React from "react";
 import { handleApiError } from "../lib/api.js";
@@ -33,19 +34,19 @@ export default function MeasureSnap(props) {
   };
   var cancel = function() { fileRef.current = null; setSt(null); };
 
-  if (!st) return (<button type="button" data-testid="meas-snap" aria-label="Snap a photo of the measurement" onClick={function() { setSt({ stage: "pre", desc: "" }); }} style={Object.assign({}, btnSnap, { alignSelf: "flex-end" })}>📷 Snap</button>);
+  if (!st) return (<Button variant="tile" type="button" data-testid="meas-snap" aria-label="Snap a photo of the measurement" onClick={function() { setSt({ stage: "pre", desc: "" }); }} style={Object.assign({}, btnSnap, { alignSelf: "flex-end" })}>📷 Snap</Button>);
 
   var setDesc = function(v) { setSt(Object.assign({}, st, { desc: v })); };
   var descInput = <input aria-label="Measurement photo description" value={st.desc || ""} onChange={function(e) { setDesc(e.target.value); }} placeholder="Optional, e.g. 'tape at nipple level', 'reading in inches'" style={{ width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, marginBottom: 6 }} />;
   return (<div data-testid="meas-snap-panel" style={{ flexBasis: "100%", marginTop: 8, padding: 10, background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: 8 }}>
-    {st.stage === "busy" && <div style={{ fontSize: 11, color: "#1e3a5f", fontWeight: 600 }}>⏳ Reading your photo…</div>}
+    {st.stage === "busy" && <div style={{ fontSize: 11, color: "var(--lc-heading, #1e3a5f)", fontWeight: 600 }}>⏳ Reading your photo…</div>}
     {st.stage === "pre" && (<div data-testid="meas-snap-pre">
       <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>📷 Snap the {props.label.toLowerCase()} measurement</div>
       {descInput}
       {st.msg && <div role="alert" style={{ fontSize: 11, color: "#991b1b", fontWeight: 600, marginBottom: 6 }}>{st.msg}</div>}
       <div style={{ display: "flex", gap: 6 }}>
         <label style={Object.assign({}, blue, { display: "inline-flex", alignItems: "center", justifyContent: "center" })}>Photo<input type="file" accept="image/*" capture="environment" data-testid="meas-snap-file" onChange={function(e) { var f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) analyse(f, st.desc, false); }} style={{ display: "none" }} /></label>
-        <button type="button" onClick={cancel} style={grey}>Cancel</button>
+        <Button variant="cancel" type="button" onClick={cancel} style={grey}>Cancel</Button>
       </div>
     </div>)}
     {st.stage === "result" && (<div data-testid="meas-snap-result">
@@ -55,9 +56,9 @@ export default function MeasureSnap(props) {
       {st.result._deep && st.first && st.first.value != null && <div data-testid="meas-snap-compare" style={{ fontSize: 10, color: "#475569", marginBottom: 4 }}>First check: {st.first.value} {unit}{st.first.value === st.result.value ? " (same)" : ""}</div>}
       {descInput}
       <div data-testid="meas-snap-actions" style={{ display: "flex", gap: 6 }}>
-        <button type="button" disabled={st.result.value == null} onClick={function() { props.onConfirm(st.result.value); cancel(); }} style={Object.assign({}, blue, { opacity: st.result.value == null ? 0.5 : 1 })}>Confirm</button>
-        <button type="button" onClick={function() { if (fileRef.current) analyse(fileRef.current, st.desc, true); }} style={grey}>Re-check</button>
-        <button type="button" onClick={cancel} style={grey}>Cancel</button>
+        <Button variant="primary" type="button" disabled={st.result.value == null} onClick={function() { props.onConfirm(st.result.value); cancel(); }} style={Object.assign({}, blue, { opacity: st.result.value == null ? 0.5 : 1 })}>Confirm</Button>
+        <Button variant="recheck" type="button" onClick={function() { if (fileRef.current) analyse(fileRef.current, st.desc, true); }} style={grey}>Re-check</Button>
+        <Button variant="cancel" type="button" onClick={cancel} style={grey}>Cancel</Button>
       </div>
     </div>)}
   </div>);

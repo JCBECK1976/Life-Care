@@ -249,7 +249,7 @@ export function dayTable(p, date, doc) {
   return { ready: true, date: date, bmr: b, method: pl.method, estimate: pl.estimate, burn: burn, measured: measured, activity: activityOf(p), aim: aim, minimum: minimum, floored: floored,
     exercise: { planned: exPlanned, actual: exActual, mode: mode, steps: round(stepsK * adj), logged: round(loggedK * adj), stepsCount: steps, totalBurned: total, activeKcal: act, source: sourceOn(p, date) },
     goal: { planned: goalP, actual: goalA }, eating: { planned: plannedEat, actual: actualEat },
-    onTrack: { kcal: diff, pct: goalA ? Math.round(diff / goalA * 100) : 0, colour: diff <= 0 ? "green" : "red" }, onTrackPlanned: { kcal: diffP, pct: goalP ? Math.round(diffP / goalP * 100) : 0, colour: diffP <= 0 ? "green" : "red" }, hasActual: actualEat > 0, stepAllowance: pl.stepAllowance, adjPct: settingsOf(p).adjPct };
+    onTrack: { kcal: diff, pct: goalA ? Math.round(diff / goalA * 100) : 0, colour: diff <= 0 ? "green" : "red" }, onTrackPlanned: { kcal: diffP, pct: goalP ? Math.round(diffP / goalP * 100) : 0, colour: diffP <= 0 ? "green" : "red" }, hasActual: actualEat > 0, hasPlanned: plannedEat > 0   /* Z6 (Architect 26 Dec 14:55): nothing planned = neutral */, stepAllowance: pl.stepAllowance, adjPct: settingsOf(p).adjPct };
 }
 
 /** Week to date: Σ actual eating vs Σ actual goal over this week's days UP TO AND INCLUDING TODAY that have actual data (never the

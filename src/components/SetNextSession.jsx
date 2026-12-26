@@ -83,7 +83,7 @@ export default function SetNextSession(props) {
 
   return (
     <div data-testid="set-next" style={{ marginTop: 6, padding: 8, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8 }}>
-      <div style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f", marginBottom: 4 }}>Set my next session</div>
+      <div style={{ fontSize: 11, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 4 }}>Set my next session</div>
       <div style={{ display: "flex", gap: 6, alignItems: "flex-end" }}>
         {boxes.map(function(b) { var id = "set-next-" + b.key + "-" + props.idx + "-" + day; return (
           <div key={b.key} style={{ flex: 1, minWidth: 0 }}>

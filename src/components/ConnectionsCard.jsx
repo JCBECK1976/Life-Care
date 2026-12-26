@@ -1,4 +1,5 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
+import Button from "./Button.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { APP_VERSION } from "../constants/version.js";
 import { usePlan, planAllows } from "../lib/myPlan.js";
@@ -24,7 +25,7 @@ import LegalViewer from "./LegalViewer.jsx";
 //   permission screen 20 s; then a red reason with Details. Coming back to the app checks again.
 //   The root cause of "allowed, but the app doesn't see it" was in getHealth() (see lib/steps.js).
 var card = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14 };
-var btn = { padding: "8px 12px", minHeight: 44, borderRadius: 8, border: "1px solid #1e3a5f", background: "#fff", color: "#1e3a5f", fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "none", display: "inline-flex", alignItems: "center" };
+var btn = { padding: "8px 12px", minHeight: 44, borderRadius: 8, border: "1px solid var(--lc-outline, #1e3a5f)", background: "#fff", color: "var(--lc-heading, #1e3a5f)", fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "none", display: "inline-flex", alignItems: "center" };
 var btnP = Object.assign({}, btn, { background: GRAD_PRIMARY, color: "#fff", border: "none" });
 var small = { fontSize: 12, color: "#475569", lineHeight: 1.45 };
 var title = { fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 4 };
@@ -201,7 +202,7 @@ export default function ConnectionsCard(props) {
     var line = { marginTop: 2, marginLeft: 30, fontSize: 12, lineHeight: 1.45 };
     if (r.ok) { var l = latest(it.k); return <div data-testid={"conn-result-" + it.k} style={Object.assign({}, line, { color: "#15803d" })}><b>✓ Connected</b> <span style={{ color: "#475569" }}>· {l ? "last reading " + l : it.k === "steps" ? "no steps have arrived yet: check that your step counter writes Steps to " + store + " (step 1)" : "no weigh-ins yet: check that your scales app writes Weight to " + store + " (step 1)"}</span></div>; }
     return <div data-testid={"conn-result-" + it.k} style={Object.assign({}, line, { color: "#0f172a" })}><b style={{ color: "#b91c1c" }}>✗ {r.text}</b>{r.fix === "allow" && <> Do step 2{ios ? <>, or open the Health app → tap your picture → Apps → Lifecare Companion → turn on {words(it.types)}</> : <>, or open {store} → App permissions → Lifecare Companion</>}.</>}
-      {r.fix === "allow" && !ios && <div><button type="button" data-testid={"conn-fix-" + it.k} onClick={openHC} style={Object.assign({}, btn, { marginTop: 4, minHeight: 36, padding: "6px 10px" })}>Open Health Connect</button></div>}</div>;
+      {r.fix === "allow" && !ios && <div><Button variant="primary" type="button" data-testid={"conn-fix-" + it.k} onClick={openHC} style={Object.assign({}, btn, { marginTop: 4, minHeight: 36, padding: "6px 10px" })}>Open Health Connect</Button></div>}</div>;
   };
 
   var detailLines = [
@@ -241,11 +242,11 @@ export default function ConnectionsCard(props) {
       <div style={Object.assign({}, small, { marginLeft: 30 })}>
         {hc.avail && !hc.avail.ok && !ios ? <span data-testid="conn-hc-missing"><b style={{ color: "#b91c1c" }}>{hc.avail.reason === "update" ? "Health Connect needs an update." : "Health Connect isn't on this phone."}</b> </span> : null}
         <div data-testid="conn-step1-note" role="note" style={greyNote}>{ios ? "Your step counter and scales app need to save their data into Apple Health. In each of those apps, turn on sharing with Apple Health (Steps / Weight / Body fat). Then come back here." : "Your step counter (e.g. Samsung Health) and scales app (e.g. Fitdays) need to save their data into Health Connect. Open Health Connect → App permissions → choose each of those apps → allow it to write Steps / Weight / Body fat. Then come back here."}</div>
-        {!ios && <div data-testid="conn-step1-priority" role="note" style={greyNote}>If more than one app counts your steps (the phone at the top is usually the most complete): <button type="button" data-testid="conn-about-link" onClick={function() { var el = document.getElementById("conn-about-hc"); if (el && el.scrollIntoView) el.scrollIntoView({ block: "start", behavior: "smooth" }); }} style={{ background: "none", border: "none", padding: 0, color: "#1d4ed8", textDecoration: "underline", fontSize: 12, cursor: "pointer" }}>see About Health Connect above</button>.</div>}{/* v2.117.0 (F5): short, the box above covers it */}
+        {!ios && <div data-testid="conn-step1-priority" role="note" style={greyNote}>If more than one app counts your steps (the phone at the top is usually the most complete): <Button variant="keep" keep="link" type="button" data-testid="conn-about-link" onClick={function() { var el = document.getElementById("conn-about-hc"); if (el && el.scrollIntoView) el.scrollIntoView({ block: "start", behavior: "smooth" }); }} style={{ background: "none", border: "none", padding: 0, color: "var(--lc-link, #1d4ed8)", textDecoration: "underline", fontSize: 12, cursor: "pointer" }}>see About Health Connect above</Button>.</div>}{/* v2.117.0 (F5): short, the box above covers it */}
         <div style={{ fontSize: 11, marginTop: 4 }}>The ✓ means {store} is on this phone. Whether the other apps write to it, Lifecare can't check this from here.</div>
         <div style={{ marginTop: 4 }}>{hc.avail && !hc.avail.ok && !ios
           ? <a data-testid="conn-hc-get" href={HC_PLAY_URL} target="_blank" rel="noopener noreferrer" style={btn}>Get Health Connect</a>
-          : !ios && <button type="button" data-testid="conn-open-hc" style={btn} onClick={openHC}>Open Health Connect</button>}</div>
+          : !ios && <Button variant="primary" type="button" data-testid="conn-open-hc" style={btn} onClick={openHC}>Open Health Connect</Button>}</div>
       </div>
     </div>
 
@@ -259,14 +260,14 @@ export default function ConnectionsCard(props) {
             {hc.granted ? <div data-testid="conn-not-allowed" style={{ marginTop: 2 }}>Not allowed yet: <b>{words(missing)}</b>.</div>
               : hc.err ? <div data-testid="conn-not-allowed" style={{ marginTop: 2 }}>{store} didn't say what's allowed ({hc.err}).</div> : <div style={{ marginTop: 2 }}>Checking…</div>}
           </>}
-        {step1 && !step2 && <div style={{ marginTop: 4 }}><button type="button" data-testid="conn-allow" disabled={!!busy} style={btnP} onClick={allow}>{busy === "allow" ? "Waiting for " + store + "…" : "Allow"}</button></div>}
+        {step1 && !step2 && <div style={{ marginTop: 4 }}><Button variant="primary" type="button" data-testid="conn-allow" disabled={!!busy} style={btnP} onClick={allow}>{busy === "allow" ? "Waiting for " + store + "…" : "Allow"}</Button></div>}
         {step1 && !step2 && <div data-testid="conn-step2-note" role="note" style={greyNote}>{ios ? "Or in the Health app → tap your picture → Apps → Lifecare Companion → Turn On All." : "Or in Health Connect → App permissions → Lifecare Companion (it may be under 'See more apps' or 'Not allowed access') → Allow all."}</div>}
       </div>
     </div>
 
     <div data-testid="conn-step-3" style={stepBox}>
       <div style={{ display: "flex", gap: 8, alignItems: "center" }}><Mark n="3" done={step3} testid="conn-done-3" /><b style={{ fontSize: 13 }}>Step 3 – Choose what to sync</b></div>
-      <div data-testid="conn-step3-text" style={Object.assign({}, small, { marginLeft: 30 })}>Only your daily step total and one weigh-in a day (weight and body fat) are read from {store} and saved to your Lifecare record. Nothing else is read; nothing is sent to {store}. <button type="button" data-testid="conn-privacy" onClick={function() { setLegal(true); }} style={{ background: "none", border: "none", padding: 0, color: "#1d4ed8", textDecoration: "underline", fontSize: 12, cursor: "pointer" }}>Privacy Notice ({store} part)</button></div>
+      <div data-testid="conn-step3-text" style={Object.assign({}, small, { marginLeft: 30 })}>Only your daily step total and one weigh-in a day (weight and body fat) are read from {store} and saved to your Lifecare record. Nothing else is read; nothing is sent to {store}. <Button variant="keep" keep="link" type="button" data-testid="conn-privacy" onClick={function() { setLegal(true); }} style={{ background: "none", border: "none", padding: 0, color: "var(--lc-link, #1d4ed8)", textDecoration: "underline", fontSize: 12, cursor: "pointer" }}>Privacy Notice ({store} part)</Button></div>
       {ITEMS.map(function(it) {
         return (<div key={it.k}>
           <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 40, fontSize: 13, marginLeft: 30 }}>
@@ -282,7 +283,7 @@ export default function ConnectionsCard(props) {
     <div data-testid="conn-step-4" style={stepBox}>
       <div style={{ display: "flex", gap: 8, alignItems: "center" }}><Mark n="4" done={step4} testid="conn-done-4" /><b style={{ fontSize: 13 }}>Step 4 – Apply</b></div>
       <div style={Object.assign({}, small, { marginLeft: 30 })}>Tap <b>Apply</b> to save your choice and read now; Lifecare then reads each time you open it.
-        <div style={{ marginTop: 4 }}><button type="button" data-testid="conn-apply" disabled={!!busy || whoNeeded} style={btnP} onClick={apply}>{busy === "apply" ? "Reading…" : "Apply"}</button></div>
+        <div style={{ marginTop: 4 }}><Button variant="primary" type="button" data-testid="conn-apply" disabled={!!busy || whoNeeded} style={btnP} onClick={apply}>{busy === "apply" ? "Reading…" : "Apply"}</Button></div>
         {whoNeeded && <div style={{ fontSize: 11, marginTop: 4 }}>Choose whose data is on this phone first.</div>}
       </div>
     </div>
@@ -298,7 +299,7 @@ export default function ConnectionsCard(props) {
         <li>Phone Settings → Apps → Samsung Health → Battery: <b>Unrestricted</b> (and not in Sleeping apps).</li>
         <li>Open Samsung Health once, then come back and tap <b>Apply</b> (step 4). The first share from Samsung Health can take a day or two.</li>{/* v2.132.0 (K7c) */}
       </ol>
-      <button type="button" data-testid="conn-no-steps-chat" onClick={help} style={Object.assign({}, btn, { marginTop: 6 })}>Having problems? Chat with your Companion</button>
+      <Button variant="ai" type="button" data-testid="conn-no-steps-chat" onClick={help} style={Object.assign({}, btn, { marginTop: 6 })}>Having problems? Chat with your Companion</Button>
     </div>}
     {noWeigh && <div data-testid="conn-no-weighins" role="status" style={{ marginTop: 8, padding: 10, borderRadius: 8, background: "#fff7ed", border: "1px solid #fdba74", fontSize: 12, color: "#7c2d12", lineHeight: 1.5 }}>
       <h3 style={{ margin: "0 0 4px", fontSize: 13, color: "#7c2d12" }}>Health Connect has no weigh-ins on this phone yet</h3>
@@ -309,17 +310,17 @@ export default function ConnectionsCard(props) {
         <li>Use <b>your own profile</b> in the scales app: shared scales send each reading to whichever phone is nearby.</li>
         <li>Then come back and tap <b>Apply</b> (step 4).</li>
       </ol>
-      <button type="button" data-testid="conn-no-weighins-chat" onClick={help} style={Object.assign({}, btn, { marginTop: 6 })}>Having problems? Chat with your Companion</button>
+      <Button variant="ai" type="button" data-testid="conn-no-weighins-chat" onClick={help} style={Object.assign({}, btn, { marginTop: 6 })}>Having problems? Chat with your Companion</Button>
     </div>}
     {fail && <div role="alert" data-testid="conn-error" style={{ marginTop: 8, padding: 10, borderRadius: 8, background: "#fef2f2", border: "1px solid #fecaca", fontSize: 12, color: "#7f1d1d", lineHeight: 1.5 }}>
       <b>{fail.title}</b> You can allow it in {store} yourself: open it → App permissions → Lifecare Companion → allow {fail.allow}. Then come back here.
-      {!ios && <div><button type="button" data-testid="conn-error-open-hc" onClick={openHC} style={Object.assign({}, btn, { marginTop: 6 })}>Open Health Connect settings</button></div>}
+      {!ios && <div><Button variant="primary" type="button" data-testid="conn-error-open-hc" onClick={openHC} style={Object.assign({}, btn, { marginTop: 6 })}>Open Health Connect settings</Button></div>}
     </div>}
     {msg && <div role="status" aria-live="polite" data-testid="conn-msg" style={{ marginTop: 8, fontSize: 12, color: "#0f172a" }}>{msg}</div>}
     <details data-testid="conn-details-box" open={!!fail} style={{ marginTop: 6, fontSize: 12, color: "#475569" }}><summary style={{ cursor: "pointer", minHeight: 32, display: "flex", alignItems: "center" }}>Details</summary>
       <pre data-testid="conn-details" style={{ whiteSpace: "pre-wrap", fontSize: 11, margin: "4px 0 0", color: "#0f172a" }}>{detailLines.join("\n")}</pre></details>
     {/* v2.128.0 (H2): help from the Companion, one step at a time, with the Details above (no other health data) */}
-    {!ios && !noSteps && !noWeigh && <div><button type="button" data-testid="conn-help-chat" onClick={help} style={Object.assign({}, btn, { marginTop: 6 })}>Having problems? Chat with your Companion</button></div>}
+    {!ios && !noSteps && !noWeigh && <div><Button variant="ai" type="button" data-testid="conn-help-chat" onClick={help} style={Object.assign({}, btn, { marginTop: 6 })}>Having problems? Chat with your Companion</Button></div>}
     {legal && <LegalViewer which="privacy" find="From Health Connect" onClose={function() { setLegal(false); }} />}
   </div>);
 }

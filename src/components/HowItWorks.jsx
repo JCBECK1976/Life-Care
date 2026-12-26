@@ -1,4 +1,5 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
+import Button from "./Button.jsx";
 import React from "react";
 import { btnP, btnS, btnAction, btnEdit, btnOpen, btnSnap, btnProgress, btnLog, btnFilledOn, btnDelete, btnMuted, btnClose, btnClear, btnAdd } from "../constants/styles.js";
 import { PAST_PILLS, SKIPPED_PILL } from "../lib/pills.js";
@@ -32,8 +33,8 @@ export var GUIDE = [
     [<>{tab("‹")} {tab("Week 19", true)} {tab("›")} {tab("Mon")} {tab("Tue", true)}</>, "Week ‹ › and day tabs", "Move between weeks and days.", "My Eating, My Exercise"],
   ]],
   ["Eating", [
-    [<span aria-hidden="true" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, color: "#475569" }}>Add breakfast… <b style={{ color: "#1e3a5f" }}>+</b></span>, "Eating row (✎ / +)", "One box per item: + adds, ✎ changes. Tap it to open the picker.", "My Eating days and Week → Set Defaults"],
-    [<span aria-hidden="true" style={{ fontSize: 11, color: "#1e3a5f" }}>📷 Snap · ♡ Favourites · + Add New · ✎ Edit Item · 🗑 Remove</span>, "Picker action bar", "At the top of the picker: Snap this row, show favourites only, add a food not in your list, edit the item right there in the picker, or remove it (and its row).", "The eating picker"],
+    [<span aria-hidden="true" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, color: "#475569" }}>Add breakfast… <b style={{ color: "var(--lc-heading, #1e3a5f)" }}>+</b></span>, "Eating row (✎ / +)", "One box per item: + adds, ✎ changes. Tap it to open the picker.", "My Eating days and Week → Set Defaults"],
+    [<span aria-hidden="true" style={{ fontSize: 11, color: "var(--lc-heading, #1e3a5f)" }}>📷 Snap · ♡ Favourites · + Add New · ✎ Edit Item · 🗑 Remove</span>, "Picker action bar", "At the top of the picker: Snap this row, show favourites only, add a food not in your list, edit the item right there in the picker, or remove it (and its row).", "The eating picker"],
     [<span aria-hidden="true" style={{ color: "#dc2626", fontSize: 13 }}>♥</span>, "♥ Favourite", "Tick ♥ Favourite when you save or edit an item; it shows with a red ♥ and the Favourites filter. Each person has their own.", "Update Eating Lists; the picker"],
     [sample(btnP(true), "Confirm"), "Confirm (portions)", "After you pick: say how many portions (e.g. 3 biscuits), then Confirm. A new blank row appears under the last one.", "The eating picker"],
     [sample(btnMuted, "+ Not in my list?"), "+ Not in my list?", "Add a food that isn't in that list yet.", "Food pickers"],
@@ -134,11 +135,11 @@ export function HowItWorksDialog(props) {
     <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="hiw-title" data-testid="how-it-works-dialog" style={{ background: "#fff", width: "100%", maxWidth: 480, maxHeight: "88vh", overflowY: "auto", borderRadius: "16px 16px 0 0", padding: 16 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
         <h2 id="hiw-title" style={{ fontSize: 17, margin: 0, color: "#0f172a" }}>How Lifecare works</h2>
-        <button type="button" aria-label="Close the guide" data-testid="how-it-works-close" onClick={props.onClose} style={Object.assign({}, btnClose, { fontSize: 14, padding: "4px 8px" })}>✕</button>
+        <Button variant="close" type="button" aria-label="Close the guide" data-testid="how-it-works-close" onClick={props.onClose} style={Object.assign({}, btnClose, { fontSize: 14, padding: "4px 8px" })}>✕</Button>
       </div>
       <HowItWorks />
       <p style={{ fontSize: 11, color: "#475569", margin: "8px 0 0" }}>You can see this again any time: <b>Help</b>, at the top.</p>
-      <button type="button" onClick={props.onClose} style={Object.assign({}, btnP(true), { width: "100%", marginTop: 10, padding: 12 })}>Got it</button>
+      <Button variant="close" type="button" onClick={props.onClose} style={Object.assign({}, btnP(true), { width: "100%", marginTop: 10, padding: 12 })}>Got it</Button>
     </div>
   </div>);
 }

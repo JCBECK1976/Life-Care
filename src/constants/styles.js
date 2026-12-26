@@ -28,8 +28,8 @@ export const btnOpen = outline(OPEN.text, OPEN.border, OPEN.bg);          // blu
 export const btnSnap = btnOpen;                                              // 📷 Snap = exactly the Open style
 export const btnProgress = outline(PROGRESS.text, PROGRESS.border, PROGRESS.bg);      // violet
 export const btnLog = outline(LOG.text, LOG.border, LOG.bg);           // green
-export const btnFilledOn = Object.assign({}, btnOpen, { background: "#1e3a5f", border: "1px solid #1e3a5f", color: "#fff" });   // open state ("✕ Progress")
-export const btnPortion = { padding: "4px 10px", background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 6, fontSize: 10, color: "#1d4ed8", cursor: "pointer", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 3 };
+export const btnFilledOn = Object.assign({}, btnOpen, { background: "#1e3a5f", border: "1px solid var(--lc-outline, #1e3a5f)", color: "#fff" });   // open state ("✕ Progress")
+export const btnPortion = { padding: "4px 10px", background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 6, fontSize: 10, color: "var(--lc-link, #1d4ed8)", cursor: "pointer", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 3 };
 
 export const btnStop = { padding: "4px 10px", background: "#fee2e2", border: "1px solid #fca5a5", borderRadius: 6, fontSize: 10, color: "#b91c1c", cursor: "pointer", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 3 };
 

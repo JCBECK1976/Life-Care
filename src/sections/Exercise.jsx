@@ -1,4 +1,6 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
+import { formCard } from "../components/FormCard.jsx";
+import Button from "../components/Button.jsx";
 import MyComments from "../components/MyComments.jsx";
 import FeedbackCard from "../components/FeedbackCard.jsx";
 import { withMyComment, keepMyComment } from "../lib/myComments.js";
@@ -30,7 +32,7 @@ import { addToPlan, futureTarget, planState, planText, plannedAdds, plannedTarge
 import WeekNav from "../components/WeekNav.jsx";   // v2.133.0 (L2)   // v2.80.3 (F8)
 import OpenForm, { Field, inputStyle as openInput } from "../components/OpenForm.jsx";
 import { btnAction, btnActionLg, btnDelete, btnEdit, btnFilledOn, btnLog, btnMuted, btnOpen, btnP, btnProgress, btnS, inputStyle, labelStyle, btnAdd } from "../constants/styles.js";
-import { FullChart } from "../components/charts.jsx";
+import { FullChart, chartNum } from "../components/charts.jsx";
 import { TONE_RULES } from "../constants/tone.js";
 import { handleApiError } from "../lib/api.js";
 import PersonTabs, { peopleOf, personName } from "../components/PersonTabs.jsx";
@@ -214,7 +216,7 @@ export default function ExerciseSection({ ctx }) {
             var choice = function(field, label, opts) { var v = d[field], hit = opts.find(function(x) { return x[0] === v; });
               if (!ed) return <Field label={label} testid={"entry-" + field}>{hit ? <span data-testid={"entry-" + field + "-chip"} style={{ display: "inline-block", padding: "3px 10px", borderRadius: 12, fontSize: 11, fontWeight: 700, color: "#fff", background: v === "hard" ? "#b45309" : "#166534" }}>{hit[1]}</span> : <span style={{ color: "#475569" }}>not recorded</span>}</Field>;
               return <Field label={label} testid={"entry-" + field}><div style={{ display: "flex", border: "1px solid " + (ed && !d[field] && o.msg ? "#dc2626" : "#cbd5e1"), borderRadius: 6, overflow: "hidden" }}>{opts.map(function(x) { return seg(field, x[0], x[1]); })}</div></Field>; };
-            var seg = function(field, val, label) { var on = d[field] === val; return <button key={val} type="button" aria-pressed={on} disabled={!ed} onClick={function() { setDraft({ [field]: val }); }} style={{ flex: 1, padding: "6px 4px", fontSize: 11, fontWeight: 600, border: "none", cursor: ed ? "pointer" : "default", background: on ? (val === "good" ? "#166534" : "#b45309") : "#fff", color: on ? "#fff" : "#475569" }}>{label}</button>; };
+            var seg = function(field, val, label) { var on = d[field] === val; return <Button variant="keep" keep="quality" key={val} type="button" aria-pressed={on} disabled={!ed} onClick={function() { setDraft({ [field]: val }); }} style={{ flex: 1, padding: "6px 4px", fontSize: 11, fontWeight: 600, border: "none", cursor: ed ? "pointer" : "default", background: on ? (val === "good" ? "#166534" : "#b45309") : "#fff", color: on ? "#fff" : "#475569" }}>{label}</Button>; };
             var group = function(field, label) { if (!ed) { var v = d[field]; /* D21: viewing shows the chosen value as one chip */ return <Field label={label} testid={"entry-" + field}>{v ? <span data-testid={"entry-" + field + "-chip"} style={{ display: "inline-block", padding: "3px 10px", borderRadius: 12, fontSize: 11, fontWeight: 700, color: "#fff", background: v === "good" ? "#166534" : "#b45309" }}>{v === "good" ? "Good" : "Working towards"}</span> : <span style={{ color: "#475569" }}>not recorded</span>}</Field>; }
               return <Field label={label} testid={"entry-" + field}><div style={{ display: "flex", border: "1px solid " + (ed && !d[field] && o.msg ? "#dc2626" : "#cbd5e1"), borderRadius: 6, overflow: "hidden" }}>{seg(field, "working", "Working towards")}{seg(field, "good", "Good")}</div></Field>; };
             return (<OpenForm testid="prog-open-form" title={ex.name + " — week " + d.wk} subtitle={ed ? "Change anything, then Save." : "As logged. Edit to change it."} editing={ed} message={o.msg} busy={false}
@@ -229,7 +231,7 @@ export default function ExerciseSection({ ctx }) {
                   <input aria-label={(oneRow ? "" : "Set " + (si + 1) + " ") + l1} placeholder={l1} value={st.w} onChange={function(e) { var ns = d.sets.slice(); ns[si] = Object.assign({}, st, { w: e.target.value }); setDraft({ sets: ns }); }} style={openInput} />
                   {(!oneRow || cfg.metric2 !== "none") && <input aria-label={(oneRow ? "" : "Set " + (si + 1) + " ") + l2} placeholder={l2} value={st.r} onChange={function(e) { var ns = d.sets.slice(); ns[si] = Object.assign({}, st, { r: e.target.value }); setDraft({ sets: ns }); }} style={openInput} />}
                 </div> : cardio ? <span>{showMeasure(String(st.w).replace(/kg$/i, ""))}{unit(l1)}{cfg.metric2 !== "none" && String(st.r) !== "" && String(st.r) !== "0" ? " · " + showMeasure(st.r) + unit(l2) : ""}</span> : <span>{st.w}{/^[\d.]+$/.test(String(st.w)) ? "kg" : ""} × {st.r}</span>}</Field>); })}
-              {ed && !o.skipped && !oneRow && <button type="button" onClick={function() { setDraft({ sets: d.sets.concat([{ w: (d.sets[d.sets.length - 1] || {}).w || "", r: "" }]) }); }} style={{...btnAdd, marginBottom: 6}}>+ Add set</button>}
+              {ed && !o.skipped && !oneRow && <Button variant="primary" type="button" onClick={function() { setDraft({ sets: d.sets.concat([{ w: (d.sets[d.sets.length - 1] || {}).w || "", r: "" }]) }); }} style={{...btnAdd, marginBottom: 6}}>+ Add set</Button>}
               {!o.skipped && cardio && choice("effort", "How hard did it feel?", EFFORT)}
               {!o.skipped && !cardio && group("fullRange", "Range")}
               {!o.skipped && (!cardio || cardioHasForm(ex)) && group("goodForm", "Form")}
@@ -242,7 +244,7 @@ export default function ExerciseSection({ ctx }) {
                   {c.recommendation && <div style={{ fontSize: 11, color: "#9a3412", fontWeight: 600, marginTop: 3 }}>{c.recommendation}</div>}
                   {ed ? (<div style={{ marginTop: 6 }}>
                     <div role="group" aria-label="Your decision" style={{ display: "flex", border: "1px solid #cbd5e1", borderRadius: 6, overflow: "hidden" }}>
-                      {[["accepted", "✓ Accept"], ["rejected", "✕ Reject"]].map(function(o) { var on = c.decision === o[0]; return <button key={o[0]} type="button" aria-pressed={on} onClick={function() { setC({ decision: on ? "" : o[0] }); }} style={{ flex: 1, padding: "6px 4px", fontSize: 11, fontWeight: 600, border: "none", cursor: "pointer", background: on ? (o[0] === "accepted" ? "#166534" : "#475569") : "#fff", color: on ? "#fff" : "#334155" }}>{o[1]}</button>; })}
+                      {[["accepted", "✓ Accept"], ["rejected", "✕ Reject"]].map(function(o) { var on = c.decision === o[0]; return <Button variant="keep" keep="decision" key={o[0]} type="button" aria-pressed={on} onClick={function() { setC({ decision: on ? "" : o[0] }); }} style={{ flex: 1, padding: "6px 4px", fontSize: 11, fontWeight: 600, border: "none", cursor: "pointer", background: on ? (o[0] === "accepted" ? "#166534" : "#475569") : "#fff", color: on ? "#fff" : "#334155" }}>{o[1]}</Button>; })}
                     </div>
                     <textarea aria-label="Note on the feedback" placeholder="Note on the feedback (optional)" value={c.decisionNote || ""} onChange={function(e) { setC({ decisionNote: e.target.value }); }} style={Object.assign({}, openInput, { minHeight: 36, marginTop: 6 })} />
                   </div>) : (<div data-testid="entry-companion-decision" style={{ fontSize: 11, marginTop: 4, color: "#334155" }}><b>Your decision:</b> {decLabel}{c.decisionNote ? " — " + c.decisionNote : ""}</div>)}
@@ -269,7 +271,7 @@ export default function ExerciseSection({ ctx }) {
           {/* Week header — v2.133.0 (L2): ‹ › like My Eating */}
           {exToast && <div role="status" aria-live="polite" data-testid="ex-toast" style={{ position: "fixed", left: 12, right: 12, bottom: "calc(84px + env(safe-area-inset-bottom))", zIndex: 1200, maxWidth: 456, margin: "0 auto", display: "flex", alignItems: "center", gap: 12, padding: "10px 14px", borderRadius: 10, background: "#166534", color: "#fff", fontSize: 13, fontWeight: 700, boxShadow: "0 6px 20px rgba(0,0,0,0.25)" }}>
             <span style={{ flex: 1, minWidth: 0 }}>{exToast.text}</span>
-            {exToast.undo && <button type="button" onClick={function() { var u = exToast.undo; setExToast(null); if (u) u(); }} style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid #fff", background: "transparent", color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Undo</button>}
+            {exToast.undo && <Button variant="secondary" type="button" onClick={function() { var u = exToast.undo; setExToast(null); if (u) u(); }} style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid #fff", background: "transparent", color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Undo</Button>}
           </div>}
           <WeekNav wk={viewWk} label={viewLabel} headingId="ex-week-heading" onPrev={viewWk > 1 ? function() { goWeek(-1); } : null} onNext={viewWk < currentWeek + WK_AHEAD ? function() { goWeek(1); } : null} />
           
@@ -280,7 +282,7 @@ export default function ExerciseSection({ ctx }) {
           
 
           <div style={{ display: "flex", gap: 0, background: accentMid, borderRadius: "8px 8px 0 0", padding: 2, marginBottom: 0 }}>
-            {["sunday","monday","tuesday","wednesday","thursday","friday","saturday"].map(function(d) { var dl = {sunday:"Sun",monday:"Mon",tuesday:"Tue",wednesday:"Wed",thursday:"Thu",friday:"Fri",saturday:"Sat"}; return (<button key={d} onClick={function(){setExerciseDay(d);setSelectedEx(null);setFbExpanded(false);setLogEx(null);}} style={{flex:1,padding:"6px 2px",border:"none",borderRadius:6,fontSize:10,fontWeight:600,cursor:"pointer",background:exerciseDay===d?"#fff":"transparent",color:exerciseDay===d?"#0f172a":"#e2e8f0",lineHeight:1.2}}>{dl[d]}</button>);})}
+            {["sunday","monday","tuesday","wednesday","thursday","friday","saturday"].map(function(d) { var dl = {sunday:"Sun",monday:"Mon",tuesday:"Tue",wednesday:"Wed",thursday:"Thu",friday:"Fri",saturday:"Sat"}; return (<Button variant="keep" keep="tabs" key={d} onClick={function(){setExerciseDay(d);setSelectedEx(null);setFbExpanded(false);setLogEx(null);}} style={{flex:1,padding:"6px 2px",border:"none",borderRadius:6,fontSize:10,fontWeight:600,cursor:"pointer",background:exerciseDay===d?"#fff":"transparent",color:exerciseDay===d?"#0f172a":"#e2e8f0",lineHeight:1.2}}>{dl[d]}</Button>);})}
           </div>
           {[exerciseDay].map(function(day) {
             var label = dayLabels[day] || day.charAt(0).toUpperCase() + day.slice(1);
@@ -305,8 +307,8 @@ export default function ExerciseSection({ ctx }) {
                     {editExercise && editExercise.day === day && editExercise.idx === i ? (
                       <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                         <SheetSelect label="Exercise" title="Choose an exercise" testId="ex-choice" value={ex.name} options={allExNames.map(function(n) { return { value: n, label: n }; })} onChange={function(v) { renameExercise(day, i, v); }} style={{ flex: 1 }} />
-                        <button onClick={function() { removeExercise(day, i); }} style={btnDelete}>🗑 Remove</button>
-                        <button onClick={function() { setEditExercise(null); }} style={btnS}>Cancel</button>
+                        <Button variant="danger-soft" onClick={function() { removeExercise(day, i); }} style={btnDelete}>🗑 Remove</Button>
+                        <Button variant="cancel" onClick={function() { setEditExercise(null); }} style={btnS}>Cancel</Button>
                       </div>
                     ) : (<>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -315,33 +317,33 @@ export default function ExerciseSection({ ctx }) {
                           <div style={{ color: "#475569", fontSize: 11, fontWeight: 500 }}><span data-testid="ex-headline">{wkLine(ex, day)}</span>{ex.exType && ex.exType !== "weights" && <span style={{fontSize:9,color:"#475569",marginLeft:6}}>{EXERCISE_TYPES[ex.exType] ? EXERCISE_TYPES[ex.exType].label : ""}</span>}</div>
                           {(function() { var _l2 = wkPast || wkFuture || weekEntry(ex, currentWeek) ? "" : nextTarget(ex) || (ex.planOutWk != null && Number(ex.planOutWk) === currentWeek) ? lastLine(ex, latestEntry(ex.prog)) : "";   /* v2.135.0 (L1b, rule 1–3): never "Next session" on a logged week */ return _l2 ? <div data-testid="ex-last" style={{ color: "#475569", fontSize: 11, fontWeight: 500, marginTop: 1 }}>{_l2}</div> : null; })()}{/* v2.132.1 (L1): a logged week → "Next session" */}{/* v2.80.3 (F8): BOTH lines, always */}
                           {wkPast && (function() { var _we = weekEntry(ex, viewWk), _c = _we && (_we.companion || companionFromSession(sessionFeedback, activeTab, day, ex.name, viewWk)); if (!_c || !(_c.verdict || _c.recommendation)) return null; /* v2.133.0 (L2): that week's Companion feedback */
-                            return <div data-testid="ex-week-fb" style={{ fontSize: 10, color: "#1e3a5f", background: "#eff6ff", padding: "3px 6px", borderRadius: 4, marginTop: 4, lineHeight: 1.4 }}>💬 Companion (week {viewWk}): {[_c.verdict, _c.recommendation].filter(Boolean).join(" — ")}{_c.decision ? " (" + (_c.decision === "rejected" ? "declined" : _c.decision) + ")" : ""}</div>; })()}
-                          {autoDerivedTarget(ex) && !ex.stopped && !wkPast && !wkFuture && <div data-testid="ex-set-next" style={{ fontSize: 10, color: "#1e3a5f", marginTop: 2 }}>→ Set my next session (in My Companion Session Feedback)</div>}   {/* v2.41.0 (night batch P4b): an app-worked-out target is ignored */}
+                            return <div data-testid="ex-week-fb" style={{ fontSize: 10, color: "var(--lc-heading, #1e3a5f)", background: "var(--lc-banner-bg, #eff6ff)", padding: "3px 6px", borderRadius: 4, marginTop: 4, lineHeight: 1.4 }}>💬 Companion (week {viewWk}): {[_c.verdict, _c.recommendation].filter(Boolean).join(" — ")}{_c.decision ? " (" + (_c.decision === "rejected" ? "declined" : _c.decision) + ")" : ""}</div>; })()}
+                          {autoDerivedTarget(ex) && !ex.stopped && !wkPast && !wkFuture && <div data-testid="ex-set-next" style={{ fontSize: 10, color: "var(--lc-heading, #1e3a5f)", marginTop: 2 }}>→ Set my next session (in My Companion Session Feedback)</div>}   {/* v2.41.0 (night batch P4b): an app-worked-out target is ignored */}
                           {!ex.stopped && (function() { var _sp = sessionPill(ex, viewWk, currentWeek); if (!_sp) return null;   /* v2.140.0 (N5, JC's rule): ONE past-tense pill from the numbers; no forward pills */
                             if (_sp === "skipped") return (<div style={{ marginTop: 3 }}><span data-testid="ex-skipped-pill" style={{ fontSize: 9, fontWeight: 600, color: SKIPPED_PILL.color, background: SKIPPED_PILL.bg, padding: "2px 7px", borderRadius: 20, border: "1px solid #cbd5e1" }}>Skipped</span></div>);
                             var _pl = PAST_PILLS[_sp];
                             return (<div style={{ marginTop: 3 }}><span data-testid="ex-status" data-pill={_sp} style={{ fontSize: 9, fontWeight: 600, color: _pl.color, background: _pl.bg, padding: "2px 7px", borderRadius: 20, whiteSpace: "nowrap", border: "1px solid " + _pl.color + "40" }}>{_pl.label}</span></div>); })()}
                         </div>
                         <div style={{display:"flex",flexDirection:"column",gap:4,flexShrink:0,alignItems:"flex-end"}}>
-                        <button onClick={function(){if(selectedEx&&selectedEx.day===day&&selectedEx.idx===i){setSelectedEx(null);setLogEx(null);}else{setSelectedEx({day:day,idx:i});setLogEx(null);}}} aria-label={(selectedEx&&selectedEx.day===day&&selectedEx.idx===i?"Close ":"")+(ex.name||"exercise")+" progress"} aria-expanded={!!(selectedEx&&selectedEx.day===day&&selectedEx.idx===i)} style={selectedEx&&selectedEx.day===day&&selectedEx.idx===i?btnFilledOn:btnProgress}>{selectedEx&&selectedEx.day===day&&selectedEx.idx===i?"✕ Progress":"👁 Progress"}</button>
-                        {!ex.stopped && !wkPast && !wkFuture && !(ex.planOutWk != null && Number(ex.planOutWk) === currentWeek) && <button onClick={function(){setSelectedEx({day:day,idx:i});openLogForm(day,i);}} style={btnLog}>📋 Log</button>}
+                        <Button variant={(selectedEx&&selectedEx.day===day&&selectedEx.idx===i) ? "close" : "progress"} onClick={function(){if(selectedEx&&selectedEx.day===day&&selectedEx.idx===i){setSelectedEx(null);setLogEx(null);}else{setSelectedEx({day:day,idx:i});setLogEx(null);}}} aria-label={(selectedEx&&selectedEx.day===day&&selectedEx.idx===i?"Close ":"")+(ex.name||"exercise")+" progress"} aria-expanded={!!(selectedEx&&selectedEx.day===day&&selectedEx.idx===i)} style={selectedEx&&selectedEx.day===day&&selectedEx.idx===i?btnFilledOn:btnProgress}>{selectedEx&&selectedEx.day===day&&selectedEx.idx===i?"✕ Progress":"👁 Progress"}</Button>
+                        {!ex.stopped && !wkPast && !wkFuture && !(ex.planOutWk != null && Number(ex.planOutWk) === currentWeek) && <Button variant="log" onClick={function(){setSelectedEx({day:day,idx:i});openLogForm(day,i);}} style={btnLog}>📋 Log</Button>}
                         {!ex.stopped && wkFuture && (function() { var ps = planState(p, viewWk, day, ex.name); return ps.removed   /* v2.134.0 (L3) */
-                          ? <button aria-label={"Undo removing " + ex.name} onClick={function() { savePlan(function(q) { undoPlan(q, ps.from, day, ex.name); }); }} style={btnLog}>↩ Undo</button>
-                          : <button aria-label={"Plan " + ex.name} aria-expanded={planOpen === ex.name} onClick={function() { setPlanOpen(planOpen === ex.name ? null : ex.name); }} style={btnLog}>✏️ Plan</button>; })()}
-                        {!ex.stopped && wkPast && <button aria-label={"Edit week " + viewWk} onClick={function(){ editWeek(day, i); }} style={btnLog}>✏️ Edit</button>}{/* v2.133.0 (L2) */}
+                          ? <Button variant="secondary" aria-label={"Undo removing " + ex.name} onClick={function() { savePlan(function(q) { undoPlan(q, ps.from, day, ex.name); }); }} style={btnLog}>↩ Undo</Button>
+                          : <Button variant="edit" aria-label={"Plan " + ex.name} aria-expanded={planOpen === ex.name} onClick={function() { setPlanOpen(planOpen === ex.name ? null : ex.name); }} style={btnLog}>✏️ Plan</Button>; })()}
+                        {!ex.stopped && wkPast && <Button variant="edit" aria-label={"Edit week " + viewWk} onClick={function(){ editWeek(day, i); }} style={btnLog}>✏️ Edit</Button>}{/* v2.133.0 (L2) */}
                         </div>
                       </div>
-                      {notesForWeek(ex, viewWk, currentWeek) && <div data-testid="ex-notes" style={{ fontSize: 10, color: "#92400e", background: "#fef3c7", padding: "3px 6px", borderRadius: 4, marginTop: 6 }}>📋 {showNotes(notesForWeek(ex, viewWk, currentWeek))}</div>}
-                      {measureProse(ex) && <div data-testid="ex-plan-note" style={{ fontSize: 10, color: "#92400e", background: "#fef3c7", padding: "3px 6px", borderRadius: 4, marginTop: 4 }}>📋 Plan: {measureProse(ex)}</div>}   {/* v2.49.0 (P1c): words from an older plan, shown as a note */}
+                      {notesForWeek(ex, viewWk, currentWeek) && <div data-testid="ex-notes" style={{ fontSize: 10, color: "var(--lc-note-text, #0f2970)", background: "var(--lc-note-bg, #c9d6f8)", padding: "3px 6px", borderRadius: 4, marginTop: 6 }}>📋 {showNotes(notesForWeek(ex, viewWk, currentWeek))}</div>}
+                      {measureProse(ex) && <div data-testid="ex-plan-note" style={{ fontSize: 10, color: "var(--lc-note-text, #0f2970)", background: "var(--lc-note-bg, #c9d6f8)", padding: "3px 6px", borderRadius: 4, marginTop: 4 }}>📋 Plan: {measureProse(ex)}</div>}   {/* v2.49.0 (P1c): words from an older plan, shown as a note */}
                     
                     {wkFuture && planOpen === ex.name && !ex.stopped && <PlanPanel ex={ex} wk={viewWk} init={planInit(ex, day)} onSave={function(m1, m2) { savePlan(function(q) { setPlanTarget(q, viewWk, day, ex.name, m1, m2); }); }} onRemove={function(after) { savePlan(function(q) { removeFromPlan(q, viewWk, day, ex.name, after); }); }} onClose={function() { setPlanOpen(null); }} />}
                     {selectedEx&&selectedEx.day===day&&selectedEx.idx===i&&(<div ref={scrollOnMount} data-testid="ex-progress-panel" style={{marginTop:10,padding:12,background:accentLight,borderRadius:8,border:"1px solid "+accentBorder,width:"100%"}}>
-                      {(function() { var _nx = prefillFrom(ex, latestEntry(ex.prog)); var _mu = measureOf(ex).unit; return _nx ? <div data-testid="progress-next" style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f", marginBottom: 8 }}>Next session: {targetHeadline(ex) || (_mu === "kg" ? _nx.w + " kg × " + _nx.r : _nx.r + " " + _mu)}</div> : null; })()}
-                      {ex.stopped ? <div style={{fontSize:11,color:"#475569",background:"#f1f5f9",padding:"8px 10px",borderRadius:6,textAlign:"center"}}>⏸ Stopped — view only. Restart in Exercise Settings to log again.</div> : wkPast || wkFuture ? null : <button onClick={function() { openLogForm(day, i); }} style={btnActionLg}>📋 Log {ex.name}</button>}
+                      {(function() { var _nx = prefillFrom(ex, latestEntry(ex.prog)); var _mu = measureOf(ex).unit; return _nx ? <div data-testid="progress-next" style={{ fontSize: 11, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 8 }}>Next session: {targetHeadline(ex) || (_mu === "kg" ? _nx.w + " kg × " + _nx.r : _nx.r + " " + _mu)}</div> : null; })()}
+                      {ex.stopped ? <div style={{fontSize:11,color:"#475569",background:"#f1f5f9",padding:"8px 10px",borderRadius:6,textAlign:"center"}}>⏸ Stopped — view only. Restart in Exercise Settings to log again.</div> : wkPast || wkFuture ? null : <Button variant="primary" onClick={function() { openLogForm(day, i); }} style={btnActionLg}>📋 Log {ex.name}</Button>}
                       {logEx && logEx.day === day && logEx.idx === i && (() => {
             const ex = p.exercises[logEx.day] && p.exercises[logEx.day][logEx.idx]; if (!ex) return null;
             const prev = previousEntry(ex.prog, currentWeek); // D23: latest logged week before the current week
-            return (<div ref={logFormRef} style={{ background: "#fff", borderRadius: 12, border: "2px solid " + accent, padding: 14, marginTop: 10, marginBottom: 14 }}>
+            return (<div ref={logFormRef} data-formcard="true" style={formCard({ marginTop: 10, marginBottom: 14 })}>
               {/* v2.66.0 (A3): this week already logged → an unmistakable "editing" line. v2.108.0 (X3, Architect 7 Dec 21:35): at the very top, a small gap, then "Logging for" */}
               {editPrev && window._lcEditWk != null ? <div data-testid="log-editing" role="status" style={{ fontSize: 12, fontWeight: 800, color: "#92400e", background: "#fef3c7", border: "2px solid #f59e0b", borderRadius: 6, padding: "6px 8px", marginBottom: 8 }}>{window._lcEditWk === currentWeek ? "✏️ Editing this week's log (week " + window._lcEditWk + ")" : "✏️ Editing the log for week " + window._lcEditWk}</div>
                 : null}
@@ -349,17 +351,17 @@ export default function ExerciseSection({ ctx }) {
               <div data-testid="log-title" style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}>Log: {ex.name}</div>
               {/* v2.80.3 (F8): the two lines, always — what is set for this session (and by whom), and the last session.
                   v2.106.0 (E3): in a yellow box styled like "Notes from last session", a small gap between the lines */}
-              <div data-testid="log-target-box" style={{ padding: 8, background: "#fef3c7", borderRadius: 8, marginBottom: 8, border: "1px solid #fcd34d" }}>
-                <div data-testid="log-set-line" style={{ fontSize: 12, fontWeight: 700, color: "#92400e", lineHeight: 1.4 }}>{editPrev && window._lcEditWk != null && weekEntry(ex, window._lcEditWk) ? setLine(ex, personName(data, activeTab), false, weekEntry(ex, window._lcEditWk)) : nextTarget(ex) && !(window._lcEditWk != null && window._lcEditWk !== currentWeek) ? setLine(ex, personName(data, activeTab), false, null) : lastLine(ex, prev)}</div>{/* v2.132.1 (L1): editing a logged week says what was logged */}
-                {!(editPrev && window._lcEditWk != null && weekEntry(ex, window._lcEditWk)) && nextTarget(ex) && !(window._lcEditWk != null && window._lcEditWk !== currentWeek) && <div data-testid="log-last-line" style={{ fontSize: 11, fontWeight: 600, color: "#92400e", lineHeight: 1.4, marginTop: 4 }}>{lastLine(ex, prev)}</div>}{/* v2.135.0: a logged week shows only what was logged; no target → only the last session */}
+              <div data-testid="log-target-box" style={{ padding: 8, background: "var(--lc-banner-bg, #eff6ff)", borderRadius: 8, marginBottom: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)" }}>
+                <div data-testid="log-set-line" style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-banner-text2, #1e3a8a)", lineHeight: 1.4 }}>{editPrev && window._lcEditWk != null && weekEntry(ex, window._lcEditWk) ? setLine(ex, personName(data, activeTab), false, weekEntry(ex, window._lcEditWk)) : nextTarget(ex) && !(window._lcEditWk != null && window._lcEditWk !== currentWeek) ? setLine(ex, personName(data, activeTab), false, null) : lastLine(ex, prev)}</div>{/* v2.132.1 (L1): editing a logged week says what was logged */}
+                {!(editPrev && window._lcEditWk != null && weekEntry(ex, window._lcEditWk)) && nextTarget(ex) && !(window._lcEditWk != null && window._lcEditWk !== currentWeek) && <div data-testid="log-last-line" style={{ fontSize: 11, fontWeight: 600, color: "var(--lc-banner-text2, #1e3a8a)", lineHeight: 1.4, marginTop: 4 }}>{lastLine(ex, prev)}</div>}{/* v2.135.0: a logged week shows only what was logged; no target → only the last session */}
               </div>
-              {prevComment && (<div style={{ padding: 8, background: "#fef3c7", borderRadius: 8, marginBottom: 8, border: "1px solid #fcd34d" }}>
-                <div style={{ fontSize: 10, fontWeight: 700, color: "#92400e", marginBottom: 3 }}>📋 NOTES FROM LAST SESSION</div>
-                <div style={{ fontSize: 11, color: "#92400e", lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{dropSetBy(prevComment)}</div>
+              {prevComment && (<div style={{ padding: 8, background: "var(--lc-banner-bg, #eff6ff)", borderRadius: 8, marginBottom: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)" }}>
+                <div style={{ fontSize: 10, fontWeight: 700, color: "var(--lc-banner-text2, #1e3a8a)", marginBottom: 3 }}>📋 NOTES FROM LAST SESSION</div>
+                <div style={{ fontSize: 11, color: "var(--lc-banner-text2, #1e3a8a)", lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{dropSetBy(prevComment)}</div>
               </div>)}
               {/* v2.40.0 (night batch P2b): last week's Companion feedback for this exercise — yellow, hidden every time the form opens */}
               {(function() { var lc = prev && (prev.companion || companionFromSession(sessionFeedback, activeTab, logEx.day, ex.name, prev.wk)); if (!lc || !(lc.recommendation || lc.verdict)) return null;
-                return (<details data-testid="log-fb" onToggle={function(e) { var t = e.currentTarget.querySelector("[data-fb-toggle]"); if (t) t.textContent = e.currentTarget.open ? "Hide" : "Show"; }} style={{ padding: 8, background: "#fef3c7", borderRadius: 8, marginBottom: 8, border: "1px solid #fcd34d", color: "#92400e" }}>
+                return (<details data-testid="log-fb" onToggle={function(e) { var t = e.currentTarget.querySelector("[data-fb-toggle]"); if (t) t.textContent = e.currentTarget.open ? "Hide" : "Show"; }} style={{ padding: 8, background: "var(--lc-banner-bg, #eff6ff)", borderRadius: 8, marginBottom: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)", color: "var(--lc-banner-text2, #1e3a8a)" }}>
                   <summary style={{ fontSize: 10, fontWeight: 700, cursor: "pointer", display: "flex", justifyContent: "space-between", listStyle: "none" }}><span>💬 COMPANION FEEDBACK (WEEK {prev.wk})</span><span data-fb-toggle="1" style={{ textDecoration: "underline" }}>Show</span></summary>
                   <div style={{ fontSize: 11, lineHeight: 1.5, marginTop: 4 }}>
                     {lc.recommendation && <div><b>Recommendation:</b> {lc.recommendation}</div>}
@@ -369,7 +371,7 @@ export default function ExerciseSection({ ctx }) {
                 </details>); })()}
               {/* v2.40.0 (night batch P2c): one small line — range + why */}
               {(function() { var st = displayStatus(ex, autoStatus), why = whyLine(ex, st), rl = rangeLabel(ex); return (why || rl) ? <div data-testid="log-why" style={{ fontSize: 10, color: "#475569", marginBottom: 6, lineHeight: 1.4 }}>{rl && <b style={{ color: "#334155" }}>{rl} · </b>}{why}</div> : null; })()}
-              {prev && !wkPast && <button onClick={() => { setEditPrev(!editPrev); setLogSkipped(false); /* v2.129.1 (K5): the form shows the week it is on */ if (!editPrev) { window._lcEditWk = prev.wk; setLogSets(logSetsFrom(prev, 3)); setLogWeek(String(prev.wk)); setLogFullRange(prev.fullRange || ""); setLogGoodForm(prev.goodForm || ""); setLogComment(prev.note || ""); } else { setLogSets(logSetsFrom(prev, 3).map(function(x) { return { w: x.w, r: "" }; })); window._lcEditWk = null; setLogWeek(String(currentWeek)); setLogFullRange(""); setLogGoodForm(""); setLogComment(""); } }} style={editPrev ? Object.assign({}, btnLog, { background: "#f1f5f9", color: "#334155", border: "1px solid #cbd5e1", marginBottom: 8 }) : { ...btnST, marginBottom: 8, fontSize: 11, background: "#f1f5f9" }}>{editPrev ? "Cancel Edit — Log New Instead" : "Edit Previous Entry"}</button>}   {/* v2.108.0 (X4): Cancel Edit = My Eating's grey Cancel/Re-check colours at the card's Log button size */}
+              {prev && !wkPast && <Button variant={editPrev ? "cancel" : "secondary"} onClick={() => { setEditPrev(!editPrev); setLogSkipped(false); /* v2.129.1 (K5): the form shows the week it is on */ if (!editPrev) { window._lcEditWk = prev.wk; setLogSets(logSetsFrom(prev, 3)); setLogWeek(String(prev.wk)); setLogFullRange(prev.fullRange || ""); setLogGoodForm(prev.goodForm || ""); setLogComment(prev.note || ""); } else { setLogSets(logSetsFrom(prev, 3).map(function(x) { return { w: x.w, r: "" }; })); window._lcEditWk = null; setLogWeek(String(currentWeek)); setLogFullRange(""); setLogGoodForm(""); setLogComment(""); } }} style={editPrev ? Object.assign({}, btnLog, { background: "#f1f5f9", color: "#334155", border: "1px solid #cbd5e1", marginBottom: 8 }) : { ...btnST, marginBottom: 8, fontSize: 11, background: "#f1f5f9" }}>{editPrev ? "Cancel Edit — Log New Instead" : "Edit Previous Entry"}</Button>}   {/* v2.108.0 (X4): Cancel Edit = My Eating's grey Cancel/Re-check colours at the card's Log button size */}
               <div style={{ marginBottom: 8 }}><label htmlFor="log-week" style={labelStyle}>Week</label><input id="log-week" type="number" inputMode="numeric" value={logWeek} onChange={e => setLogWeek(e.target.value)} style={{ ...inputStyle, width: 80 }} /></div>
               <div data-testid="log-sets" aria-disabled={logSkipped || undefined} style={{ opacity: logSkipped ? 0.45 : 1 }}>
               {(() => { var exTypeName = ex.exType || getExerciseType(ex.name); var etc = getExerciseTypeConfig(exTypeName); var numSets = ex.sets || 3; var showM1 = etc.metric1 !== "none"; var m1ph = etc.metric1Label ? etc.metric1Label.replace(/\s*\(.*\)/,"") : "value"; var m2ph = etc.metric2Label ? etc.metric2Label.replace(/\s*\(.*\)/,"") : "value"; var showM2 = etc.metric2 !== "none"; var setsLabel = etc.hasSets ? "Sets" : "Log"; return (<div><div style={{ fontSize: 11, fontWeight: 600, color: "#475569", marginBottom: 6 }}>{etc.hasSets ? setsLabel + " (" + (showM1 ? m1ph : "") + (showM1 && showM2 ? " × " : "") + (showM2 ? m2ph : "") + ")" : "Log (" + (showM1 ? m1ph : "") + (showM1 && showM2 ? " / " : "") + (showM2 ? m2ph : "") + ")"}</div>
@@ -381,7 +383,7 @@ export default function ExerciseSection({ ctx }) {
                 <input type="checkbox" checked={!!logSkipped} onChange={function(e) { setLogSkipped(e.target.checked); setLogNeedChoice(""); }} style={{ width: 18, height: 18 }} /> Skipped this session
                 <span style={{ fontWeight: 400, color: "#475569", fontSize: 11 }}>{logSkipped ? "— add why in My Notes if you like" : ""}</span>
               </label>
-              {skipCheckIn(ex) && <div data-testid="log-skip-checkin" role="note" style={{ fontSize: 11, color: "#1e3a5f", background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 6, padding: "4px 8px", marginTop: 4 }}>{skipCheckIn(ex)}</div>}
+              {skipCheckIn(ex) && <div data-testid="log-skip-checkin" role="note" style={{ fontSize: 11, color: "var(--lc-heading, #1e3a5f)", background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 6, padding: "4px 8px", marginTop: 4 }}>{skipCheckIn(ex)}</div>}
               {/* Quality toggles — Full Range / Completed in One + Good Form */}
               {isCardioEx(ex) ? (<>   {/* v2.47.0 (brief 24 Nov P2): cardio — How hard did it feel? (Form only where it makes sense, e.g. rowing) */}
               <div data-testid="session-quality" data-kind="cardio" style={{ marginTop: 10, padding: 10, background: accentLight, borderRadius: 8, border: "1px solid " + accentBorder }}>
@@ -391,7 +393,7 @@ export default function ExerciseSection({ ctx }) {
                     <div style={{ fontSize: 11, fontWeight: 600, color: "#334155", marginBottom: 4 }}>{q[1]}</div>
                     <div data-testid={"quality-" + q[0]} data-missing={missing ? "true" : "false"} style={{ display: "flex", borderRadius: 8, overflow: "hidden", background: "#fff", border: missing ? "2px solid #dc2626" : "1px solid #cbd5e1" }}>
                       {q[4].map(function(o, oi) { var sel = q[2] === o[0]; var on = o[0] === "hard" || o[0] === "working" ? "#b45309" : "#166534"; return (
-                        <button key={o[0]} type="button" aria-pressed={sel} onClick={function() { q[3](o[0]); }} style={{ flex: 1, padding: "9px 4px", border: "none", borderLeft: oi ? "1px solid #cbd5e1" : "none", fontSize: 12, fontWeight: sel ? 700 : 500, cursor: "pointer", background: sel ? on : "#fff", color: sel ? "#fff" : "#334155", minHeight: 24 }}>{o[1]}</button>
+                        <Button variant="keep" keep="quality" key={o[0]} type="button" aria-pressed={sel} onClick={function() { q[3](o[0]); }} style={{ flex: 1, padding: "9px 4px", border: "none", borderLeft: oi ? "1px solid #cbd5e1" : "none", fontSize: 12, fontWeight: sel ? 700 : 500, cursor: "pointer", background: sel ? on : "#fff", color: sel ? "#fff" : "#334155", minHeight: 24 }}>{o[1]}</Button>
                       ); })}
                     </div>
                   </div>
@@ -408,7 +410,7 @@ export default function ExerciseSection({ ctx }) {
                     <div style={{ fontSize: 11, fontWeight: 600, color: "#334155", marginBottom: 4 }}>{q[1]}</div>
                     <div data-testid={"quality-" + q[0]} data-missing={missing ? "true" : "false"} style={{ display: "flex", borderRadius: 8, overflow: "hidden", background: "#fff", border: missing ? "2px solid #dc2626" : "1px solid #cbd5e1" }}>
                       {[["working", "Working towards"], ["good", "Good"]].map(function(o, oi) { var sel = q[2] === o[0]; return (
-                        <button key={o[0]} aria-pressed={sel} onClick={function() { q[3](o[0]); }} style={{ flex: 1, padding: "9px 4px", border: "none", borderLeft: oi ? "1px solid #cbd5e1" : "none", fontSize: 12, fontWeight: sel ? 700 : 500, cursor: "pointer", background: sel ? (o[0] === "good" ? "#166534" : "#b45309") : "#fff", color: sel ? "#fff" : "#475569" }}>{o[1]}</button>
+                        <Button variant="keep" keep="quality" key={o[0]} aria-pressed={sel} onClick={function() { q[3](o[0]); }} style={{ flex: 1, padding: "9px 4px", border: "none", borderLeft: oi ? "1px solid #cbd5e1" : "none", fontSize: 12, fontWeight: sel ? 700 : 500, cursor: "pointer", background: sel ? (o[0] === "good" ? "#166534" : "#b45309") : "#fff", color: sel ? "#fff" : "#475569" }}>{o[1]}</Button>
                       ); })}
                     </div>
                   </div>
@@ -494,7 +496,7 @@ export default function ExerciseSection({ ctx }) {
                 </div>
               </div>
               <FloatingSave targetId="log-actions" onClick={saveLog} disabled={!logSkipped && !logSets[0].r} label={editPrev ? "Update" : "Save"} />{/* v2.20.0: Save stays reachable on the long log form */}
-              <div id="log-actions" data-testid="log-actions" style={{ display: "flex", gap: 8, marginTop: 10 }}><button onClick={saveLog} disabled={!logSkipped && !logSets[0].r} style={{ ...btnP(logSkipped || !!logSets[0].r), flex: 1 }}>{editPrev ? "Update" : "Save"}</button><button onClick={() => setLogEx(null)} style={btnS}>Cancel</button></div>
+              <div id="log-actions" data-testid="log-actions" style={{ display: "flex", gap: 8, marginTop: 10 }}><Button variant="primary" onClick={saveLog} disabled={!logSkipped && !logSets[0].r} style={{ ...btnP(logSkipped || !!logSets[0].r), flex: 1 }}>{editPrev ? "Update" : "Save"}</Button><Button variant="cancel" onClick={() => setLogEx(null)} style={btnS}>Cancel</Button></div>
               <p style={{ fontSize: 9, color: "#475569", textAlign: "center", margin: "8px 0 0", fontStyle: "italic", lineHeight: 1.3 }}>It's important to track accurate and honest information for your companion to give you the most appropriate feedback</p>
             </div>);
           })()}
@@ -506,7 +508,7 @@ export default function ExerciseSection({ ctx }) {
                       <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>{ex.name}</div>
                       {/* v2.140.0 (N5): no forward pill in the Progress panel */}
                     </div>
-                    {ex.notes && <div style={{ fontSize: 10, color: "#92400e", background: "#fef3c7", padding: "4px 8px", borderRadius: 4, marginBottom: 6 }}>{showNotes(ex.notes)}</div>}
+                    {ex.notes && <div style={{ fontSize: 10, color: "var(--lc-note-text, #0f2970)", background: "var(--lc-note-bg, #c9d6f8)", padding: "4px 8px", borderRadius: 4, marginBottom: 6 }}>{showNotes(ex.notes)}</div>}
                     {(() => { var _etc = getExerciseTypeConfig(ex.exType || getExerciseType(ex.name)); var _h1 = _etc.metric1 !== "none" ? _etc.metric1Label.replace(/\s*\(.*\)/,"").toUpperCase() : ""; var _h2 = _etc.metric2 !== "none" ? _etc.metric2Label.replace(/\s*\(.*\)/,"").toUpperCase() : ""; return (<div style={{ display: "flex", gap: 6, padding: "3px 0", marginBottom: 2, fontSize: 9, color: "#475569", fontWeight: 600 }}>
                       <span style={{ width: 40 }}>WEEK</span>{_h1 && <span style={{ width: 55 }}>{_h1}</span>}{_h2 && <span style={{ width: 65 }}>{_h2}</span>}<span style={{ flex: 1 }}></span>
                     </div>); })()}
@@ -516,27 +518,27 @@ export default function ExerciseSection({ ctx }) {
                       <span data-testid="prog-weight" style={{ width: 70, fontSize: 11 }}>{weightLabel(pr) || pr.w}</span>
                       <span style={{ width: 65, fontSize: 11 }}>{pr.r}</span></>}
                       <span style={{ flex: 1, minWidth: 0 }}></span>
-                      <button aria-label={"Open week " + pr.wk} onClick={function() { openEntry(day, exIdx, realPi); }} style={Object.assign({}, btnOpen, { flexShrink: 0 })}>Open</button>
+                      <Button variant="open" aria-label={"Open week " + pr.wk} onClick={function() { openEntry(day, exIdx, realPi); }} style={Object.assign({}, btnOpen, { flexShrink: 0 })}>Open</Button>
                     </div>{setsDiffer(pr) && <div data-testid="prog-sets" style={{ fontSize: 10, color: "#475569", padding: "0 0 4px 44px" }}>Sets: {fmtEntry(pr)}</div>}{/* v2.16.4: Form/Range shown only inside the Open card (JC: pills under rows looked cluttered) */}{openProg && openProg.day === day && openProg.exIdx === exIdx && openProg.progIdx === realPi && renderEntryForm(ex)}</div>); })}
                     {(!ex.prog || ex.prog.length === 0) && <div style={{ fontSize: 10, color: "#475569" }}>No progression data yet</div>}
-                    {ex.prog && ex.prog.length > 4 && <button onClick={function(){setSelectedEx(Object.assign({},selectedEx,{showAll:!selectedEx.showAll}));}} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:11,color:accent,cursor:"pointer",marginBottom:6}}>{selectedEx && selectedEx.showAll ? "▲ Show less" : "▼ View more (" + (ex.prog.length - 4) + " entries)"}</button>}
-                    <button onClick={async function() { var nd = JSON.parse(JSON.stringify(data)); var wk = calcWeek(nd.config.trainingStart); var existWk = -1; for (var awi = 0; awi < nd[activeTab].exercises[day][exIdx].prog.length; awi++) { if (nd[activeTab].exercises[day][exIdx].prog[awi].wk === wk) { existWk = awi; break; } }
-                      if (existWk >= 0) { if (!confirm("Week " + wk + " already exists. OK = Update, Cancel = Go back")) return; nd[activeTab].exercises[day][exIdx].prog[existWk].w = ex.current || "0kg"; nd[activeTab].exercises[day][exIdx].prog[existWk].r = ex.reps || "0"; } else { nd[activeTab].exercises[day][exIdx].prog.push({ wk: wk, w: ex.current || "0kg", r: ex.reps || "0", note: "" }); } var latestNote = nd[activeTab].exercises[day][exIdx].prog[nd[activeTab].exercises[day][exIdx].prog.length-1].note || ""; nd[activeTab].exercises[day][exIdx].notes = latestNote; await saveData(nd); setFormMsg("✓ Week " + wk + " added"); setTimeout(function() { setFormMsg(""); }, 2000); }} style={{...btnAdd, marginTop: 4}}>+ Add Week</button>
+                    {ex.prog && ex.prog.length > 4 && <Button variant="outline" onClick={function(){setSelectedEx(Object.assign({},selectedEx,{showAll:!selectedEx.showAll}));}} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:11,color:accent,cursor:"pointer",marginBottom:6}}>{selectedEx && selectedEx.showAll ? "▲ Show less" : "▼ View more (" + (ex.prog.length - 4) + " entries)"}</Button>}
+                    <Button variant="primary" onClick={async function() { var nd = JSON.parse(JSON.stringify(data)); var wk = calcWeek(nd.config.trainingStart); var existWk = -1; for (var awi = 0; awi < nd[activeTab].exercises[day][exIdx].prog.length; awi++) { if (nd[activeTab].exercises[day][exIdx].prog[awi].wk === wk) { existWk = awi; break; } }
+                      if (existWk >= 0) { if (!confirm("Week " + wk + " already exists. OK = Update, Cancel = Go back")) return; nd[activeTab].exercises[day][exIdx].prog[existWk].w = ex.current || "0kg"; nd[activeTab].exercises[day][exIdx].prog[existWk].r = ex.reps || "0"; } else { nd[activeTab].exercises[day][exIdx].prog.push({ wk: wk, w: ex.current || "0kg", r: ex.reps || "0", note: "" }); } var latestNote = nd[activeTab].exercises[day][exIdx].prog[nd[activeTab].exercises[day][exIdx].prog.length-1].note || ""; nd[activeTab].exercises[day][exIdx].notes = latestNote; await saveData(nd); setFormMsg("✓ Week " + wk + " added"); setTimeout(function() { setFormMsg(""); }, 2000); }} style={{...btnAdd, marginTop: 4}}>+ Add Week</Button>
 
                     
                     {ex.prog && ex.prog.length >= 2 && (() => {
                       var _chartTC = getExerciseTypeConfig(ex.exType || getExerciseType(ex.name));
-                      var repData = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { var w = parseFloat(pr.w) || 0; return { wk: pr.wk, v: w }; });
+                      var repData = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { return { wk: pr.wk, v: chartNum(pr.w) }; });
                       var chartSeries = [];
                       if (_chartTC.metric1 !== "none") {
                         chartSeries.push({ label: _chartTC.chartLabel1, color: accent, data: repData });
                       }
                       if (_chartTC.metric2 !== "none" && _chartTC.metric1 === "none") {
-                        var m2Data = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { var r = parseFloat(pr.r) || 0; return { wk: pr.wk, v: r }; });
+                        var m2Data = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { return { wk: pr.wk, v: chartNum(pr.r) }; });
                         chartSeries.push({ label: _chartTC.chartLabel1, color: accent, data: m2Data });
                       }
                       if (_chartTC.chartLabel2 && _chartTC.metric1 !== "none" && _chartTC.metric2 !== "none" && !_chartTC.hasSets) {
-                        var m2Data2 = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { var r = parseFloat(pr.r) || 0; return { wk: pr.wk, v: r }; });
+                        var m2Data2 = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { return { wk: pr.wk, v: chartNum(pr.r) }; });
                         chartSeries.push({ label: _chartTC.chartLabel2, color: "#b45309", data: m2Data2 });
                       }
                       if (chartSeries.length === 0) return null;
@@ -544,19 +546,19 @@ export default function ExerciseSection({ ctx }) {
                       // Volume = what was actually done each week (every set logged), in its own chart with its own scale.
                       var _vType = ex.exType || getExerciseType(ex.name);
                       var volLabel = { weights: "Volume (kg lifted)", bodyweight: "Total reps", timed_hold: "Total (sec)", stretching: "Total (sec)" }[_vType];
-                      var volData = volLabel ? ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { return { wk: pr.wk, v: entryVolume(pr, _vType) }; }) : [];
+                      var volData = volLabel ? ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { var vv = entryVolume(pr, _vType); return { wk: pr.wk, v: vv > 0 ? vv : null }; }) : [];
                       var showVol = volData.some(function(d) { return d.v > 0; });
                       return (<div style={{ marginTop: 12 }}>
-                        <FullChart title={ex.name + " Progress"} series={chartSeries} height={140} />
-                        {showVol && <div data-testid="prog-volume-chart" style={{ marginTop: 10 }}><FullChart title={ex.name + " " + volLabel} series={[{ label: volLabel, color: "#b45309", data: volData }]} height={120} /></div>}
+                        <FullChart start={data.config && data.config.trainingStart} title={ex.name + " Progress"} series={chartSeries} height={140} />
+                        {showVol && <div data-testid="prog-volume-chart" style={{ marginTop: 10 }}><FullChart start={data.config && data.config.trainingStart} title={ex.name + " " + volLabel} series={[{ label: volLabel, color: "#b45309", data: volData }]} height={120} /></div>}
                       </div>);
                     })()}
                     {ex.prog && ex.prog.length < 2 && <div style={{ fontSize: 11, color: "#475569", textAlign: "center", padding: 12, marginTop: 8 }}>Need 2+ weeks of data to show chart</div>}
                     <div style={{marginTop:12}}>
-                      <button onClick={function(){setExInfoOpen(!exInfoOpen);}} style={{background:"none",border:"1px solid #e2e8f0",borderRadius:6,padding:"6px 10px",fontSize:11,fontWeight:600,color:"#475569",cursor:"pointer",width:"100%",textAlign:"left",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                      <Button variant="keep" keep="accordion" onClick={function(){setExInfoOpen(!exInfoOpen);}} style={{background:"none",border:"1px solid #e2e8f0",borderRadius:6,padding:"6px 10px",fontSize:11,fontWeight:600,color:"#475569",cursor:"pointer",width:"100%",textAlign:"left",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
                         <span>ℹ️ Exercise Information</span>
                         <span style={{fontSize:9,color:"#475569"}}>{exInfoOpen ? "▲" : "▼"}</span>
-                      </button>
+                      </Button>
                     </div>
                     {exInfoOpen && (<div>
                     {ex.exerciseGuide && (
@@ -566,9 +568,9 @@ export default function ExerciseSection({ ctx }) {
                     </div>
                     )}
                     {ex.prePostGuide && (
-                    <div style={{marginTop:12,padding:10,background:"#eff6ff",borderRadius:8,border:"1px solid #bfdbfe"}}>
-                      <div style={{fontSize:10,fontWeight:700,color:"#1e40af",marginBottom:4,textTransform:"uppercase",letterSpacing:"0.5px"}}>🧘 Pre & Post Exercise</div>
-                      <div style={{fontSize:11,color:"#1d4ed8",lineHeight:1.5,whiteSpace:"pre-wrap"}}>{ex.prePostGuide}</div>
+                    <div style={{marginTop:12,padding:10,background: "var(--lc-banner-bg, #eff6ff)",borderRadius:8,border:"1px solid var(--lc-banner-border, #bfdbfe)"}}>
+                      <div style={{fontSize:10,fontWeight:700,color: "var(--lc-banner-text, #1e40af)",marginBottom:4,textTransform:"uppercase",letterSpacing:"0.5px"}}>🧘 Pre & Post Exercise</div>
+                      <div style={{fontSize:11,color: "var(--lc-link, #1d4ed8)",lineHeight:1.5,whiteSpace:"pre-wrap"}}>{ex.prePostGuide}</div>
                     </div>
                     )}
 <div style={{marginTop:12}}>
@@ -579,7 +581,7 @@ export default function ExerciseSection({ ctx }) {
                     <div style={{marginTop:12,paddingTop:8,borderTop:"1px solid #e2e8f0"}}>
                       <div style={{fontSize:11,fontWeight:700,color:"#0f172a",marginBottom:6}}>Exercise Settings</div>
                       <div style={{display:"flex",gap:6}}>
-                        <button onClick={function(){
+                        <Button variant="edit" onClick={function(){
                           var curType = ex.exType || getExerciseType(ex.name);
                           var tc = getExerciseTypeConfig(curType);
                           var curM1 = ex.current || tc.defaultM1;
@@ -587,24 +589,24 @@ export default function ExerciseSection({ ctx }) {
                           setSelectedEx({day:day,idx:i});
                           setAddExConfirm({name:ex.name,type:curType,sets:ex.sets||3,m1:curM1,m2:curM2,progression:ex.progressionNotes||"Double progression: build reps to target then increase weight.",notes:ex.notes||"",exerciseGuide:ex.exerciseGuide||"",prePostGuide:ex.prePostGuide||"",isCustom:false,_editMode:true,_editDay:day,_editIdx:i});
                           setAddExOpen(false);
-                        }} style={{...btnEdit,flex:1}}>✎ Edit</button>
-                        <button onClick={async function(){if(confirm("Delete "+ex.name+"?\n\nThis removes this exercise and its progress history. You can Undo straight after, or restore it from Settings → Recently deleted for 30 days.")){var nd=JSON.parse(JSON.stringify(data));var exs=nd[activeTab].exercises[day];if(exs){deleteExercise(nd[activeTab],day,i);await saveData(nd);setSelectedEx(null);setLogEx(null);}}}} style={{...btnDelete,flex:1}}>🗑 Delete</button>
+                        }} style={{...btnEdit,flex:1}}>✎ Edit</Button>
+                        <Button variant="danger" onClick={async function(){if(confirm("Delete "+ex.name+"?\n\nThis removes this exercise and its progress history. You can Undo straight after, or restore it from Settings → Recently deleted for 30 days.")){var nd=JSON.parse(JSON.stringify(data));var exs=nd[activeTab].exercises[day];if(exs){deleteExercise(nd[activeTab],day,i);await saveData(nd);setSelectedEx(null);setLogEx(null);}}}} style={{...btnDelete,flex:1}}>🗑 Delete</Button>
                       </div>
-                      <button onClick={async function(){
+                      <Button variant="danger-soft" onClick={async function(){
                         var stopping = !ex.stopped;
                         if (stopping && !confirm("Stop " + ex.name + "?\n\nIt will move to Stopped Exercises with all its progress kept. You can restart it any time from Exercise Settings.")) return;
                         var nd = JSON.parse(JSON.stringify(data)); var t = nd[activeTab].exercises[day][i];
                         if (stopping) { t.stopped = true; t.stoppedAt = new Date().toISOString(); } else { delete t.stopped; delete t.stoppedAt; }
                         await saveData(nd); setSelectedEx(null); setLogEx(null);
                         setFormMsg(stopping ? "⏸ Stopped " + ex.name : "▶ Restarted " + ex.name); setTimeout(function(){ setFormMsg(""); }, 3000);
-                      }} style={{...(ex.stopped ? btnAction : btnMuted), width:"100%", marginTop:6, padding:"8px 10px", fontSize:11, fontWeight:600}}>{ex.stopped ? "▶ Restart Exercise" : "⏸ Stop Exercise"}</button>
+                      }} style={{...(ex.stopped ? btnAction : btnMuted), width:"100%", marginTop:6, padding:"8px 10px", fontSize:11, fontWeight:600}}>{ex.stopped ? "▶ Restart Exercise" : "⏸ Stop Exercise"}</Button>
                     </div>
                     {/* Inline edit form when editing this exercise */}
                     {addExConfirm && addExConfirm._editMode && addExConfirm._editDay===day && addExConfirm._editIdx===i && (
-                    <div style={{marginTop:12,padding:10,background:"#fff",borderRadius:10,border:"2px solid "+accent}}>
+                    <div data-formcard="true" style={formCard({ marginTop: 12, padding: 10 })}>
                       <div style={{fontSize:11,fontWeight:700,color:accent,marginBottom:2}}>{(p.profile && p.profile.name) || activeTab}</div>
                       <div style={{fontSize:14,fontWeight:700,marginBottom:8}}>Edit: {addExConfirm.name}</div>
-                      {addExConfirm._generating && <div role="status" data-testid="ex-generating" style={{fontSize:12,fontWeight:600,color:"#1e3a5f",marginBottom:8,padding:8,background:"#eff6ff",borderRadius:8,display:"flex",alignItems:"center",gap:6}}><span aria-hidden="true" style={{animation:"spin 1s linear infinite",display:"inline-block"}}>⟳</span> Your Companion is looking for recommendations…</div>}{addExConfirm._failed && addExConfirm._offer && <div role="status" data-testid="ex-gen-failed" style={{fontSize:12,color:"#92400e",background:"#fffbeb",border:"1px solid #fcd34d",borderRadius:8,padding:8,marginBottom:8}}>Your Companion couldn't prepare a plan just now.<div style={{display:"flex",gap:6,marginTop:6}}><button type="button" data-testid="ex-gen-retry" onClick={function(){ startExGen(addExConfirm._spec || { name: addExConfirm.name, type: addExConfirm.type }); }} style={{...btnS,flex:1}}>Try again</button><button type="button" data-testid="ex-gen-self" onClick={function(){ setAddExConfirm(Object.assign({}, addExConfirm, { _offer: false })); }} style={{...btnS,flex:1}}>Fill in myself</button></div></div>}{!addExConfirm._editMode && !addExConfirm._offer && !addExConfirm.type && <div role="status" data-testid="ex-gen-type-first" style={{fontSize:11,color:"#92400e",marginBottom:8}}>Choose the type first, then fill in the rest.</div>}
+                      {addExConfirm._generating && <div role="status" data-testid="ex-generating" style={{fontSize:12,fontWeight:600,color: "var(--lc-heading, #1e3a5f)",marginBottom:8,padding:8,background: "var(--lc-banner-bg, #eff6ff)",borderRadius:8,display:"flex",alignItems:"center",gap:6}}><span aria-hidden="true" style={{animation:"spin 1s linear infinite",display:"inline-block"}}>⟳</span> Your Companion is looking for recommendations…</div>}{addExConfirm._failed && addExConfirm._offer && <div role="status" data-testid="ex-gen-failed" style={{fontSize:12,color:"#92400e",background:"#fffbeb",border:"1px solid #fcd34d",borderRadius:8,padding:8,marginBottom:8}}>Your Companion couldn't prepare a plan just now.<div style={{display:"flex",gap:6,marginTop:6}}><Button variant="secondary" type="button" data-testid="ex-gen-retry" onClick={function(){ startExGen(addExConfirm._spec || { name: addExConfirm.name, type: addExConfirm.type }); }} style={{...btnS,flex:1}}>Try again</Button><Button variant="primary" type="button" data-testid="ex-gen-self" onClick={function(){ setAddExConfirm(Object.assign({}, addExConfirm, { _offer: false })); }} style={{...btnS,flex:1}}>Fill in myself</Button></div></div>}{!addExConfirm._editMode && !addExConfirm._offer && !addExConfirm.type && <div role="status" data-testid="ex-gen-type-first" style={{fontSize:11,color:"#92400e",marginBottom:8}}>Choose the type first, then fill in the rest.</div>}
                       {addExLoading && !addExConfirm._generating && <div style={{fontSize:11,color:"#475569",marginBottom:8,display:"flex",alignItems:"center",gap:6}}><span style={{animation:"spin 1s linear infinite",display:"inline-block"}}>⟳</span> Your Companion is looking for recommendations…</div>}
                       <fieldset disabled={!!addExConfirm._generating} data-testid="ex-add-fields" style={{border:0,padding:0,margin:0,minWidth:0}}>
                       <div style={{display:"flex",gap:8,marginBottom:8}}>
@@ -641,7 +643,7 @@ export default function ExerciseSection({ ctx }) {
                       </div>
                       </fieldset>
                       <div style={{marginBottom:10}}>
-                        <button onClick={async function(){
+                        <Button variant="ai" onClick={async function(){
                           setAddExLoading(true);
                           try {
                             var prof3 = (data[activeTab] || (activeTab === "jc" ? data.jc : data.becks)).profile || {};
@@ -657,7 +659,7 @@ export default function ExerciseSection({ ctx }) {
                           setAddExLoading(false);
                         }} disabled={addExLoading} style={{width:"100%",fontSize:11,padding:"8px 0",color:"#fff",border:"none",borderRadius:6,fontWeight:600,cursor:addExLoading?"not-allowed":"pointer",opacity:addExLoading?0.7:1,background:addExLoading?"#94a3b8":GRAD_PRIMARY,textAlign:"center",display:"flex",justifyContent:"center",alignItems:"center",gap:4}}>
                           {addExLoading ? <span>Generating <LoadingDots /></span> : "🔄 Generate / Update Guides"}
-                        </button>
+                        </Button>
                         {!addExConfirm.exerciseGuide && !addExConfirm.prePostGuide && <div style={{fontSize:9,color:"#475569",textAlign:"center",marginTop:4,fontStyle:"italic"}}>This exercise was added before guides were available — tap above to generate them</div>}
                       </div>
                       {addExConfirm.exerciseGuide && (
@@ -668,14 +670,14 @@ export default function ExerciseSection({ ctx }) {
                       </div>
                       )}
                       {addExConfirm.prePostGuide && (
-                      <div style={{marginBottom:10,padding:10,background:"#eff6ff",borderRadius:8,border:"1px solid #bfdbfe"}}>
-                        <div style={{fontSize:10,fontWeight:700,color:"#1e40af",marginBottom:4,textTransform:"uppercase",letterSpacing:"0.5px"}}>🧘 Pre & Post Exercise</div>
-                        <div style={{fontSize:11,color:"#1d4ed8",lineHeight:1.5,whiteSpace:"pre-wrap"}}>{addExConfirm.prePostGuide}</div>
+                      <div style={{marginBottom:10,padding:10,background: "var(--lc-banner-bg, #eff6ff)",borderRadius:8,border:"1px solid var(--lc-banner-border, #bfdbfe)"}}>
+                        <div style={{fontSize:10,fontWeight:700,color: "var(--lc-banner-text, #1e40af)",marginBottom:4,textTransform:"uppercase",letterSpacing:"0.5px"}}>🧘 Pre & Post Exercise</div>
+                        <div style={{fontSize:11,color: "var(--lc-link, #1d4ed8)",lineHeight:1.5,whiteSpace:"pre-wrap"}}>{addExConfirm.prePostGuide}</div>
                         <div style={{fontSize:9,color:"#93c5fd",marginTop:4,fontStyle:"italic"}}>Prepared by your Companion — please check it</div>
                       </div>
                       )}
                       <div style={{display:"flex",gap:8}}>
-                        <button onClick={async function(){
+                        <Button variant="primary" onClick={async function(){
                           var c = addExConfirm; var tc = getExerciseTypeConfig(c.type);
                           var nd = JSON.parse(JSON.stringify(data));
                           var m1Val = tc.metric1 === "none" ? (tc.label === "Bodyweight" || tc.label === "Timed Hold" || tc.label === "Stretching/Mobility" ? "BW" : "") : c.m1;
@@ -686,8 +688,8 @@ export default function ExerciseSection({ ctx }) {
                           await saveData(nd);
                           setFormMsg("✓ " + c.name + " updated"); setTimeout(function(){setFormMsg("");},3000);
                           setAddExConfirm(null); setAddExOpen(false); setAddExSearch("");
-                        }} style={{...btnP(true),flex:1}}>Save Changes</button>
-                        <button onClick={function(){setAddExConfirm(null);setAddExOpen(false);setAddExSearch("");}} style={btnS}>Cancel</button>
+                        }} style={{...btnP(true),flex:1}}>Save Changes</Button>
+                        <Button variant="cancel" onClick={function(){setAddExConfirm(null);setAddExOpen(false);setAddExSearch("");}} style={btnS}>Cancel</Button>
                       </div>
                     </div>
                     )}
@@ -700,7 +702,7 @@ export default function ExerciseSection({ ctx }) {
                   var _nStopped = exList.filter(function(e) { return e.stopped; }).length;
                   var _out = exList.map(function(ex, i) { return ex.stopped ? null : _renderEx(ex, i); });
                   if (_nStopped > 0) {
-                    _out.push(<button key="stopped-toggle" onClick={function(){ setStoppedExOpen(!stoppedExOpen); }} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:11,color:"#475569",cursor:"pointer",marginTop:8}}>{stoppedExOpen ? "▲ Hide Stopped Exercises (" + _nStopped + ")" : "▼ Stopped Exercises (" + _nStopped + ")"}</button>);
+                    _out.push(<Button variant="outline" key="stopped-toggle" onClick={function(){ setStoppedExOpen(!stoppedExOpen); }} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:11,color:"#475569",cursor:"pointer",marginTop:8}}>{stoppedExOpen ? "▲ Hide Stopped Exercises (" + _nStopped + ")" : "▼ Stopped Exercises (" + _nStopped + ")"}</Button>);
                     if (stoppedExOpen) { exList.forEach(function(ex, i) { if (ex.stopped) _out.push(<div key={"stopped-" + i} style={{ opacity: 0.8, background: "#f8fafc", borderRadius: 6, marginTop: 6 }}><div style={{ fontSize: 9, fontWeight: 700, color: "#475569", padding: "6px 6px 0", textTransform: "uppercase", letterSpacing: "0.5px" }}>⏸ Stopped</div>{_renderEx(ex, i)}</div>); }); }
                   }
                   return _out; })()}
@@ -711,9 +713,9 @@ export default function ExerciseSection({ ctx }) {
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 3 }}>{a.name}</div>
                             <div style={{ color: "#475569", fontSize: 11, fontWeight: 500 }}><span data-testid="ex-headline">{plannedLine(stub, plannedTarget(p, viewWk, day, a.name))}</span></div>
-                            <div style={{ marginTop: 3 }}><span style={{ fontSize: 9, fontWeight: 600, color: "#1e3a5f", background: "#eff6ff", padding: "2px 7px", borderRadius: 20, border: "1px solid #bfdbfe" }}>{a.after ? "Added from week " + a.from : "Added to week " + a.from + " only"}</span></div>
+                            <div style={{ marginTop: 3 }}><span style={{ fontSize: 9, fontWeight: 600, color: "var(--lc-heading, #1e3a5f)", background: "var(--lc-banner-bg, #eff6ff)", padding: "2px 7px", borderRadius: 20, border: "1px solid var(--lc-banner-border, #bfdbfe)" }}>{a.after ? "Added from week " + a.from : "Added to week " + a.from + " only"}</span></div>
                           </div>
-                          <button aria-label={"Plan " + a.name} aria-expanded={planOpen === a.name} onClick={function() { setPlanOpen(planOpen === a.name ? null : a.name); }} style={btnLog}>✏️ Plan</button>
+                          <Button variant="edit" aria-label={"Plan " + a.name} aria-expanded={planOpen === a.name} onClick={function() { setPlanOpen(planOpen === a.name ? null : a.name); }} style={btnLog}>✏️ Plan</Button>
                         </div>
                         {planOpen === a.name && <PlanPanel ex={stub} wk={viewWk} init={plannedTarget(p, viewWk, day, a.name)} onSave={function(m1, m2) { savePlan(function(q) { setPlanTarget(q, viewWk, day, a.name, m1, m2); }); }} onRemove={function(after) { savePlan(function(q) { removeFromPlan(q, viewWk, day, a.name, after); }); }} onClose={function() { setPlanOpen(null); }} />}
                       </div>); })}
@@ -725,20 +727,20 @@ export default function ExerciseSection({ ctx }) {
                 {/* Session Cool-Down */}
                   {p.sessionGuides && p.sessionGuides[day] && p.sessionGuides[day].cooldown && (
                     <div style={{ padding: "10px 6px 8px", borderTop: "1px solid #e2e8f0", marginTop: 2 }}>
-                      <div onClick={() => setCoolDownOpen(!coolDownOpen)} style={{ fontSize: 10, fontWeight: 700, color: "#1d4ed8", textTransform: "uppercase", letterSpacing: "0.5px", display: "flex", alignItems: "center", gap: 4, cursor: "pointer", userSelect: "none" }}>🧊 Cool-Down <span style={{ fontSize: 9, fontWeight: 400, color: "#475569", textTransform: "none", letterSpacing: 0 }}>~3 min</span> <span style={{ marginLeft: "auto", fontSize: 10, color: "#475569", transform: coolDownOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>▼</span></div>
+                      <div onClick={() => setCoolDownOpen(!coolDownOpen)} style={{ fontSize: 10, fontWeight: 700, color: "#334155" /* Z6 review 10: a plain header like Warm-Up, not link blue */, textTransform: "uppercase", letterSpacing: "0.5px", display: "flex", alignItems: "center", gap: 4, cursor: "pointer", userSelect: "none" }}>🧊 Cool-Down <span style={{ fontSize: 9, fontWeight: 400, color: "#475569", textTransform: "none", letterSpacing: 0 }}>~3 min</span> <span style={{ marginLeft: "auto", fontSize: 10, color: "#475569", transform: coolDownOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>▼</span></div>
                       {coolDownOpen && <div style={{ fontSize: 11, color: "#475569", lineHeight: 1.6, whiteSpace: "pre-wrap", marginTop: 6 }}>{p.sessionGuides[day].cooldown}</div>}
                     </div>
                   )}
                 {!wkPast && !wkFuture && <>{/* v2.133.0 (L2): adding exercises and session feedback belong to this week */}
                 <div style={{padding:"8px 0",borderTop:"1px solid #e2e8f0"}}>
                   {!addExOpen && (!addExConfirm || addExConfirm._editMode) ? (
-                    <button onClick={function(){setAddExOpen(true);setAddExSearch("");setAddExConfirm(null);}} style={{...btnAdd,width:"100%",justifyContent:"center",padding:"6px 0"}}>+ Add Exercise</button>
+                    <Button variant="primary" onClick={function(){setAddExOpen(true);setAddExSearch("");setAddExConfirm(null);}} style={{...btnAdd,width:"100%",justifyContent:"center",padding:"6px 0"}}>+ Add Exercise</Button>
                   ) : addExConfirm && !addExConfirm._editMode ? (
                     /* ---- CONFIRMATION FORM ---- */
-                    <div style={{padding:10,background:"#fff",borderRadius:10,border:"2px solid "+accent}}>
+                    <div data-formcard="true" style={formCard({ padding: 10 })}>
                       <div style={{fontSize:11,fontWeight:700,color:accent,marginBottom:2}}>{(p.profile && p.profile.name) || activeTab}</div>
                       <div style={{fontSize:14,fontWeight:700,marginBottom:8}}>Confirm: {addExConfirm.name}</div>
-                      {addExConfirm._generating && <div role="status" data-testid="ex-generating" style={{fontSize:12,fontWeight:600,color:"#1e3a5f",marginBottom:8,padding:8,background:"#eff6ff",borderRadius:8,display:"flex",alignItems:"center",gap:6}}><span aria-hidden="true" style={{animation:"spin 1s linear infinite",display:"inline-block"}}>⟳</span> Your Companion is looking for recommendations…</div>}{addExConfirm._failed && addExConfirm._offer && <div role="status" data-testid="ex-gen-failed" style={{fontSize:12,color:"#92400e",background:"#fffbeb",border:"1px solid #fcd34d",borderRadius:8,padding:8,marginBottom:8}}>Your Companion couldn't prepare a plan just now.<div style={{display:"flex",gap:6,marginTop:6}}><button type="button" data-testid="ex-gen-retry" onClick={function(){ startExGen(addExConfirm._spec || { name: addExConfirm.name, type: addExConfirm.type }); }} style={{...btnS,flex:1}}>Try again</button><button type="button" data-testid="ex-gen-self" onClick={function(){ setAddExConfirm(Object.assign({}, addExConfirm, { _offer: false })); }} style={{...btnS,flex:1}}>Fill in myself</button></div></div>}{!addExConfirm._editMode && !addExConfirm._offer && !addExConfirm.type && <div role="status" data-testid="ex-gen-type-first" style={{fontSize:11,color:"#92400e",marginBottom:8}}>Choose the type first, then fill in the rest.</div>}
+                      {addExConfirm._generating && <div role="status" data-testid="ex-generating" style={{fontSize:12,fontWeight:600,color: "var(--lc-heading, #1e3a5f)",marginBottom:8,padding:8,background: "var(--lc-banner-bg, #eff6ff)",borderRadius:8,display:"flex",alignItems:"center",gap:6}}><span aria-hidden="true" style={{animation:"spin 1s linear infinite",display:"inline-block"}}>⟳</span> Your Companion is looking for recommendations…</div>}{addExConfirm._failed && addExConfirm._offer && <div role="status" data-testid="ex-gen-failed" style={{fontSize:12,color:"#92400e",background:"#fffbeb",border:"1px solid #fcd34d",borderRadius:8,padding:8,marginBottom:8}}>Your Companion couldn't prepare a plan just now.<div style={{display:"flex",gap:6,marginTop:6}}><Button variant="secondary" type="button" data-testid="ex-gen-retry" onClick={function(){ startExGen(addExConfirm._spec || { name: addExConfirm.name, type: addExConfirm.type }); }} style={{...btnS,flex:1}}>Try again</Button><Button variant="primary" type="button" data-testid="ex-gen-self" onClick={function(){ setAddExConfirm(Object.assign({}, addExConfirm, { _offer: false })); }} style={{...btnS,flex:1}}>Fill in myself</Button></div></div>}{!addExConfirm._editMode && !addExConfirm._offer && !addExConfirm.type && <div role="status" data-testid="ex-gen-type-first" style={{fontSize:11,color:"#92400e",marginBottom:8}}>Choose the type first, then fill in the rest.</div>}
                       {addExLoading && !addExConfirm._generating && <div style={{fontSize:11,color:"#475569",marginBottom:8,display:"flex",alignItems:"center",gap:6}}><span style={{animation:"spin 1s linear infinite",display:"inline-block"}}>⟳</span> Your Companion is looking for recommendations…</div>}
                       <fieldset disabled={!!addExConfirm._generating} data-testid="ex-add-fields" style={{border:0,padding:0,margin:0,minWidth:0}}>
                       <div style={{display:"flex",gap:8,marginBottom:8}}>
@@ -777,7 +779,7 @@ export default function ExerciseSection({ ctx }) {
                       {/* Update Guides button — regenerate AI guides */}
                       {addExConfirm._editMode && (
                       <div style={{marginBottom:10}}>
-                        <button onClick={async function(){
+                        <Button variant="ai" onClick={async function(){
                           setAddExLoading(true);
                           try {
                             var prof3 = (data[activeTab] || (activeTab === "jc" ? data.jc : data.becks)).profile || {};
@@ -793,7 +795,7 @@ export default function ExerciseSection({ ctx }) {
                           setAddExLoading(false);
                         }} disabled={addExLoading} style={{width:"100%",fontSize:11,padding:"8px 0",color:"#fff",border:"none",borderRadius:6,fontWeight:600,cursor:addExLoading?"not-allowed":"pointer",opacity:addExLoading?0.7:1,background:addExLoading?"#94a3b8":GRAD_PRIMARY,textAlign:"center",display:"flex",justifyContent:"center",alignItems:"center",gap:4}}>
                           {addExLoading ? <span>Generating <LoadingDots /></span> : "🔄 Generate / Update Guides"}
-                        </button>
+                        </Button>
                         {!addExConfirm.exerciseGuide && !addExConfirm.prePostGuide && <div style={{fontSize:9,color:"#475569",textAlign:"center",marginTop:4,fontStyle:"italic"}}>This exercise was added before guides were available — tap above to generate them</div>}
                       </div>
                       )}
@@ -805,14 +807,14 @@ export default function ExerciseSection({ ctx }) {
                       </div>
                       )}
                       {addExConfirm.prePostGuide && (
-                      <div style={{marginBottom:10,padding:10,background:"#eff6ff",borderRadius:8,border:"1px solid #bfdbfe"}}>
-                        <div style={{fontSize:10,fontWeight:700,color:"#1e40af",marginBottom:4,textTransform:"uppercase",letterSpacing:"0.5px"}}>🧘 Pre & Post Exercise</div>
-                        <div style={{fontSize:11,color:"#1d4ed8",lineHeight:1.5,whiteSpace:"pre-wrap"}}>{addExConfirm.prePostGuide}</div>
+                      <div style={{marginBottom:10,padding:10,background: "var(--lc-banner-bg, #eff6ff)",borderRadius:8,border:"1px solid var(--lc-banner-border, #bfdbfe)"}}>
+                        <div style={{fontSize:10,fontWeight:700,color: "var(--lc-banner-text, #1e40af)",marginBottom:4,textTransform:"uppercase",letterSpacing:"0.5px"}}>🧘 Pre & Post Exercise</div>
+                        <div style={{fontSize:11,color: "var(--lc-link, #1d4ed8)",lineHeight:1.5,whiteSpace:"pre-wrap"}}>{addExConfirm.prePostGuide}</div>
                         <div style={{fontSize:9,color:"#93c5fd",marginTop:4,fontStyle:"italic"}}>Prepared by your Companion — please check it</div>
                       </div>
                       )}
                       <div style={{display:"flex",gap:8}}>
-                        <button onClick={async function(){
+                        <Button variant="primary" onClick={async function(){
                           var c = addExConfirm; var tc = getExerciseTypeConfig(c.type);
                           var nd = JSON.parse(JSON.stringify(data));
                           var m1Val = tc.metric1 === "none" ? (tc.label === "Bodyweight" || tc.label === "Timed Hold" || tc.label === "Stretching/Mobility" ? "BW" : "") : c.m1;
@@ -840,9 +842,9 @@ export default function ExerciseSection({ ctx }) {
                           var triggerDay = c._editMode ? c._editDay : day;
                           regenerateSessionGuides(activeTab, triggerDay, nd);
                           setAddExConfirm(null); setAddExOpen(false); setAddExSearch("");
-                        }} disabled={!!(addExConfirm && (addExConfirm._generating || !addExConfirm.type))} style={Object.assign({},btnP(true),{flex:1},addExConfirm && (addExConfirm._generating || !addExConfirm.type) ? {opacity:0.5,cursor:"not-allowed"} : {})}>{addExConfirm && addExConfirm._editMode ? "Save Changes" : "Add Exercise"}</button>
-                        {!addExConfirm._editMode && <button onClick={function(){setAddExConfirm(null);setAddExOpen(true);}} style={btnS}>Back</button>}
-                        <button onClick={function(){setAddExConfirm(null);setAddExOpen(false);setAddExSearch("");}} style={btnS}>Cancel</button>
+                        }} disabled={!!(addExConfirm && (addExConfirm._generating || !addExConfirm.type))} style={Object.assign({},btnP(true),{flex:1},addExConfirm && (addExConfirm._generating || !addExConfirm.type) ? {opacity:0.5,cursor:"not-allowed"} : {})}>{addExConfirm && addExConfirm._editMode ? "Save Changes" : "Add Exercise"}</Button>
+                        {!addExConfirm._editMode && <Button variant="secondary" onClick={function(){setAddExConfirm(null);setAddExOpen(true);}} style={btnS}>Back</Button>}
+                        <Button variant="cancel" onClick={function(){setAddExConfirm(null);setAddExOpen(false);setAddExSearch("");}} style={btnS}>Cancel</Button>
                       </div>
                     </div>
                   ) : (
@@ -857,14 +859,14 @@ export default function ExerciseSection({ ctx }) {
                         var allMatches = dbMatches.map(function(e){return {name:e.name,type:e.type,cat:e.category,isCustom:false};}).concat(customMatches.map(function(n){return {name:n,type:"weights",cat:"Custom",isCustom:true};}));
                         var openConfirmForm = function(match) { startExGen({ name: match.name, type: match.type, isCustom: match.isCustom }); };   /* v2.55.0 */
                         return (<div style={{maxHeight:260,overflowY:"auto",paddingTop:6}}>
-                          {allMatches.slice(0,8).map(function(m){ var tl = EXERCISE_TYPES[m.type] ? EXERCISE_TYPES[m.type].label : m.type; return (<button type="button" key={m.name} data-testid="ex-match" onClick={function(){openConfirmForm(m);}} style={{display:"flex",width:"100%",justifyContent:"center",alignItems:"center",minHeight:44,margin:"0 0 6px",padding:"10px 12px",border:"none",borderRadius:10,background:GRAD_PRIMARY,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>{m.name + " · " + tl}</button>);})}   {/* v2.55.0: the match is the main action, one label */}
+                          {allMatches.slice(0,8).map(function(m){ var tl = EXERCISE_TYPES[m.type] ? EXERCISE_TYPES[m.type].label : m.type; return (<Button variant="primary" type="button" key={m.name} data-testid="ex-match" onClick={function(){openConfirmForm(m);}} style={{display:"flex",width:"100%",justifyContent:"center",alignItems:"center",minHeight:44,margin:"0 0 6px",padding:"10px 12px",border:"none",borderRadius:10,background:GRAD_PRIMARY,color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>{m.name + " · " + tl}</Button>);})}   {/* v2.55.0: the match is the main action, one label */}
                           {allMatches.length === 0 && addExSearch.trim() && (
                             <div style={{padding:"8px",fontSize:11,color:"#475569",textAlign:"center"}}>No matches found</div>
                           )}
                         </div>);
                       })()}
-                      {addExSearch.trim() && (<button type="button" data-testid="ex-add-custom" onClick={function(){ startExGen({ name: addExSearch.trim(), type: "", isCustom: true }); }} style={{width:"100%",minHeight:40,padding:8,background:"#fff",color:"#1e3a5f",border:"1px solid #1e3a5f",borderRadius:8,fontSize:12,fontWeight:600,cursor:"pointer",marginTop:4}}>Add custom: {addExSearch}</button>)}   {/* v2.55.0: secondary */}
-                      <button onClick={function(){setAddExOpen(false);setAddExSearch("");}} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:10,color:"#475569",cursor:"pointer",marginTop:4}}>Cancel</button>
+                      {addExSearch.trim() && (<Button variant="secondary" type="button" data-testid="ex-add-custom" onClick={function(){ startExGen({ name: addExSearch.trim(), type: "", isCustom: true }); }} style={{width:"100%",minHeight:40,padding:8,background:"#fff",color: "var(--lc-heading, #1e3a5f)",border:"1px solid var(--lc-outline, #1e3a5f)",borderRadius:8,fontSize:12,fontWeight:600,cursor:"pointer",marginTop:4}}>Add custom: {addExSearch}</Button>)}   {/* v2.55.0: secondary */}
+                      <Button variant="cancel" onClick={function(){setAddExOpen(false);setAddExSearch("");}} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:10,color:"#475569",cursor:"pointer",marginTop:4}}>Cancel</Button>
                     </div>
                   )}
                   {/* v2.143.0 (X1–X5): Gold and up (v2.144.0 Y7; other plans: gate prompt on tap) — the generator; it records this day; on Exit, one warm-up refresh per day that got an exercise */}
@@ -874,7 +876,7 @@ export default function ExerciseSection({ ctx }) {
                   {/* Generate / Regenerate Warm-Up & Cool-Down */}
                   {exList.length > 0 && (
                     <div style={{ padding: "8px 6px 4px", borderTop: p.sessionGuides && p.sessionGuides[day] ? "none" : "1px solid #e2e8f0" }}>
-                      <button onClick={async function() {
+                      <Button variant="ai" onClick={async function() {
                         setSessionGuideLoading(true);
                         try {
                           var prof = p.profile || {};
@@ -899,7 +901,7 @@ export default function ExerciseSection({ ctx }) {
                         setSessionGuideLoading(false);
                       }} disabled={sessionGuideLoading} style={{ width: "100%", padding: "6px 0", background: sessionGuideLoading ? "#94a3b8" : GRAD_PRIMARY, border: "none", borderRadius: 6, fontSize: 10, fontWeight: 600, color: "#fff", cursor: sessionGuideLoading ? "not-allowed" : "pointer", opacity: sessionGuideLoading ? 0.7 : 1, display: "flex", justifyContent: "center", alignItems: "center", gap: 4 }}>
                         {sessionGuideLoading ? <span>Analysing, please wait <LoadingDots /></span> : (p.sessionGuides && p.sessionGuides[day] ? "🔄 Regenerate Warm-Up & Cool-Down" : "🔥 Generate Warm-Up & Cool-Down")}
-                      </button>
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -908,7 +910,7 @@ export default function ExerciseSection({ ctx }) {
                 </div>
                 {!wkPast && !wkFuture && <FeedbackCard id="session" testid="ex-session-feedback-card" margin="20px 8px 8px">   {/* v2.153.0 (Z2): the shared card (Z1 v2.152.0 put it below the session card) */}
                   <MyComments id="session" />
-                  <button onClick={async function() {
+                  <Button variant="ai" onClick={async function() {
                     setSessionFbLoading(true); setFbExpanded(true); var clearKey = activeTab + "_" + day; var clearFb = Object.assign({}, sessionFeedback); delete clearFb[clearKey]; setSessionFeedback(clearFb);
                     try {
                       var prof = p.profile || {};
@@ -1011,20 +1013,20 @@ export default function ExerciseSection({ ctx }) {
                         }
                     } catch(e) { setSessionFeedback(Object.assign({}, sessionFeedback || {}, { [activeTab + "_" + day]: { exercises: [], summary: window.isEnergyEmpty(e) ? window.energyEmptyMsg : "Error: " + String(e).substring(0, 100), nextSession: "" } })); }
                     setSessionFbLoading(false); setFbExpanded(true); revealFeedback("session");   /* v2.137.0 (N2): open + scroll to the new feedback */
-                  }} disabled={sessionFbLoading} style={{ width: "100%", padding: 12, color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: sessionFbLoading ? "not-allowed" : "pointer", opacity: sessionFbLoading ? 0.7 : 1, background: sessionFbLoading ? "#94a3b8" : GRAD_PRIMARY }}>{sessionFbLoading ? <span>Generating <LoadingDots /></span> : "My Companion Session Feedback"}</button>
-                  <button onClick={function(){setFbExpanded(!fbExpanded);}} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:11,color:"#475569",cursor:"pointer",marginTop:4}}>{fbExpanded ? "▲ Hide Feedback" : "▼ Show Feedback"}</button>
+                  }} disabled={sessionFbLoading} style={{ width: "100%", padding: 12, color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: sessionFbLoading ? "not-allowed" : "pointer", opacity: sessionFbLoading ? 0.7 : 1, background: sessionFbLoading ? "#94a3b8" : GRAD_PRIMARY }}>{sessionFbLoading ? <span>Generating <LoadingDots /></span> : "My Companion Session Feedback"}</Button>
+                  <Button variant="outline" onClick={function(){setFbExpanded(!fbExpanded);}} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:11,color:"#475569",cursor:"pointer",marginTop:4}}>{fbExpanded ? "▲ Hide Feedback" : "▼ Show Feedback"}</Button>
                   {fbExpanded && sessionFeedback && sessionFeedback[activeTab + "_" + day] && (<div data-fb-new="session" style={{ marginTop: 10 }}>
                     <div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", overflow: "hidden", marginBottom: 8 }}>
                     {sessionFeedback[activeTab + "_" + day]._generatedAt && <div style={{ padding: "6px 14px", background: "#f8fafc", fontSize: 10, color: "#475569", borderBottom: "1px solid #e2e8f0" }}>Generated {sessionFeedback[activeTab + "_" + day]._generatedAt} for {isJC ? "JC" : "Becks"}</div>}
-                    <div style={{ padding: "8px 14px", borderBottom: "1px solid #e2e8f0" }}><div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ fontSize: 14 }}>🏋️</span><span style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f" }}>Session Companion Check-in</span></div></div>
+                    <div style={{ padding: "8px 14px", borderBottom: "1px solid #e2e8f0" }}><div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ fontSize: 14 }}>🏋️</span><span style={{ fontSize: 11, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)" }}>Session Companion Check-in</span></div></div>
                     {sessionFeedback[activeTab + "_" + day].summary && (<div style={{ padding: "12px 14px", borderBottom: sessionFeedback[activeTab + "_" + day].nextSession ? "1px solid #e2e8f0" : "none" }}><div style={{ fontSize: 12, color: "#334155", lineHeight: 1.5 }}>{sessionFeedback[activeTab + "_" + day].summary}</div></div>)}
-                    {sessionFeedback[activeTab + "_" + day].nextSession && <div style={{ padding: "12px 14px" }}><div style={{ fontSize: 12, fontWeight: 700, color: "#1e40af" }}>Next session</div><div style={{ fontSize: 12, color: "#334155", marginTop: 4 }}>★ {sessionFeedback[activeTab + "_" + day].nextSession}</div></div>}
+                    {sessionFeedback[activeTab + "_" + day].nextSession && <div style={{ padding: "12px 14px" }}><div style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-banner-text, #1e40af)" }}>Next session</div><div style={{ fontSize: 12, color: "#334155", marginTop: 4 }}>★ {sessionFeedback[activeTab + "_" + day].nextSession}</div></div>}
                     </div>
-                    {sessionFeedback[activeTab + "_" + day].exercises && (function() { var decKey2 = activeTab + "_" + day; var totalRecs2 = sessionFeedback[decKey2].exercises.filter(function(ex){return ex.newStatus||ex.recommendation;}).length; var decidedCount2 = sessionFeedback[decKey2].exercises.filter(function(ex){return ex._decision;}).length; var pendingCount2 = totalRecs2 - decidedCount2; return (<div><button onClick={function(){setDecisionsExpanded(function(prev){return Object.assign({},prev,{[decKey2]:!prev[decKey2]});});}} style={{width:"100%",padding:"8px 12px",background:"#f8fafc",border:"1px solid #e2e8f0",borderRadius:8,fontSize:11,fontWeight:600,color:"#475569",cursor:"pointer",marginTop:8,marginBottom:decisionsExpanded[decKey2]?6:0,textAlign:"left",display:"flex",justifyContent:"space-between",alignItems:"center"}}><span>{decisionsExpanded[decKey2]?"▲":"▼"} Exercise Feedback{totalRecs2>0?" & Recommendations":""}</span>{totalRecs2>0&&pendingCount2>0?<span style={{fontSize:9,background:"#fff7ed",color:"#9a3412",padding:"2px 8px",borderRadius:10,fontWeight:700}}>{pendingCount2} pending</span>:decidedCount2>0?<span style={{fontSize:9,background:"#e0f2fe",color:"#0c4a6e",padding:"2px 8px",borderRadius:10,fontWeight:700}}>All reviewed</span>:null}</button></div>); })()}
+                    {sessionFeedback[activeTab + "_" + day].exercises && (function() { var decKey2 = activeTab + "_" + day; var totalRecs2 = sessionFeedback[decKey2].exercises.filter(function(ex){return ex.newStatus||ex.recommendation;}).length; var decidedCount2 = sessionFeedback[decKey2].exercises.filter(function(ex){return ex._decision;}).length; var pendingCount2 = totalRecs2 - decidedCount2; return (<div><Button variant="keep" keep="accordion" onClick={function(){setDecisionsExpanded(function(prev){return Object.assign({},prev,{[decKey2]:!prev[decKey2]});});}} style={{width:"100%",padding:"8px 12px",background:"#f8fafc",border:"1px solid #e2e8f0",borderRadius:8,fontSize:11,fontWeight:600,color:"#475569",cursor:"pointer",marginTop:8,marginBottom:decisionsExpanded[decKey2]?6:0,textAlign:"left",display:"flex",justifyContent:"space-between",alignItems:"center"}}><span>{decisionsExpanded[decKey2]?"▲":"▼"} Exercise Feedback{totalRecs2>0?" & Recommendations":""}</span>{totalRecs2>0&&pendingCount2>0?<span style={{fontSize:9,background:"#fff7ed",color:"#9a3412",padding:"2px 8px",borderRadius:10,fontWeight:700}}>{pendingCount2} pending</span>:decidedCount2>0?<span style={{fontSize:9,background:"#e0f2fe",color:"#0c4a6e",padding:"2px 8px",borderRadius:10,fontWeight:700}}>All reviewed</span>:null}</Button></div>); })()}
                     {decisionsExpanded[activeTab + "_" + day] && sessionFeedback[activeTab + "_" + day].exercises && sessionFeedback[activeTab + "_" + day].exercises.map(function(ex, ei) { return (<div key={ei + ":" + (ex._decision || "open") + ":" + (ex._undone || 0)} style={{ display: "flex", gap: 8, padding: "8px 0", borderBottom: "1px solid #f8fafc", alignItems: "center" }}><span style={{ fontSize: 16, width: 24, textAlign: "center" }}>{fbIcon(ex.icon)}</span><div><div style={{ fontSize: 12, fontWeight: 700 }}>{ex.name}</div><div style={{ fontSize: 11, color: "#475569" }}>{ex.verdict}</div>{(ex.newStatus || ex.recommendation) && (<div id={"rec-" + ei + "-" + day} style={{ marginTop: 4, padding: 8, background: ex._decision === "accepted" ? "#e0f2fe" : ex._decision === "declined" ? "#f1f5f9" : "#fff7ed", borderRadius: 6, border: "1px solid " + (ex._decision === "accepted" ? "#86efac" : ex._decision === "declined" ? "#e2e8f0" : "#fed7aa") }}>
                       {ex._decision ? (<div style={{ fontSize: 11, fontWeight: 600, color: ex._decision === "accepted" ? "#0c4a6e" : "#475569", padding: 4 }}>{ex._decision === "accepted" ? "Accepted — " + ex.name + " updated" + (ex._userNote ? " — " + ex._userNote : "") : "Declined — no changes made" + (ex._userNote ? " — " + ex._userNote : "")}</div>) : (<div><div style={{ fontSize: 10, color: "#9a3412", fontWeight: 600, marginBottom: 4 }}>{ex.recommendation || ("Recommendation: " + ex.newStatus)}</div>{ex.alternative && <div data-testid="fb-alternative" style={{ fontSize: 10, color: "#475569", marginBottom: 4 }}>Alternative: {ex.alternative}</div>}<SetNextSession name={ex.name} idx={ei} day={day} data={data} activeTab={activeTab} saveData={saveData} currentWeek={currentWeek} noteId={"user-note-" + ei + "-" + day} recWeight={ex.targetWeight} recReps={ex.targetReps} rec={ex} />
                       <div style={{marginTop:6,marginBottom:6}}><input id={"user-note-"+ei+"-"+day} placeholder="Add a note (optional)..." style={{width:"100%",padding:6,border: "1px solid #cbd5e1",borderRadius: 8,fontSize:10,boxSizing:"border-box"}} /></div><div style={{ display: "flex", gap: 6 }}>
-                        <button onClick={async function() {
+                        <Button variant="primary" onClick={async function() {
                           var _bfr = (data[activeTab].exercises[day] || []).find(function(e) { return sameExercise(e.name, ex.name); }); ex._before = _bfr ? JSON.parse(JSON.stringify(_bfr)) : null;   /* v2.61.0 (A2b): for Undo */ var _ne0 = document.getElementById("user-note-"+ei+"-"+day); var userNote = _ne0 ? _ne0.value.trim() : "";   /* v2.41.0 bug fix: the note was read after the loop that uses it, so numbers typed before Accept were ignored */
                           var nd3 = JSON.parse(JSON.stringify(data));
                           var dayExs3 = nd3[activeTab].exercises[day] || [];
@@ -1079,8 +1081,8 @@ export default function ExerciseSection({ ctx }) {
                           await saveData(nd3);
                           var el = document.getElementById("rec-" + ei + "-" + day);
                           var noteEl = document.getElementById("user-note-"+ei+"-"+day); var userNote = noteEl ? noteEl.value.trim() : ""; ex._decision = "accepted"; ex._userNote = userNote;  /* v2.20.2: the note is written once above (this used to append it a second time) */ var sfbKey = activeTab + "_" + day; var curFb = sessionFeedback[sfbKey]; if (curFb && curFb.exercises) { curFb.exercises[ei]._decision = "accepted"; setSessionFeedback(Object.assign({}, sessionFeedback)); sSet("session_feedback_all", JSON.stringify(Object.assign({}, sessionFeedback))); } if (el) { el.style.background = "#e0f2fe"; el.style.borderColor = "#86efac"; setPlainNote(el, "\u2705 Accepted — " + ex.name + " updated to " + ex.newStatus + ". Activity updated.", { fontSize: "11px", color: "#0c4a6e", fontWeight: "600", padding: "4px" }); }
-                        }} data-testid="rec-accept" style={{ padding: "5px 14px", background: "#15803d", color: "#fff", border: "none", borderRadius: 4, fontSize: 11, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap" }}><AcceptLabel k={ei + "-" + day} /></button>
-                        <button onClick={function() {
+                        }} data-testid="rec-accept" style={{ padding: "5px 14px", background: "#15803d", color: "#fff", border: "none", borderRadius: 4, fontSize: 11, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap" }}><AcceptLabel k={ei + "-" + day} /></Button>
+                        <Button variant="cancel" onClick={function() {
                           var el = document.getElementById("rec-" + ei + "-" + day);
                           var _bfr = (data[activeTab].exercises[day] || []).find(function(e) { return sameExercise(e.name, ex.name); }); ex._before = _bfr ? JSON.parse(JSON.stringify(_bfr)) : null;   /* v2.61.0 (A2b): for Undo */ var noteEl2 = document.getElementById("user-note-"+ei+"-"+day); var userNote2 = noteEl2 ? noteEl2.value.trim() : ""; ex._decision = "declined"; ex._userNote = userNote2;
                           var nd4 = JSON.parse(JSON.stringify(data));
@@ -1118,19 +1120,19 @@ export default function ExerciseSection({ ctx }) {
                           setCompanionDecision(dayExs4.find(function(e) { return sameExercise(e.name, ex.name); }), "rejected", userNote2, ex); // F11
                           saveData(nd4);
                           var sfbKey2 = activeTab + "_" + day; var curFb2 = sessionFeedback[sfbKey2]; if (curFb2 && curFb2.exercises) { curFb2.exercises[ei]._decision = "declined"; setSessionFeedback(Object.assign({}, sessionFeedback)); sSet("session_feedback_all", JSON.stringify(Object.assign({}, sessionFeedback))); } if (el) { el.style.background = "#f1f5f9"; el.style.borderColor = "#e2e8f0"; setPlainNote(el, "\u21a9 Declined — no changes made to Activity.", { fontSize: "11px", color: "#475569", padding: "4px" }); }
-                        }} style={{ padding: "5px 14px", background: "#e2e8f0", color: "#475569", border: "none", borderRadius: 4, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>Decline</button>
+                        }} style={{ padding: "5px 14px", background: "#e2e8f0", color: "#475569", border: "none", borderRadius: 4, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>Decline</Button>
                       </div></div>)}
                     </div>)}
                     {/* v2.61.0 (Architect 30 Nov A2b): "Remove" used to DELETE the exercise. Now "Undo" puts the recommendation back to undecided
      (Accept / Decline, Set my next session and the note again) and restores the exercise as it was before the decision. Never deletes. */}
-                    {ex._decision && <div style={{textAlign:"right",marginTop:4}}><button type="button" data-testid="rec-undo" onClick={async function(){
+                    {ex._decision && <div style={{textAlign:"right",marginTop:4}}><Button variant="secondary" type="button" data-testid="rec-undo" onClick={async function(){
                       var nd=JSON.parse(JSON.stringify(data)); var list=(nd[activeTab].exercises[day]||[]); var k=list.findIndex(function(e){return sameExercise(e.name, ex.name);});
                       if (ex._before && k>=0) { list[k]=JSON.parse(JSON.stringify(ex._before)); await saveData(nd); }
                       delete ex._decision; delete ex._userNote; delete ex._before; ex._undone = (ex._undone || 0) + 1;   /* a new key → React rebuilds the box (Accept wrote into it directly) */
                       var key=activeTab+"_"+day, fb=sessionFeedback[key]; if (fb && fb.exercises && fb.exercises[ei]) { delete fb.exercises[ei]._decision; delete fb.exercises[ei]._userNote; delete fb.exercises[ei]._before; }
                       setSessionFeedback(Object.assign({}, sessionFeedback)); sSet("session_feedback_all", JSON.stringify(Object.assign({}, sessionFeedback)));
                       setFormMsg("↩ " + ex.name + ": back to undecided"); setTimeout(function(){setFormMsg("");},3000);
-                    }} style={{...btnS,fontSize:11,minHeight:32}}>↩ Undo</button></div>}</div></div>); })}
+                    }} style={{...btnS,fontSize:11,minHeight:32}}>↩ Undo</Button></div>}</div></div>); })}
                     {renderThread(sessionFeedback[activeTab + "_" + day], "session", activeTab + "-" + day, function(updatedFb) { updateSessionFb(updatedFb, activeTab + "_" + day); }, activeTab + "_" + day)}
                   </div>)}
                 </FeedbackCard>}

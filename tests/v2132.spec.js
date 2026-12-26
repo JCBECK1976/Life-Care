@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { Z6 } from "./z6-tokens.js";
 import { openApp, tab, PROGRESS, withBodyPhotos } from "./helpers.js";
 test.beforeEach(async ({ page }) => { await withBodyPhotos(page); });   // v2.37.2: these features are hidden unless switched on
 
@@ -35,8 +36,8 @@ test("My Body: Weigh In panel, Measurements panel and history Open forms scroll 
   await tab(page, "My Body");
   await opensIntoView(page, page.getByTitle("View Weight detail"), page.getByTestId("body-metric-panel"));
   const open2 = page.getByRole("button", { name: "Open week 2" });
-  await expect(open2).toHaveCSS("color", "rgb(37, 99, 235)");                          // blue text, like Snap
-  await expect(open2).toHaveCSS("border-top-color", "rgb(147, 197, 253)");              // light-blue outline
+  await expect(open2).toHaveCSS("color", Z6.open.text);                          // Z6: the Open blue
+  await expect(open2).toHaveCSS("border-top-color", Z6.open.border);              // light-blue outline
   await opensIntoView(page, open2, page.getByTestId("body-hist-open-form"));
   await page.getByRole("button", { name: "Measurements", exact: true }).click();
   await opensIntoView(page, page.getByRole("button", { name: PROGRESS }).last(), page.getByTestId("meas-panel"));

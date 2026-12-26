@@ -404,7 +404,7 @@ test("D16: on a phone the picker is a sheet sized to the visible viewport — re
   await page.getByLabel("Search items").fill("o");
   await expect.poll(async () => (await sheet.boundingBox()).height).toBeLessThanOrEqual(420);
   const input = await page.getByLabel("Search items").boundingBox();
-  const firstRow = await page.getByTestId("picker-results").locator("div").first().boundingBox();
+  const firstRow = await page.locator("[data-testid=picker-results] div, [data-testid=not-in-list]").first().boundingBox();   // Z6: "+ Not in my list?" now sits just after the listbox (axe)
   expect(input.y).toBeLessThan(170);                                                                // search at the top, under the title and the action bar (v2.50.0)
   expect(firstRow.y).toBeGreaterThan(input.y);
   expect(firstRow.y + firstRow.height).toBeLessThanOrEqual(420);                                   // results directly under it, above the keyboard

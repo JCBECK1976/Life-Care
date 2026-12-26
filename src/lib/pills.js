@@ -9,7 +9,7 @@ import { repRange, usesRepRange } from "./exerciseWhy.js";
 import { isCardioEx } from "./cardio.js";
 
 export var PILLS = {
-  "move up": { label: "Ready to Progress", color: "#1d4ed8", bg: "#dbeafe" },
+  "move up": { label: "Ready to Progress", color: "var(--lc-link, #1d4ed8)", bg: "#dbeafe" },
   "consolidate": { label: "Consolidate", color: "#6d28d9", bg: "#ede9fe" },
   "reduce": { label: "Reduce", color: "#b91c1c", bg: "#fee2e2" },
 };
@@ -72,7 +72,7 @@ export function setsOf(entry) { var s = entrySets(entry); return s.length ? s : 
 // logged. Past weeks: that week vs the week before. Future weeks: none. The forward pills above (PILLS) are no longer shown on
 // cards; the Progression choice still sets ex.status for the Companion.
 export var PAST_PILLS = {
-  up: { label: "Moved up", color: "#1d4ed8", bg: "#dbeafe" },
+  up: { label: "Moved up", color: "var(--lc-link, #1d4ed8)", bg: "#dbeafe" },
   same: { label: "Consolidated", color: "#6d28d9", bg: "#ede9fe" },
   down: { label: "Eased back", color: "#b91c1c", bg: "#fee2e2" },
 };

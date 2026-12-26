@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import Button from "./Button.jsx";
 import { APP_VERSION } from "../constants/version.js";
 import { appInfo, listenAppLinks } from "../lib/native.js";
 import { appLinkFor } from "../lib/appLink.js";
@@ -93,7 +94,7 @@ export default function NativeSignIn({ onLookAround }) {
       {view === "ask" && <form onSubmit={send} style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
         <label htmlFor="native-email" style={{ fontSize: 15, fontWeight: 600, color: "#334155" }}>Enter your email address</label>
         <input id="native-email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} style={field} />
-        <button type="submit" disabled={busy === "send"} style={primary}>{busy === "send" ? "Sending…" : "Email me a sign-in link"}</button>
+        <Button variant="primary" type="submit" disabled={busy === "send"} style={primary}>{busy === "send" ? "Sending…" : "Email me a sign-in link"}</Button>
       </form>}
 
       {view === "sent" && <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
@@ -102,8 +103,8 @@ export default function NativeSignIn({ onLookAround }) {
         </p>
         <p style={{ margin: 0, fontSize: 13, color: "#475569" }}>Only the newest email's link works. Not there? Check spam or junk.</p>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button type="button" disabled={left > 0 || busy === "send"} onClick={() => send()} style={{ ...secondary, flex: 1, opacity: left > 0 ? 0.6 : 1 }}>{busy === "send" ? "Sending…" : left > 0 ? "Resend in " + left + " s" : "Resend"}</button>
-          <button type="button" onClick={() => { setEmail(""); setView("ask"); setErr(null); }} style={{ ...secondary, flex: 1 }}>Use a different email</button>
+          <Button variant="primary" type="button" disabled={left > 0 || busy === "send"} onClick={() => send()} style={{ ...secondary, flex: 1, opacity: left > 0 ? 0.6 : 1 }}>{busy === "send" ? "Sending…" : left > 0 ? "Resend in " + left + " s" : "Resend"}</Button>
+          <Button variant="secondary" type="button" onClick={() => { setEmail(""); setView("ask"); setErr(null); }} style={{ ...secondary, flex: 1 }}>Use a different email</Button>
         </div>
         {busy === "signin" && <p role="status" style={{ margin: 0, fontWeight: 700, color: navy }}>Signing you in…</p>}
       </div>}
@@ -112,7 +113,7 @@ export default function NativeSignIn({ onLookAround }) {
         <p role="status" style={{ margin: 0, padding: 14, borderRadius: 12, background: "#fff7ed", border: "1px solid #fdba74", color: "#7c2d12", fontSize: 15, lineHeight: 1.45 }}>Open this link on the phone where you asked for it. Or, to sign in here, type the email address you used:</p>
         <label htmlFor="native-other-email" style={{ fontSize: 15, fontWeight: 600, color: "#334155" }}>The email address you used</label>
         <input id="native-other-email" type="email" inputMode="email" autoCapitalize="none" value={other} onChange={(e) => setOther(e.target.value)} style={field} />
-        <button type="submit" disabled={busy === "signin"} style={primary}>{busy === "signin" ? "Signing in…" : "Sign in"}</button>
+        <Button variant="primary" type="submit" disabled={busy === "signin"} style={primary}>{busy === "signin" ? "Signing in…" : "Sign in"}</Button>
       </form>}
 
       {view === "paste" && <div data-testid="native-email-link" style={{ width: "100%", display: "flex", flexDirection: "column", gap: 8 }}>
@@ -121,10 +122,10 @@ export default function NativeSignIn({ onLookAround }) {
           <input id="native-paste-email" type="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} style={field} /></>}
         <form onSubmit={(e) => { e.preventDefault(); pasteNow("enter"); }} style={{ display: "flex", gap: 6 }}>
           <input ref={pasteRef} aria-label="Paste the sign-in link" placeholder="Paste the link here" defaultValue="" style={{ ...field, flex: 1, minWidth: 0 }} />
-          <button type="button" data-testid="native-link-signin" aria-busy={busy === "signin"} onPointerDown={() => { setTap("Tap received…"); clearTimeout(tapTimer.current); tapTimer.current = setTimeout(() => pasteNow("touch"), 900); }} onClick={() => pasteNow("click")} style={{ ...primary, width: "auto" }}>{busy === "signin" ? "Signing in…" : "Sign in"}</button>
+          <Button variant="primary" type="button" data-testid="native-link-signin" aria-busy={busy === "signin"} onPointerDown={() => { setTap("Tap received…"); clearTimeout(tapTimer.current); tapTimer.current = setTimeout(() => pasteNow("touch"), 900); }} onClick={() => pasteNow("click")} style={{ ...primary, width: "auto" }}>{busy === "signin" ? "Signing in…" : "Sign in"}</Button>
         </form>
         {tap && <p data-testid="native-link-tap" role="status" style={{ fontSize: 11, color: "#475569", margin: 0 }}>{tap}</p>}
-        <button type="button" onClick={() => { setView(linkSent() ? "sent" : "ask"); setErr(null); }} style={{ ...textBtn, alignSelf: "flex-start" }}>Back</button>
+        <Button variant="secondary" type="button" onClick={() => { setView(linkSent() ? "sent" : "ask"); setErr(null); }} style={{ ...textBtn, alignSelf: "flex-start" }}>Back</Button>
       </div>}
 
       {err && <div ref={errRef} style={{ width: "100%" }}>
@@ -137,8 +138,8 @@ export default function NativeSignIn({ onLookAround }) {
         </details>
       </div>}
 
-      {view !== "paste" && <button type="button" onClick={() => { setView("paste"); setErr(null); }} style={{ ...textBtn, fontSize: 13, color: "#475569", minHeight: 36 }}>Paste link instead</button>}
-      <button type="button" onClick={onLookAround} style={{ ...secondary, width: "100%", marginTop: 4 }}>👀 Look around first</button>
+      {view !== "paste" && <Button variant="secondary" type="button" onClick={() => { setView("paste"); setErr(null); }} style={{ ...textBtn, fontSize: 13, color: "#475569", minHeight: 36 }}>Paste link instead</Button>}
+      <Button variant="primary" type="button" onClick={onLookAround} style={{ ...secondary, width: "100%", marginTop: 4 }}>👀 Look around first</Button>
       <p data-testid="native-version" style={{ margin: "12px 0 0", fontSize: 12, color: "#64748b" }}>{version}</p>
     </section>
   </div>);

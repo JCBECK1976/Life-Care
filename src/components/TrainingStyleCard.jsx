@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import Button from "./Button.jsx";
 import { FOCUS, PACE, CARDIO_FOCUS, CARDIO_PACE, styleFor, styleLabel, cardioStyleFor } from "../lib/trainingStyle.js";
 import { planAllows, gateText } from "../lib/myPlan.js";
 
@@ -46,7 +47,7 @@ function Strength(props) {
       {PACE.map(function(o) { return <option key={o[0]} value={o[0]}>{o[1]}</option>; })}
     </select>
     <div data-testid="training-style-now" style={{ fontSize: 10, color: "#475569", marginTop: 8 }}>{exName ? (own ? exName + ": its own style — " : exName + ": uses your general style — ") : "Now: "}{styleLabel(cur)}</div>
-    {own && <button type="button" onClick={clearOwn} style={{ marginTop: 6, padding: "4px 10px", fontSize: 11, border: "1px solid #cbd5e1", borderRadius: 6, background: "#fff", color: "#334155", cursor: "pointer", minHeight: 24 }}>Use my general style for {exName}</button>}
+    {own && <Button variant="primary" type="button" onClick={clearOwn} style={{ marginTop: 6, padding: "4px 10px", fontSize: 11, border: "1px solid #cbd5e1", borderRadius: 6, background: "#fff", color: "#334155", cursor: "pointer", minHeight: 24 }}>Use my general style for {exName}</Button>}
   </section>);
 }
 

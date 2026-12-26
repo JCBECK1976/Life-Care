@@ -1,4 +1,5 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
+import Button from "./Button.jsx";
 import { useDialog } from "../lib/a11y.js";
 import { btnClose } from "../constants/styles.js";
 import LoadingDots from "./LoadingDots.jsx";
@@ -25,7 +26,7 @@ export default function HelpPanel({ ctx }) {
         <div ref={dlgRef} role="dialog" aria-modal="true" aria-label="Help — using the app" style={{ position: "absolute", bottom: 0, left: 0, right: 0, maxHeight: "75vh", background: "#fff", borderRadius: "16px 16px 0 0", boxShadow: "0 -4px 24px rgba(0,0,0,0.15)", display: "flex", flexDirection: "column", overflow: "hidden" }}>
           <div style={{ padding: "14px 16px 0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>Help — using the app</div>
-            <button aria-label="Close help" onClick={() => setHelpOpen(false)} style={{...btnClose, fontSize: 14, padding: "4px 8px"}}>✕</button>
+            <Button variant="close" aria-label="Close help" onClick={() => setHelpOpen(false)} style={{...btnClose, fontSize: 14, padding: "4px 8px"}}>✕</Button>
           </div>
           {/* v2.38.0 (brief P5a): one scrolling list — How Lifecare works (all plans, no AI), then the guide's FAQ (all plans;
               the whole of Help on Bronze), then Ask the Companion (AI Help, Silver and up). */}
@@ -42,7 +43,7 @@ export default function HelpPanel({ ctx }) {
             {helpMsg && <div role="status" aria-live="polite" style={{ marginBottom: 6, padding: 8, borderRadius: 6, background: "#fee2e2", color: "#991b1b", fontSize: 11, fontWeight: 600 }}>{helpMsg}</div>}
             <div style={{ display: "flex", gap: 6 }}>
               <textarea id={"help-input-" + activeTab} disabled={helpLoading} placeholder={helpHistory[activeTab] && helpHistory[activeTab].length > 0 ? "Ask another question..." : "e.g. How do I add a food to my lists? What does AMBER mean? Where do I log my session?"} style={{ flex: 1, padding: "8px 10px", border: "1px solid #e2e8f0", borderRadius: 8, fontSize: 12, resize: "vertical", minHeight: 40, boxSizing: "border-box", fontFamily: "inherit", opacity: helpLoading ? 0.6 : 1 }} />
-              <button onClick={askHelp} disabled={helpLoading} style={{ padding: "8px 14px", background: helpLoading ? "#94a3b8" : GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: helpLoading ? "not-allowed" : "pointer", whiteSpace: "nowrap" }}>{helpLoading ? <LoadingDots /> : "Send"}</button>
+              <Button variant="primary" onClick={askHelp} disabled={helpLoading} style={{ padding: "8px 14px", background: helpLoading ? "#94a3b8" : GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: helpLoading ? "not-allowed" : "pointer", whiteSpace: "nowrap" }}>{helpLoading ? <LoadingDots /> : "Send"}</Button>
             </div>
           </div>
           <div style={{ padding: "0 0 10px" }}>
@@ -50,7 +51,7 @@ export default function HelpPanel({ ctx }) {
             {helpHistory[activeTab] && helpHistory[activeTab].length > 0 && (<div>
               <div style={{ fontSize: 10, fontWeight: 700, color: "#475569", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.5px" }}>Conversation</div>
               <ChatThread messages={qaToMessages(showHelpHistory ? helpHistory[activeTab] : helpHistory[activeTab].slice(-3))} userBg={accentChatUser} userBorder={accentBorder} testid="help-thread" />   {/* v2.20.0: newest message first */}
-              {helpHistory[activeTab].length > 3 && <button onClick={() => setShowHelpHistory(!showHelpHistory)} style={{ fontSize: 11, color: "#475569", background: "none", border: "none", cursor: "pointer", padding: "0 0 8px" }}>{showHelpHistory ? "Hide" : "Show"} older messages ({helpHistory[activeTab].length - 3})</button>}
+              {helpHistory[activeTab].length > 3 && <Button variant="keep" keep="link" onClick={() => setShowHelpHistory(!showHelpHistory)} style={{ fontSize: 11, color: "#475569", background: "none", border: "none", cursor: "pointer", padding: "0 0 8px" }}>{showHelpHistory ? "Hide" : "Show"} older messages ({helpHistory[activeTab].length - 3})</Button>}
             </div>)}
           </div>
               </>) : <GatePrompt feature="aiHelp" />}

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { Z6 } from "./z6-tokens.js";
 import { openApp, tab } from "./helpers.js";
 
 // v2.55.0 (Architect night batch 25 Nov, PART 4): a matched exercise is the main action ("Running · Cardio", one label),
@@ -24,7 +25,7 @@ test("search 'Running': the match is a full-width main button 'Running · Cardio
   const [mb, cb] = [await m.boundingBox(), await c.boundingBox()];
   expect(mb.height).toBeGreaterThanOrEqual(44); expect(mb.y).toBeLessThan(cb.y);
   expect(await m.evaluate((e) => getComputedStyle(e).backgroundImage)).toContain("gradient");             // main button style
-  expect(await c.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgb(255, 255, 255)");         // outlined secondary
+  expect(await c.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(Z6.secondary.bg);         // Z6: secondary (mid grey) under the primary match
   await page.screenshot({ path: "test-results/v2550-shots/exercise-search-360.png" });
   expect(errors).toEqual([]);
 });

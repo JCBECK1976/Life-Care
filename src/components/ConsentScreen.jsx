@@ -1,4 +1,5 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
+import Button from "./Button.jsx";
 import React from "react";
 import LegalViewer from "./LegalViewer.jsx";
 import { CHOICES, LEGAL_LABEL, saveConsent } from "../lib/consent.js";
@@ -22,14 +23,14 @@ export default function ConsentScreen(props) {
       </div>
       <div style={{ fontSize: 11, color: "#334155", margin: "12px 0 6px" }}>{LEGAL_LABEL}:</div>
       <div style={{ display: "flex", gap: 6, marginBottom: 8 }}>
-        <button type="button" onClick={function() { setView("privacy"); }} style={{ flex: 1, padding: 8, borderRadius: 8, border: "1px solid #bfdbfe", background: "#fff", color: "#1d4ed8", fontWeight: 600, cursor: "pointer" }}>Read the Privacy Notice</button>
-        <button type="button" onClick={function() { setView("terms"); }} style={{ flex: 1, padding: 8, borderRadius: 8, border: "1px solid #bfdbfe", background: "#fff", color: "#1d4ed8", fontWeight: 600, cursor: "pointer" }}>Read the Terms</button>
+        <Button variant="primary" type="button" onClick={function() { setView("privacy"); }} style={{ flex: 1, padding: 8, borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)", background: "#fff", color: "var(--lc-link, #1d4ed8)", fontWeight: 600, cursor: "pointer" }}>Read the Privacy Notice</Button>
+        <Button variant="primary" type="button" onClick={function() { setView("terms"); }} style={{ flex: 1, padding: 8, borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)", background: "#fff", color: "var(--lc-link, #1d4ed8)", fontWeight: 600, cursor: "pointer" }}>Read the Terms</Button>
       </div>
       <label style={Object.assign({}, row, { borderBottom: "none" })}>
         <input type="checkbox" data-testid="consent-agree" checked={agree} onChange={function(e) { setAgree(e.target.checked); }} style={{ marginTop: 2, width: 18, height: 18 }} />
         <span>I have read the <b>Privacy Notice</b> and agree to the <b>Terms of Use</b> ({LEGAL_LABEL}). I agree to my health data being used as described, for the choices ticked above.</span>
       </label>
-      <button type="button" disabled={!agree || busy} data-testid="consent-continue" onClick={async function() { setBusy(true); var c = await saveConsent(props.person, ch); props.onDone(c); }} style={{ width: "100%", marginTop: 8, padding: 12, borderRadius: 8, border: "none", fontWeight: 700, fontSize: 13, color: "#fff", background: agree ? GRAD_PRIMARY : "#94a3b8", cursor: agree ? "pointer" : "not-allowed" }}>Continue</button>
+      <Button variant="primary" type="button" disabled={!agree || busy} data-testid="consent-continue" onClick={async function() { setBusy(true); var c = await saveConsent(props.person, ch); props.onDone(c); }} style={{ width: "100%", marginTop: 8, padding: 12, borderRadius: 8, border: "none", fontWeight: 700, fontSize: 13, color: "#fff", background: agree ? GRAD_PRIMARY : "#94a3b8", cursor: agree ? "pointer" : "not-allowed" }}>Continue</Button>
       {!agree && <div style={{ fontSize: 11, color: "#475569", marginTop: 6 }}>Tick the agreement to continue.</div>}
     </div>
     {view && <LegalViewer which={view} onClose={function() { setView(null); }} />}

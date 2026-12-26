@@ -2,6 +2,7 @@
 // Only changes: these imports replace CDN globals, and `export default`
 // replaces the ReactDOM render call (now in main.jsx).
 import { GRAD_PRIMARY } from "./constants/tokens.js";
+import Button from "./components/Button.jsx";
 import { freshFeedback, revealFeedback } from "./lib/scrollIntoView.js";
 import { withMyComment, withFinalNote, keepMyComment } from "./lib/myComments.js";
 import { takePending, noteSave, offerUndo, undoLabel } from "./lib/undo.js";
@@ -30,7 +31,7 @@ import firebase, { DATA_ROOT } from "./lib/firebase.js";
 import ChatThread from "./components/ChatThread.jsx";
 import { TONE_RULES, WELLBEING_RULES } from "./constants/tone.js";
 import { MOOD_COLORS, MOOD_EMOJIS, MOOD_LABELS } from "./constants/mood.js";
-import { COLOUR_THEMES } from "./constants/themes.js";
+import { COLOUR_THEMES, DEFAULT_THEME, applyThemeVars } from "./constants/themes.js";
 import { DEFAULT_DATA, newAccountData } from "./constants/defaultData.js";
 import { BREAKFASTS, DAY_MAP, DEFAULT_BREAKFASTS, DEFAULT_DINNERS_GB, DEFAULT_LUNCHES, DINNERS, LUNCHES, MEAL_DAYS, POTATO_SIDES, SNACKS, VEG_SIDES } from "./constants/food.js";
 import { DEFAULT_EXERCISES, EXERCISE_DATABASE, EXERCISE_TYPES, PIN_WEIGHTS } from "./constants/exercise.js";
@@ -79,6 +80,8 @@ import { childItems, currentWeekStart, dateOf, emptyDoc, loadParentLookup, loadW
 import { gramsLine as snapGrams } from "./lib/snap.js";
 import { stepsCtx } from "./lib/stepsView.js";
 import { stepsShown } from "./components/StepsLine.jsx";
+import { INFO_BOX } from "./components/FormCard.jsx";   // Z6 review 7
+import { startBubbleLift } from "./lib/bubbleLift.js";   // Z6 review 8
 
 const { useState, useEffect, useCallback, useRef } = React;
 function Dashboard() {
@@ -128,6 +131,7 @@ function Dashboard() {
   const [showFbHistory, setShowFbHistory] = useState(false);
   const [eatFbLoading, setEatFbLoading] = useState(false);
   const [eatFbResults, setEatFbResults] = useState({});
+  const [eatFbHistory, setEatFbHistory] = useState({});   // Z6 A7: { person: [earlier eating feedback, newest first, max 10] }, the same shape as feedback_history; each item keeps _key (a date or "week")
   const [eatFbExpanded, setEatFbExpanded] = useState(false);
   const [qaLoading, setQaLoading] = useState(false);
   const [qaHistory, setQaHistory] = useState({ jc: [], becks: [] });
@@ -543,7 +547,7 @@ function Dashboard() {
     const who = activeTab; const stillSelected = () => activeTabRef.current === who; // v2.5.1
     // v2.14.0 Step 1b item 2: all of these are read IN PARALLEL (one round trip instead of 31 one after another),
     // then applied in the same order as before, with the same stillSelected() guards.
-    const [r, bfAll, hfAll, mfAll, h, efb, ce, cs, cdr, cde, mt, po, cb, cl, md, cmn, cbt, sm, sd, cmt, sfAll, ak, gt, qa, hh, savedMood, savedJournal, savedDailyMood, savedColour, savedWbFlags, cen] = await Promise.all([
+    const [r, bfAll, hfAll, mfAll, h, efb, ce, cs, cdr, cde, mt, po, cb, cl, md, cmn, cbt, sm, sd, cmt, sfAll, ak, gt, qa, hh, savedMood, savedJournal, savedDailyMood, savedColour, savedWbFlags, cen, efh] = await Promise.all([
       sGet("feedback_results"),
       sGet("body_feedback"),
       sGet("health_feedback"),
@@ -574,7 +578,8 @@ function Dashboard() {
       sGet("daily_mood_" + activeTab),
       sGet("user_colour_" + activeTab),
       sGet("wellbeing_flags_" + activeTab),
-      sGet("companion_energy")
+      sGet("companion_energy"),
+      sGet("eat_feedback_history")   // Z6 A7
     ]);
     if (r) setFeedbackResults(JSON.parse(r));
     if (bfAll) { var bfObj = JSON.parse(bfAll); setBodyFbAll(bfObj); setBodyFeedback(bfObj[activeTabRef.current] || null); }
@@ -582,6 +587,7 @@ function Dashboard() {
     if (mfAll) { var mfObj = JSON.parse(mfAll); setMeasFbAll(mfObj); setMeasFeedback(mfObj[activeTabRef.current] || null); }
     if (h) setFeedbackHistory(JSON.parse(h));
     if (efb) setEatFbResults(JSON.parse(efb));
+    setEatFbHistory(efh ? JSON.parse(efh) : {});   // Z6 A7
     if (ce) setCustomExercises(JSON.parse(ce));
     /* v2.19.0: one-off, idempotent per-portion migration of the lists (nothing deleted) */
     var _mig = function(key, raw) { if (!raw) return null; var l = JSON.parse(raw); var m = migrateList(l); if (m.changed) sSet(key, JSON.stringify(m.list)); return m.list; };
@@ -1267,6 +1273,19 @@ function Dashboard() {
     setFeedbackLoading(false); setHomeFbExpanded(true); revealFeedback("home");   /* v2.137.0 (N2): open + scroll to the new feedback */
   };
 
+  // Z6 A7 (Architect 26 Dec 11:30): before a new eating feedback replaces one, keep the old one in the history
+  // (same rule as Home's feedback_history: only real feedback, never a failed one; newest first; at most 10 per person).
+  const archiveEatFb = async (tab, key) => {
+    var prev = eatFbResults[tab] && eatFbResults[tab][key];
+    if (!prev || !prev._when || prev._when === "failed") return;
+    var hist = Object.assign({}, eatFbHistory);
+    hist[tab] = [Object.assign({}, prev, { _key: key })].concat(hist[tab] || []).slice(0, 10);
+    setEatFbHistory(hist);
+    try { await sSet("eat_feedback_history", JSON.stringify(hist)); } catch (se) { /* kept in memory */ }
+  };
+
+  useEffect(function() { return startBubbleLift(); }, []);   // Z6 review 8: the chat bubble lifts off right-edge buttons
+
   // ─── EATING DAY FEEDBACK ───
   const generateEatFeedback = async (dayKey) => {
     if (!data) return;
@@ -1409,6 +1428,7 @@ function Dashboard() {
       const newFb = { ...parsed, _phase: _phase, _when: new Date().toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) };
       if (dayNote.trim()) newFb.myComment = dayNote.trim();   // v2.107.0 (E4, Architect 7 Dec 18:50): the day's My Notes is this feedback's final note; stored, NOT cleared (a lasting day note)
       // Save
+      await archiveEatFb(tab, dayKey);   // Z6 A7
       const updated = Object.assign({}, eatFbResults);
       if (!updated[tab]) updated[tab] = {};
       updated[tab][dayKey] = newFb;
@@ -1544,6 +1564,7 @@ function Dashboard() {
       const parsed = readFeedback(result);   // v2.9.0
       const newFb = { ...parsed, _phase: _wPhase, _when: new Date().toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) };
       keepMyComment(newFb, "eat-week");   // v2.107.0 (E4): store the comment with this feedback, clear the box
+      await archiveEatFb(tab, "week");   // Z6 A7
       const updated = Object.assign({}, eatFbResults);
       if (!updated[tab]) updated[tab] = {};
       updated[tab]["week"] = newFb;
@@ -1898,10 +1919,15 @@ function Dashboard() {
   const accentCols = ["#1d4ed8", "#6d28d9", "#047857", "#b45309", "#b91c1c", "#0e7490", "#be123c"] /* v2.17.0 P6: darker for text contrast */;
   const defaultAccent = accentCols[personIdx >= 0 ? personIdx % accentCols.length : 0];
   const defaultAccentLight = isJC ? "#dbeafe" : "#ede9fe";
-  const userTheme = userColour && COLOUR_THEMES[userColour] ? COLOUR_THEMES[userColour] : null;
-  const accent = userTheme ? userTheme.accent : defaultAccent;
-  const accentLight = userTheme ? userTheme.light : defaultAccentLight;
-  const accentDark = accentVariant(accent, 25);
+  // v2.156.0 (Z4, JC via Architect 24 Dec 14:55): anyone who hasn't picked a theme gets Slate (the only theme where every
+  // text/RAG pair passes WCAG AA, scripts/theme-contrast.mjs). A picked theme is kept. The old per-person default is no
+  // longer used (defaultAccent/defaultAccentLight stay for reference); "Classic blue" (the old default) is in the picker.
+  void defaultAccent; void defaultAccentLight;
+  const userTheme = userColour && COLOUR_THEMES[userColour] ? COLOUR_THEMES[userColour] : COLOUR_THEMES[DEFAULT_THEME];
+  applyThemeVars(userColour && COLOUR_THEMES[userColour] ? userColour : DEFAULT_THEME);   // v2.156.0 (Z4b): fixed colours follow the theme
+  const accent = userTheme.accent;
+  const accentLight = userTheme.light;
+  const accentDark = accentVariant(accent, userTheme.darkL || 25);   // v2.156.0 Z4: per-theme for AA (Green 23)
   const accentMid = (function() { var hsl = hexToHsl(accent); return hslToHex(hsl[0], Math.min(hsl[1], 30), 40); })();
   const accentBtnLight = accentVariant(accent, 93);
   const accentBtnBorder = accentVariant(accent, 80);
@@ -1945,8 +1971,8 @@ function Dashboard() {
           </div>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6, flexShrink: 0 }}>
           <div style={{ display: "flex", gap: 6, alignItems: "flex-start" }}>
-            <button onClick={() => setHelpOpen(true)} style={{ background: helpOpen ? "rgba(255,255,255,0.15)" : "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, padding: "0 10px", height: 38, cursor: "pointer", display: "flex", alignItems: "center", gap: 5, color: "#cbd5e1", fontSize: 13, fontWeight: 600, transition: "all 0.2s ease", marginTop: 2 }} title="Help using the app" aria-label="Help using the app">Help <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 18, height: 18, borderRadius: "50%", border: "1.5px solid #94a3b8", fontSize: 11, fontWeight: 800, color: "#cbd5e1" }}>?</span></button>
-              <button onClick={() => { setSection("admin"); setShowOnboarding(false); setSetupTab("profile"); }} style={{ background: section === "admin" ? "rgba(255,255,255,0.15)" : "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, padding: 8, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s ease", marginTop: 2 }} title="Settings"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+            <Button variant="keep" keep="help" onClick={() => setHelpOpen(true)} style={{ background: helpOpen ? "rgba(255,255,255,0.15)" : "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, padding: "0 10px", height: 38, cursor: "pointer", display: "flex", alignItems: "center", gap: 5, color: "#cbd5e1", fontSize: 13, fontWeight: 600, transition: "all 0.2s ease", marginTop: 2 }} title="Help using the app" aria-label="Help using the app">Help <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 18, height: 18, borderRadius: "50%", border: "1.5px solid #94a3b8", fontSize: 11, fontWeight: 800, color: "#cbd5e1" }}>?</span></Button>
+              <Button variant="keep" keep="header" onClick={() => { setSection("admin"); setShowOnboarding(false); setSetupTab("profile"); }} style={{ background: section === "admin" ? "rgba(255,255,255,0.15)" : "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, padding: 8, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s ease", marginTop: 2 }} title="Settings"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></Button>
           </div>
           <HeaderAccount />{/* v2.75.0 (Architect 1 Dec 09:05): Sign in / Sign up, or the first name (with BETA/BUILD on test versions) */}
           {debugMode && <span data-testid="debug-badge" title="Debug Mode is on (Settings → App & AI)" style={{ display: "inline-block", padding: "2px 8px", borderRadius: 6, background: "#dc2626", color: "#fff", fontSize: 10, fontWeight: 800, letterSpacing: "0.08em" }}>🔧 DEBUG ON</span>}
@@ -1965,18 +1991,18 @@ function Dashboard() {
                 setLogEx(null); setSelectedEx(null); setLogNeedChoice(""); window._dualLogState = null;
               }
               setActiveTab(k); setEatDayEyeOpen(false); setEatDayChartOpen(false); setEatWeekEyeOpen(false); setCopyDayOpen(false); setCopyWeekOpen(false); setHomeFbExpanded(false); setFbExpanded(false); setEatFbExpanded(false); setHealthFbExpanded(false); setBodyFbExpanded(false); setMeasFbExpanded2(false); loadUserSettings(k); setJournalText(""); setShowRecentJournal(false); setShowFullJournal(false); }} />
-          {ALLOW_ADD_PERSON && (<button onClick={() => setShowAddPerson(true)} style={{ padding: "10px 12px", border: "none", borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: "pointer", background: "transparent", color: "rgba(255,255,255,0.3)", transition: "all 0.2s ease" }}>+</button>)}
+          {ALLOW_ADD_PERSON && (<Button variant="primary" onClick={() => setShowAddPerson(true)} style={{ padding: "10px 12px", border: "none", borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: "pointer", background: "transparent", color: "rgba(255,255,255,0.3)", transition: "all 0.2s ease" }}>+</Button>)}
         </div>
         {showAddPerson && (<div style={{ marginTop: 10, display: "flex", gap: 6 }}>
           <input value={newPersonName} onChange={e => setNewPersonName(e.target.value)} placeholder="Name..." style={{ flex: 1, padding: "8px 10px", border: "1px solid #475569", borderRadius: 8, fontSize: 13, background: "#1e293b", color: "#fff" }} />
-          <button onClick={async () => { if (!newPersonName.trim()) return; const key = newPersonName.trim().toLowerCase().replace(/[^a-z0-9]/g, "_"); const nd = JSON.parse(JSON.stringify(data)); nd[key] = { profile: { name: newPersonName.trim(), age: "", sex: "", height: "", bodyType: "", fibreType: "", idealWeight: "", notes: "" }, meds: [], medsHistory: [], body: { weight: [], bodyFat: [], muscleMass: [], muscleRate: [], skeletalMuscle: [], visceralFat: [], subcutFat: [], bmr: [], bodyWater: [], boneMass: [], bodyAge: [], bmi: [] }, measurements: { bicep: [], forearm: [], calf: [], quad: [], chest: [], waist: [], shoulders: [] }, bloods: [], exercises: { sunday: [], monday: [], friday: [] } }; await saveData(nd); setActiveTab(key); setSection("overview"); setShowAddPerson(false); setNewPersonName(""); setFormMsg("✓ " + newPersonName.trim() + " added"); setTimeout(() => setFormMsg(""), 3000); }} style={{ padding: "8px 14px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>Add</button>
-          <button onClick={() => setShowAddPerson(false)} style={{ padding: "8px 10px", background: "transparent", color: "#cbd5e1", border: "1px solid #475569", borderRadius: 8, fontSize: 13, cursor: "pointer" }}>Cancel</button>
+          <Button variant="primary" onClick={async () => { if (!newPersonName.trim()) return; const key = newPersonName.trim().toLowerCase().replace(/[^a-z0-9]/g, "_"); const nd = JSON.parse(JSON.stringify(data)); nd[key] = { profile: { name: newPersonName.trim(), age: "", sex: "", height: "", bodyType: "", fibreType: "", idealWeight: "", notes: "" }, meds: [], medsHistory: [], body: { weight: [], bodyFat: [], muscleMass: [], muscleRate: [], skeletalMuscle: [], visceralFat: [], subcutFat: [], bmr: [], bodyWater: [], boneMass: [], bodyAge: [], bmi: [] }, measurements: { bicep: [], forearm: [], calf: [], quad: [], chest: [], waist: [], shoulders: [] }, bloods: [], exercises: { sunday: [], monday: [], friday: [] } }; await saveData(nd); setActiveTab(key); setSection("overview"); setShowAddPerson(false); setNewPersonName(""); setFormMsg("✓ " + newPersonName.trim() + " added"); setTimeout(() => setFormMsg(""), 3000); }} style={{ padding: "8px 14px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>Add</Button>
+          <Button variant="cancel" onClick={() => setShowAddPerson(false)} style={{ padding: "8px 10px", background: "transparent", color: "#cbd5e1", border: "1px solid #475569", borderRadius: 8, fontSize: 13, cursor: "pointer" }}>Cancel</Button>
         </div>)}
       </div>
       <div style={{ display: "flex", gap: 0, padding: "0 4px", background: "#fff", borderBottom: "1px solid #e2e8f0", overflowX: "auto" }}>
-        {SECS.map(s => (<button key={s.id} onClick={() => { setSection(s.id); setShowOnboarding(false); setSetupTab("profile"); setFbExpanded(false); setEatFbExpanded(false); setHomeFbExpanded(false); setHealthFbExpanded(false); [["home", setHomeFbExpanded], ["session", setFbExpanded], ["eat-day", setEatFbExpanded], ["eat-week", setEatFbExpanded], ["health", setHealthFbExpanded]].forEach(function(f) { if (freshFeedback(f[0])) { f[1](true); revealFeedback(f[0]); } });   /* v2.137.0 (N2): unseen new feedback stays open */ setLogEx(null); setSelectedEx(null); setBodyView("data"); setShowBodyForm(false); setBodyMetricOpen(null); setMeasMetricOpen(null); setMeasLogKey(null); setEditMeasKey(null); setAddMeasOpen(false); setWarmUpOpen(false); setCoolDownOpen(false); setShowRecentJournal(false); setShowFullJournal(false); setHealthView("general"); }} style={{ padding: "10px 8px", border: "none", borderBottom: section === s.id ? "2.5px solid " + accent : "2.5px solid transparent", background: "none", fontSize: 11, fontWeight: section === s.id ? 700 : 500, color: section === s.id ? accent : "#475569", cursor: "pointer", whiteSpace: "nowrap" }}>{s.l}</button>))}
+        {SECS.map(s => (<Button variant="keep" keep="tabs" key={s.id} onClick={() => { setSection(s.id); setShowOnboarding(false); setSetupTab("profile"); setFbExpanded(false); setEatFbExpanded(false); setHomeFbExpanded(false); setHealthFbExpanded(false); [["home", setHomeFbExpanded], ["session", setFbExpanded], ["eat-day", setEatFbExpanded], ["eat-week", setEatFbExpanded], ["health", setHealthFbExpanded]].forEach(function(f) { if (freshFeedback(f[0])) { f[1](true); revealFeedback(f[0]); } });   /* v2.137.0 (N2): unseen new feedback stays open */ setLogEx(null); setSelectedEx(null); setBodyView("data"); setShowBodyForm(false); setBodyMetricOpen(null); setMeasMetricOpen(null); setMeasLogKey(null); setEditMeasKey(null); setAddMeasOpen(false); setWarmUpOpen(false); setCoolDownOpen(false); setShowRecentJournal(false); setShowFullJournal(false); setHealthView("general"); }} style={{ padding: "10px 8px", border: "none", borderBottom: section === s.id ? "2.5px solid " + accent : "2.5px solid transparent", background: "none", fontSize: 11, fontWeight: section === s.id ? 700 : 500, color: section === s.id ? accent : "#475569", cursor: "pointer", whiteSpace: "nowrap" }}>{s.l}</Button>))}
       </div>
-      {formMsg && <div role="status" aria-live="polite" style={{ margin: "8px 16px 0", padding: 10, borderRadius: 8, background: formMsg.startsWith("✓") ? "#e0f2fe" : "#fee2e2", color: formMsg.startsWith("✓") ? "#0c4a6e" : "#991b1b", fontSize: 12, fontWeight: 600 }}>{formMsg}</div>}
+      {formMsg && <div role="status" aria-live="polite" data-kind={formMsg.startsWith("ℹ") ? "info" : formMsg.startsWith("✓") ? "ok" : "error"} style={formMsg.startsWith("ℹ") ? Object.assign({}, INFO_BOX, { margin: "8px 16px 0", fontSize: 12, fontWeight: 600 }) : { margin: "8px 16px 0", padding: 10, borderRadius: 8, background: formMsg.startsWith("✓") ? "#e0f2fe" : "#fee2e2", color: formMsg.startsWith("✓") ? "#0c4a6e" : "#991b1b", fontSize: 12, fontWeight: 600 }}>{formMsg}</div>}   {/* Z6 review 7: "ℹ …" = info (My Profile style), not red */}
 
       <div style={{ padding: 16 }}>
         {/* HOME */}
@@ -2010,7 +2036,7 @@ function Dashboard() {
         {/* MEDS */}
 
         {/* MEALS */}
-        {section === "meals" && <ErrorBoundary name="Eating"><React.Suspense fallback={<div data-testid="section-loading" style={{ minHeight: 200 }} />}><EatingSection ctx={{ mealLoading, setFactorNow, patchChildrenNow, saveData, accent, accentBorder, accentBtnBorder, accentBtnLight, accentLight, accentMid, activeTab, addingCategory, addingNew, addingSlotDay, addingSlotKey, addingSource, baseStart, bulkReviewItems, calcRAG, cameraPreview, copyDayOpen, copyDayTargets, copyWeekOpen, copyWeekTargets, customBreakfasts, customDesserts, customDrinks, customLunches, customMeals, customSnacks, data, defScopes, eatDay, eatDayEyeOpen, eatFbExpanded, eatFbLoading, eatFbResults, eatWeekEyeOpen, editDraft, editingItem, formMsg, generateEatFeedback, generateWeekEatFeedback, generating, helpEatCat, helpEatLoading, helpEatResult, helpEatText, isJC, manageListsOpen, mealDefaults, mealTracking, meals, newItemLoading, newItemName, offLoading, offResults, openAddForm, p, pastWeeksMeals, portionLoading, portionOverrides, portionPlanned, portionResult, portionSlot, quickPrepMins, ragRecalcLoading, ragRecalcMsg, recalculateAllRag, renderThread, reviewCategories, reviewSideType, saveMeals, setChildAt, weekChildren, childItemsList, searchOFF, setAddingCategory, setAddingNew, setAddingSlotDay, setAddingSlotKey, setBulkReviewItems, setCameraPreview, setCopyDayOpen, setCopyDayTargets, setCopyWeekOpen, setCopyWeekTargets, setCustomBreakfasts, setCustomDesserts, setCustomDrinks, setCustomLunches, setCustomMeals, setCustomSnacks, setDefScopes, setEatDay, setEatDayChartOpen, setEatDayEyeOpen, setEatFbExpanded, setEatWeekEyeOpen, setEditDraft, setEditingItem, setFormMsg, setGenerating, setHelpEatCat, setHelpEatLoading, setHelpEatResult, setHelpEatText, setManageListsOpen, setMealDefaults, setMealTracking, setMeals, setNewItemLoading, setNewItemName, setOffResults, setOffSearchTerm, setPortionLoading, setPortionOverrides, setPortionPlanned, setPortionResult, setPortionSlot, setQuickPrepMins, setRagRecalcMsg, setReviewCategories, setReviewSideType, setSaving, setWeekOff, updateEatDayFb, updateEatWeekFb, weekLabel, weekOff, weekStart }} /></React.Suspense></ErrorBoundary>}
+        {section === "meals" && <ErrorBoundary name="Eating"><React.Suspense fallback={<div data-testid="section-loading" style={{ minHeight: 200 }} />}><EatingSection ctx={{ mealLoading, setFactorNow, patchChildrenNow, saveData, accent, accentBorder, accentBtnBorder, accentBtnLight, accentLight, accentMid, activeTab, addingCategory, addingNew, addingSlotDay, addingSlotKey, addingSource, baseStart, bulkReviewItems, calcRAG, cameraPreview, copyDayOpen, copyDayTargets, copyWeekOpen, copyWeekTargets, customBreakfasts, customDesserts, customDrinks, customLunches, customMeals, customSnacks, data, defScopes, eatDay, eatDayEyeOpen, eatFbExpanded, eatFbLoading, eatFbResults, eatFbHistory, eatWeekEyeOpen, editDraft, editingItem, formMsg, generateEatFeedback, generateWeekEatFeedback, generating, helpEatCat, helpEatLoading, helpEatResult, helpEatText, isJC, manageListsOpen, mealDefaults, mealTracking, meals, newItemLoading, newItemName, offLoading, offResults, openAddForm, p, pastWeeksMeals, portionLoading, portionOverrides, portionPlanned, portionResult, portionSlot, quickPrepMins, ragRecalcLoading, ragRecalcMsg, recalculateAllRag, renderThread, reviewCategories, reviewSideType, saveMeals, setChildAt, weekChildren, childItemsList, searchOFF, setAddingCategory, setAddingNew, setAddingSlotDay, setAddingSlotKey, setBulkReviewItems, setCameraPreview, setCopyDayOpen, setCopyDayTargets, setCopyWeekOpen, setCopyWeekTargets, setCustomBreakfasts, setCustomDesserts, setCustomDrinks, setCustomLunches, setCustomMeals, setCustomSnacks, setDefScopes, setEatDay, setEatDayChartOpen, setEatDayEyeOpen, setEatFbExpanded, setEatWeekEyeOpen, setEditDraft, setEditingItem, setFormMsg, setGenerating, setHelpEatCat, setHelpEatLoading, setHelpEatResult, setHelpEatText, setManageListsOpen, setMealDefaults, setMealTracking, setMeals, setNewItemLoading, setNewItemName, setOffResults, setOffSearchTerm, setPortionLoading, setPortionOverrides, setPortionPlanned, setPortionResult, setPortionSlot, setQuickPrepMins, setRagRecalcMsg, setReviewCategories, setReviewSideType, setSaving, setWeekOff, updateEatDayFb, updateEatWeekFb, weekLabel, weekOff, weekStart }} /></React.Suspense></ErrorBoundary>}
 
         {section === "shop" && (<ErrorBoundary name="Shop"><React.Suspense fallback={<div data-testid="section-loading" style={{ minHeight: 200 }} />}><ShopSection ctx={{ accentBorder, accentBtnBorder, accentBtnLight, accentLight, activeTab, customBreakfasts, customDesserts, customDrinks, customLunches, customMeals, customSnacks, data, editHealthText, editingHealthLog, foodCheckerCategory, foodCheckerLoading, foodCheckerPreview, foodCheckerText, generatedShop, planned, setCustomBreakfasts, setCustomLunches, setCustomMeals, setCustomSnacks, setEditHealthText, setEditingHealthLog, setFoodCheckerCategory, setFoodCheckerLoading, setFoodCheckerPreview, setFoodCheckerText, setFormMsg, setGeneratedShop, setShopDefaults, setShopLoading, setSupermarket, setWeekOff, shopDefaults, shopList, shopLoading, supermarket, weekLabel, weekStart }} /></React.Suspense></ErrorBoundary>)}
 
@@ -2031,7 +2057,7 @@ function Dashboard() {
 
       {/* Legal links row */}
       <div style={{ display: "flex", justifyContent: "center", gap: 16, padding: "6px 16px 2px" }}>
-        <button onClick={function(){ setShowPrivacy(true); }} style={{ background: "none", border: "none", fontSize: 9, color: "#475569", cursor: "pointer", textDecoration: "underline", padding: 0 }}>Privacy Policy</button>
+        <Button variant="keep" keep="link" onClick={function(){ setShowPrivacy(true); }} style={{ background: "none", border: "none", fontSize: 9, color: "#475569", cursor: "pointer", textDecoration: "underline", padding: 0 }}>Privacy Policy</Button>
       </div>
 
       <div style={{ borderTop: "1px solid #e2e8f0", marginTop: 8, padding: "12px 16px 4px", textAlign: "center" }}>
@@ -2048,7 +2074,7 @@ function Dashboard() {
 
       {/* Floating Ask a Question button */}
       
-      {!qaOpen && !helpOpen && <button onClick={() => setQaOpen(true)} style={{ position: "fixed", bottom: "calc(12px + env(safe-area-inset-bottom))", right: "calc(12px + env(safe-area-inset-right))", width: 52, height: 52, borderRadius: "50%", background: GRAD_PRIMARY, color: "#fff", border: "none", boxShadow: "0 4px 14px rgba(30,58,95,0.4)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }} title="Chat with your Companion" aria-label="Chat with your Companion"><svg aria-hidden="true" focusable="false" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.7-.8L3 21l1.9-5.1A8.3 8.3 0 0 1 3.5 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/><circle cx="8.5" cy="11.5" r="0.6" fill="#fff"/><circle cx="12" cy="11.5" r="0.6" fill="#fff"/><circle cx="15.5" cy="11.5" r="0.6" fill="#fff"/></svg></button>}
+      {!qaOpen && !helpOpen && <Button variant="ai" data-lc-bubble="true" onClick={() => setQaOpen(true)} style={{ transition: "transform 0.2s", position: "fixed", bottom: "calc(12px + env(safe-area-inset-bottom))", right: "calc(12px + env(safe-area-inset-right))", width: 52, height: 52, borderRadius: "50%", background: GRAD_PRIMARY, color: "#fff", border: "none", boxShadow: "0 4px 14px rgba(30,58,95,0.4)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }} title="Chat with your Companion" aria-label="Chat with your Companion"><svg aria-hidden="true" focusable="false" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.7-.8L3 21l1.9-5.1A8.3 8.3 0 0 1 3.5 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/><circle cx="8.5" cy="11.5" r="0.6" fill="#fff"/><circle cx="12" cy="11.5" r="0.6" fill="#fff"/><circle cx="15.5" cy="11.5" r="0.6" fill="#fff"/></svg></Button>}
 
       {/* Ask a Question overlay panel */}
       <ErrorBoundary name="HelpPanel"><HelpPanel ctx={{ accentBorder, accentChatUser, activeTab, askHelp, helpHistory, helpLoading, helpMsg, helpOpen, setHelpOpen, setShowHelpHistory, showHelpHistory }} /></ErrorBoundary>

@@ -1,10 +1,12 @@
 import { test, expect } from "@playwright/test";
+import { Z6 } from "./z6-tokens.js";
 import { openApp, tab, PROGRESS, CLOSE_PROGRESS, withBodyPhotos } from "./helpers.js";
 test.beforeEach(async ({ page }) => { await withBodyPhotos(page); });   // v2.37.2: these features are hidden unless switched on
 
 // v2.13.3: one outlined shape for Open / 📷 Snap / 👁 Progress / 📋 Log (shared styles), each in its own colour
 // family; an open panel's button stays filled. Checked at 360px: no button text is cut off.
-const BLUE = "rgb(37, 99, 235)", VIOLET = "rgb(109, 40, 217)", GREEN = "rgb(21, 128, 61)", NAVY = "rgb(30, 58, 95)";
+// Z6 (Architect 25 Dec 22:30): the three view blues (Open / Progress / Log) and the open state = the darkest grey (close)
+const BLUE = Z6.open.text, VIOLET = Z6.progress.text, GREEN = Z6.log.text, NAVY = Z6.close.bg;
 async function shape(loc) { return loc.evaluate((b) => { const s = getComputedStyle(b); return [s.borderTopWidth, s.borderTopStyle, s.borderTopLeftRadius, s.paddingTop, s.paddingLeft, s.fontWeight, s.fontSize].join(" "); }); }
 async function notTruncated(loc) { expect(await loc.evaluate((b) => b.scrollWidth <= b.clientWidth + 1)).toBe(true); }
 
@@ -20,7 +22,9 @@ test("shared outlined buttons: same shape, own colours, filled when open, not tr
   await check(page.getByRole("button", { name: "📋 Log", exact: true }).first(), GREEN);
   await page.getByRole("button", { name: PROGRESS }).first().click();
   await expect(page.getByRole("button", { name: CLOSE_PROGRESS })).toHaveCSS("background-color", NAVY);
-  await check(page.getByRole("button", { name: /^Open week/ }).first(), BLUE);
+  // Z6 (DESIGN_SYSTEM.md, supersedes Z5's btnAdd look): the history Open is the `open` variant (Open, View)
+  { const ow = page.getByRole("button", { name: /^Open week/ }).first();
+    await expect(ow).toBeVisible(); expect(await ow.getAttribute("data-variant")).toBe("open"); await notTruncated(ow); }
   // My Eating: 📷 Snap (= Open) + Open + 👁 Progress
   await tab(page, "My Eating");
   // v2.50.0: the rows' Snap / Open buttons moved into the picker's action bar
@@ -38,7 +42,7 @@ test("shared outlined buttons: same shape, own colours, filled when open, not tr
   await check(page.getByRole("button", { name: "📋 Log", exact: true }).first(), GREEN);
   await page.getByRole("button", { name: "📋 Log", exact: true }).first().click();
   await expect(page.getByRole("button", { name: "✕ Log" })).toHaveCSS("background-color", NAVY);
-  await check(page.getByTestId("meas-snap"), BLUE);
+  await check(page.getByTestId("meas-snap"), Z6.tile.text);   // Z6 (JC 22:58): Snap is a tile
   expect([...shapes]).toHaveLength(1);                                                  // one shared shape
   expect(errors).toEqual([]);
 });
