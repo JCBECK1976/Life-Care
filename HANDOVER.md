@@ -6878,3 +6878,11 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - useAppLock stays **OFF** until JC's phone test (not touched).
 - High-risk areas touched: none (CI runs only, no source).
 - **Resume point:** main (docs only). Done: release close. Next: ship.sh v2.155.2 gate → build; Z6 review items on wip/z6-design.
+
+### (Coder) 26 Dec 2026 — v2.155.2 ship.sh push fix on build
+- `scripts/ship.sh` now pushes `HEAD:refs/heads/<target>` (works from a detached or differently named branch), then checks `git ls-remote` equals the gated commit; anything else is RED ("did not land"), never "pushed". Approved by the Architect 26 Dec 11:30.
+- Test `tests/v21552.spec.js` (sandbox bare repo): detached worktree → remote = HEAD; branch `lazy-ship` with a stale local build → remote = new HEAD; a hook that resets the ref → exit 1 + RED, no "pushed". Gate: all green.
+- Commit **60c689b** on build; the gate ran the new script itself: "pushed 60c689b to build (origin/build verified = 60c689b…)".
+- High-risk areas touched: the commit gate script (no app code).
+- JC/Architect: nothing to test in the app (version footer on /build/ shows v2.155.2).
+- **Resume point:** build @ 60c689b. Done: ship.sh fix. Next: Z6 review fixes on wip/z6-design (in progress), then re-shoot.
