@@ -6827,3 +6827,35 @@ Architect: ready for your re-review. Pushed **6a934c5** to wip/p1b-data-flags (g
 4. Approve or decline the ship.sh push fix.
 5. J22: P8 + P5 before switch 7.
 - Resume point: as in the entry above.
+
+
+### (Architect) 26 Dec 2026 11:30 — Night run 4 reviewed: #87 merged to build; Z6 screenshot review (all 32 Slate shots + Classic empties/second person)
+**PR #87 (P1b), second review, line by line:** mark-protected is a one-off (exactly 1 admin, 0 protected, counts-only errors). The guards are split correctly: deletion and data-space routing fail closed; consent, admin cards and plan reading fail to "not exempt". rules-preflight runs on every non-functions deploy target and refuses on 0 entries or a read error. make-admin workflow deleted. **Approved and merged into build (cd90bfd).** /build/ now runs the transitional window against the live rules (a refused read falls back to the admin entry), which is a useful real check. Rollout later, each with JC's approval: release → Mark protected (dry, then real) → Deploy functions + rules.
+**PR #88 (v2.154.7 release):** checks green. I merge after JC signs in on /beta/.
+**ship.sh:** approved. Push the gated commit explicitly (`git push origin HEAD:refs/heads/<target>`), then read the remote SHA back and fail loudly unless it equals the local HEAD. Add a test that runs it from a detached worktree.
+
+**Z6 review: decisions on the Coder's questions**
+- Q3 (Classic selected too close to electric blue): darker. Use #1e3a8a.
+- Q4 (Slate unselected reads as grey): one rule for every theme. Unselected = white fill + theme-accent border + accent text; selected = solid dark accent + white text. Then a select never looks like a grey or electric-blue button. Single item / Build a meal / My own, st/lb | kg, Individual / All, portions and meal chips all follow it.
+- Q5 (Add custom = secondary under the primary match): accepted.
+- Q6 (Snap in eating rows = tile): accepted (JC's Q1 answer).
+- Q1 (Copy Day) and Q2 (header Upload / + Add on My Medications / My Bloods): asked JC (see below).
+
+**Z6 review: defects to fix before JC sees the curated sheet (shot → issue)**
+1. **The Z5 fixes are missing** (Z6 sits on z4-slate, not z5): empty day still shows green "On track −1,963 −100%" (Home Today, all pages) and red/green −100% bars (MyEating day-breakdown); the volume chart value labels still overlap ("25842584"). Merge wip/z5-fixes into wip/z6-design: keep Z6's vertical/stepped axis, plus Z5's value labels only at change points, no zero for missing weeks, and the neutral empty day.
+2. **Ratings shown with no value** (MyBody page and empty): "—" with EXCELLENT / HIGH / STANDARD under it. No value = no rating.
+3. **My Eating tab bar:** "Week" renders as an electric-blue pill while another day is selected (both themes). Tab bars are excluded from Z6; restore the tab style.
+4. **Select variant not applied:** "Single item" selected = electric blue in Slate, while Individual / All = slate. Apply the Q4 rule everywhere.
+5. **Copy Week = dark grey vs Copy Day = electric blue:** align (JC's Q1).
+6. **Settings:** Sign out, Debug Mode "Turn On" and "Show audit trail (admin)" are electric blue. Sign out = `secondary`, Debug toggle = `secondary`, audit trail = `view`. Download my data stays `primary`.
+7. **My Shop generator warning:** "Plan your week food choices…" is a red/pink box. Red is for errors and destructive actions only, so use the My Profile info style.
+8. **Overlaps:**
+   - The floating Save hides form fields at the bottom (MyExercise log-form: it covers My Notes and the person switch). Give the page bottom padding equal to the floating bar's height whenever it shows.
+   - The chat bubble covers right-edge buttons (MyHealth "+ Add", My Body/Exercise "Progress"). Add bottom/right safe space, or lift the bubble above the floating Save.
+9. **FormCard not applied everywhere:** Log: Bicep, Add Body Measurement, Copy Day panel and Add Medication look white rather than the My Comments light grey. Every form panel = FormCard (the static test should catch this; check why it didn't).
+10. **COOL-DOWN header** is an underlined blue link while WARM-UP isn't. Make them match (plain header, no link styling).
+11. **"+ Not in my list?"** (Add-meal sheet) is plain text. It's an add action, so `primary` (small).
+12. **Harness locale:** date fields show mm/dd/yyyy. Run the screenshot harness in en-GB.
+13. The Coder's own outstanding deviations 1–5 (info boxes B3, Session Quality / note pills B4–B5, Summary B6, Update Lists layering B7, eating feedback history A7) still stand. The eating feedback history needs a small data change; keep it to the same shape as the other feedback histories.
+
+After fixing: re-shoot only the changed states plus a full Slate pass, run the self-review again, and tell me. I review, then JC gets ONE curated sheet.
