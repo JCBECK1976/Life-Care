@@ -6966,3 +6966,18 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - **High-risk areas touched:** App.jsx (merge line only); goals.js (new `hasPlanned` field only, no change to any calculation). No rules, no live data, nothing to beta/main.
 - **JC to test on /build/:** see the "what to look at" list sent to JC today.
 - **Resume point:** build @ fb268b8 (v2.156.0). Next: JC reviews /build/. Changes he asks for go on build. Only after his OK: PR build → beta.
+
+
+### (Architect) 26 Dec 2026 17:50 — v2.156.0 on /build/ for JC; go-live items raised by the Promoter
+- **v2.156.0 (Z4 + Z5 + Z6) is on build, waiting for JC's check.** Nothing goes to beta until he OKs it.
+- **New go-live items (from the Promoter's review, confirmed by the Architect):**
+  - **G1 Closed test:** Google Play's internal testing doesn't count toward production access. A personal account created after 13 Nov 2023 needs a **closed test with 12+ testers opted in for 14 continuous days**. JC to confirm the account type (Play Console → Account details).
+    - Coder: add a "closed" (alpha) track option to the Play upload workflow, using the same AAB.
+    - The pilot runs on the closed track with 18–20 Android testers.
+  - **G2 Privacy wording:** "even the app owner can't read your health data" is retired; the project owner can still reach the raw database through the console. New wording everywhere (privacy notice, Play listing, in-app copy): "Nobody at Companion Apps Studio looks at your health data, and the app's admin tools are built so they can't open it." Coder: search the repo for the old claim and replace it (docs/legal, Play listing text, app copy).
+  - **G3 UK subscription rules (DMCC Act), from January 2027:** before any paid plan is switched on, add renewal reminders, easy cancellation and cooling-off. Add this to J22 as a blocker for switch 7 / payments.
+  - **G4 JC admin:**
+    - ICO data protection fee;
+    - a UK IPO trade mark search for "Lifecare Companion" (classes 9 / 42 / 44);
+    - a business address and phone number for the Play trader details, before the listing is public.
+  - **G5 Server AI before invites:** the "AI runs through Google Cloud in the EU" claim needs switch 1 (useAiProxy / Vertex EU) ON. That's go-live section C, and it must be live and proven before the first pilot invite.
