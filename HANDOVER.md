@@ -6923,3 +6923,17 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - Shop notice: info messages start with "ℹ" and render in the info style. Error and ✓ colours are unchanged.
 - "+ Not in my list?" moved just after the listbox (axe aria-required-children); still the same place visually.
 - Summary on-track green/red darkened (`#166534` / `#991b1b`) to keep 4.5:1 on the What-to-Eat tint (WCAG 1.4.3).
+
+
+### (Architect) 26 Dec 2026 14:55 — Z6 re-shoot reviewed (79bb628): 2 fixes left, then JC's curated sheet
+**Code review (high-risk part), line by line:** `eat_feedback_history` is added to SHARED_BY_PERSON (export and deletion), and to app and server areas.js under "companion". archiveEatFb keeps only real feedback (skips failed), newest first, max 10, and is written before the new feedback replaces the old. No rules change. **Approved.**
+**Release close and ship.sh:** v2.154.7 Play versionCode 1023 recorded. ship.sh "verified" seen. Good.
+
+**Re-shoot review (all Slate states + key Classic):** 11 of the 13 items and all four JC answers are confirmed in the shots. Left to fix:
+1. **Value labels still overlap** on charts where the value changes every week (MyExercise progress: Leg Press Volume "2442 2376 2316", "2100 2108 1984"). "Change points only" isn't enough. Add a density rule: show a value label only if it's at least ~28 px from the last label shown (in drawing order). Always show first, last, highest and lowest. Every point's value still shows on tap. Same for every chart.
+2. **The empty day is still green in two places:**
+   - Home "Today" Planned column: "On track −1,963 / −100%" in green when nothing is planned. Show "Nothing planned yet", neutral, like the Actual column.
+   - My Eating Summary: "Day Calories: 0" green pill on an empty day. Make it neutral grey until something is logged (and the week tile likewise).
+**Question for JC:** "Sign out everywhere". My recommendation is `danger-soft` (pink, like Stop), because it ends every session on every device.
+
+**Then the curated sheet for JC:** one contact sheet per page (Home, My Body, My Exercise, My Eating, My Shop, My Health, Settings), Slate only, the key open states included, sent in chat as images (not the repo index). Plus one Classic blue sheet (Home + My Eating) and one empty-states sheet. JC's OK on that sheet = the approval note for the re-staged baselines.
