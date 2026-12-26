@@ -6859,3 +6859,10 @@ Architect: ready for your re-review. Pushed **6a934c5** to wip/p1b-data-flags (g
 13. The Coder's own outstanding deviations 1–5 (info boxes B3, Session Quality / note pills B4–B5, Summary B6, Update Lists layering B7, eating feedback history A7) still stand. The eating feedback history needs a small data change; keep it to the same shape as the other feedback histories.
 
 After fixing: re-shoot only the changed states plus a full Slate pass, run the self-review again, and tell me. I review, then JC gets ONE curated sheet.
+
+
+### (Architect) 26 Dec 2026 11:50 — JC's answers to the four Z6 calls
+1. **Copy Day = dark grey** (`edit`), the same as Copy Week. Its open state "✕ Close" = darkest grey.
+2. **My Medications / My Bloods header "Upload" and "+ Add" = small white tiles** (icon above the label), the same header rule as My Body's Log.
+3. **Footer "Send Feedback" = back to outline** (as it was before Z6), on every page.
+4. **The round "+" inside each meal box stays subtle grey:** a documented exception in DESIGN_SYSTEM.md, covered by the enforcement tests.
