@@ -30,7 +30,7 @@ test("the admin card lists the switches in go-live order and flips them for ever
   await page.locator('button[title="Settings"]').first().click();
   const card = page.getByTestId("go-live-switches");
   const labels = await card.locator("label b").allInnerTexts();
-  expect(labels.map((l) => l.replace(/^\d+\. /, ""))).toEqual(["AI through our server", "Individual accounts", "Plans", "Onboarding + consent", "Steps from Health Connect", "Weigh-ins from Health Connect", "Buying"]);
+  expect(labels.map((l) => l.replace(/^\d+\. /, ""))).toEqual(["AI through our server", "Individual accounts", "Plans", "Onboarding + consent", "Steps from Health Connect", "Weigh-ins from Health Connect", "Buying", "App lock + Sign out everywhere"]);   // v2.154.0 (SEC-LOCK): + app lock, last
   await card.getByTestId("golive-useAiProxy").check();
   await expect(card.getByTestId("golive-msg")).toContainText("✓ On: AI through our server");
   expect(await get("platform/publicFlags")).toEqual({ useAiProxy: true });

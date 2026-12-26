@@ -1,3 +1,4 @@
+import { GRAD_PRIMARY } from "../constants/tokens.js";
 import React from "react";
 import ReactDOM from "react-dom/client";
 
@@ -17,7 +18,7 @@ function YesNo(props) {
       <div id="yesno-q" data-testid="yesno-q" style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", lineHeight: 1.4 }}>{props.question}</div>
       {props.detail && <div data-testid="yesno-detail" style={{ fontSize: 13, color: "#475569", marginTop: 6 }}>{props.detail}</div>}
       <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
-        <button type="button" ref={yes} data-testid="yesno-yes" onClick={function() { props.done(true); }} style={Object.assign({}, b, { background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none" })}>Yes</button>
+        <button type="button" ref={yes} data-testid="yesno-yes" onClick={function() { props.done(true); }} style={Object.assign({}, b, { background: GRAD_PRIMARY, color: "#fff", border: "none" })}>Yes</button>
         <button type="button" data-testid="yesno-no" onClick={function() { props.done(false); }} style={Object.assign({}, b, { background: "#f1f5f9", color: "#334155", border: "1px solid #cbd5e1" })}>No</button>
       </div>
     </div>

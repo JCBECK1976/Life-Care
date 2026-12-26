@@ -1,3 +1,4 @@
+import { GRAD_PRIMARY } from "../constants/tokens.js";
 import { useDialog } from "../lib/a11y.js";
 import { btnClose } from "../constants/styles.js";
 import LoadingDots from "./LoadingDots.jsx";
@@ -36,7 +37,7 @@ export default function ChatPanel({ ctx }) {
             {qaMsg && <div role="status" aria-live="polite" style={{ marginBottom: 6, padding: 8, borderRadius: 6, background: qaMsg.startsWith("Error") ? "#fee2e2" : "#dbeafe", color: qaMsg.startsWith("Error") ? "#991b1b" : "#1e40af", fontSize: 11, fontWeight: 600 }}>{qaMsg}</div>}
             <div style={{ display: "flex", gap: 6 }}>
               <textarea id={"qa-input-" + activeTab} key={support ? "help" : "chat"} defaultValue={support && !(supportHist || []).length ? HELP_FIRST : undefined} disabled={qaLoading} placeholder={qaHistory[activeTab] && qaHistory[activeTab].length > 0 ? "Continue the conversation..." : "e.g. Am I eating enough protein? What should I focus on next?"} style={{ flex: 1, padding: "8px 10px", border: "1px solid #e2e8f0", borderRadius: 8, fontSize: 12, resize: "vertical", minHeight: 40, boxSizing: "border-box", fontFamily: "inherit", opacity: qaLoading ? 0.6 : 1 }} />
-              <button onClick={askQuestion} disabled={qaLoading} style={{ padding: "8px 14px", background: qaLoading ? "#94a3b8" : "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: qaLoading ? "not-allowed" : "pointer", whiteSpace: "nowrap" }}>{qaLoading ? <LoadingDots /> : "Send"}</button>
+              <button onClick={askQuestion} disabled={qaLoading} style={{ padding: "8px 14px", background: qaLoading ? "#94a3b8" : GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: qaLoading ? "not-allowed" : "pointer", whiteSpace: "nowrap" }}>{qaLoading ? <LoadingDots /> : "Send"}</button>
             </div>
             {support && (shotOff ? <div data-testid="help-shot-off" style={{ fontSize: 10, color: "#475569", marginTop: 6 }}>{NOTE[shotOff]}</div>
               : supportShot ? <div data-testid="help-shot-added" style={{ fontSize: 11, color: "#15803d", marginTop: 6 }}>Screenshot added ✓ <button type="button" onClick={() => setSupportShot(null)} style={{ fontSize: 11, background: "none", border: "none", color: "#475569", textDecoration: "underline", cursor: "pointer", minHeight: 32 }}>Remove</button></div>

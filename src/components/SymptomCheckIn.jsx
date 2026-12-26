@@ -1,9 +1,10 @@
+import { GRAD_PRIMARY } from "../constants/tokens.js";
 import React, { useEffect, useRef, useState } from "react";
 import { SYMPTOMS, SCALE, ymd, addDays, niceDate, upsertCheckIn, trendStats, trendText } from "../lib/pilot.js";
 
 // v2.30.0 (Part 5a, flag usePilotFeatures): the daily symptom check-in (0–3 + notes) and its trends. All plans; no AI.
 var card = { background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", padding: 12 };
-var btnMain = { width: "100%", padding: 12, minHeight: 48, marginTop: 10, borderRadius: 8, border: "none", background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" };
+var btnMain = { width: "100%", padding: 12, minHeight: 48, marginTop: 10, borderRadius: 8, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" };
 var COLORS = ["#e2e8f0", "#fde68a", "#fb923c", "#dc2626"];
 
 export default function SymptomCheckIn({ p, data, activeTab, saveData, setFormMsg }) {

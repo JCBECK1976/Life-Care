@@ -1,5 +1,6 @@
 // v2.33.0 (Architect, cyber review 18 Nov): optional APP LOCK, "Sign out everywhere", and "confirm it's you" before
-// Delete my account and Download my data. Build only (flag useAppLock); with it off nothing changes.
+// Delete my account and Download my data. Flag useAppLock: on for /build/, and since v2.154.0 (SEC-LOCK) a go-live switch
+// for everyone (platform/publicFlags). With it off nothing changes.
 //   • The lock uses the phone's own fingerprint / face / PIN (Android BiometricPrompt, iPhone LocalAuthentication)
 //     through our small native plugin "LcAppLock". It is a setting of THIS device (localStorage), never synced.
 //   • It locks when the app opens and after it has been in the background for the chosen time (default 5 minutes).
@@ -7,10 +8,19 @@
 import { registerPlugin } from "@capacitor/core";
 import firebase, { auth, DATA_ROOT } from "./firebase.js";
 import { isNative, nativeGoogleSignIn, nativeSignOut } from "./native.js";
-import { buildFlag, callFunction } from "./platform.js";
+import { buildFlag, callFunction, remoteFlags, remoteFlagsLoaded } from "./platform.js";
 import { needsRecentSignIn } from "./accountGuard.js";
 
-export function appLockOn() { return buildFlag("useAppLock"); }
+/* v2.154.0 (SEC-LOCK, security): the go-live switch is read from the server at start-up. When that read didn't happen
+   (offline, airplane mode, a failed or slow read) the phone uses the value it LAST read, so the lock can't be skipped by
+   opening the app offline. When the server says off, it's off (the rollback), and the phone remembers that too. */
+var SEEN = "lc_app_lock_switch";
+export function appLockOn() {
+  if (buildFlag("useAppLock")) { if (remoteFlagsLoaded()) remember(remoteFlags().useAppLock === true); return true; }
+  if (remoteFlagsLoaded()) { remember(false); return false; }
+  try { return localStorage.getItem(SEEN) === "1"; } catch (e) { return false; }
+}
+function remember(on) { try { localStorage.setItem(SEEN, on ? "1" : "0"); } catch (e) { /* private mode */ } }
 
 var KEY = "lc_app_lock";
 export var LOCK_AFTER = [0, 1, 5, 15, 30];   // minutes in the background; 0 = as soon as you leave the app
@@ -18,7 +28,7 @@ export function lockSettings() {
   try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); return { on: s.on === true, minutes: LOCK_AFTER.indexOf(s.minutes) >= 0 ? s.minutes : 5 }; }
   catch (e) { return { on: false, minutes: 5 }; }
 }
-export function saveLockSettings(s) { try { localStorage.setItem(KEY, JSON.stringify({ on: !!s.on, minutes: s.minutes })); } catch (e) { /* private mode */ } }
+export function saveLockSettings(s) { try { localStorage.setItem(KEY, JSON.stringify({ on: !!s.on, minutes: s.minutes })); } catch (e) { /* private mode */ } applyRecentsPreview(); }
 /** Lock now? Only when it's on and the app was away for at least the chosen minutes. */
 export function shouldLock(s, hiddenAt, now) { return !!(s && s.on) && hiddenAt != null && now - hiddenAt >= s.minutes * 60000; }
 
@@ -33,6 +43,12 @@ export async function lockAvailable() {
   var p = lockPlugin(); if (!p) return { available: false, biometry: "none", reason: "web" };
   try { var r = await p.isAvailable(); return { available: !!(r && r.available), biometry: (r && r.biometry) || "none", reason: (r && r.reason) || "" }; }
   catch (e) { return { available: false, biometry: "none", reason: "no plugin" }; }
+}
+/** v2.154.0 (SEC-LOCK2): hide the app-switcher preview while the lock is on for this phone (switch on AND "Lock the app"
+ *  on); show it again when either is off. Android 13+ (native); a no-op on the web and older phones. Never throws. */
+export async function applyRecentsPreview() {
+  var p = lockPlugin(); if (!p || !p.setRecentsPreview) return null;
+  try { return await p.setRecentsPreview({ hidden: appLockOn() && lockSettings().on }); } catch (e) { return null; }
 }
 /** The phone's own prompt (fingerprint / face, or the phone's PIN). true only when the person passed it. */
 export async function deviceUnlock(reason) {

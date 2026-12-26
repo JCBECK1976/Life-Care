@@ -1,3 +1,4 @@
+import { GRAD_PRIMARY } from "../constants/tokens.js";
 import React, { useEffect, useRef, useState } from "react";
 import { usePlan, loadPlan, setPreview, canPreview } from "../lib/myPlan.js";
 import { TIER_ORDER, TIER_NAMES, TOP_UP, money, tierAllows } from "../constants/tiers.js";
@@ -12,7 +13,7 @@ import { callFunction, APP_ID } from "../lib/platform.js";
 // "You're on [owner]'s Platinum Family plan" instead).
 var card = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 0, marginBottom: 14 };
 var btn = { padding: "10px 14px", minHeight: 44, borderRadius: 8, border: "1px solid #1e3a5f", background: "#fff", color: "#1e3a5f", fontWeight: 700, fontSize: 13, cursor: "pointer" };
-var btnP = Object.assign({}, btn, { background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none" });
+var btnP = Object.assign({}, btn, { background: GRAD_PRIMARY, color: "#fff", border: "none" });
 var ROWS = [
   ["Health, Eating, Exercise: track, progress, charts", function() { return true; }],
   ["Companion feedback and chat", function(t, T) { return tierAllows(t, "aiFeedback", T); }],

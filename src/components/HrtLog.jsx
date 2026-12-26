@@ -1,3 +1,4 @@
+import { GRAD_PRIMARY } from "../constants/tokens.js";
 import React, { useState } from "react";
 import { HRT_TYPES, HRT_ROUTES, HRT_ACTIONS, ymd, niceDate, hrtCurrent, hrtLine } from "../lib/pilot.js";
 
@@ -6,7 +7,7 @@ import { HRT_TYPES, HRT_ROUTES, HRT_ACTIONS, ymd, niceDate, hrtCurrent, hrtLine 
 var card = { background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", padding: 12 };
 var inp = { display: "block", width: "100%", boxSizing: "border-box", marginTop: 4, padding: "8px 10px", minHeight: 44, border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, fontFamily: "inherit", background: "#fff" };
 var lab = { display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginTop: 8 };
-var btnMain = { width: "100%", padding: 12, minHeight: 48, marginTop: 12, borderRadius: 8, border: "none", background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" };
+var btnMain = { width: "100%", padding: 12, minHeight: 48, marginTop: 12, borderRadius: 8, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" };
 var EMPTY = function() { return { d: ymd(), action: "started", product: "", type: "", route: "", dose: "", notes: "" }; };
 
 export default function HrtLog({ p, data, activeTab, saveData }) {

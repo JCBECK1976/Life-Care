@@ -1,3 +1,4 @@
+import { GRAD_PRIMARY } from "../constants/tokens.js";
 import { readImageForAI } from "../lib/image.js";
 import React from "react";
 import { handleApiError } from "../lib/api.js";
@@ -9,7 +10,7 @@ import { UNREADABLE_MSG, parseReading, readingPrompt, wrongPartMsg } from "../li
 // the description editable + Confirm / Re-check (deep dive) / Cancel. NOTHING is saved here: Confirm only fills the
 // Log form's value (the person still presses Save). The photo is kept in memory for a Re-check and never stored.
 var btn = { flex: 1, minWidth: 0, height: 38, padding: "0 4px", whiteSpace: "nowrap", fontSize: 12, fontWeight: 600, borderRadius: 6, cursor: "pointer", boxSizing: "border-box" };
-var blue = Object.assign({}, btn, { background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none" });
+var blue = Object.assign({}, btn, { background: GRAD_PRIMARY, color: "#fff", border: "none" });
 var grey = Object.assign({}, btn, { background: "#f1f5f9", color: "#475569", border: "1px solid #e2e8f0" });
 
 export default function MeasureSnap(props) {

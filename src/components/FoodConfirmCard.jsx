@@ -1,3 +1,4 @@
+import { GRAD_PRIMARY } from "../constants/tokens.js";
 import React from "react";
 import NutriNum from "./NutriNum.jsx";
 import Additives, { AdditivesBox } from "./Additives.jsx";
@@ -22,7 +23,7 @@ export var SAVE_TICK = "Also save to my list (per 1 portion)";
 export var SAVE_NOTE = "Updated information only applies to this selection unless you tick 'Also save to my list'.";
 var CHIPS = [["0.5", "½"], ["1", "1"], ["1.5", "1½"], ["2", "2"], ["3", "3"]];
 var b = { minHeight: 44, padding: "8px 12px", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: "pointer" };
-var primary = Object.assign({}, b, { flex: 1, background: "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)", color: "#fff", border: "none" });
+var primary = Object.assign({}, b, { flex: 1, background: GRAD_PRIMARY, color: "#fff", border: "none" });
 var muted = Object.assign({}, b, { flex: 1, background: "#f1f5f9", color: "#334155", border: "1px solid #cbd5e1" });
 
 export default function FoodConfirmCard(props) {

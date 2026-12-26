@@ -1,3 +1,4 @@
+import { GRAD_PRIMARY } from "../constants/tokens.js";
 import React from "react";
 import { usePlan, planAllows, tapGate } from "../lib/myPlan.js";
 import { EXERCISE_TYPES } from "../constants/exercise.js";
@@ -19,7 +20,7 @@ import { GEN_DAYS, DAY_LABEL, batchPrompt, chatSystem, parseBatch, parseChat, ch
 // Batches of 3 from the person's own data; More Options for the next 3; Add opens a pre-filled form with days of the week
 // (the day the button was pressed ticked); a chat whose settled proposal becomes a card (saved to their Companion chat);
 // on Exit, if anything was added, the parent refreshes the warm-up / cool-down once per affected day.
-var BLUE = "linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%)";
+var BLUE = GRAD_PRIMARY;
 var genBtn = { width: "100%", minHeight: 44, padding: "10px 12px", border: "none", borderRadius: 10, background: BLUE, color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer", display: "flex", justifyContent: "center", alignItems: "center", gap: 6 };
 var outBtn = { minHeight: 40, padding: "8px 12px", background: "#fff", color: "#1e3a5f", border: "1px solid #1e3a5f", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer" };
 var input = { width: "100%", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, boxSizing: "border-box", minHeight: 40 };

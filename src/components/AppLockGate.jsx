@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { appLockOn, deviceUnlock, lockSettings, shouldLock, watchSignOutEverywhere } from "../lib/appLock.js";
+import { applyRecentsPreview, appLockOn, deviceUnlock, lockSettings, shouldLock, watchSignOutEverywhere } from "../lib/appLock.js";
 import { signOut } from "./AuthGate.jsx";
 
 // v2.33.0: the app lock screen. The app stays underneath (nothing you were typing is lost) but is hidden and can't be
@@ -14,6 +14,7 @@ export default function AppLockGate({ user, children }) {
   const asking = useRef(false);
 
   useEffect(() => watchSignOutEverywhere(user), [user]);
+  useEffect(() => { applyRecentsPreview(); }, []);   // v2.154.0 (SEC-LOCK2): set at every start (the setting is per activity)
 
   useEffect(() => {
     if (!on) return undefined;
