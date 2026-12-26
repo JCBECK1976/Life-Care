@@ -6,7 +6,7 @@ import { deleteMyAccount, deleteMyData, exportMyData } from "../lib/myData.js";
 import { confirmItsYou } from "../lib/appLock.js";
 import { auditLog, loadAudit } from "../lib/audit.js";
 import { auth } from "../lib/firebase.js";
-import { isProtectedAccount, PROTECTED_MSG } from "../lib/accountGuard.js";
+import { isProtectedForDeletion, PROTECTED_MSG } from "../lib/accountGuard.js";
 
 // v2.16.7 P2 / P8 / P9: Settings → Privacy & your data. Download my data is always available.
 // The pilot items (legal docs, consent choices, delete my data) appear only while the pilotConsent flag is on.
@@ -23,7 +23,7 @@ export default function PrivacyDataCard(props) {
   var [audit, setAudit] = React.useState(null);
   var [locked, setLocked] = React.useState(true);   // v2.21.1: protected until checked (the admin account never sees Delete)
   React.useEffect(function() { if (pilot) loadConsent(who).then(setC); }, [who, pilot]);
-  React.useEffect(function() { var live = true; var u = auth.currentUser; isProtectedAccount(u && u.uid).then(function(p) { if (live) setLocked(p); }); return function() { live = false; }; }, []);
+  React.useEffect(function() { var live = true; var u = auth.currentUser; isProtectedForDeletion(u && u.uid).then(function(p) { if (live) setLocked(p); }); return function() { live = false; }; }, []);
   var say = function(t) { setMsg(t); setTimeout(function() { setMsg(""); }, 4000); };
   return (<div data-testid="privacy-data-card" data-ai-ok="" style={card}>
     <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>🔒 Privacy & your data — {props.name}</div>

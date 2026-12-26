@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import firebase, { auth } from "../lib/firebase.js";
-import { isProtectedAccount } from "../lib/accountGuard.js";
+import { isConsentExempt } from "../lib/accountGuard.js";
 import { GO_LIVE_ORDER, remoteFlags } from "../lib/platform.js";
 
 // v2.27.0: the go-live switches, for the admin (GO_LIVE_CHECKLIST section E — flip them IN ORDER, checking each one).
@@ -19,7 +19,7 @@ export default function GoLiveSwitches() {
   var [admin, setAdmin] = useState(false);
   var [f, setF] = useState(remoteFlags());
   var [msg, setMsg] = useState("");
-  useEffect(function() { var u = auth.currentUser; if (u) isProtectedAccount(u.uid).then(setAdmin); }, []);
+  useEffect(function() { var u = auth.currentUser; if (u) isConsentExempt(u.uid).then(setAdmin); }, []);
   if (!admin) return null;
   var set = async function(k, v) {
     setMsg(""); var before = f; var n = Object.assign({}, f); n[k] = v; setF(n);   // shown straight away

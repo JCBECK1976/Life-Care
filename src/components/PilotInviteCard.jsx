@@ -2,7 +2,7 @@ import { GRAD_PRIMARY } from "../constants/tokens.js";
 import React, { useEffect, useState } from "react";
 import { auth } from "../lib/firebase.js";
 import { callFunction, APP_ID } from "../lib/platform.js";
-import { isProtectedAccount } from "../lib/accountGuard.js";
+import { isConsentExempt } from "../lib/accountGuard.js";
 import { accountsOn } from "../lib/accounts.js";
 import { TIER_ORDER, TIER_NAMES } from "../constants/tiers.js";
 
@@ -14,7 +14,7 @@ export default function PilotInviteCard() {
   var [tier, setTier] = useState("gold");
   var [msg, setMsg] = useState("");
   var [busy, setBusy] = useState(false);
-  useEffect(function() { var u = auth.currentUser; if (u) isProtectedAccount(u.uid).then(setAdmin); }, []);
+  useEffect(function() { var u = auth.currentUser; if (u) isConsentExempt(u.uid).then(setAdmin); }, []);
   if (!accountsOn() || !admin) return null;
   var create = async function() {
     setBusy(true); setMsg("");

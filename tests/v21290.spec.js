@@ -40,18 +40,17 @@ test("A2: weigh-ins switched on for everyone → My Body shows the weigh-ins pan
   await expect(page.getByTestId("weighins-panel")).toBeVisible();
 });
 
-test("A1: 'Make me admin (go-live switches)' is manual, main only, waits for JC, dry run by default, and holds no uid", () => {
-  const w = fs.readFileSync(".github/workflows/make-admin.yml", "utf8");
-  expect(w).toMatch(/^name: Make me admin \(go-live switches\)$/m);
+test("A1 → P1b: the 'Make me admin' workflow is removed (Architect 25 Dec 12:45); the retired script only explains and holds no ID; Mark protected replaces it", () => {
+  expect(fs.existsSync(".github/workflows/make-admin.yml")).toBe(false);
+  const sc = fs.readFileSync("scripts/make-admin.mjs", "utf8");
+  expect(sc).toMatch(/RETIRED by P1b/);
+  expect(/"[A-Za-z0-9]{28}"/.test(sc)).toBe(false);
+  const w = fs.readFileSync(".github/workflows/mark-protected.yml", "utf8");
   expect(w).toMatch(/^on:\n  workflow_dispatch:/m);
   expect(w).not.toMatch(/^\s*(push|pull_request|schedule|workflow_run):/m);
   expect(w).toMatch(/if: github\.ref == 'refs\/heads\/main'/);
   expect(w).toMatch(/environment: production/);
   expect(w).toMatch(/dry_run:[\s\S]*?default: true/);
-  expect(w).toMatch(/node scripts\/make-admin\.mjs \$\{\{ inputs\.dry_run && '--dry-run' \|\| '' \}\}/);
   expect(w).toMatch(/if: always\(\)\n\s+run: rm -f "\$RUNNER_TEMP\/sa\.json"/);
-  const uid = /LOCKED_UIDS = \["([^"]+)"\]/.exec(fs.readFileSync("functions/src/config.js", "utf8"))[1];
-  expect(w.includes(uid)).toBe(false);
-  expect(fs.readFileSync("scripts/make-admin.mjs", "utf8").includes(uid)).toBe(false);
-  expect(fs.readFileSync("scripts/make-admin.mjs", "utf8")).toMatch(/ref\("platform\/admins\/" \+ ADMIN_UID\)/);
+  expect(/[A-Za-z0-9]{28}/.test(w)).toBe(false);
 });

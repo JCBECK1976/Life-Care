@@ -2,7 +2,7 @@ import { GRAD_PRIMARY } from "../constants/tokens.js";
 import React, { useEffect, useState } from "react";
 import { auth } from "../lib/firebase.js";
 import { callFunction, APP_ID } from "../lib/platform.js";
-import { isProtectedAccount } from "../lib/accountGuard.js";
+import { isConsentExempt } from "../lib/accountGuard.js";
 import { accountsOn } from "../lib/accounts.js";
 
 // v2.31.2 (Architect, 18 Nov): admin — the store-review demo account. Its own account, made-up data (one synthetic
@@ -13,7 +13,7 @@ export default function ReviewDemoCard() {
   var [email, setEmail] = useState("");
   var [msg, setMsg] = useState("");
   var [busy, setBusy] = useState(false);
-  useEffect(function() { var u = auth.currentUser; if (u) isProtectedAccount(u.uid).then(setAdmin); }, []);
+  useEffect(function() { var u = auth.currentUser; if (u) isConsentExempt(u.uid).then(setAdmin); }, []);
   if (!accountsOn() || !admin) return null;
   var ok = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
   var create = async function() {

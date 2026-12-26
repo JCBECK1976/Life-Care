@@ -8,7 +8,7 @@
 // - Invite links: ?join=<hid>.<code> (a Platinum family) and ?pilot=<code> (a pilot test user) are kept through sign-in.
 import firebase, { auth, setDataRoot } from "./firebase.js";
 import { buildFlag, APP_ID } from "./platform.js";
-import { isProtectedAccount } from "./accountGuard.js";
+import { isProtectedForDeletion } from "./accountGuard.js";
 import { isNative, nativeSignIn } from "./native.js";
 import { findSignInLink } from "./signInLink.js";
 
@@ -22,7 +22,7 @@ export function familyRootOf(uid, hid) { return hid ? "apps/" + APP_ID + "/house
 /** At sign-in: choose where this person's data lives. Returns { individual }. */
 export async function prepareAccount(user) {
   window._lcIndividual = null;
-  if (!user || !accountsOn() || await isProtectedAccount(user.uid)) { setDataRoot(null); return { individual: false }; }
+  if (!user || !accountsOn() || await isProtectedForDeletion(user.uid)) { setDataRoot(null); return { individual: false }; }
   setDataRoot(storeOf(user.uid));
   window._lcIndividual = { uid: user.uid, name: user.displayName || (user.email || "").split("@")[0] || "Me" };
   var hid = null; try { hid = (await firebase.database().ref("apps/" + APP_ID + "/memberOf/" + user.uid).once("value")).val(); } catch (e) { hid = null; }
