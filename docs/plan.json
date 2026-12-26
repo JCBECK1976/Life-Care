@@ -2278,7 +2278,7 @@
       "id": "Z6",
       "title": "Design system: one Button variant set, FormCard, tiles, charts; AA + axe 0",
       "status": "review",
-      "notes": "26 Dec: Architect review (13 items) + JC 4 answers fixed on wip/z6-design 79bb628 (merged wip/z5-fixes); re-shoot docs/screens/z6/index.md (72, en-GB, axe 0); baselines re-staged; 1 question (Sign out everywhere)."
+      "notes": "26 Dec: on build as v2.156.0 (fb268b8, Z4+Z5+Z6 merged); JC reviewing /build/; beta only after his OK."
     },
     {
       "category": "Feature",
