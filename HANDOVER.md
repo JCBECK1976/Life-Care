@@ -6752,3 +6752,23 @@ Architect: ready for your re-review. Pushed **6a934c5** to wip/p1b-data-flags (g
   - myPlan.js uses the consent guard. An error = no admin plan reading, which is the safe side.
 - High-risk areas touched: database rules deploy workflow (guard step), account guards (deletion/consent). No live data, no production runs.
 - Resume point: wip/p1b-data-flags @ 6a934c5 (PR #87 into build, awaiting re-review). Next: item 3 (Z6 on wip/z6-design, from wip/z4-slate 4f6bb01).
+
+### (Coder) 26 Dec 2026 — Night run 4 items 3–5: Z6 design system (wip/z6-design), screenshot set, self-review
+**Z6 is on wip/z6-design @ 44946e2**, built on top of wip/z4-slate (4f6bb01). Gate green: lint 0 errors, full Playwright (app + visual with staged baselines) and functions. Nothing visual is on build. Version unchanged (v2.154.5 from wip/z4-slate); it gets its own version when JC OKs it for build.
+- (a) `docs/design/DESIGN_SYSTEM.md` (on the branch): variant table with hex per token, themed `select` tokens per theme, documented `keep` exceptions, FormCard, charts, contrast table. Tokens: `src/constants/variants.js`; themes.js adds `--lc-select-on/off/off-border`.
+- (b) `Button.jsx` (variant → colours; passed styles keep layout only; `data-variant` on every button; size-scaled shadow) and `FormCard.jsx` (`<FormCard>` / `formCard()`).
+- (c) All 576 buttons converted by script. A check proved the 72 changed files differ from the originals only in the button tags. Tiles: PicButton gets `data-variant="tile"`; My Body's header Log is a tile (📋 above "Log"). FormCard on the exercise log, Confirm/Add exercise, weigh-in, measurement log + add, medication + blood forms, generator, and the Eating add forms.
+- (d) Charts: vertical x-axis labels, weeks → months → quarters → years (`axisLabels`, using the week-1 date); "As text" visually hidden, still read out.
+- (e) `tests/z6-design.spec.js`: static (no raw `<button>`, every `<Button>` has a variant, `keep` only for the 15 documented exceptions, no thick-outline panels) and runtime (Slate + Classic blue, 6 pages, >40 buttons checked, computed colours = tokens). Allow-list: only the documented exceptions.
+- (f) `node scripts/variant-contrast.mjs --md`: all 16 variants pass AA in all 8 themes (lowest 4.83, danger white on red; Green's select-on 4.88).
+- (g) `tests/z6-pages.spec.js`: axe on 72 states (Slate + Classic: every page, tabs, forms and dialogs open, Becks's tab, 6 empty states + the new-account goal dialog): **0 violations**. Fixed on the way (named WCAG failures, found in states the old axe tests never opened): light-green text on pale backgrounds, two faded cards (opacity), the meal picker's name (label-content-name-mismatch), an unlabelled minutes box, twelve 14 px Individual/All buttons (now 24 px `select`).
+- (h) The 8 visual baselines are re-taken on the branch: **staged, awaiting JC's approval** (the visual-freeze rule). Nothing changes on build until then.
+- Tests updated to the Z6 tokens (`tests/z6-tokens.js`), never skipped: v2133, v2132, v21080, v213, v21530 (+ Add is now primary, reversing Z3), v2550, v2301 (hidden table + axis).
+- **Screenshot set on main: `docs/screens/z6/index.md`** (72 shots, 412 px, synthetic data, footer hidden). It ends with the self-review: 5 deviations not fixed yet (B3 info boxes, B4/B5 Session Quality and note pills, B6 Eating summary, B7 Update Lists layering, A7 eating feedback history) and 6 questions for JC (Copy Day and Upload in header rows, Classic select-on vs electric, Slate select-off vs greys, Add custom grey, Eating-row Snap as tile).
+- **Decisions:**
+  - `keep` exceptions are tabs, person switch, quality/decision toggles, header Help/gear, accordions, links, week arrows, theme swatches, rating scale, warning badge, favourite heart, status chip, and the meal picker (a field).
+  - Each is a control whose colour carries meaning, or one the brief excluded.
+  - Alternative rejected: forcing them into a variant would change meaning (green/amber).
+- Observation (not a bug for real accounts): an account record with *no keys at all* shows the section's error screen. New accounts start from defaults, so this only affects hand-made data.
+- High-risk areas touched: every screen's buttons (visual only; behaviour unchanged, full suite green). No data, rules or server changes.
+- Resume point: wip/z6-design @ 44946e2. Next: the Architect reviews docs/screens/z6/index.md; JC answers the 6 questions; then fix B3–B7 + A7 on the branch and re-shoot.
