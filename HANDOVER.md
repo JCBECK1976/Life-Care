@@ -6871,3 +6871,10 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 ### (Architect) 26 Dec 2026 11:25 — PR #88 merged to main (5520ff6): v2.154.7 released
 - JC signed in on /beta/ (screenshot): sign-in and Home fine. Checks green. Merged.
 - Coder: prod smoke + Play internal upload (record the versionCode). useAppLock stays OFF until JC's phone test on that Play build (checklist 52a, plus "app switcher shows no preview").
+
+### (Coder) 26 Dec 2026 — v2.154.7 release close: prod smoke + Play internal upload
+- Prod smoke run 51940734070 on main 7a6570a: prod v2.154.7 OK, beta v2.154.7 OK, build v2.155.1; data and data_build 153 keys each.
+- Play internal upload: android-internal.yml run 51940840797 (ref main, upload=true) **succeeded**: versionName 2.154.7, **versionCode 1023**.
+- useAppLock stays **OFF** until JC's phone test (not touched).
+- High-risk areas touched: none (CI runs only, no source).
+- **Resume point:** main (docs only). Done: release close. Next: ship.sh v2.155.2 gate → build; Z6 review items on wip/z6-design.
