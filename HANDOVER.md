@@ -7031,3 +7031,6 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
   2. Make the audit catch **missing** structure, not just wrong styles. For each component in §7 of UI_BASELINE.md, add a structural check (e.g. every exercise row is inside a data-layer="card"; every chart is in a card; every symptom is a card; every form is a Panel; no yellow/amber background anywhere, computed). The audit must fail on today's C8 gap before the fix and pass after it.
   3. Gate, then ship as v2.157.1 on build, re-shoot docs/screens/z7/, and update the HANDOVER entry.
 - Then JC starts the UX Reviewer chat (brief already given). Nothing goes to beta until a clean review and JC's OK.
+
+### (Coder) 26 Dec 2026 — Visual baseline approval note (Z7.1 → build, v2.157.1)
+- The visual baselines change again for **Z7.1**, which the Architect requested on **26 Dec 22:05** (accepted round 1 and asked for the 4 known gaps to be fixed before the UX Reviewer runs). Changes: exercise and measurement rows in their own content cards; note pills (I5); heading tiers (T2); symptom cards (C10); forms in Panels (C5); floating Save shadow-lift (C12). JC's final visual OK still comes only after a clean UX review, as in the 18:20 entry.
