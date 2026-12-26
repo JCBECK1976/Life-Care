@@ -3,6 +3,8 @@ import Button from "./Button.jsx";
 import { planAllows, usePlan } from "../lib/myPlan.js";
 import { consentBlocks } from "../lib/accountConsent.js";
 import { GatePrompt } from "./PlanGate.jsx";
+import { layer } from "../constants/ui.js";   // Z7
+import EnsureSection from "./EnsureSection.jsx";
 
 // v2.59.0 (Architect brief 26 Nov, PART 4): Home's quick Snap. The top row is the Companion Energy box + a white Snap
 // tile (as tall as the Energy box, shaped like the mood buttons). Snap opens the panel directly below that row: the
@@ -24,7 +26,8 @@ export default function HomeSnap(props) {
     setGate(false); window.dispatchEvent(new CustomEvent("lc-whatisthis", { detail: { pick: true, source: "home" } }));
   };
   return (<>
-    <div data-testid="home-top-row" style={{ display: "flex", gap: SNAP_GAP, alignItems: "stretch", marginBottom: 10 }}>
+    <EnsureSection style={{ marginBottom: 10 }}>
+    <div data-testid="home-top-row" data-layer="theme" style={layer("theme", { display: "flex", gap: SNAP_GAP, alignItems: "stretch", padding: 8 })}>   {/* Z7 C11: Energy + Snap content cards on a theme box */}
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>{props.energy}</div>{/* no Energy box (Bronze): the tile keeps its place on the right */}
       {!photosOff && <Button variant="tile" type="button" data-testid="home-snap-tile" aria-label="Snap a photo of your food" onClick={tap}
         style={{ width: 92, minHeight: props.energy ? undefined : 64, flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, background: "#fff", border: "1px solid " + (props.accentBorder || "#e2e8f0"), borderRadius: 12, cursor: "pointer", padding: 4 }}>
@@ -32,6 +35,7 @@ export default function HomeSnap(props) {
         <span style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>Snap</span>
       </Button>}
     </div>
+    </EnsureSection>
     {gate && <GatePrompt feature="snap" style={{ marginBottom: 10 }} />}
   </>);
 }

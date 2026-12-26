@@ -8,6 +8,7 @@ import { NO_FOOD_MSG, basisLine, gramsLine, noFood, recheckLine, recheckQuestion
 import { rateByPortion } from "../lib/rag.js";
 import { ratingColor, ratingLabel } from "../lib/rating.js";
 import { CHECKING } from "../lib/checking.js";
+import { box, layer } from "../constants/ui.js";   // Z7 UI_BASELINE
 
 // v2.89.0 (H1, JC 2 Dec, Architect 16:15): ONE confirm card for every way of choosing food — a list pick (Favourites /
 // list / Add New), My Eating's Snap and Upload, and the Home overlay (Snap / share-in). It shows the same things everywhere:
@@ -32,13 +33,13 @@ export default function FoodConfirmCard(props) {
   var info = props.info || {}, none = noFood(info), qty = props.qty == null ? "1" : props.qty, planned = props.planned;
   var total = Math.round((parseFloat(info.kcal) || 0) * (parseFloat(qty) || 1));
   var rr = !none ? rateByPortion(info, props.limits) : null;
-  return (<div data-testid={ids.card}>
+  return (<div data-testid={ids.card} data-layer="panel" style={layer("panel", { padding: 14 })}>   {/* Z7 C6: the meal selection form is a grey Panel */}
     <div data-testid={ids.result}>
       <b style={{ display: "block", fontSize: 13, color: "#0f172a", marginBottom: 4 }}>{none ? "📷 No food found" : props.title || ((info._deep ? "🔎 " : props.icon || "📷 ") + (info.name || "Food"))}</b>
       {basisLine(info) && <div data-testid="snap-basis" style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 4 }}>{basisLine(info)}</div>}
       {recheckLine(info) && <div data-testid="snap-change" style={{ fontSize: 11, fontWeight: 600, color: "#334155", marginBottom: 4 }}>{recheckLine(info)}</div>}
-      {recheckQuestion(info) && <div role="status" style={{ display: "flex", fontSize: 12, fontWeight: 700, color: "var(--lc-banner-text2, #1e3a8a)", background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 6, padding: "4px 8px", marginBottom: 6 }}><span aria-hidden="true" style={{ marginRight: 4 }}>💬</span><span data-testid="recheck-question">{recheckQuestion(info)}</span></div>}{/* v2.99.0 (K5): the AI's one question */}
-      {none ? <div data-testid="snap-no-food" role="alert" style={{ fontSize: 12, fontWeight: 600, color: "#92400e", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 6, padding: 8, marginBottom: 6 }}>{NO_FOOD_MSG}</div>
+      {recheckQuestion(info) && <div role="status" data-box="info" style={box("info", { display: "flex", fontWeight: 700, padding: "4px 8px", marginBottom: 6 })}><span aria-hidden="true" style={{ marginRight: 4 }}>💬</span><span data-testid="recheck-question">{recheckQuestion(info)}</span></div>}{/* v2.99.0 (K5): the AI's one question */}
+      {none ? <div data-testid="snap-no-food" role="alert" data-box="info" style={box("info", { fontWeight: 600, padding: 8, marginBottom: 6 })}>{NO_FOOD_MSG}</div>
         : planned ? (<div data-testid="snap-planned" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 4, fontSize: 11, marginBottom: 6 }}>
             <div></div><div style={{ fontWeight: 600, color: "#475569", textAlign: "center" }}>Planned</div><div style={{ fontWeight: 600, color: "#475569", textAlign: "center" }}>Actual</div>
             <div style={{ color: "#475569" }}>kcal</div><div style={{ textAlign: "center" }}>{planned.kcal}</div><div style={{ textAlign: "center", fontWeight: 600 }}>{info.kcal}</div>
@@ -51,7 +52,7 @@ export default function FoodConfirmCard(props) {
         {props.additivesNode || <Additives info={info} fontSize={12} />}
       </div>}{/* v2.90.0 (H2): the Additives box */}
       {!none && props.showPortions !== false && (<div data-testid="snap-portions" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, fontSize: 12, marginBottom: 6 }}>
-        <label htmlFor={ids.qty || "snap-qty"} style={{ fontWeight: 700, color: "#334155" }}>Portions</label>
+        <label htmlFor={ids.qty || "snap-qty"} style={{ fontSize: 13, fontWeight: 600, color: "#334155" }}>Portions</label>
         <span role="group" aria-label="Portions" style={{ display: "inline-flex", gap: 4 }}>{CHIPS.map(function(c) { var on = String(parseFloat(qty)) === c[0]; return <Button variant="select" on={on} key={c[0]} type="button" aria-pressed={on} onClick={function() { props.setQty(c[0]); }} style={{ minWidth: 32, minHeight: 32, padding: "4px 6px", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: "pointer", border: "1px solid " + (on ? "#1e3a5f" : "#cbd5e1"), background: on ? "#e0e7ff" : "#fff", color: "var(--lc-heading, #1e3a5f)" }}>{c[1]}</Button>; })}</span>
         <input id={ids.qty || "snap-qty"} data-testid="snap-qty" type="number" inputMode="decimal" min="0.25" step="0.25" value={qty} onChange={function(e) { props.setQty(e.target.value); }} style={{ width: 70, padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 16 }} />
         {info.countSeen > 1 && <span data-testid="snap-count-seen" style={{ color: "#475569" }}>{info.countSeen} seen in photo</span>}
@@ -63,17 +64,19 @@ export default function FoodConfirmCard(props) {
       {!none && props.compareText && <div data-testid="deep-compare" style={{ fontSize: 11, color: "#475569", marginBottom: 4 }}>{props.compareText}</div>}
       {!none && (gramsLine(info) || info.assumed || info.servingDesc) && <div data-testid="portion-assumed" style={{ fontSize: 11, fontWeight: 600, color: "#0f172a", marginBottom: 6 }}>Assumed: {gramsLine(info) || info.assumed || info.servingDesc} — {info.kcal} kcal</div>}
       {!none && <div style={{ marginBottom: 8 }}><NutriKey shown={planned ? ["kcal"] : ["kcal", "prot", "s/fat", "Add."]} marginTop={0} /></div>}
-      {props.showRecheck !== false && <div data-testid="snap-recheck-hint" style={{ marginBottom: 8, padding: 6, border: "2px solid #f59e0b", background: "#fffbeb", borderRadius: 8 }}><label htmlFor={(ids.qty || "snap-qty") + "-diff"} style={{ display: "block", fontSize: 11, color: "#78350f", fontWeight: 700, marginBottom: 4 }}>{DIFF_LABEL}</label><input id={(ids.qty || "snap-qty") + "-diff"} value={props.desc || ""} onChange={function(e) { props.setDesc(e.target.value); }} placeholder="e.g. '28g bar', 'small bowl', 'half eaten', 'made with whole milk', 'brand'" style={{ width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #f59e0b", borderRadius: 8, fontSize: 16 }} /></div>}
+      {props.showRecheck !== false && <div data-testid="snap-recheck-hint" style={{ marginBottom: 8 }}><label data-box="info" htmlFor={(ids.qty || "snap-qty") + "-diff"} style={box("info", { display: "block", padding: "6px 10px", fontWeight: 600, marginBottom: 6 })}>ℹ️ {DIFF_LABEL}</label><input id={(ids.qty || "snap-qty") + "-diff"} value={props.desc || ""} onChange={function(e) { props.setDesc(e.target.value); }} placeholder="e.g. '28g bar', 'small bowl', 'half eaten', 'made with whole milk', 'brand'" style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px", fontSize: 16 }} /></div>}{/* Z7 C6 / I2: a field with an I1 label, not yellow */}
       {props.setSaveList && !none && info._deep && !info._unchanged && <label data-testid="save-to-list" style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44, fontSize: 13, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 6, cursor: "pointer" }}>
         <input type="checkbox" checked={!!props.saveList} onChange={function(e) { props.setSaveList(e.target.checked); }} style={{ width: 20, height: 20 }} />{SAVE_TICK}</label>}
       {props.children}
-      <div data-testid="snap-actions" style={{ display: "flex", gap: 6, alignItems: "stretch" }}>
-        <Button variant="primary" type="button" data-testid={ids.confirm} disabled={props.busy || none || props.confirmDisabled} onClick={props.onConfirm} style={Object.assign({}, primary, none ? { opacity: 0.45, cursor: "not-allowed" } : {})}>{props.confirmLabel || "Confirm"}</Button>
-        {props.showRecheck !== false && <Button variant="recheck" type="button" data-testid={ids.recheck} disabled={props.busy} onClick={props.onRecheck} style={muted}>{props.busy ? CHECKING : "↻ Re-check"}</Button>}
-        <Button variant="cancel" type="button" onClick={props.onCancel} style={muted}>{props.cancelLabel || "Cancel"}</Button>
+      <div data-testid="snap-actions" style={{ display: "flex", gap: 6, alignItems: "stretch" }}>   {/* Z7 C6 row 1: Confirm, then ♡ Add to Favourites on its right */}
+        <Button variant="primary" size="md" type="button" data-testid={ids.confirm} disabled={props.busy || none || props.confirmDisabled} onClick={props.onConfirm} style={Object.assign({}, primary, none ? { opacity: 0.45, cursor: "not-allowed" } : {})}>{props.confirmLabel || "Confirm"}</Button>
+        {props.fav && !none && <Button variant="outline" size="md" type="button" data-testid="card-fav" aria-pressed={props.fav.on ? "true" : "false"} onClick={props.fav.toggle} style={muted}><span aria-hidden="true" style={{ color: "#dc2626" }}>{props.fav.on ? "♥" : "♡"}</span> {props.fav.on ? "In Favourites" : "Add to Favourites"}</Button>}{/* v2.115.0 (F2): one tap, straight from the card */}
       </div>
-      {props.fav && !none && <Button variant="keep" keep="favourite-heart" type="button" data-testid="card-fav" aria-pressed={props.fav.on ? "true" : "false"} onClick={props.fav.toggle} style={Object.assign({}, muted, { width: "100%", marginTop: 6, background: props.fav.on ? "#fff1f2" : "#fff", borderColor: props.fav.on ? "#fecdd3" : "#cbd5e1" })}><span aria-hidden="true" style={{ color: "#dc2626" }}>{props.fav.on ? "♥" : "♡"}</span> {props.fav.on ? "In Favourites" : "Add to Favourites"}</Button>}{/* v2.115.0 (F2): one tap, straight from the card */}
-      {props.onDanger && <Button variant="danger-soft" type="button" data-testid={ids.danger || "card-remove"} onClick={props.onDanger} style={Object.assign({}, muted, { width: "100%", marginTop: 6, color: "#b91c1c", borderColor: "#fecaca", background: "#fff" })}>{props.dangerLabel || "🗑 Remove from this meal"}</Button>}{/* v2.97.0 (K1): Edit Item keeps Remove */}
+      <div data-testid="snap-actions-2" style={{ display: "flex", gap: 6, alignItems: "stretch", marginTop: 6 }}>   {/* row 2: Re-check, then Back to the list */}
+        {props.showRecheck !== false && <Button variant="soft" size="md" type="button" data-testid={ids.recheck} disabled={props.busy} onClick={props.onRecheck} style={muted}>{props.busy ? CHECKING : "↻ Re-check"}</Button>}
+        <Button variant={/^(‹ )?Back/.test(props.cancelLabel || "") ? "secondary" : "cancel"} size="md" type="button" onClick={props.onCancel} style={muted}>{props.cancelLabel || "Cancel"}</Button>
+      </div>
+      {props.onDanger && <Button variant="danger-soft" size="md" type="button" data-testid={ids.danger || "card-remove"} onClick={props.onDanger} style={Object.assign({}, muted, { width: "100%", marginTop: 6 })}>{props.dangerLabel || "🗑 Remove from this meal"}</Button>}{/* v2.97.0 (K1): Edit Item keeps Remove */}
       {!none && <div data-testid="card-note" style={{ marginTop: 6, fontSize: 11, color: "#475569" }}>{props.note || CARD_NOTE}</div>}
     </div>
   </div>);

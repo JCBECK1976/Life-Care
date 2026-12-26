@@ -7,6 +7,7 @@ import { personName } from "../components/PersonTabs.jsx";
 import { useEffect, useState } from "react";
 import { APP_ENV } from "../constants/version.js";
 import { backupCounts, parseBackupInput, restoreTarget } from "../lib/backup.js";
+import { box, layer } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 /* v2.6.5 Download backup: the REAL data ("data", whatever environment this is) plus "data_build", in the same shape
    as a Firebase console export of the database root: { "data": {...}, "data_build": {...} }. */
@@ -167,7 +168,7 @@ export default function DataSection({ ctx }) {
           })}
         </div>);
       })}
-      <div style={{ marginTop: 16, padding: 10, background: accentLight, borderRadius: 8, border: "1px solid " + accentBorder }}>
+      <div data-layer="theme" style={layer("theme", { marginTop: 16, padding: 10, background: accentLight, borderRadius: 8, border: "1px solid " + accentBorder })}>
         <div style={{ fontSize: 11, fontWeight: 700, marginBottom: 6 }}>Raw Firebase Keys</div>
         <Button variant="primary" onClick={async function() {
           setFormMsg("Reading Firebase...");
@@ -184,7 +185,7 @@ export default function DataSection({ ctx }) {
           setTimeout(function(){setFormMsg("");}, 30000);
         }} style={{ width: "100%", padding: 8, background: accent, color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>Show All Firebase Keys</Button>
       </div>
-      <div style={{ marginTop: 10, padding: 10, background: "#fef3c7", borderRadius: 8, border: "1px solid #fcd34d" }}>
+      <div data-box="info" style={box("info", { marginTop: 10, padding: 10, background: "#fef3c7", borderRadius: 8, border: "1px solid #fcd34d" })}>
         <div style={{ fontSize: 11, fontWeight: 700, marginBottom: 6 }}>Recovery: Read Comment Keys</div>
         <div style={{ fontSize: 10, color: "#475569", marginBottom: 6 }}>Comments are saved separately at log time. Missing weeks may be recoverable.</div>
         <Button variant="primary" onClick={async function() {

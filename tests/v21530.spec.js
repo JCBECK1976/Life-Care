@@ -15,7 +15,8 @@ async function checkCard(page, commentsId, buttonRe, { show = true, testid, togg
   await expect(box, "comments box sits in the shared grey box").toHaveCount(1);
   await expect(box).toHaveCSS("background-color", GREY);
   const card = page.locator("[data-fb-card]").filter({ has: comments });
-  await expect(card).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  // Z7 N1 (UI_BASELINE.md): the grey Panel sits in a white Section: the page's own, or the card's when it has none
+  expect(await card.evaluate((e) => { const sec = e.closest('[data-layer="section"]'); return sec ? getComputedStyle(sec).backgroundColor : "no section"; })).toBe("rgb(255, 255, 255)");
   await expect(card, "same gap above the card on every page").toHaveCSS("margin-top", /^(20px)$/);
   const button = box.getByRole("button", { name: buttonRe });
   await expect(button, "feedback button inside the grey box").toBeVisible();

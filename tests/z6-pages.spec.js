@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { openApp, tab } from "./helpers.js";
+import { audit } from "./ui-audit.js";
 test.use({ locale: "en-GB", timezoneId: "Europe/London" });   // Z6 review 12: UK dates (dd/mm/yyyy) in the shots
 
 // Z6 G + E (Architect 25 Dec 22:30 / 23:10): axe (WCAG 2.0/2.1/2.2 A + AA) on every page, tab, form and dialog OPEN, in
@@ -18,19 +19,26 @@ const byName = (page, rx) => page.getByRole("button", { name: rx }).first();
 // page → list of [shot name, steps]; a step is a regex (click the first visible button whose text or name matches) or a function
 const PLAN = {
   "Home": [["page", []], ["my-day", [/^My Day/]], ["recent-entries", [/^Recent Entries/]],
-    ["setup-tab-2", [/My Profile/, (p) => p.locator('[data-keep="tabs"]:visible').nth(1).click()]], ["profile", [/My Profile/]], ["feedback-history", [/Feedback History/]]],
+    ["setup-tab-2", [/My Profile/, (p) => p.locator('[data-keep="tabs"]:visible').nth(1).click()]], ["profile", [/My Profile/]], ["feedback-history", [/Feedback History/]], ["show-feedback", [/Show Feedback$/]],
+    ["send-feedback", [/Send Feedback/]]],
   "My Body": [["page", []], ["weigh-in-form", [(p) => p.locator('[data-variant="tile"][aria-label="📋 Log"]').first().click()]], ["weight-progress", [/Progress$/]],
-    ["measurements", [(p) => byName(p, /^Measurements$/).click()]], ["measurement-log", [(p) => byName(p, /^Measurements$/).click(), (p) => p.locator('[data-variant="log"]:visible').first().click()]],
-    ["add-measurement", [(p) => byName(p, /^Measurements$/).click(), /Add Body Measurement/]]],
+    ["measurements", [(p) => byName(p, /^Measurements$/).click()]], ["measurement-log", [(p) => byName(p, /^Measurements$/).click(), (p) => p.locator('[data-variant="view-log"]:visible').first().click()]],
+    ["add-measurement", [(p) => byName(p, /^Measurements$/).click(), /Add Body Measurement/]],
+    ["measurement-progress", [(p) => byName(p, /^Measurements$/).click(), (p) => p.locator('[data-variant="view-progress"]:visible').first().click()]]],
   "My Exercise": [["page", [(p) => byName(p, /^Sun$/).click()]], ["progress", [(p) => byName(p, /^Sun$/).click(), /Progress$/]],
     ["log-form", [(p) => byName(p, /^Sun$/).click(), (p) => p.getByRole("button", { name: "📋 Log", exact: true }).first().click()]],
-    ["add-exercise", [(p) => byName(p, /^Sun$/).click(), /\+ Add Exercise/]], ["week-tab-mon", [(p) => byName(p, /^Mon$/).click()]]],
+    ["add-exercise", [(p) => byName(p, /^Sun$/).click(), /\+ Add Exercise/]], ["week-tab-mon", [(p) => byName(p, /^Mon$/).click()]],
+    ["viewed-entry", [(p) => byName(p, /^Sun$/).click(), /Progress$/, (p) => p.locator('[data-variant="view-open"]:visible').first().click()]],
+    ["show-feedback", [(p) => byName(p, /^Sun$/).click(), /Show Feedback$/]]],
   "My Eating": [["page", []], ["add-dinner-sheet", [(p) => p.getByTestId("picker-trigger").filter({ hasText: /Add dinner/ }).first().click()]],
     ["update-lists", [/Update Eating Lists/]], ["copy-day", [/Copy Day/]], ["help-what-to-eat", [(p) => p.locator('[data-variant="select"]:visible').filter({ hasText: /^breakfast$/ }).first().click()]],
-    ["week", [(p) => p.getByRole("button", { name: "Week", exact: true }).first().click()]], ["day-breakdown", [/Full Breakdown/]]],
-  "My Shop": [["page", []], ["shopping-generator", [/Shopping Generator/]]],
+    ["week", [(p) => p.getByRole("button", { name: "Week", exact: true }).first().click()]], ["day-breakdown", [/Full Breakdown/]],
+    ["meal-form", [(p) => p.getByTestId("picker-trigger").filter({ hasText: /Add dinner/ }).first().click(), (p) => p.getByTestId("picker-results").locator("[role=option]").first().click()]],
+    ["copy-week", [(p) => p.getByRole("button", { name: "Week", exact: true }).first().click(), /Copy Week/]], ["show-feedback", [(p) => p.getByRole("button", { name: "Week", exact: true }).first().click(), /Show Feedback$/]]],
+  "My Shop": [["page", []], ["shopping-generator", [/Shopping Generator/]]]   /* Z7: Supermarket, Food Checker and the Shopping List are always open on the page state */,
   "My Health": [["page", []], ["tab-2", [(p) => p.locator('[data-testid^="health-tab-"]').nth(1).click()]], ["tab-3", [(p) => p.locator('[data-testid^="health-tab-"]').nth(2).click()]],
-    ["tab-4", [(p) => p.locator('[data-testid^="health-tab-"]').nth(3).click()]], ["med-form", [(p) => p.locator('[data-testid^="health-tab-"]').nth(2).click(), /^\+ ?Add/]]],
+    ["tab-4", [(p) => p.locator('[data-testid^="health-tab-"]').nth(3).click()]], ["med-form", [(p) => p.locator('[data-testid^="health-tab-"]').nth(2).click(), /^\+ ?Add/]],
+    ["bloods-form", [(p) => p.locator('[data-testid^="health-tab-"]').nth(3).click(), /^\+ ?Add/]]],
   "Settings": [["page", []]],
 };
 
@@ -49,8 +57,9 @@ for (const theme of ["slate", "classic"]) {
     test.setTimeout(600000);
     await page.setViewportSize({ width: 412, height: 915 });
     await openApp(page, "jc");
+    if (process.env.UI_STYLE) await page.addInitScript(() => { window.__UI_STYLE = true; });
     page.setDefaultTimeout(6000);   // a state that can't be reached is reported, not waited on
-    const violations = [], coverage = [];
+    const violations = [], coverage = [], ui = [];
     try {
       if (theme === "slate") await fetch(DB("user_colour_jc"), { method: "DELETE", headers: H });
       for (const [pg, shots] of Object.entries(PLAN)) {
@@ -64,7 +73,8 @@ for (const theme of ["slate", "classic"]) {
           const v = (await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations;
           v.forEach((x) => violations.push(name + " · " + x.id + " ×" + x.nodes.length + " e.g. " + x.nodes[0].html.slice(0, 110)));
           if (process.env.Z6_DETAIL) v.forEach((x) => x.nodes.forEach((n) => console.log("AXE " + name + " " + x.id + " | " + n.html.slice(0, 160) + " | " + JSON.stringify((n.any[0] || n.all[0] || {}).data || {}).slice(0, 160))));
-          coverage.push(name + ": ok" + (v.length ? " (" + v.length + " axe)" : ""));
+          const u = await audit(page); u.forEach((f) => ui.push(name + " · " + f));   // Z7: UI_BASELINE.md rules
+          coverage.push(name + ": ok" + (v.length ? " (" + v.length + " axe)" : "") + (u.length ? " (" + u.length + " ui)" : ""));
           if (SHOTDIR) { await hideFooter(page); await page.screenshot({ path: SHOTDIR + "/" + name + ".png", fullPage: true, animations: "disabled", caret: "hide" }); }
         }
       }
@@ -79,7 +89,9 @@ for (const theme of ["slate", "classic"]) {
         // Becks's tab on Home: the person switch is unchanged
         await extra("classic--Home--second-person-tab", async () => { await goPage(page, "Home"); await page.getByTestId("person-tabs").getByRole("button").nth(1).click(); await page.waitForTimeout(600); });
       }
-      if (SHOTDIR) fs.writeFileSync(SHOTDIR + "/coverage-" + theme + ".txt", coverage.join("\n") + "\n\nAXE:\n" + violations.join("\n") + "\n");
+      if (SHOTDIR) fs.writeFileSync(SHOTDIR + "/coverage-" + theme + ".txt", coverage.join("\n") + "\n\nAXE:\n" + violations.join("\n") + "\n\nUI_BASELINE:\n" + ui.join("\n") + "\n");
+      if (process.env.UI_REPORT) fs.writeFileSync(process.env.UI_REPORT + "-" + theme + ".txt", ui.join("\n") + "\n");
+      expect.soft(ui, "UI_BASELINE.md findings").toEqual([]);
       expect.soft(coverage.filter((c) => /NOT REACHED/.test(c)), "states not reached").toEqual([]);
       expect(violations).toEqual([]);
     } finally { await fetch(DB("user_colour_jc"), { method: "PUT", headers: H, body: JSON.stringify("blue") }); }

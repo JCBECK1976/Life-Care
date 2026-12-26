@@ -10,7 +10,7 @@
   <link rel="manifest" href="data:application/json,{%22name%22:%22My%20Lifecare%20Companion%22,%22short_name%22:%22LifeCare%22,%22start_url%22:%22/%22,%22display%22:%22standalone%22,%22background_color%22:%22%230f172a%22,%22theme_color%22:%22%230f172a%22}">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f1f5f9; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; }   /* Z7 UI_BASELINE L0 */
     #root { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: calc(80px + var(--lc-float-pad, 0px) + env(safe-area-inset-bottom)); }   /* v2.20.0: room under the last buttons for the floating chat button; Z6: + the floating Save bar while it shows */
     @keyframes dotPulse {
       0%, 20% { opacity: 0.3; }
@@ -22,8 +22,15 @@
     }
     /* v2.20.0 (JC): one subtle grey border and radius on every white box where data is entered or selected
        (token also in src/constants/styles.js FIELD_BORDER / FIELD_RADIUS); inline styles may still set a colour for errors. */
-    :root { --field-border: #cbd5e1; --field-radius: 8px; }
-    input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]), select, textarea { border: 1px solid var(--field-border); border-radius: var(--field-radius); }
+    /* Z7 UI_BASELINE F1–F3 (supersedes v2.20.0): every field white, radius 10, 1px #cbd5e1, shadow-field; focus = 2px theme
+       accent ring; placeholder #94a3b8 in the normal font. !important so no screen can drift (an invalid field keeps its red border). */
+    :root { --field-border: #cbd5e1; --field-radius: 10px; }
+    input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]), select, textarea {
+      background-color: #ffffff !important; border: 1px solid var(--field-border) !important; border-radius: var(--field-radius) !important;
+      box-shadow: 0 1px 3px rgba(15,23,42,.07) !important; font-family: inherit; }
+    input[aria-invalid=true], textarea[aria-invalid=true] { border-color: #dc2626 !important; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--lc-accent, #1d4ed8) !important; outline-offset: 0; }
+    ::placeholder { color: #94a3b8 !important; font-family: inherit !important; opacity: 1; }
     /* v2.36.0 (Architect, 23 Nov): the v2.20.0 touch-screen minimum of 44 px (WCAG 2.5.5, AAA — not required) is removed;
        sizes are back to beta v2.20.2. AA 2.5.8 is met by ≥ 24 px targets or spacing (styles.js gives small buttons 2 px each side). */
     /* v2.17.0 P6 (WCAG 2.4.7): a clearly visible keyboard focus on every control */

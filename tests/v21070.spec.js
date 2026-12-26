@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { openApp, tab } from "./helpers.js";
 
-// v2.107.0 (E4, Architect 7 Dec 14:50): "My comments (optional)", a 3-line box above EVERY "My Companion …" feedback /
+// v2.107.0 (E4, Architect 7 Dec 14:50): "My Comments (optional)", a 3-line box above EVERY "My Companion …" feedback /
 // generate button. The comment goes to the AI as the person's final note with that button's data, is cleared once the
 // feedback is generated, and is stored with that feedback entry. The medication rule still applies. One shared component.
 const NS = "?ns=life-care-app-64d04-default-rtdb";
@@ -65,9 +65,9 @@ test("every 'My Companion …' button has the shared 3-line box directly above i
     await expect(btn, b.id).toBeVisible();
     expect(await btn.evaluate((e) => e.previousElementSibling && e.previousElementSibling.getAttribute("data-testid")), b.id).toBe("my-comments-" + b.id);
     const box = page.getByTestId("my-comments-" + b.id);
-    await expect(box.getByText("My comments (optional)", { exact: true })).toBeVisible();
-    await expect(box.getByLabel("My comments (optional)")).toHaveAttribute("rows", "3");
-    await expect(box.getByLabel("My comments (optional)")).toHaveAttribute("placeholder", "e.g. work events this week, ate badly");
+    await expect(box.getByText("My Comments (optional)", { exact: true })).toBeVisible();
+    await expect(box.getByLabel("My Comments (optional)")).toHaveAttribute("rows", "3");
+    await expect(box.getByLabel("My Comments (optional)")).toHaveAttribute("placeholder", "e.g. work events this week, ate badly");
     if (b.id === "body") await box.locator("xpath=..").screenshot({ path: "test-results/v21070-shots/e4-body-360.png" });
   }
   expect(errors).toEqual([]);
@@ -78,7 +78,7 @@ for (const b of BUTTONS) test(`${b.id}: the comment reaches that button's prompt
   const calls = await capture(page);
   await b.go(page);
   const note = "work events this week, ate badly (" + b.id + ")";
-  await page.getByTestId("my-comments-" + b.id).getByLabel("My comments (optional)").fill(note);
+  await page.getByTestId("my-comments-" + b.id).getByLabel("My Comments (optional)").fill(note);
   const n = calls.length;
   await page.getByRole("button", { name: b.name }).first().click();
   await expect.poll(() => calls.length).toBeGreaterThan(n);
@@ -86,7 +86,7 @@ for (const b of BUTTONS) test(`${b.id}: the comment reaches that button's prompt
   expect(req, "a request with the comment").toBeTruthy();
   expect(userText(req).trimEnd().endsWith('"' + note + '"')).toBe(true);             // the person's FINAL note
   expect(sysText(req)).toContain(MED);                                               // the medication rule still applies
-  await expect(page.getByTestId("my-comments-" + b.id).getByLabel("My comments (optional)")).toHaveValue("");   // cleared after
+  await expect(page.getByTestId("my-comments-" + b.id).getByLabel("My Comments (optional)")).toHaveValue("");   // cleared after
   if (b.store) await expect.poll(async () => { const v = await getKey(b.store[0]); return v && v[b.store[1]] && v[b.store[1]].myComment; }).toBe(note);
   expect(errors).toEqual([]);
 });
@@ -121,7 +121,7 @@ test("medication guardrail: a comment asking to change medication still goes wit
   await openApp(page);
   const calls = await capture(page);
   await tab(page, "My Health");
-  await page.getByTestId("my-comments-health").getByLabel("My comments (optional)").fill(MED + " — should I stop my statins?");
+  await page.getByTestId("my-comments-health").getByLabel("My Comments (optional)").fill(MED + " — should I stop my statins?");
   await page.getByRole("button", { name: "My Companion Health Feedback" }).click();
   await expect.poll(() => calls.filter((c) => c && Array.isArray(c.messages) && userText(c).includes("MY COMMENTS")).length).toBe(1);
   const req = calls.find((c) => c && Array.isArray(c.messages) && userText(c).includes("MY COMMENTS"));

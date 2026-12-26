@@ -13,6 +13,7 @@ import { planAllows } from "../lib/myPlan.js";
 import { ratingsShown, ratingLabel, NEUTRAL } from "../lib/rating.js";
 import { GatePrompt } from "./PlanGate.jsx";
 import { SheetSelect } from "./BottomSheet.jsx";
+import { PANEL, LABEL, layer, box as box_ } from "../constants/ui.js";   // Z7 UI_BASELINE
 
 // v2.19.0 Update Lists (docs/design/EATING_LISTS.md §3): Single item · Build a meal · My own.
 // Everything is per portion; all three end with Save → D11 rating (per portion) → the chosen category lists, optionally
@@ -20,7 +21,7 @@ import { SheetSelect } from "./BottomSheet.jsx";
 // generic foods → UK products); "Describe it instead" when nothing matches; a portion check for per-100 g / sauce
 // products; the earlier light-blue panel and deep-blue buttons (JC).
 var BLUE = GRAD_PRIMARY;
-var box = { background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 8, padding: 10, marginBottom: 8, boxShadow: "0 4px 14px rgba(15,23,42,0.12)" };   // Z6 B7: white content box, lifted like FormCard
+var box = Object.assign({ padding: 10, marginBottom: 8 }, PANEL);   // Z7 N2: every sub-form here is a grey Panel (L2), not white   // Z6 B7: white content box, lifted like FormCard
 var inp = { width: "100%", boxSizing: "border-box", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, background: "#fff" };
 var btn = { padding: "8px 16px", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer", border: "1px solid var(--lc-open-text, #2563eb)", background: "#fff", color: "var(--lc-banner-text2, #1e3a8a)", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 4 };
 var btnP = Object.assign({}, btn, { background: BLUE, color: "#fff", border: "1px solid var(--lc-outline, #1e3a5f)" });
@@ -79,7 +80,7 @@ function FoodSearch(props) {
   React.useEffect(function() { if (noneAnywhere && autoFor !== s.term) { setAutoFor(s.term); setDescribe("auto"); } }, [noneAnywhere, s.term, autoFor]);
   if (describe) return <DescribeIt text={s.term} auto={describe === "auto"} onPick={function(it) { setDescribe(false); props.onPick("described", it); }} onCancel={function() { setDescribe(false); }} />;
   return (<div>
-    <label style={small} htmlFor={props.inputId}>{props.label}</label>
+    <label style={LABEL} htmlFor={props.inputId}>{props.label}</label>
     <input id={props.inputId} aria-label={props.ariaLabel} style={inp} value={s.q} autoComplete="off" onChange={function(e) { s.setQ(e.target.value); }} placeholder={props.placeholder} />
     {s.term.length > 0 && s.term.length < 2 && <div style={Object.assign({}, small, { marginTop: 4 })}>Keep typing…</div>}
     {s.own.length > 0 && <div style={head}>In your lists</div>}
@@ -96,7 +97,7 @@ function FoodSearch(props) {
         <span style={{ display: "block", marginTop: 2 }}>{type && <span data-testid="off-type" style={tag}>{type}</span>}
           <span style={small}>{check ? "per 100 g: " + n0(o.per100.kcal) + " kcal" + (pack ? " · pack " + pack : "") + " · check the portion" : n0(it.kcal) + " kcal per portion of " + it.portion.grams + " g"}</span></span></Button>; })}
     {s.term.length >= 2 && (nothing
-      ? <div data-testid="no-match" style={Object.assign({}, box, { marginTop: 8, background: "var(--lc-banner-bg, #eff6ff)" })}><div style={{ fontSize: 12, marginBottom: 6 }}>Nothing matches “{s.term}”.</div>
+      ? <div data-testid="no-match" data-box="info" style={box_("info", { padding: 10, marginTop: 8, marginBottom: 8 })}><div style={{ fontSize: 12, marginBottom: 6 }}>Nothing matches “{s.term}”.</div>
           <Button variant="secondary" type="button" data-testid="describe-instead" style={btnP} onClick={function() { setDescribe(true); }}>Describe it instead</Button></div>
       : <div style={{ marginTop: 8 }}><Button variant="secondary" type="button" data-testid="describe-instead" style={Object.assign({}, btn, { padding: "4px 10px", fontSize: 11 })} onClick={function() { setDescribe(true); }}>Can't see it? Describe it instead</Button></div>)}
   </div>);
@@ -118,8 +119,8 @@ function DescribeIt(props) {
   };
   React.useEffect(function() { if (props.auto && !started.current) { started.current = true; find(); } });   // v2.58.0: opened automatically → check straight away
   if (question) return <ClarifyChat initialTurns={[{ role: "user", text: text }, { role: "assistant", text: question }]} onResult={props.onPick} />;
-  return (<div data-testid="describe-it" style={box}>
-    <label style={small} htmlFor="describe-text">Describe it in your own words (e.g. “bag of dried pasta spirals”)</label>
+  return (<div data-testid="describe-it" data-layer="panel" style={box}>
+    <label style={LABEL} htmlFor="describe-text">Describe it in your own words (e.g. “bag of dried pasta spirals”)</label>
     <textarea id="describe-text" style={Object.assign({}, inp, { minHeight: 44 })} value={text} onChange={function(e) { setText(e.target.value); setChoices(null); }} />
     {choices && <div style={head}>Is it one of these? Tap to choose</div>}
     {choices && choices.map(function(it, i) { return <Button variant="select" on={false} key={i} type="button" data-testid="describe-choice" style={opt} onClick={function() { props.onPick(it); }}>{it.name} <span style={small}>· {n0(it.kcal)} kcal · {portionLabel(it)}</span></Button>; })}
@@ -172,7 +173,7 @@ function SaveStep(props) {
     if (props.onSaved) props.onSaved();
   };
   if (saved) return <SavedCard saved={saved} slotFor={props.slotFor} onAddNow={props.onAddNow} onDone={props.onDone} />;
-  return (<div data-testid="save-step" style={box}>
+  return (<div data-testid="save-step" data-layer="panel" style={box}>
     <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>{item.name}</div>
     <div data-testid="portion-label" style={small}>{portionLabel(item)}</div>
     <PortionValues n={itemNutrition(item)} />
@@ -183,7 +184,7 @@ function SaveStep(props) {
     <label data-testid="save-fav" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, marginTop: 6 }}><input type="checkbox" checked={fav} onChange={function(e) { setFavBox(e.target.checked); }} /><span><span aria-hidden="true" style={{ color: "#dc2626" }}>♥</span> Favourite</span></label>
     {rt && <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, marginTop: 6 }}><input type="checkbox" checked={addNow} onChange={function(e) { setAddNow(e.target.checked); }} />Add to {rt.label} now</label>}
     {msg && <div role="status" style={{ fontSize: 12, fontWeight: 600, marginTop: 6, color: msg.charAt(0) === "✅" ? "#166534" : "#991b1b" }}>{msg}</div>}
-    {clash && (<div role="alertdialog" aria-label="Same name already in your list" data-testid="name-clash" style={{ marginTop: 8, padding: 10, borderRadius: 8, background: "#fffbeb", border: "1px solid #fcd34d", fontSize: 12, color: "#0f172a" }}>
+    {clash && (<div role="alertdialog" aria-label="Same name already in your list" data-testid="name-clash" data-box="info" style={box_("info", { marginTop: 8, padding: 10, borderRadius: 8, background: "#fffbeb", border: "1px solid #fcd34d", fontSize: 12, color: "#0f172a" })}>
       You already have <b>{item.name}</b> in {clash.map(function(x) { return x.label + " (" + x.kcal + " kcal per portion)"; }).join(", ")}. This one is <b>{n0(itemNutrition(item).kcal)} kcal</b> per portion.
       <div style={{ display: "flex", gap: 12, marginTop: 8, flexWrap: "wrap" }}><Button variant="primary" type="button" style={btnP} onClick={function() { save("replace"); }}>Replace it with this one</Button><Button variant="primary" type="button" style={btn} onClick={function() { save("both"); }}>Keep both</Button></div>
     </div>)}
@@ -212,14 +213,14 @@ function SavedCard(props) {
     await props.onAddNow({ id: id, item: Object.assign({}, sv.item, { id: id }) }, props.slotFor(meal, day));
     setBusy(false);
   };
-  return (<div ref={ref} data-testid="saved-card" style={Object.assign({}, box, { border: "2px solid #16a34a", background: "#f0fdf4" })}>
+  return (<div ref={ref} data-testid="saved-card" data-box="info" style={box_("info", { padding: 10, marginBottom: 8 })}>   {/* Z7 I1/I2: saved = info box, not a green box */}
     <div role="status" aria-live="polite" style={{ fontSize: 14, fontWeight: 700, color: "#166534" }}>✓ Saved {sv.name} to {sv.lists.join(", ")} ({sv.kcal} kcal per portion)</div>
     {props.slotFor && props.onAddNow && (<div style={{ marginTop: 10 }}>
       <div style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 6 }}>Add to a day</div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-        <div><label style={Object.assign({}, small, { display: "block", marginBottom: 2 })} htmlFor="saved-day">Day</label>
+        <div><label style={Object.assign({}, LABEL, { display: "block", marginBottom: 2 })} htmlFor="saved-day">Day</label>
           <select id="saved-day" value={day} onChange={function(e) { setDay(e.target.value); }} style={inp}>{DAYS.map(function(d) { return <option key={d} value={d}>{d === DAYS[new Date().getDay()] ? "Today" : DAYLABEL[d]}</option>; })}</select></div>
-        <div><label style={Object.assign({}, small, { display: "block", marginBottom: 2 })} htmlFor="saved-meal">Meal</label>
+        <div><label style={Object.assign({}, LABEL, { display: "block", marginBottom: 2 })} htmlFor="saved-meal">Meal</label>
           <select id="saved-meal" value={meal} onChange={function(e) { setMeal(e.target.value); }} style={inp}>{MEALS.map(function(m) { return <option key={m[0]} value={m[0]}>{m[1]}</option>; })}</select></div>
       </div>
     </div>)}
@@ -253,18 +254,18 @@ function SingleItem(props) {
   };
   if (pick) {
     var blocked = guard && !guard.ok;
-    return (<div data-testid="single-confirm" style={box}>
-      <label style={small} htmlFor="single-name">Name</label>
+    return (<div data-testid="single-confirm" data-layer="panel" style={box}>
+      <label style={LABEL} htmlFor="single-name">Name</label>
       <input id="single-name" style={inp} value={pick.name} onChange={function(e) { setPick(Object.assign({}, pick, { name: e.target.value })); }} />
       {pick.sourceLabel && <div style={Object.assign({}, small, { marginTop: 4 })}>Source: {pick.sourceLabel}</div>}
-      {guard && (<div data-testid="portion-guard" style={{ background: "#fffbeb", border: "1px solid #fcd34d", borderRadius: 8, padding: 8, marginTop: 8, fontSize: 12, color: "#0f172a" }}>
+      {guard && (<div data-testid="portion-guard" data-box="info" style={box_("info", { background: "#fffbeb", border: "1px solid #fcd34d", borderRadius: 8, padding: 8, marginTop: 8, fontSize: 12, color: "#0f172a" })}>
         {guard.type && <span data-testid="off-type" style={tag}>{guard.type}</span>}
         <b>Check the portion before adding.</b> These values are per 100 g{guard.type ? " of a " + guard.type.replace(" / jar", "") : ""}, not a portion of a meal.
         {guard.pack && <div>Pack size: <b data-testid="pack-size">{guard.pack}</b></div>}
         {guard.ok && <div style={{ color: "#166534", fontWeight: 600, marginTop: 4 }}>✓ Portion confirmed</div>}
       </div>)}
       <div data-testid="portion-label" style={Object.assign({}, small, { marginTop: 6 })}>{portionLabel(pick)}</div>
-      {pick.per100 && (<div style={{ marginTop: 4 }}><label style={small} htmlFor="single-grams">My portion size (g)</label>
+      {pick.per100 && (<div style={{ marginTop: 4 }}><label style={LABEL} htmlFor="single-grams">My portion size (g)</label>
         <input id="single-grams" type="number" inputMode="decimal" style={inp} value={grams} onChange={function(e) { setGrams(e.target.value); var g = parseFloat(e.target.value); if (g > 0) setPick(setPortionGrams(pick, g)); }} /></div>)}
       <PortionValues n={itemNutrition(pick)} />
       <div style={{ display: "flex", gap: 12, marginTop: 10, flexWrap: "wrap" }}>
@@ -274,7 +275,7 @@ function SingleItem(props) {
       </div>
     </div>);
   }
-  return (<div style={box}>
+  return (<div data-layer="panel" style={box}>
     <FoodSearch s={s} isJC={props.isJC} autoDescribe inputId="single-search" label="Search your lists, common foods and UK products" placeholder="e.g. fusilli, porridge, Aldi pasta bake" onPick={choose} />
   </div>);
 }
@@ -342,17 +343,17 @@ export function MealBuilder(props) {
     setReady(true);
   };
   return (<div data-testid="meal-builder" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-    <div data-testid="meal-avail" style={Object.assign({}, box, { flex: "1 1 240px", minWidth: 0 })}>
+    <div data-testid="meal-avail" data-layer="panel" style={Object.assign({}, box, { flex: "1 1 240px", minWidth: 0 })}>
       <div style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 4 }}>Available items</div>
       <FoodSearch s={s} isJC={props.isJC} inputId="meal-search" ariaLabel="Search available items" label="" placeholder="Search my lists, common foods, UK products" prefix="+ " onPick={pickComp}
         testids={{ own: "avail-own", cat: "avail-catalogue", gen: "avail-generic", off: "avail-off" }} />
     </div>
-    <div style={Object.assign({}, box, { flex: "1 1 260px", minWidth: 0 })}>
-      <label style={small} htmlFor="meal-name">Meal name</label>
+    <div data-layer="panel" style={Object.assign({}, box, { flex: "1 1 260px", minWidth: 0 })}>
+      <label style={LABEL} htmlFor="meal-name">Meal name</label>
       <input id="meal-name" style={inp} value={name} onChange={function(e) { setName(e.target.value); }} placeholder="e.g. Chicken pasta bake" />
       {comps.length === 0 && <div style={Object.assign({}, small, { marginTop: 6 })}>Tap items on the left to add them.</div>}
       {added && <div role="status" aria-live="polite" data-testid="meal-added" style={{ position: "fixed", left: 12, right: 12, bottom: "calc(84px + env(safe-area-inset-bottom))", zIndex: 1200, maxWidth: 456, margin: "0 auto", padding: "10px 14px", borderRadius: 10, background: "#166534", color: "#fff", fontSize: 13, fontWeight: 700, boxShadow: "0 6px 20px rgba(0,0,0,0.25)" }}>✓ {added.text}</div>}
-      {dup && (<div role="alertdialog" aria-label="Already in this meal" data-testid="dup-prompt" style={{ marginTop: 8, padding: 10, borderRadius: 8, background: "#fffbeb", border: "1px solid #fcd34d", fontSize: 12, color: "#0f172a" }}>
+      {dup && (<div role="alertdialog" aria-label="Already in this meal" data-testid="dup-prompt" data-box="info" style={box_("info", { marginTop: 8, padding: 10, borderRadius: 8, background: "#fffbeb", border: "1px solid #fcd34d", fontSize: 12, color: "#0f172a" })}>
         <div><b>{dup.name}</b> is already in this meal. Add another portion?</div>
         <div style={{ display: "flex", gap: 12, marginTop: 8 }}><Button variant="primary" type="button" style={btnP} onClick={morePortion}>Yes</Button><Button variant="cancel" type="button" style={btn} onClick={function() { setDup(null); }}>No</Button></div>
       </div>)}
@@ -367,9 +368,9 @@ export function MealBuilder(props) {
           <Button variant="close" type="button" aria-label={"Remove " + c.name} style={Object.assign({}, btn, { padding: "4px 8px", justifySelf: "end" })} onClick={function() { setComps(comps.filter(function(x, j) { return j !== i; })); }}>✕</Button>
         </div>
       </div>); })}
-      <label style={Object.assign({}, small, { display: "block", marginTop: 10, fontWeight: 700, color: "#0f172a" })} htmlFor="meal-serves">How many portions does this make? <span aria-hidden="true" style={{ color: "#b91c1c" }}>*</span></label>
+      <label style={Object.assign({}, LABEL, { display: "block", marginTop: 10 })} htmlFor="meal-serves">How many portions does this make? <span aria-hidden="true" style={{ color: "#b91c1c" }}>*</span></label>
       <input id="meal-serves" type="number" inputMode="numeric" min="1" required aria-required="true" placeholder="e.g. 4" style={Object.assign({}, inp, { width: 100 })} value={serves} onChange={function(e) { setServes(e.target.value); }} />
-      {wholeHint && <div data-testid="serves-hint" style={{ marginTop: 6, fontSize: 11, color: "#92400e", background: "#fffbeb", border: "1px solid #fcd34d", borderRadius: 8, padding: "4px 8px" }}>Is this the whole dish? Most bakes serve 3–4.</div>}
+      {wholeHint && <div data-testid="serves-hint" data-box="info" style={box_("info", { marginTop: 6, fontSize: 11, color: "#92400e", background: "#fffbeb", border: "1px solid #fcd34d", borderRadius: 8, padding: "4px 8px" })}>Is this the whole dish? Most bakes serve 3–4.</div>}
       <div data-testid="meal-summary" style={{ marginTop: 10, marginBottom: 12, padding: 8, borderRadius: 8, background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)" }}>
         {parseInt(serves, 10) >= 1 ? <PortionValues n={per} testid="meal-per-portion" /> : <div data-testid="meal-whole" style={{ fontSize: 11, color: "#0f172a" }}><b>Whole dish:</b> {n0(whole.kcal)} kcal — enter how many portions it makes to see the values per portion.</div>}
       </div>
@@ -400,7 +401,7 @@ export function ClarifyChat(props) {
     } catch (e) { setTurns(turns); setText(t); setErr(window.isEnergyEmpty && window.isEnergyEmpty(e) ? window.energyEmptyMsg : "The Companion isn't reachable right now (" + String(e.message || e).slice(0, 60) + "). Your text is kept — try Send again."); }
     setBusy(false);
   };
-  return (<div data-testid="clarify-chat" style={box}>
+  return (<div data-testid="clarify-chat" data-layer="panel" style={box}>
     {turns.length === 0 && <div style={small}>Describe it: the ingredients and amounts, brand, and how many portions it makes if you know. Your Companion will ask about anything it needs.</div>}
     {turns.map(function(t, i) { return <div key={i} data-testid={t.role === "assistant" ? "clarify-question" : "clarify-answer"} style={{ margin: "6px 0", padding: 8, borderRadius: 8, fontSize: 12, background: t.role === "assistant" ? "#f1f5f9" : "var(--lc-open-bg, #eff6ff)", textAlign: t.role === "assistant" ? "left" : "right" }}>{t.text}</div>; })}
     {!result && (<div style={{ display: "flex", gap: 12, marginTop: 8, alignItems: "flex-end" }}>
@@ -417,8 +418,8 @@ function OwnItem(props) {
   if (ready && item) return <SaveStep {...props} item={item} onBack={function() { setReady(false); }} onSaved={props.onSaved} />;
   return (<div>
     {!item && <ClarifyChat seed={props.seed} initialTurns={props.initialTurns} onResult={setItem} />}
-    {item && (<div data-testid="own-confirm" style={box}>
-      <label style={small} htmlFor="own-name">Name</label>
+    {item && (<div data-testid="own-confirm" data-layer="panel" style={box}>
+      <label style={LABEL} htmlFor="own-name">Name</label>
       <input id="own-name" style={inp} value={item.name} onChange={function(e) { setItem(Object.assign({}, item, { name: e.target.value })); }} />
       <div data-testid="portion-label" style={Object.assign({}, small, { marginTop: 6 })}>{portionLabel(item)}{item.servings > 1 ? " · the recipe makes " + item.servings : ""}</div>
       <PortionValues n={itemNutrition(item)} />
@@ -439,12 +440,14 @@ export default function UpdateLists(props) {
   // v2.144.0 (Y8): "My own" is shown on every plan; on Bronze tapping it shows the gate prompt (X6's hiding reversed)
   var tabs = [["single", "Single item"], ["meal", "Build a meal"], ["own", "My own"]];
   var common = Object.assign({}, props, { onSaved: function() { if (props.onSaved) props.onSaved(); }, onDone: function() { setK(k + 1); } });
-  return (<div id="update-lists" data-testid="update-lists" style={{ marginBottom: 10, background: props.accentLight || "#dbeafe", border: "1px solid " + (props.accentBorder || "#93c5fd"), borderRadius: 8, padding: 10 }}>
-    {props.returnTo && <div data-testid="return-to" style={{ fontSize: 12, color: "var(--lc-banner-text2, #1e3a8a)", background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 8, padding: 8, marginBottom: 8 }}>
-      Adding for <b>{props.returnTo.label}</b>. <Button variant="secondary" type="button" style={Object.assign({}, btn, { padding: "2px 8px", fontSize: 11 })} onClick={props.onBackToSlot}>Back to {props.returnTo.label}</Button></div>}
-    <div role="tablist" aria-label="Update Lists" data-testid="ul-tabs" style={{ display: "grid", gridTemplateColumns: "repeat(" + tabs.length + ", minmax(0, 1fr))", gap: 6, marginBottom: 10 }}>
+  return (<div id="update-lists" data-testid="update-lists">   {/* Z7 C7: the outer area is the Manage Lists Panel (Eating.jsx) */}
+    {props.returnTo && <div data-testid="return-to" data-box="info" style={box_("info", { display: "flex", alignItems: "center", gap: 8, padding: "6px 6px 6px 10px", marginBottom: 8 })}>
+      <span style={{ flex: 1, minWidth: 0 }}>Adding for <b>{props.returnTo.label}</b></span><Button variant="secondary" size="sm" type="button" aria-label={"Back to " + props.returnTo.label} style={{ padding: "0 12px", fontSize: 12, fontWeight: 700 }} onClick={props.onBackToSlot}>‹ Back</Button></div>}
+    <div data-layer="theme" style={layer("theme", { padding: 8, marginBottom: 10 })}>   {/* Z7 C7: the pickers in a theme box */}
+    <div role="tablist" aria-label="Update Lists" data-testid="ul-tabs" style={{ display: "grid", gridTemplateColumns: "repeat(" + tabs.length + ", minmax(0, 1fr))", gap: 6 }}>
       {tabs.map(function(t) { var on = tab === t[0]; return <Button variant="select" on={on} key={t[0]} role="tab" aria-selected={on} type="button" onClick={function() { props.setTab(t[0]); setK(k + 1); }}
-        style={Object.assign({}, btn, { padding: "8px 4px", minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, on ? { background: BLUE, color: "#fff", border: "1px solid var(--lc-outline, #1e3a5f)" } : {})}>{t[1]}</Button>; })}
+        style={Object.assign({}, btn, { padding: "8px 4px", minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" })}>{t[1]}</Button>; })}
+    </div>
     </div>
     {tab === "single" && <SingleItem key={"s" + k} {...common} />}
     {tab === "meal" && <MealBuilder key={"m" + k} {...common} />}

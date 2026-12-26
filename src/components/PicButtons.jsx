@@ -1,7 +1,9 @@
 import React from "react";
 import { consentBlocks, NOTE } from "../lib/accountConsent.js";
 import { usePlan } from "../lib/myPlan.js";
-import { TILE, SHADOW } from "../constants/variants.js";
+import { BUTTONS } from "../constants/variants.js";
+import { SHADOWS } from "../constants/ui.js";
+var TILE = { bg: BUTTONS.tile[0], text: BUTTONS.tile[1], border: BUTTONS.tile[2].replace("1px solid ", "") };
 
 // v2.79.0 (Architect 1 Dec 12:10, E4/E5): ONE set of picture buttons for the whole app, in the style of the Home Snap tile
 // (white, bordered, the icon with a word underneath): Snap (camera) · Upload (photos) · Bar Code (camera, read a barcode).
@@ -13,9 +15,9 @@ export var PIC_TILE_W = 64, PIC_TILE_H = 44;
 // Z6 (JC 22:58): the `tile` variant = these white icon tiles + a subtle shadow; colours from constants/variants.js (TILE).
 export var tile = {   // Z6: also used for header tiles that are <label>s (My Medications / My Bloods Upload)
    display: "inline-flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, width: PIC_TILE_W, height: PIC_TILE_H, flexShrink: 0, padding: "4px 2px",
-  background: TILE.bg, border: "1px solid " + TILE.border, borderRadius: 10, cursor: "pointer", boxSizing: "border-box", color: TILE.text, boxShadow: SHADOW.sm };
+  background: TILE.bg, border: "1px solid " + TILE.border, borderRadius: 12, cursor: "pointer", boxSizing: "border-box", color: TILE.text, boxShadow: SHADOWS.card };   // Z7 B14 + §2 shadow-card
 /** Layout of a tile, for a <Button variant="tile"> that sits beside these (My Body's header Log, JC 23:02). */
-export var tileStyle = { display: "inline-flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, width: PIC_TILE_W, height: PIC_TILE_H, flexShrink: 0, padding: "4px 2px", borderRadius: 10, boxSizing: "border-box" };
+export var tileStyle = { display: "inline-flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, width: PIC_TILE_W, height: PIC_TILE_H, flexShrink: 0, padding: "4px 2px", borderRadius: 12, boxSizing: "border-box" };
 var icon = { fontSize: 18, lineHeight: 1 };
 var word = { fontSize: 10, fontWeight: 700, lineHeight: 1.1, whiteSpace: "nowrap" };
 var hidden = { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0,0,0,0)", border: 0 };

@@ -20,8 +20,11 @@ for (const width of [360, 768]) test(`layout at ${width} px: Energy + Snap tile 
   const eat = page.getByTestId("myday-eating").locator("xpath=.."), ex = eat.locator("xpath=following-sibling::*[1]");
   const [a, b] = [await box(eat), await box(ex)];
   expect(Math.round(t.x - e.r)).toBe(Math.round(b.x - a.r));
-  const card = await box(eat.locator("xpath=ancestor::*[contains(@style,'border-radius: 12px')][1]"));
-  expect(Math.abs(e.x - card.x)).toBeLessThanOrEqual(1); expect(Math.abs(t.r - card.r)).toBeLessThanOrEqual(1);
+  // Z7 C11/N1 (UI_BASELINE.md): Energy + Snap are content cards on a theme box in their own Section; that Section's
+  // edges line up with the My Day Section's
+  const card = await box(eat.locator("xpath=ancestor::*[@data-layer='section'][1]"));
+  const top = await box(page.getByTestId("home-top-row").locator("xpath=ancestor::*[@data-layer='section'][1]"));
+  expect(Math.abs(top.x - card.x)).toBeLessThanOrEqual(1); expect(Math.abs(top.r - card.r)).toBeLessThanOrEqual(1);
   expect(errors).toEqual([]);
 });
 

@@ -1,4 +1,5 @@
 import React from "react";
+import { layer } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // v2.30.1 (FINAL DROP Part 6): loading skeletons — grey shapes where the content will appear, so the screen doesn't
 // jump. A gentle shimmer, off when the phone asks for reduced motion. Screen readers hear "Loading…".
@@ -14,7 +15,7 @@ export function SkeletonLines({ lines = 4, label = "Loading…", testId }) {
 }
 /** The whole app while the person's data loads (after sign-in). */
 export default function AppSkeleton() {
-  var card = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginBottom: 12 };
+  var card = layer("section", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginBottom: 12 });
   return (<div role="status" aria-busy="true" data-testid="app-skeleton" style={{ minHeight: "100vh", background: "#f1f5f9" }}>
     <style>{CSS}</style><span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Loading your data…</span>
     <div style={{ background: "#0f172a", padding: "16px 16px 12px" }}>
@@ -23,7 +24,7 @@ export default function AppSkeleton() {
     </div>
     <div style={{ display: "flex", gap: 10, padding: "10px 16px", background: "#fff", borderBottom: "1px solid #e2e8f0" }}>{[48, 64, 80, 70, 56].map(function(w, i) { return <Bone key={i} w={w} h={14} />; })}</div>
     <div style={{ maxWidth: 520, margin: "0 auto", padding: 16 }}>
-      {[0, 1, 2].map(function(i) { return (<div key={i} style={card}><Bone w="40%" h={14} style={{ marginBottom: 12 }} /><Bone h={10} style={{ marginBottom: 8 }} /><Bone w="85%" h={10} style={{ marginBottom: 8 }} /><Bone w="70%" h={10} /></div>); })}
+      {[0, 1, 2].map(function(i) { return (<div key={i} data-layer="section" style={card}><Bone w="40%" h={14} style={{ marginBottom: 12 }} /><Bone h={10} style={{ marginBottom: 8 }} /><Bone w="85%" h={10} style={{ marginBottom: 8 }} /><Bone w="70%" h={10} /></div>); })}
     </div>
   </div>);
 }

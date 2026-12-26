@@ -7,12 +7,13 @@ import { buyPlan, buyTopUp, manageUrl } from "../lib/billing.js";
 import { pilotOn } from "../lib/pilot.js";
 import { auth } from "../lib/firebase.js";
 import { callFunction, APP_ID } from "../lib/platform.js";
+import { layer } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // v2.22.0 (ADR 0017): Settings → My Plan. Collapsible, collapsed by default, under the colour theme.
 // 1 current plan (+ renewal, Companion Energy %), 2 the four plans compared (monthly / yearly), 3 Upgrade / Change / Manage,
 // 4 the £5 top-up (Silver and up), 5 Platinum owner: My family. A Platinum member never sees this card (Settings shows
 // "You're on [owner]'s Platinum Family plan" instead).
-var card = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 0, marginBottom: 14 };
+var card = layer("section", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 0, marginBottom: 14 });
 var btn = { padding: "10px 14px", minHeight: 44, borderRadius: 8, border: "1px solid var(--lc-outline, #1e3a5f)", background: "#fff", color: "var(--lc-heading, #1e3a5f)", fontWeight: 700, fontSize: 13, cursor: "pointer" };
 var btnP = Object.assign({}, btn, { background: GRAD_PRIMARY, color: "#fff", border: "none" });
 var ROWS = [
@@ -52,7 +53,7 @@ export default function MyPlanCard(props) {
   var fam = async function(name, data) { return run(async function() { await callFunction(name, Object.assign({ appId: APP_ID }, data), await auth.currentUser.getIdToken()); return { ok: true, msg: "✓ Done." }; }); };
   var cell = { padding: "6px 2px", textAlign: "center", fontSize: 12, borderBottom: "1px solid #f1f5f9" };
 
-  return (<div ref={ref} data-testid="my-plan" style={card}>
+  return (<div ref={ref} data-testid="my-plan" data-layer="section" style={card}>
     <Button variant="keep" keep="accordion" type="button" aria-expanded={open} aria-controls="my-plan-body" data-testid="my-plan-toggle" onClick={function() { setOpen(!open); }}
       style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", background: "none", border: "none", padding: 0, minHeight: 44, cursor: "pointer", textAlign: "left" }}>
       <span style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>💳 My Plan <span style={{ fontWeight: 500, color: "#475569" }}>· {TIER_NAMES[cur]}</span></span>

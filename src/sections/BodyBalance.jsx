@@ -6,6 +6,7 @@ import PrivacyNote from "../components/PrivacyNote.jsx";
 import { handleApiError } from "../lib/api.js";
 import { looseJson, photoIssues } from "../lib/bodyPhotoCheck.js";
 import { REGIONS, buildPrompt, latestStructured, makeRecord, measurementTrends, nextDue, parseAnalysis } from "../lib/bodyBalance.js";
+import { box, layer } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // v2.12.0 F2 Body balance check (My Body). Opt-in per person. Photos are analysed and discarded: they live only in
 // this function's memory for the one AI request. Only the structured result is saved (see src/lib/bodyBalance.js).
@@ -51,9 +52,9 @@ export default function BodyBalance(props) {
 
   var acceptFlag = function(i) { return save(function(pp) { var r = pp.progressPhotos[pp.progressPhotos.length - 1]; r.flags[i].accepted = true; }); };
   var regionLabel = function(k) { var r = REGIONS.find(function(x) { return x.k === k; }); return r ? r.l : k; };
-  var card = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14 };
+  var card = layer("section", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14 });
 
-  return (<div data-testid="body-balance" style={card}>
+  return (<div data-testid="body-balance" data-layer="section" style={card}>
     <div style={{ fontSize: 13, fontWeight: 800, color: "#0f172a", marginBottom: 4 }}>📸 Body balance check</div>
     <div style={{ fontSize: 10, color: "#475569", lineHeight: 1.5, marginBottom: 8 }}>Front, side and back photos, about every 4 weeks. The Companion scores the same checklist each time and compares it with your last check and your tape measurements. <b>Photos are analysed and never stored</b> — only the scores and notes are kept. Suggestions only: nothing in your plan changes unless you choose.</div>
     {!optIn ? (<Button variant="primary" onClick={function() { setOptIn(true); }} style={{ width: "100%", padding: 10, background: GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Turn on body balance checks for {name}</Button>) : (<div>
@@ -62,7 +63,7 @@ export default function BodyBalance(props) {
         {busy ? "⏳ Checking…" : "📸 Choose photos (front, side, back)"}
         <input id="bb-photos" type="file" data-share="progress" accept="image/*" multiple disabled={busy} onChange={function(e) { run(e.target.files); e.target.value = ""; }} style={{ display: "none" }} />
       </label>
-      {issues && (<div data-testid="bb-issues" style={{ marginTop: 8, padding: 8, borderRadius: 8, background: "#fffbeb", border: "1px solid #fde68a" }}>
+      {issues && (<div data-testid="bb-issues" data-box="info" style={box("info", { marginTop: 8, padding: 8, borderRadius: 8, background: "#fffbeb", border: "1px solid #fde68a" })}>
         {issues.map(function(x) { return <div key={x.photo} role="alert" data-testid="bb-issue" style={{ fontSize: 11, fontWeight: 600, color: "#92400e", marginBottom: 4 }}>Photo {x.photo}: {x.msg}</div>; })}
         <div style={{ fontSize: 10, color: "#475569", marginBottom: 6 }}>No scores were worked out and nothing was saved.</div>
         <div style={{ display: "flex", gap: 6 }}>
@@ -82,7 +83,7 @@ export default function BodyBalance(props) {
           </tr>); })}
         </tbody></table>
         {last.summary && <div style={{ fontSize: 11, color: "#334155", marginTop: 8 }}>{last.summary}</div>}
-        {(last.flags || []).map(function(f, i) { return (<div key={i} data-testid="bb-flag" style={{ marginTop: 8, padding: 8, borderRadius: 8, background: "#fffbeb", border: "1px solid #fde68a", fontSize: 11 }}>
+        {(last.flags || []).map(function(f, i) { return (<div key={i} data-testid="bb-flag" data-box="info" style={box("info", { marginTop: 8, padding: 8, borderRadius: 8, background: "#fffbeb", border: "1px solid #fde68a", fontSize: 11 })}>
           <div style={{ fontWeight: 700, color: "#92400e" }}>{regionLabel(f.region)}: {f.issue}</div>
           <div style={{ color: "#334155", margin: "2px 0 6px" }}>Suggestion: {f.suggestion}</div>
           {f.accepted ? <div style={{ fontWeight: 700, color: "#166534" }}>✓ Accepted — your companion will keep this in mind</div> : <Button variant="primary" onClick={function() { acceptFlag(i); }} style={{ padding: "6px 12px", background: "#fff", border: "1px solid #d97706", color: "#92400e", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>Accept suggestion</Button>}

@@ -31,6 +31,6 @@ test("the same Snap · Upload · Bar Code buttons everywhere", async ({ page }) 
   await tab(page, "My Health");
   const health = await words(page, "health-pic");
   expect(only(health)).toEqual(SU);
-  for (const b of home.concat(health)) { expect(b.r).toBe("10px"); expect(b.bg).toBe("rgb(255, 255, 255)"); }   // one look
+  for (const b of home.concat(health)) { expect(b.r).toBe("12px");   /* Z7 B14: tiles = content-card radius */ expect(b.bg).toBe("rgb(255, 255, 255)"); }   // one look
   expect(errors).toEqual([]);
 });

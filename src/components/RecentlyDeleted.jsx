@@ -1,6 +1,7 @@
 import React from "react";
 import Button from "./Button.jsx";
 import { purge, daysLeft, restoreDeleted } from "../lib/recentlyDeleted.js";
+import { layer } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // v2.73.0 (A2-S): Settings → 🗑 Recently deleted — what was deleted in the last 30 days, with Restore. Shown only when
 // there is something in it.
@@ -13,7 +14,7 @@ export default function RecentlyDeleted(props) {
     if (r.refuse) { setMsg(r.refuse); return; }
     await props.saveData(nd); setMsg("✓ Restored");
   };
-  return (<div data-testid="recently-deleted" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 12, marginBottom: 12 }}>
+  return (<div data-testid="recently-deleted" data-layer="section" style={layer("section", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 12, marginBottom: 12 })}>
     <div role="heading" aria-level={2} style={{ fontSize: 13, fontWeight: 800, color: "#0f172a", marginBottom: 4 }}>🗑 Recently deleted</div>
     <div style={{ fontSize: 10, color: "#475569", marginBottom: 8 }}>Kept for 30 days with all their history, then removed for good.</div>
     {list.slice().reverse().map(function(e) { return (<div key={e.id} data-testid="rd-row" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 0", borderTop: "1px solid #f1f5f9" }}>

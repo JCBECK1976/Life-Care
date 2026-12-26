@@ -2,6 +2,7 @@ import React from "react";
 import Button from "./Button.jsx";
 import { dayTable, weekToDate, aimText, goalSuggestion, ACTIVITY } from "../lib/goals.js";
 import { weekDates, isoDay, decideSuggestion, pendingSuggestion, recordAdj } from "../lib/calories.js";
+import { layer } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // v2.18.0 the Planned | Actual table (docs/design/CALORIES.md §7): Home "Today", each My Eating day, and the week view.
 export var FOOTNOTE = "Actual includes eating selections stored in the day which need to be kept up to date, plus any exercises logged when completed";
@@ -51,8 +52,8 @@ export default function PlanActual(props) {
   if (!p) return null;
   var now = props.now || new Date();
   var t = dayTable(p, props.date, props.doc);
-  var box = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: "10px 12px", marginBottom: 12 };
-  if (!t.ready) return (<div data-testid={props.testid || "plan-actual"} style={box}>
+  var box = layer("section", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: "10px 12px", marginBottom: 12 });
+  if (!t.ready) return (<div data-testid={props.testid || "plan-actual"} data-layer="section" style={box}>
     <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>{props.title || "Today"}</div>
     <div data-testid="pa-setup-needed" style={{ fontSize: 12, color: "#334155", marginBottom: 6 }}>Finish your goal setup and the app will work out your daily calorie goal.</div>
     {props.onSetup && <Button variant="primary" type="button" style={btn} onClick={props.onSetup}>Set up my goal</Button>}
@@ -63,7 +64,7 @@ export default function PlanActual(props) {
   var earlier = props.showEarlier ? weekDates(now).filter(function(d) { return d < today; }) : [];
   var sug = props.showSuggestions ? goalSuggestion(p, now) : null;
   var pending = props.showSuggestions ? pendingSuggestion(p) : null;
-  return (<div data-testid={props.testid || "plan-actual"} style={box}>
+  return (<div data-testid={props.testid || "plan-actual"} data-layer="section" style={box}>
     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
       <span style={{ fontSize: 13, fontWeight: 800, color: "#0f172a", flex: 1 }}>{props.title || "Today"}</span>
       {wtd && wtd.pct != null && <span data-testid="wtd-pill" style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 10, background: wtd.colour === "green" ? "#dcfce7" : "#fee2e2", color: wtd.colour === "green" ? "#166534" : "#991b1b" }}>Week to date {signed(wtd.pct)}%</span>}

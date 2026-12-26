@@ -6,11 +6,12 @@ import { planAllows, usePlan } from "../lib/myPlan.js";
 import { GP_AREAS, GP_NOTE, ymd, addDays, niceDate, gpFacts, gpPrompt, gpDocument, symptomsAllowed } from "../lib/pilot.js";
 import { makePdf, sharePdf } from "../lib/pdf.js";
 import { SkeletonLines } from "./Skeleton.jsx";
+import { attachedSection } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // v2.30.0 (Part 5c, flag usePilotFeatures; Silver and up, uses Energy): a factual summary of the person's OWN records for a
 // GP appointment. The AI only describes what was recorded (no diagnosis, no advice, nothing about medication or HRT —
 // those are listed as recorded, never sent to the AI). The person reviews and can edit it before saving or sharing.
-var card = { background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", padding: 12 };
+var card = attachedSection({ background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", padding: 12 });
 var inp = { display: "block", width: "100%", boxSizing: "border-box", marginTop: 4, padding: "8px 10px", minHeight: 44, border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, fontFamily: "inherit" };
 var btnMain = { width: "100%", padding: 12, minHeight: 48, marginTop: 12, borderRadius: 8, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" };
 var btn2 = { flex: 1, minWidth: 120, padding: 10, minHeight: 44, borderRadius: 8, border: "1px solid #94a3b8", background: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer", color: "#0f172a" };
@@ -39,7 +40,7 @@ export default function GpSummary({ p, data, activeTab, saveData }) {
   var [openSaved, setOpenSaved] = useState(null);
   var saved = (Array.isArray(p.gpSummaries) ? p.gpSummaries : []).slice().reverse();
   var name = (p.profile && p.profile.name) || "me";
-  if (!planAllows("gpSummary")) return (<div style={card} data-testid="gp"><div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>GP prep summary</div>
+  if (!planAllows("gpSummary")) return (<div data-layer="section" style={card} data-testid="gp"><div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>GP prep summary</div>
     <div style={{ fontSize: 12, color: "#475569", marginBottom: 8 }}>A clear summary of your own records to take to a GP appointment.</div><GatePrompt feature="gpSummary" /></div>);
 
   var prepare = async function() {
@@ -80,7 +81,7 @@ export default function GpSummary({ p, data, activeTab, saveData }) {
     await saveData(nd); setOpenSaved(null); setMsg("Summary deleted.");
   };
 
-  return (<div style={card} data-testid="gp">
+  return (<div data-layer="section" style={card} data-testid="gp">
     <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>GP prep summary</div>
     <div style={{ fontSize: 12, color: "#475569", margin: "2px 0 8px" }}>A clear, factual summary of your own records to take to a GP appointment. You check it before saving or sharing. Uses about 5 Companion Energy.</div>
     {!draft && <>
@@ -119,7 +120,7 @@ export default function GpSummary({ p, data, activeTab, saveData }) {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <span style={{ fontSize: 12, color: "#0f172a" }}><b>{niceDate(s.from)} – {niceDate(s.to)}</b><br /><span style={{ color: "#475569" }}>made {niceDate(String(s.at).slice(0, 10))}</span></span>
           <span style={{ display: "flex", gap: 6 }}>
-            <Button variant="open" type="button" aria-expanded={openSaved === i} onClick={function() { setOpenSaved(openSaved === i ? null : i); }} style={Object.assign({}, btn2, { minWidth: 64, flex: "none", minHeight: 44, padding: "4px 10px", fontSize: 12 })}>{openSaved === i ? "Hide" : "View"}</Button>
+            <Button variant="view-open" type="button" aria-expanded={openSaved === i} onClick={function() { setOpenSaved(openSaved === i ? null : i); }} style={Object.assign({}, btn2, { minWidth: 64, flex: "none", minHeight: 44, padding: "4px 10px", fontSize: 12 })}>{openSaved === i ? "Hide" : "View"}</Button>
             <Button variant="primary" type="button" onClick={function() { pdf(s.doc); }} style={Object.assign({}, btn2, { minWidth: 64, flex: "none", minHeight: 44, padding: "4px 10px", fontSize: 12 })}>PDF</Button>
             <Button variant="danger-soft" type="button" aria-label={"Delete the summary for " + niceDate(s.from) + " to " + niceDate(s.to)} onClick={function() { if (confirm("Delete this summary?")) del(i); }} style={{ minHeight: 44, minWidth: 44, padding: "4px 10px", borderRadius: 8, border: "1px solid #fecaca", background: "#fef2f2", color: "#b91c1c", fontSize: 12, cursor: "pointer" }}>🗑</Button>
           </span></div>

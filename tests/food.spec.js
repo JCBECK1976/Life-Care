@@ -183,13 +183,14 @@ test("Snap result: Confirm, Re-check and Cancel sit in one row of equal-height b
   for (const [slot, rep] of [[0, cases[0]], [0, cases[1]], [1, { name: "Soup", kcal: 200 }]]) {          // same food · different food · empty slot
     reply = rep;
     await snap(page, "", slot);
-    const row = page.getByTestId("snap-actions");
+    const row = page.getByTestId("snap-actions"), row2 = page.getByTestId("snap-actions-2");   // Z7 C6: row 1 Confirm (+ Favourites), row 2 Re-check + Cancel/Back
     await expect(row).toBeVisible();
-    const measure = () => Promise.all(["Confirm", "↻ Re-check", "Cancel"].map((n) => row.getByRole("button", { name: n, exact: true }).boundingBox()));
+    await expect(row.getByRole("button", { name: "Confirm", exact: true })).toBeVisible();
+    const measure = () => Promise.all(["↻ Re-check", "Cancel"].map((n) => row2.getByRole("button", { name: n, exact: true }).boundingBox()));
     await expect.poll(async () => { const b = await measure(); return b.every((x) => x && Math.abs(x.y - b[0].y) < 1 && Math.abs(x.height - b[0].height) < 1); }).toBe(true);   // v2.52.0: measured once settled (the picker slides in)
-    const boxes = await measure();
-    expect(boxes[0].x < boxes[1].x && boxes[1].x < boxes[2].x).toBe(true);
-    await row.getByRole("button", { name: "Cancel", exact: true }).click();
+    const boxes = await measure(), top = await row.getByRole("button", { name: "Confirm", exact: true }).boundingBox();
+    expect(boxes[0].x < boxes[1].x && top.y < boxes[0].y).toBe(true);                                // Re-check left of Cancel, below Confirm
+    await row2.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(row).toHaveCount(0);
   }
   expect((await childOf(today, "b")).portion).toEqual({ factor: 1 });                                     // Cancel saved nothing

@@ -4,6 +4,7 @@ import { GOALS, ACTIVITY, MONTHS_MIN, MONTHS_MAX, DEFAULT_MONTHS, goalDef, recom
 import { bmrOf, heightCm, ageOf, isMale, isoDay } from "../lib/calories.js";
 import WeightInput from "./WeightInput.jsx";
 import { unitOf } from "../lib/weight.js";
+import { box } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // v2.18.0 mandatory goal setup (new users at onboarding; existing people once on their next visit until complete).
 // Writes: goal { id, months, targetKg, recommendedKg, targetSource: recommended|own, setAt, startKg }, profile.sex/age/height/activityLevel (+ profile.weightKg when
@@ -75,7 +76,7 @@ export default function GoalSetup(props) {
             <Button variant="edit" type="button" onClick={function() { set("changing", true); set("own", String(rec.kg)); }} style={{ padding: "4px 10px", borderRadius: 6, border: "1px solid #cbd5e1", background: "#fff", color: "#334155", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>Change</Button></div>)
           : (<div style={{ marginTop: 6 }}><div style={{ display: "flex", gap: 6, alignItems: "flex-end" }}><div style={{ flex: 1 }}><WeightInput id="goal-target" label="My target weight" kg={parseFloat(f.own) || null} unit={f.unit} onUnit={function(u) { set("unit", u); }} onChange={function(k) { set("own", k ? String(Math.round(k * 10) / 10) : ""); }} /></div>
             <Button variant="primary" type="button" onClick={function() { set("changing", false); set("own", ""); }} style={{ padding: "4px 10px", borderRadius: 6, border: "1px solid #166534", background: "#fff", color: "#166534", fontSize: 11, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap" }}>Accept recommendation</Button></div>
-            {own && !blocked && <div data-testid="goal-own-note" style={{ marginTop: 4, padding: 6, borderRadius: 6, background: "#fef3c7", color: "#92400e", fontSize: 11 }}>This isn't your Companion's recommendation based on your profile.</div>}</div>)}
+            {own && !blocked && <div data-testid="goal-own-note" data-box="info" style={box("info", { marginTop: 4, padding: 6, borderRadius: 6, background: "#fef3c7", color: "#92400e", fontSize: 11 })}>This isn't your Companion's recommendation based on your profile.</div>}</div>)}
         </div>)}
         {blocked && <div data-testid="goal-bmi-block" role="alert" style={{ fontSize: 11, color: "#991b1b", marginTop: 4 }}>That's below a healthy weight for your height (BMI 18.5). Please choose {range.minKg} kg or more.</div>}
         {pace && (<div data-testid="goal-pace" data-level={pace.level} style={{ marginTop: 8, padding: 8, borderRadius: 6, background: COL[pace.level][0], color: COL[pace.level][1], fontSize: 11, lineHeight: 1.5 }}>
