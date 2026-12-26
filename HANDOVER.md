@@ -6937,3 +6937,15 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 **Question for JC:** "Sign out everywhere". My recommendation is `danger-soft` (pink, like Stop), because it ends every session on every device.
 
 **Then the curated sheet for JC:** one contact sheet per page (Home, My Body, My Exercise, My Eating, My Shop, My Health, Settings), Slate only, the key open states included, sent in chat as images (not the repo index). Plus one Classic blue sheet (Home + My Eating) and one empty-states sheet. JC's OK on that sheet = the approval note for the re-staged baselines.
+
+
+### (Architect) 26 Dec 2026 15:15 — JC: "Sign out everywhere" = danger-soft; JC reviews Z6 on /build/ instead of screenshot sheets
+- **Sign out everywhere = `danger-soft`** (pink, like Stop).
+- **JC wants to review in /build/.** This replaces the curated sheets. After the two fixes (14:55) and Sign out everywhere:
+  - merge wip/z6-design (Z4 Slate default + Z5 + Z6) into build;
+  - resolve against build's newer work (P1b #87, lazy loading v2.155.0, keyboard v2.155.1, ship.sh v2.155.2);
+  - re-stage the baselines on the merged tree;
+  - full gate, then the next version (v2.156.0).
+  - The JC-approval note in HANDOVER reads "JC requested build review 26 Dec 15:10; final visual OK pending his /build/ check".
+- Nothing goes to beta until JC OKs /build/. If he asks for changes, they're made on build.
+- Tell JC when /build/ shows the new version (the footer version number), with a short "what to look at" list (one line per page).
