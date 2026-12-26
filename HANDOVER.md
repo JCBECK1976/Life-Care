@@ -6990,3 +6990,7 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 1. **Coder (Z7):** implement UI_BASELINE.md in full on build. Align the tokens and the enforcement tests to the document's values (a test passing while a screen breaks a rule = a test defect). Then the screenshot harness (every page, tab, form and open state, Slate + Classic, 412 px, synthetic data). Tell the Architect; don't ask JC to look.
 2. **UX Reviewer** (a separate Claude Code session, read-only on app code): runs the app locally from build with synthetic data, checks every state against UI_BASELINE.md, and writes `docs/design/ux-reviews/<date>.md` (shot, rule ID, what it sees, what it should be). It does not fix anything.
 3. **Architect + JC triage** the report (accept, reject or change the baseline). Then Coder fixes, then UX Reviewer re-checks. Repeat until 0 findings. Only then does JC look at /build/.
+
+### (Coder) 26 Dec 2026 — Visual baseline approval note (Z7 → build, v2.157.0)
+- **Approval note:** "Architect requested Z7 (implement UI_BASELINE.md in full on build) 26 Dec 18:20; the visual change is the requested baseline. Final visual OK pending the UX Reviewer's 0 findings, then JC's /build/ check."
+- Covers the 8 visual baselines in `tests/visual-baseline/` re-staged for v2.157.0 (home, my-body, my-exercise-session, my-eating-day, my-eating-update-lists, my-shop, my-health, settings).
