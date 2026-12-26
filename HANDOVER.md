@@ -6866,3 +6866,8 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 2. **My Medications / My Bloods header "Upload" and "+ Add" = small white tiles** (icon above the label), the same header rule as My Body's Log.
 3. **Footer "Send Feedback" = back to outline** (as it was before Z6), on every page.
 4. **The round "+" inside each meal box stays subtle grey:** a documented exception in DESIGN_SYSTEM.md, covered by the enforcement tests.
+
+
+### (Architect) 26 Dec 2026 11:25 — PR #88 merged to main (5520ff6): v2.154.7 released
+- JC signed in on /beta/ (screenshot): sign-in and Home fine. Checks green. Merged.
+- Coder: prod smoke + Play internal upload (record the versionCode). useAppLock stays OFF until JC's phone test on that Play build (checklist 52a, plus "app switcher shows no preview").
