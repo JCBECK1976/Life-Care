@@ -11,7 +11,8 @@ import { TILE, SHADOW } from "../constants/variants.js";
 // and PIC_TILE_H for any button that sits beside them (My Body's Log).
 export var PIC_TILE_W = 64, PIC_TILE_H = 44;
 // Z6 (JC 22:58): the `tile` variant = these white icon tiles + a subtle shadow; colours from constants/variants.js (TILE).
-var tile = { display: "inline-flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, width: PIC_TILE_W, height: PIC_TILE_H, flexShrink: 0, padding: "4px 2px",
+export var tile = {   // Z6: also used for header tiles that are <label>s (My Medications / My Bloods Upload)
+   display: "inline-flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, width: PIC_TILE_W, height: PIC_TILE_H, flexShrink: 0, padding: "4px 2px",
   background: TILE.bg, border: "1px solid " + TILE.border, borderRadius: 10, cursor: "pointer", boxSizing: "border-box", color: TILE.text, boxShadow: SHADOW.sm };
 /** Layout of a tile, for a <Button variant="tile"> that sits beside these (My Body's header Log, JC 23:02). */
 export var tileStyle = { display: "inline-flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1, width: PIC_TILE_W, height: PIC_TILE_H, flexShrink: 0, padding: "4px 2px", borderRadius: 10, boxSizing: "border-box" };

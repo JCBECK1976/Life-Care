@@ -4,6 +4,7 @@ import { btnP, btnS } from "../constants/styles.js";
 import { currentEmail, feedbackEntry, saveEntry } from "../lib/tracker.js";
 import { SHOT_NOTE, describeShot, deviceInfo } from "../lib/feedbackInfo.js";
 import { consentBlocks, NOTE } from "../lib/accountConsent.js";
+import { formCard } from "./FormCard.jsx";   // Z6 review 9: every form panel = FormCard
 
 // Moved verbatim from Dashboard in App.jsx. It receives the Dashboard values it uses
 // (state, setters, handlers) as one `ctx` prop; state management is unchanged.
@@ -21,13 +22,13 @@ export default function FeedbackForm({ ctx }) {
 
   return (<>
 <div style={{ padding: "8px 16px", textAlign: "center" }}>
-        {!feedbackOpen && !feedbackSent && <Button variant="primary" onClick={function(){ setFeedbackOpen(true); setFeedbackType("bug"); setFeedbackText(""); }} style={{ padding: "6px 16px", background: "none", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 10, fontWeight: 600, color: "#475569", cursor: "pointer" }}>💬 Send Feedback</Button>}
+        {!feedbackOpen && !feedbackSent && <Button variant="outline" onClick={function(){ setFeedbackOpen(true); setFeedbackType("bug"); setFeedbackText(""); }} style={{ padding: "6px 16px", background: "none", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 10, fontWeight: 600, color: "#475569", cursor: "pointer" }}>💬 Send Feedback</Button>}
         {feedbackSent && <div data-testid="feedback-done" role="status" style={{ fontSize: 11, color: "#15803d", fontWeight: 600, padding: 8, lineHeight: 1.5 }}>{doneMsg || "✓ Saved to the Tracker for the app owner — thank you!"}</div>}
-        {feedbackOpen && (<div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, textAlign: "left", marginTop: 6 }}>
+        {feedbackOpen && (<div data-formcard="true" style={formCard({ textAlign: "left", marginTop: 6 })}>
           <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>Send Feedback</div>
           <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
-            <Button variant="primary" onClick={function(){ setFeedbackType("bug"); }} style={{ flex: 1, padding: "6px 10px", background: feedbackType === "bug" ? "#fef2f2" : "#f8fafc", border: "1px solid " + (feedbackType === "bug" ? "#fca5a5" : "#e2e8f0"), borderRadius: 6, fontSize: 11, fontWeight: 600, color: feedbackType === "bug" ? "#b91c1c" : "#475569", cursor: "pointer" }}>🐛 Bug</Button>
-            <Button variant="primary" onClick={function(){ setFeedbackType("feature"); }} style={{ flex: 1, padding: "6px 10px", background: feedbackType === "feature" ? "#f0fdf4" : "#f8fafc", border: "1px solid " + (feedbackType === "feature" ? "#86efac" : "#e2e8f0"), borderRadius: 6, fontSize: 11, fontWeight: 600, color: feedbackType === "feature" ? "#15803d" : "#475569", cursor: "pointer" }}>✨ Feature</Button>
+            <Button variant="select" on={feedbackType === "bug"} aria-pressed={feedbackType === "bug"} onClick={function(){ setFeedbackType("bug"); }} style={{ flex: 1, padding: "6px 10px", background: feedbackType === "bug" ? "#fef2f2" : "#f8fafc", border: "1px solid " + (feedbackType === "bug" ? "#fca5a5" : "#e2e8f0"), borderRadius: 6, fontSize: 11, fontWeight: 600, color: feedbackType === "bug" ? "#b91c1c" : "#475569", cursor: "pointer" }}>🐛 Bug</Button>
+            <Button variant="select" on={feedbackType === "feature"} aria-pressed={feedbackType === "feature"} onClick={function(){ setFeedbackType("feature"); }} style={{ flex: 1, padding: "6px 10px", background: feedbackType === "feature" ? "#f0fdf4" : "#f8fafc", border: "1px solid " + (feedbackType === "feature" ? "#86efac" : "#e2e8f0"), borderRadius: 6, fontSize: 11, fontWeight: 600, color: feedbackType === "feature" ? "#15803d" : "#475569", cursor: "pointer" }}>✨ Feature</Button>
           </div>
           <textarea value={feedbackText} onChange={function(e){ setFeedbackText(e.target.value); }} placeholder={feedbackType === "bug" ? "What were you trying to do when the issue occurred?" : "Describe the feature you'd like to see..."} style={{ width: "100%", minHeight: 80, padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, resize: "vertical", boxSizing: "border-box", lineHeight: 1.4 }} />
           {/* v2.118.4 (G3): a screenshot is photo analysis (the consent names it), so it needs AI + photo consent */}

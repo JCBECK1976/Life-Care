@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { openApp, tab } from "./helpers.js";
+test.use({ locale: "en-GB", timezoneId: "Europe/London" });   // Z6 review 12: UK dates (dd/mm/yyyy) in the shots
 
 // Z6 G + E (Architect 25 Dec 22:30 / 23:10): axe (WCAG 2.0/2.1/2.2 A + AA) on every page, tab, form and dialog OPEN, in
 // Slate and Classic blue, at 412 px on the synthetic emulator data. With SHOTDIR set it also saves the screenshot set
@@ -29,7 +30,7 @@ const PLAN = {
     ["week", [(p) => p.getByRole("button", { name: "Week", exact: true }).first().click()]], ["day-breakdown", [/Full Breakdown/]]],
   "My Shop": [["page", []], ["shopping-generator", [/Shopping Generator/]]],
   "My Health": [["page", []], ["tab-2", [(p) => p.locator('[data-testid^="health-tab-"]').nth(1).click()]], ["tab-3", [(p) => p.locator('[data-testid^="health-tab-"]').nth(2).click()]],
-    ["tab-4", [(p) => p.locator('[data-testid^="health-tab-"]').nth(3).click()]], ["med-form", [(p) => p.locator('[data-testid^="health-tab-"]').nth(2).click(), /^\+ Add/]]],
+    ["tab-4", [(p) => p.locator('[data-testid^="health-tab-"]').nth(3).click()]], ["med-form", [(p) => p.locator('[data-testid^="health-tab-"]').nth(2).click(), /^\+ ?Add/]]],
   "Settings": [["page", []]],
 };
 
@@ -59,7 +60,7 @@ for (const theme of ["slate", "classic"]) {
           try {
             await goPage(page, pg);
             for (const s of steps) await step(page, s);
-          } catch (e) { coverage.push(name + ": NOT REACHED (" + String(e.message || e).split("\n")[0].slice(0, 90) + ")"); continue; }
+          } catch (e) { if (process.env.Z6_DETAIL) console.log("STEPERR " + name + " " + String(e.message || e).split("\n").slice(0, 12).join(" | ")); coverage.push(name + ": NOT REACHED (" + String(e.message || e).split("\n")[0].slice(0, 90) + ")"); continue; }
           const v = (await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations;
           v.forEach((x) => violations.push(name + " · " + x.id + " ×" + x.nodes.length + " e.g. " + x.nodes[0].html.slice(0, 110)));
           if (process.env.Z6_DETAIL) v.forEach((x) => x.nodes.forEach((n) => console.log("AXE " + name + " " + x.id + " | " + n.html.slice(0, 160) + " | " + JSON.stringify((n.any[0] || n.all[0] || {}).data || {}).slice(0, 160))));

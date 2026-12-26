@@ -60,7 +60,7 @@ export default function PrivacyDataCard(props) {
       </div></>)}
     </div>
     {props.isAdmin && (<div style={{ marginTop: 12 }}>
-      <Button variant="primary" style={btn} onClick={async function() { setAudit(await loadAudit(20)); }}>Show audit trail (admin)</Button>
+      <Button variant="open" style={btn} onClick={async function() { setAudit(await loadAudit(20)); }}>Show audit trail (admin)</Button>
       {audit && <ul data-testid="audit-list" style={{ fontSize: 10, color: "#334155", paddingLeft: 16, margin: "6px 0 0" }}>{audit.length ? audit.map(function(a, i) { return <li key={i}>{a.at.slice(0, 16).replace("T", " ")} · {a.action} · {a.person} · {a.target} · {a.account}</li>; }) : <li>No entries yet.</li>}</ul>}
     </div>)}
     {msg && <div role="status" style={{ marginTop: 6, fontSize: 11, fontWeight: 600, color: msg.charAt(0) === "✓" ? "#166534" : "#991b1b" }}>{msg}</div>}

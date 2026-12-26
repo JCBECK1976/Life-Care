@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { btnFilledOn, btnProgress } from "../constants/styles.js";
 import Button from "./Button.jsx";
 // ═══════════════════════════════════════════════════
@@ -23,6 +24,13 @@ export function MiniChart({ data, color, height = 48, width = 140, label }) {
   return (<svg width={width} height={height} role="img" aria-label={"Chart. " + seriesText(label, data)} style={{ display: "block" }}><polyline points={pts} fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />{vals.map((v, i) => <circle key={i} cx={(i / (vals.length - 1)) * width} cy={height - ((v - lo) / rng) * height} r="3.5" fill={color} />)}</svg>);
 }
 
+// v2.157.0 (Z5, Architect 24 Dec 14:55): a chart value from a logged string. Empty / not a number = null (not plotted),
+// so a week with nothing logged never shows as 0. A real "0" stays 0.
+export function chartNum(x) { if (x === null || x === undefined || String(x).trim() === "") return null; var n = parseFloat(x); return isFinite(n) ? n : null; }
+// Which week labels fit: the first, the last and every n-th in between (about one per 30 px).
+export function weekLabelIdx(count, width) { var max = Math.max(2, Math.floor(width / 30)); if (count <= max) return Array.from({ length: count }, function(_, i) { return i; }); var n = Math.ceil((count - 1) / (max - 1)); var out = []; for (var i = 0; i < count - 1; i += n) out.push(i); if (count - 1 - out[out.length - 1] < n / 2 && out.length > 1) out.pop(); out.push(count - 1); return out; }
+// Value labels only where the value changes (and the first and last point).
+export function changePoints(vals) { return vals.map(function(v, i) { return i === 0 || i === vals.length - 1 || v !== vals[i - 1]; }); }
 // Z6 C (Architect 25 Dec 22:30): x-axis labels are VERTICAL, and the granularity steps up when they stop fitting:
 // weeks → months → quarters (Q1 2027) → years. `start` = the date of week 1 (data.config.trainingStart); without it the
 // week labels are thinned instead. Returns [{ wk, label }] for the weeks that carry a label.
@@ -45,6 +53,7 @@ export function axisLabels(wks, start, slots) {
   }
 }
 export function FullChart({ series, height = 160, title, refLine, fmt: fmtV, start }) {   // v2.32.2: fmt = how a value is written (e.g. stones and pounds)
+  const [tap, setTap] = useState(null);   // Z5: the tapped point shows its value
   const W = 320, PAD = 36, PR = 16, PB = 40, PT = 8;
   const cW = W - PAD - PR, cH = height - PB - PT;
   let allVals = [], allWks = [];
@@ -56,6 +65,7 @@ export function FullChart({ series, height = 160, title, refLine, fmt: fmtV, sta
   const wks = [...new Set(allWks)].sort((a, b) => a - b);
   const x = wk => PAD + ((wks.indexOf(wk)) / Math.max(wks.length - 1, 1)) * cW;
   const y = v => PT + cH - ((v - lo) / rng) * cH;
+  const lab = v => fmtV ? fmtV(v) : (v % 1 === 0 ? v : v.toFixed(1));
   return (
     <div style={{ position: "relative", background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "10px 8px", marginBottom: 10 }}>
       {title && <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6, paddingLeft: 4 }}>{title}</div>}
@@ -70,7 +80,8 @@ export function FullChart({ series, height = 160, title, refLine, fmt: fmtV, sta
           return (<g key={si}>
             {pts.length > 1 && <polyline points={line} fill="none" stroke={s.color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity={series.length > 3 ? 0.8 : 1} />}
             {pts.map((d, i) => <circle key={i} cx={x(d.wk)} cy={y(d.v)} r={series.length > 5 ? 2.5 : 3} fill={s.color} />)}
-            {series.length <= 3 && pts.map((d, i) => <text key={"t"+i} x={x(d.wk)} y={y(d.v) - 6} textAnchor="middle" fontSize="8" fill={s.color} fontWeight="600">{fmtV ? fmtV(d.v) : typeof d.v === "number" ? (d.v % 1 === 0 ? d.v : d.v.toFixed(1)) : d.v}</text>)}
+            {pts.map((d, i) => <circle key={"h"+i} data-testid="chart-point" cx={x(d.wk)} cy={y(d.v)} r="9" fill="transparent" style={{ cursor: "pointer" }} onClick={() => setTap(tap && tap.s === si && tap.i === i ? null : { s: si, i })} />)}
+            {(() => { const ch = changePoints(pts.map(d => d.v)); return pts.map((d, i) => ((series.length <= 3 && ch[i]) || (tap && tap.s === si && tap.i === i)) ? <text key={"t"+i} data-testid="chart-value" x={x(d.wk)} y={y(d.v) - 6} textAnchor="middle" fontSize="8" fill={s.color} fontWeight="600">{lab(d.v)}</text> : null); })()}
           </g>);
         })}
       </svg>
@@ -89,7 +100,8 @@ export function FullChart({ series, height = 160, title, refLine, fmt: fmtV, sta
 // SUB-COMPONENTS
 // ═══════════════════════════════════════════════════
 export function BodyCard({ label, value, rating, trend, onEye, eyeOpen }) {
+  const hasVal = value != null && String(value).trim() !== "";   // Z6 review 2: no value = no rating
   const rc = rating === "Excellent" || rating === "Acceptable" ? "#15803d" : rating === "Standard" ? "#2563eb" : rating === "High" || rating === "Too High" ? "#b91c1c" : rating === "Low" ? "#d97706" : "#64748b";
-  return (<div style={{ background: "#fff", borderRadius: 10, padding: "10px 12px", border: "1px solid #e2e8f0", display: "flex", flexDirection: "column", gap: 3, position: "relative", height: "100%", boxSizing: "border-box" }}><div style={{ fontSize: 11, color: "#475569", fontWeight: 500 }}>{label}</div><div style={{ fontSize: 22, fontWeight: 700, color: "#0f172a", lineHeight: 1.1 }}>{value != null ? value : "—"}</div>{rating && <div style={{ fontSize: 10, fontWeight: 600, color: rc, textTransform: "uppercase" }}>{rating}</div>}{trend && <div style={{ fontSize: 10, color: String(trend).startsWith("-") ? "#15803d" : String(trend).startsWith("+") ? "#b91c1c" : "#475569" }}>{trend}</div>}{onEye && <Button variant={(eyeOpen) ? "close" : "progress"} onClick={onEye} style={Object.assign({}, eyeOpen ? btnFilledOn : btnProgress, { alignSelf: "flex-end", marginTop: "auto" })}   /* v2.13.4: pinned to the bottom of the card (cards in a row are equal height), so every Progress button lines up */ title={"View " + label + " detail"} aria-label={(eyeOpen ? "Close " : "") + label + " progress"} aria-expanded={!!eyeOpen}>{eyeOpen ? "✕ Progress" : "👁 Progress"}</Button>}</div>);
+  return (<div style={{ background: "#fff", borderRadius: 10, padding: "10px 12px", border: "1px solid #e2e8f0", display: "flex", flexDirection: "column", gap: 3, position: "relative", height: "100%", boxSizing: "border-box" }}><div style={{ fontSize: 11, color: "#475569", fontWeight: 500 }}>{label}</div><div style={{ fontSize: 22, fontWeight: 700, color: "#0f172a", lineHeight: 1.1 }}>{hasVal ? value : "—"}</div>{hasVal && rating && <div style={{ fontSize: 10, fontWeight: 600, color: rc, textTransform: "uppercase" }}>{rating}</div>}{trend && <div style={{ fontSize: 10, color: String(trend).startsWith("-") ? "#15803d" : String(trend).startsWith("+") ? "#b91c1c" : "#475569" }}>{trend}</div>}{onEye && <Button variant={(eyeOpen) ? "close" : "progress"} onClick={onEye} style={Object.assign({}, eyeOpen ? btnFilledOn : btnProgress, { alignSelf: "flex-end", marginTop: "auto" })}   /* v2.13.4: pinned to the bottom of the card (cards in a row are equal height), so every Progress button lines up */ title={"View " + label + " detail"} aria-label={(eyeOpen ? "Close " : "") + label + " progress"} aria-expanded={!!eyeOpen}>{eyeOpen ? "✕ Progress" : "👁 Progress"}</Button>}</div>);
 }
 

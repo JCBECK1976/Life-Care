@@ -80,6 +80,8 @@ import { childItems, currentWeekStart, dateOf, emptyDoc, loadParentLookup, loadW
 import { gramsLine as snapGrams } from "./lib/snap.js";
 import { stepsCtx } from "./lib/stepsView.js";
 import { stepsShown } from "./components/StepsLine.jsx";
+import { INFO_BOX } from "./components/FormCard.jsx";   // Z6 review 7
+import { startBubbleLift } from "./lib/bubbleLift.js";   // Z6 review 8
 
 const { useState, useEffect, useCallback, useRef } = React;
 function Dashboard() {
@@ -129,6 +131,7 @@ function Dashboard() {
   const [showFbHistory, setShowFbHistory] = useState(false);
   const [eatFbLoading, setEatFbLoading] = useState(false);
   const [eatFbResults, setEatFbResults] = useState({});
+  const [eatFbHistory, setEatFbHistory] = useState({});   // Z6 A7: { person: [earlier eating feedback, newest first, max 10] }, the same shape as feedback_history; each item keeps _key (a date or "week")
   const [eatFbExpanded, setEatFbExpanded] = useState(false);
   const [qaLoading, setQaLoading] = useState(false);
   const [qaHistory, setQaHistory] = useState({ jc: [], becks: [] });
@@ -544,7 +547,7 @@ function Dashboard() {
     const who = activeTab; const stillSelected = () => activeTabRef.current === who; // v2.5.1
     // v2.14.0 Step 1b item 2: all of these are read IN PARALLEL (one round trip instead of 31 one after another),
     // then applied in the same order as before, with the same stillSelected() guards.
-    const [r, bfAll, hfAll, mfAll, h, efb, ce, cs, cdr, cde, mt, po, cb, cl, md, cmn, cbt, sm, sd, cmt, sfAll, ak, gt, qa, hh, savedMood, savedJournal, savedDailyMood, savedColour, savedWbFlags, cen] = await Promise.all([
+    const [r, bfAll, hfAll, mfAll, h, efb, ce, cs, cdr, cde, mt, po, cb, cl, md, cmn, cbt, sm, sd, cmt, sfAll, ak, gt, qa, hh, savedMood, savedJournal, savedDailyMood, savedColour, savedWbFlags, cen, efh] = await Promise.all([
       sGet("feedback_results"),
       sGet("body_feedback"),
       sGet("health_feedback"),
@@ -575,7 +578,8 @@ function Dashboard() {
       sGet("daily_mood_" + activeTab),
       sGet("user_colour_" + activeTab),
       sGet("wellbeing_flags_" + activeTab),
-      sGet("companion_energy")
+      sGet("companion_energy"),
+      sGet("eat_feedback_history")   // Z6 A7
     ]);
     if (r) setFeedbackResults(JSON.parse(r));
     if (bfAll) { var bfObj = JSON.parse(bfAll); setBodyFbAll(bfObj); setBodyFeedback(bfObj[activeTabRef.current] || null); }
@@ -583,6 +587,7 @@ function Dashboard() {
     if (mfAll) { var mfObj = JSON.parse(mfAll); setMeasFbAll(mfObj); setMeasFeedback(mfObj[activeTabRef.current] || null); }
     if (h) setFeedbackHistory(JSON.parse(h));
     if (efb) setEatFbResults(JSON.parse(efb));
+    setEatFbHistory(efh ? JSON.parse(efh) : {});   // Z6 A7
     if (ce) setCustomExercises(JSON.parse(ce));
     /* v2.19.0: one-off, idempotent per-portion migration of the lists (nothing deleted) */
     var _mig = function(key, raw) { if (!raw) return null; var l = JSON.parse(raw); var m = migrateList(l); if (m.changed) sSet(key, JSON.stringify(m.list)); return m.list; };
@@ -1268,6 +1273,19 @@ function Dashboard() {
     setFeedbackLoading(false); setHomeFbExpanded(true); revealFeedback("home");   /* v2.137.0 (N2): open + scroll to the new feedback */
   };
 
+  // Z6 A7 (Architect 26 Dec 11:30): before a new eating feedback replaces one, keep the old one in the history
+  // (same rule as Home's feedback_history: only real feedback, never a failed one; newest first; at most 10 per person).
+  const archiveEatFb = async (tab, key) => {
+    var prev = eatFbResults[tab] && eatFbResults[tab][key];
+    if (!prev || !prev._when || prev._when === "failed") return;
+    var hist = Object.assign({}, eatFbHistory);
+    hist[tab] = [Object.assign({}, prev, { _key: key })].concat(hist[tab] || []).slice(0, 10);
+    setEatFbHistory(hist);
+    try { await sSet("eat_feedback_history", JSON.stringify(hist)); } catch (se) { /* kept in memory */ }
+  };
+
+  useEffect(function() { return startBubbleLift(); }, []);   // Z6 review 8: the chat bubble lifts off right-edge buttons
+
   // ─── EATING DAY FEEDBACK ───
   const generateEatFeedback = async (dayKey) => {
     if (!data) return;
@@ -1410,6 +1428,7 @@ function Dashboard() {
       const newFb = { ...parsed, _phase: _phase, _when: new Date().toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) };
       if (dayNote.trim()) newFb.myComment = dayNote.trim();   // v2.107.0 (E4, Architect 7 Dec 18:50): the day's My Notes is this feedback's final note; stored, NOT cleared (a lasting day note)
       // Save
+      await archiveEatFb(tab, dayKey);   // Z6 A7
       const updated = Object.assign({}, eatFbResults);
       if (!updated[tab]) updated[tab] = {};
       updated[tab][dayKey] = newFb;
@@ -1545,6 +1564,7 @@ function Dashboard() {
       const parsed = readFeedback(result);   // v2.9.0
       const newFb = { ...parsed, _phase: _wPhase, _when: new Date().toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) };
       keepMyComment(newFb, "eat-week");   // v2.107.0 (E4): store the comment with this feedback, clear the box
+      await archiveEatFb(tab, "week");   // Z6 A7
       const updated = Object.assign({}, eatFbResults);
       if (!updated[tab]) updated[tab] = {};
       updated[tab]["week"] = newFb;
@@ -1982,7 +2002,7 @@ function Dashboard() {
       <div style={{ display: "flex", gap: 0, padding: "0 4px", background: "#fff", borderBottom: "1px solid #e2e8f0", overflowX: "auto" }}>
         {SECS.map(s => (<Button variant="keep" keep="tabs" key={s.id} onClick={() => { setSection(s.id); setShowOnboarding(false); setSetupTab("profile"); setFbExpanded(false); setEatFbExpanded(false); setHomeFbExpanded(false); setHealthFbExpanded(false); [["home", setHomeFbExpanded], ["session", setFbExpanded], ["eat-day", setEatFbExpanded], ["eat-week", setEatFbExpanded], ["health", setHealthFbExpanded]].forEach(function(f) { if (freshFeedback(f[0])) { f[1](true); revealFeedback(f[0]); } });   /* v2.137.0 (N2): unseen new feedback stays open */ setLogEx(null); setSelectedEx(null); setBodyView("data"); setShowBodyForm(false); setBodyMetricOpen(null); setMeasMetricOpen(null); setMeasLogKey(null); setEditMeasKey(null); setAddMeasOpen(false); setWarmUpOpen(false); setCoolDownOpen(false); setShowRecentJournal(false); setShowFullJournal(false); setHealthView("general"); }} style={{ padding: "10px 8px", border: "none", borderBottom: section === s.id ? "2.5px solid " + accent : "2.5px solid transparent", background: "none", fontSize: 11, fontWeight: section === s.id ? 700 : 500, color: section === s.id ? accent : "#475569", cursor: "pointer", whiteSpace: "nowrap" }}>{s.l}</Button>))}
       </div>
-      {formMsg && <div role="status" aria-live="polite" style={{ margin: "8px 16px 0", padding: 10, borderRadius: 8, background: formMsg.startsWith("✓") ? "#e0f2fe" : "#fee2e2", color: formMsg.startsWith("✓") ? "#0c4a6e" : "#991b1b", fontSize: 12, fontWeight: 600 }}>{formMsg}</div>}
+      {formMsg && <div role="status" aria-live="polite" data-kind={formMsg.startsWith("ℹ") ? "info" : formMsg.startsWith("✓") ? "ok" : "error"} style={formMsg.startsWith("ℹ") ? Object.assign({}, INFO_BOX, { margin: "8px 16px 0", fontSize: 12, fontWeight: 600 }) : { margin: "8px 16px 0", padding: 10, borderRadius: 8, background: formMsg.startsWith("✓") ? "#e0f2fe" : "#fee2e2", color: formMsg.startsWith("✓") ? "#0c4a6e" : "#991b1b", fontSize: 12, fontWeight: 600 }}>{formMsg}</div>}   {/* Z6 review 7: "ℹ …" = info (My Profile style), not red */}
 
       <div style={{ padding: 16 }}>
         {/* HOME */}
@@ -2016,7 +2036,7 @@ function Dashboard() {
         {/* MEDS */}
 
         {/* MEALS */}
-        {section === "meals" && <ErrorBoundary name="Eating"><EatingSection ctx={{ mealLoading, setFactorNow, patchChildrenNow, saveData, accent, accentBorder, accentBtnBorder, accentBtnLight, accentLight, accentMid, activeTab, addingCategory, addingNew, addingSlotDay, addingSlotKey, addingSource, baseStart, bulkReviewItems, calcRAG, cameraPreview, copyDayOpen, copyDayTargets, copyWeekOpen, copyWeekTargets, customBreakfasts, customDesserts, customDrinks, customLunches, customMeals, customSnacks, data, defScopes, eatDay, eatDayEyeOpen, eatFbExpanded, eatFbLoading, eatFbResults, eatWeekEyeOpen, editDraft, editingItem, formMsg, generateEatFeedback, generateWeekEatFeedback, generating, helpEatCat, helpEatLoading, helpEatResult, helpEatText, isJC, manageListsOpen, mealDefaults, mealTracking, meals, newItemLoading, newItemName, offLoading, offResults, openAddForm, p, pastWeeksMeals, portionLoading, portionOverrides, portionPlanned, portionResult, portionSlot, quickPrepMins, ragRecalcLoading, ragRecalcMsg, recalculateAllRag, renderThread, reviewCategories, reviewSideType, saveMeals, setChildAt, weekChildren, childItemsList, searchOFF, setAddingCategory, setAddingNew, setAddingSlotDay, setAddingSlotKey, setBulkReviewItems, setCameraPreview, setCopyDayOpen, setCopyDayTargets, setCopyWeekOpen, setCopyWeekTargets, setCustomBreakfasts, setCustomDesserts, setCustomDrinks, setCustomLunches, setCustomMeals, setCustomSnacks, setDefScopes, setEatDay, setEatDayChartOpen, setEatDayEyeOpen, setEatFbExpanded, setEatWeekEyeOpen, setEditDraft, setEditingItem, setFormMsg, setGenerating, setHelpEatCat, setHelpEatLoading, setHelpEatResult, setHelpEatText, setManageListsOpen, setMealDefaults, setMealTracking, setMeals, setNewItemLoading, setNewItemName, setOffResults, setOffSearchTerm, setPortionLoading, setPortionOverrides, setPortionPlanned, setPortionResult, setPortionSlot, setQuickPrepMins, setRagRecalcMsg, setReviewCategories, setReviewSideType, setSaving, setWeekOff, updateEatDayFb, updateEatWeekFb, weekLabel, weekOff, weekStart }} /></ErrorBoundary>}
+        {section === "meals" && <ErrorBoundary name="Eating"><EatingSection ctx={{ mealLoading, setFactorNow, patchChildrenNow, saveData, accent, accentBorder, accentBtnBorder, accentBtnLight, accentLight, accentMid, activeTab, addingCategory, addingNew, addingSlotDay, addingSlotKey, addingSource, baseStart, bulkReviewItems, calcRAG, cameraPreview, copyDayOpen, copyDayTargets, copyWeekOpen, copyWeekTargets, customBreakfasts, customDesserts, customDrinks, customLunches, customMeals, customSnacks, data, defScopes, eatDay, eatDayEyeOpen, eatFbExpanded, eatFbLoading, eatFbResults, eatFbHistory, eatWeekEyeOpen, editDraft, editingItem, formMsg, generateEatFeedback, generateWeekEatFeedback, generating, helpEatCat, helpEatLoading, helpEatResult, helpEatText, isJC, manageListsOpen, mealDefaults, mealTracking, meals, newItemLoading, newItemName, offLoading, offResults, openAddForm, p, pastWeeksMeals, portionLoading, portionOverrides, portionPlanned, portionResult, portionSlot, quickPrepMins, ragRecalcLoading, ragRecalcMsg, recalculateAllRag, renderThread, reviewCategories, reviewSideType, saveMeals, setChildAt, weekChildren, childItemsList, searchOFF, setAddingCategory, setAddingNew, setAddingSlotDay, setAddingSlotKey, setBulkReviewItems, setCameraPreview, setCopyDayOpen, setCopyDayTargets, setCopyWeekOpen, setCopyWeekTargets, setCustomBreakfasts, setCustomDesserts, setCustomDrinks, setCustomLunches, setCustomMeals, setCustomSnacks, setDefScopes, setEatDay, setEatDayChartOpen, setEatDayEyeOpen, setEatFbExpanded, setEatWeekEyeOpen, setEditDraft, setEditingItem, setFormMsg, setGenerating, setHelpEatCat, setHelpEatLoading, setHelpEatResult, setHelpEatText, setManageListsOpen, setMealDefaults, setMealTracking, setMeals, setNewItemLoading, setNewItemName, setOffResults, setOffSearchTerm, setPortionLoading, setPortionOverrides, setPortionPlanned, setPortionResult, setPortionSlot, setQuickPrepMins, setRagRecalcMsg, setReviewCategories, setReviewSideType, setSaving, setWeekOff, updateEatDayFb, updateEatWeekFb, weekLabel, weekOff, weekStart }} /></ErrorBoundary>}
 
         {section === "shop" && (<ErrorBoundary name="Shop"><ShopSection ctx={{ accentBorder, accentBtnBorder, accentBtnLight, accentLight, activeTab, customBreakfasts, customDesserts, customDrinks, customLunches, customMeals, customSnacks, data, editHealthText, editingHealthLog, foodCheckerCategory, foodCheckerLoading, foodCheckerPreview, foodCheckerText, generatedShop, planned, setCustomBreakfasts, setCustomLunches, setCustomMeals, setCustomSnacks, setEditHealthText, setEditingHealthLog, setFoodCheckerCategory, setFoodCheckerLoading, setFoodCheckerPreview, setFoodCheckerText, setFormMsg, setGeneratedShop, setShopDefaults, setShopLoading, setSupermarket, setWeekOff, shopDefaults, shopList, shopLoading, supermarket, weekLabel, weekStart }} /></ErrorBoundary>)}
 
@@ -2054,7 +2074,7 @@ function Dashboard() {
 
       {/* Floating Ask a Question button */}
       
-      {!qaOpen && !helpOpen && <Button variant="ai" onClick={() => setQaOpen(true)} style={{ position: "fixed", bottom: "calc(12px + env(safe-area-inset-bottom))", right: "calc(12px + env(safe-area-inset-right))", width: 52, height: 52, borderRadius: "50%", background: GRAD_PRIMARY, color: "#fff", border: "none", boxShadow: "0 4px 14px rgba(30,58,95,0.4)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }} title="Chat with your Companion" aria-label="Chat with your Companion"><svg aria-hidden="true" focusable="false" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.7-.8L3 21l1.9-5.1A8.3 8.3 0 0 1 3.5 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/><circle cx="8.5" cy="11.5" r="0.6" fill="#fff"/><circle cx="12" cy="11.5" r="0.6" fill="#fff"/><circle cx="15.5" cy="11.5" r="0.6" fill="#fff"/></svg></Button>}
+      {!qaOpen && !helpOpen && <Button variant="ai" data-lc-bubble="true" onClick={() => setQaOpen(true)} style={{ transition: "transform 0.2s", position: "fixed", bottom: "calc(12px + env(safe-area-inset-bottom))", right: "calc(12px + env(safe-area-inset-right))", width: 52, height: 52, borderRadius: "50%", background: GRAD_PRIMARY, color: "#fff", border: "none", boxShadow: "0 4px 14px rgba(30,58,95,0.4)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }} title="Chat with your Companion" aria-label="Chat with your Companion"><svg aria-hidden="true" focusable="false" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.7-.8L3 21l1.9-5.1A8.3 8.3 0 0 1 3.5 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/><circle cx="8.5" cy="11.5" r="0.6" fill="#fff"/><circle cx="12" cy="11.5" r="0.6" fill="#fff"/><circle cx="15.5" cy="11.5" r="0.6" fill="#fff"/></svg></Button>}
 
       {/* Ask a Question overlay panel */}
       <ErrorBoundary name="HelpPanel"><HelpPanel ctx={{ accentBorder, accentChatUser, activeTab, askHelp, helpHistory, helpLoading, helpMsg, helpOpen, setHelpOpen, setShowHelpHistory, showHelpHistory }} /></ErrorBoundary>

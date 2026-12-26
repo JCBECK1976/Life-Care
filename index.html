@@ -11,7 +11,7 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f1f5f9; }
-    #root { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: calc(80px + env(safe-area-inset-bottom)); }   /* v2.20.0: room under the last buttons for the floating chat button */
+    #root { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: calc(80px + var(--lc-float-pad, 0px) + env(safe-area-inset-bottom)); }   /* v2.20.0: room under the last buttons for the floating chat button; Z6: + the floating Save bar while it shows */
     @keyframes dotPulse {
       0%, 20% { opacity: 0.3; }
       50% { opacity: 1; }

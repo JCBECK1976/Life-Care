@@ -32,7 +32,7 @@ import { addToPlan, futureTarget, planState, planText, plannedAdds, plannedTarge
 import WeekNav from "../components/WeekNav.jsx";   // v2.133.0 (L2)   // v2.80.3 (F8)
 import OpenForm, { Field, inputStyle as openInput } from "../components/OpenForm.jsx";
 import { btnAction, btnActionLg, btnDelete, btnEdit, btnFilledOn, btnLog, btnMuted, btnOpen, btnP, btnProgress, btnS, inputStyle, labelStyle, btnAdd } from "../constants/styles.js";
-import { FullChart } from "../components/charts.jsx";
+import { FullChart, chartNum } from "../components/charts.jsx";
 import { TONE_RULES } from "../constants/tone.js";
 import { handleApiError } from "../lib/api.js";
 import PersonTabs, { peopleOf, personName } from "../components/PersonTabs.jsx";
@@ -333,8 +333,8 @@ export default function ExerciseSection({ ctx }) {
                         {!ex.stopped && wkPast && <Button variant="edit" aria-label={"Edit week " + viewWk} onClick={function(){ editWeek(day, i); }} style={btnLog}>✏️ Edit</Button>}{/* v2.133.0 (L2) */}
                         </div>
                       </div>
-                      {notesForWeek(ex, viewWk, currentWeek) && <div data-testid="ex-notes" style={{ fontSize: 10, color: "#92400e", background: "#fef3c7", padding: "3px 6px", borderRadius: 4, marginTop: 6 }}>📋 {showNotes(notesForWeek(ex, viewWk, currentWeek))}</div>}
-                      {measureProse(ex) && <div data-testid="ex-plan-note" style={{ fontSize: 10, color: "#92400e", background: "#fef3c7", padding: "3px 6px", borderRadius: 4, marginTop: 4 }}>📋 Plan: {measureProse(ex)}</div>}   {/* v2.49.0 (P1c): words from an older plan, shown as a note */}
+                      {notesForWeek(ex, viewWk, currentWeek) && <div data-testid="ex-notes" style={{ fontSize: 10, color: "var(--lc-note-text, #0f2970)", background: "var(--lc-note-bg, #c9d6f8)", padding: "3px 6px", borderRadius: 4, marginTop: 6 }}>📋 {showNotes(notesForWeek(ex, viewWk, currentWeek))}</div>}
+                      {measureProse(ex) && <div data-testid="ex-plan-note" style={{ fontSize: 10, color: "var(--lc-note-text, #0f2970)", background: "var(--lc-note-bg, #c9d6f8)", padding: "3px 6px", borderRadius: 4, marginTop: 4 }}>📋 Plan: {measureProse(ex)}</div>}   {/* v2.49.0 (P1c): words from an older plan, shown as a note */}
                     
                     {wkFuture && planOpen === ex.name && !ex.stopped && <PlanPanel ex={ex} wk={viewWk} init={planInit(ex, day)} onSave={function(m1, m2) { savePlan(function(q) { setPlanTarget(q, viewWk, day, ex.name, m1, m2); }); }} onRemove={function(after) { savePlan(function(q) { removeFromPlan(q, viewWk, day, ex.name, after); }); }} onClose={function() { setPlanOpen(null); }} />}
                     {selectedEx&&selectedEx.day===day&&selectedEx.idx===i&&(<div ref={scrollOnMount} data-testid="ex-progress-panel" style={{marginTop:10,padding:12,background:accentLight,borderRadius:8,border:"1px solid "+accentBorder,width:"100%"}}>
@@ -351,17 +351,17 @@ export default function ExerciseSection({ ctx }) {
               <div data-testid="log-title" style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}>Log: {ex.name}</div>
               {/* v2.80.3 (F8): the two lines, always — what is set for this session (and by whom), and the last session.
                   v2.106.0 (E3): in a yellow box styled like "Notes from last session", a small gap between the lines */}
-              <div data-testid="log-target-box" style={{ padding: 8, background: "#fef3c7", borderRadius: 8, marginBottom: 8, border: "1px solid #fcd34d" }}>
-                <div data-testid="log-set-line" style={{ fontSize: 12, fontWeight: 700, color: "#92400e", lineHeight: 1.4 }}>{editPrev && window._lcEditWk != null && weekEntry(ex, window._lcEditWk) ? setLine(ex, personName(data, activeTab), false, weekEntry(ex, window._lcEditWk)) : nextTarget(ex) && !(window._lcEditWk != null && window._lcEditWk !== currentWeek) ? setLine(ex, personName(data, activeTab), false, null) : lastLine(ex, prev)}</div>{/* v2.132.1 (L1): editing a logged week says what was logged */}
-                {!(editPrev && window._lcEditWk != null && weekEntry(ex, window._lcEditWk)) && nextTarget(ex) && !(window._lcEditWk != null && window._lcEditWk !== currentWeek) && <div data-testid="log-last-line" style={{ fontSize: 11, fontWeight: 600, color: "#92400e", lineHeight: 1.4, marginTop: 4 }}>{lastLine(ex, prev)}</div>}{/* v2.135.0: a logged week shows only what was logged; no target → only the last session */}
+              <div data-testid="log-target-box" style={{ padding: 8, background: "var(--lc-banner-bg, #eff6ff)", borderRadius: 8, marginBottom: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)" }}>
+                <div data-testid="log-set-line" style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-banner-text2, #1e3a8a)", lineHeight: 1.4 }}>{editPrev && window._lcEditWk != null && weekEntry(ex, window._lcEditWk) ? setLine(ex, personName(data, activeTab), false, weekEntry(ex, window._lcEditWk)) : nextTarget(ex) && !(window._lcEditWk != null && window._lcEditWk !== currentWeek) ? setLine(ex, personName(data, activeTab), false, null) : lastLine(ex, prev)}</div>{/* v2.132.1 (L1): editing a logged week says what was logged */}
+                {!(editPrev && window._lcEditWk != null && weekEntry(ex, window._lcEditWk)) && nextTarget(ex) && !(window._lcEditWk != null && window._lcEditWk !== currentWeek) && <div data-testid="log-last-line" style={{ fontSize: 11, fontWeight: 600, color: "var(--lc-banner-text2, #1e3a8a)", lineHeight: 1.4, marginTop: 4 }}>{lastLine(ex, prev)}</div>}{/* v2.135.0: a logged week shows only what was logged; no target → only the last session */}
               </div>
-              {prevComment && (<div style={{ padding: 8, background: "#fef3c7", borderRadius: 8, marginBottom: 8, border: "1px solid #fcd34d" }}>
-                <div style={{ fontSize: 10, fontWeight: 700, color: "#92400e", marginBottom: 3 }}>📋 NOTES FROM LAST SESSION</div>
-                <div style={{ fontSize: 11, color: "#92400e", lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{dropSetBy(prevComment)}</div>
+              {prevComment && (<div style={{ padding: 8, background: "var(--lc-banner-bg, #eff6ff)", borderRadius: 8, marginBottom: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)" }}>
+                <div style={{ fontSize: 10, fontWeight: 700, color: "var(--lc-banner-text2, #1e3a8a)", marginBottom: 3 }}>📋 NOTES FROM LAST SESSION</div>
+                <div style={{ fontSize: 11, color: "var(--lc-banner-text2, #1e3a8a)", lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{dropSetBy(prevComment)}</div>
               </div>)}
               {/* v2.40.0 (night batch P2b): last week's Companion feedback for this exercise — yellow, hidden every time the form opens */}
               {(function() { var lc = prev && (prev.companion || companionFromSession(sessionFeedback, activeTab, logEx.day, ex.name, prev.wk)); if (!lc || !(lc.recommendation || lc.verdict)) return null;
-                return (<details data-testid="log-fb" onToggle={function(e) { var t = e.currentTarget.querySelector("[data-fb-toggle]"); if (t) t.textContent = e.currentTarget.open ? "Hide" : "Show"; }} style={{ padding: 8, background: "#fef3c7", borderRadius: 8, marginBottom: 8, border: "1px solid #fcd34d", color: "#92400e" }}>
+                return (<details data-testid="log-fb" onToggle={function(e) { var t = e.currentTarget.querySelector("[data-fb-toggle]"); if (t) t.textContent = e.currentTarget.open ? "Hide" : "Show"; }} style={{ padding: 8, background: "var(--lc-banner-bg, #eff6ff)", borderRadius: 8, marginBottom: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)", color: "var(--lc-banner-text2, #1e3a8a)" }}>
                   <summary style={{ fontSize: 10, fontWeight: 700, cursor: "pointer", display: "flex", justifyContent: "space-between", listStyle: "none" }}><span>💬 COMPANION FEEDBACK (WEEK {prev.wk})</span><span data-fb-toggle="1" style={{ textDecoration: "underline" }}>Show</span></summary>
                   <div style={{ fontSize: 11, lineHeight: 1.5, marginTop: 4 }}>
                     {lc.recommendation && <div><b>Recommendation:</b> {lc.recommendation}</div>}
@@ -508,7 +508,7 @@ export default function ExerciseSection({ ctx }) {
                       <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>{ex.name}</div>
                       {/* v2.140.0 (N5): no forward pill in the Progress panel */}
                     </div>
-                    {ex.notes && <div style={{ fontSize: 10, color: "#92400e", background: "#fef3c7", padding: "4px 8px", borderRadius: 4, marginBottom: 6 }}>{showNotes(ex.notes)}</div>}
+                    {ex.notes && <div style={{ fontSize: 10, color: "var(--lc-note-text, #0f2970)", background: "var(--lc-note-bg, #c9d6f8)", padding: "4px 8px", borderRadius: 4, marginBottom: 6 }}>{showNotes(ex.notes)}</div>}
                     {(() => { var _etc = getExerciseTypeConfig(ex.exType || getExerciseType(ex.name)); var _h1 = _etc.metric1 !== "none" ? _etc.metric1Label.replace(/\s*\(.*\)/,"").toUpperCase() : ""; var _h2 = _etc.metric2 !== "none" ? _etc.metric2Label.replace(/\s*\(.*\)/,"").toUpperCase() : ""; return (<div style={{ display: "flex", gap: 6, padding: "3px 0", marginBottom: 2, fontSize: 9, color: "#475569", fontWeight: 600 }}>
                       <span style={{ width: 40 }}>WEEK</span>{_h1 && <span style={{ width: 55 }}>{_h1}</span>}{_h2 && <span style={{ width: 65 }}>{_h2}</span>}<span style={{ flex: 1 }}></span>
                     </div>); })()}
@@ -528,17 +528,17 @@ export default function ExerciseSection({ ctx }) {
                     
                     {ex.prog && ex.prog.length >= 2 && (() => {
                       var _chartTC = getExerciseTypeConfig(ex.exType || getExerciseType(ex.name));
-                      var repData = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { var w = parseFloat(pr.w) || 0; return { wk: pr.wk, v: w }; });
+                      var repData = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { return { wk: pr.wk, v: chartNum(pr.w) }; });
                       var chartSeries = [];
                       if (_chartTC.metric1 !== "none") {
                         chartSeries.push({ label: _chartTC.chartLabel1, color: accent, data: repData });
                       }
                       if (_chartTC.metric2 !== "none" && _chartTC.metric1 === "none") {
-                        var m2Data = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { var r = parseFloat(pr.r) || 0; return { wk: pr.wk, v: r }; });
+                        var m2Data = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { return { wk: pr.wk, v: chartNum(pr.r) }; });
                         chartSeries.push({ label: _chartTC.chartLabel1, color: accent, data: m2Data });
                       }
                       if (_chartTC.chartLabel2 && _chartTC.metric1 !== "none" && _chartTC.metric2 !== "none" && !_chartTC.hasSets) {
-                        var m2Data2 = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { var r = parseFloat(pr.r) || 0; return { wk: pr.wk, v: r }; });
+                        var m2Data2 = ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { return { wk: pr.wk, v: chartNum(pr.r) }; });
                         chartSeries.push({ label: _chartTC.chartLabel2, color: "#b45309", data: m2Data2 });
                       }
                       if (chartSeries.length === 0) return null;
@@ -546,7 +546,7 @@ export default function ExerciseSection({ ctx }) {
                       // Volume = what was actually done each week (every set logged), in its own chart with its own scale.
                       var _vType = ex.exType || getExerciseType(ex.name);
                       var volLabel = { weights: "Volume (kg lifted)", bodyweight: "Total reps", timed_hold: "Total (sec)", stretching: "Total (sec)" }[_vType];
-                      var volData = volLabel ? ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { return { wk: pr.wk, v: entryVolume(pr, _vType) }; }) : [];
+                      var volData = volLabel ? ex.prog.filter(function(pp) { return !isSkippedEntry(pp); }).map(function(pr) { var vv = entryVolume(pr, _vType); return { wk: pr.wk, v: vv > 0 ? vv : null }; }) : [];
                       var showVol = volData.some(function(d) { return d.v > 0; });
                       return (<div style={{ marginTop: 12 }}>
                         <FullChart start={data.config && data.config.trainingStart} title={ex.name + " Progress"} series={chartSeries} height={140} />
@@ -727,7 +727,7 @@ export default function ExerciseSection({ ctx }) {
                 {/* Session Cool-Down */}
                   {p.sessionGuides && p.sessionGuides[day] && p.sessionGuides[day].cooldown && (
                     <div style={{ padding: "10px 6px 8px", borderTop: "1px solid #e2e8f0", marginTop: 2 }}>
-                      <div onClick={() => setCoolDownOpen(!coolDownOpen)} style={{ fontSize: 10, fontWeight: 700, color: "var(--lc-link, #1d4ed8)", textTransform: "uppercase", letterSpacing: "0.5px", display: "flex", alignItems: "center", gap: 4, cursor: "pointer", userSelect: "none" }}>🧊 Cool-Down <span style={{ fontSize: 9, fontWeight: 400, color: "#475569", textTransform: "none", letterSpacing: 0 }}>~3 min</span> <span style={{ marginLeft: "auto", fontSize: 10, color: "#475569", transform: coolDownOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>▼</span></div>
+                      <div onClick={() => setCoolDownOpen(!coolDownOpen)} style={{ fontSize: 10, fontWeight: 700, color: "#334155" /* Z6 review 10: a plain header like Warm-Up, not link blue */, textTransform: "uppercase", letterSpacing: "0.5px", display: "flex", alignItems: "center", gap: 4, cursor: "pointer", userSelect: "none" }}>🧊 Cool-Down <span style={{ fontSize: 9, fontWeight: 400, color: "#475569", textTransform: "none", letterSpacing: 0 }}>~3 min</span> <span style={{ marginLeft: "auto", fontSize: 10, color: "#475569", transform: coolDownOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>▼</span></div>
                       {coolDownOpen && <div style={{ fontSize: 11, color: "#475569", lineHeight: 1.6, whiteSpace: "pre-wrap", marginTop: 6 }}>{p.sessionGuides[day].cooldown}</div>}
                     </div>
                   )}

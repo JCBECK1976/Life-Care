@@ -12,20 +12,20 @@ its colour, border and shadow keys are removed. Each button carries `data-varian
 | Variant | Use it for | Fill | Text | Border |
 |---|---|---|---|---|
 | `ai` | anything that uses the AI: every "My Companion …" button, food Check, Find best option / Help me choose, Regenerate Warm-Up & Cool-Down, the chat bubble. **Not** the header Help, **not** Snap | electric gradient `#1e3a5f → #2563eb` | `#ffffff` | none |
-| `primary` | Add, Save, Confirm, Apply, Copy Day, "Log <exercise>", every "+ Add …" | electric gradient (same as `ai`) | `#ffffff` | none |
-| `close` | every Close / ✕ (✕ Progress, ✕ Full Breakdown, ✕ Log, the open state of Update Eating Lists, Copy Day …) | `#3f3f46` | `#ffffff` | `#3f3f46` |
-| `edit` | Edit, Change, Update Eating Lists (closed) | `#52525b` | `#ffffff` | `#52525b` |
-| `secondary` | Update, Back, Edit Previous Entry, Undo, Try again, Retake | `#d4d4d8` | `#27272a` | `#a1a1aa` |
+| `primary` | Add, Save, Confirm, Apply, "Log <exercise>", every "+ Add …", "+ Not in my list?" (small) | electric gradient (same as `ai`) | `#ffffff` | none |
+| `close` | every Close / ✕ (✕ Progress, ✕ Full Breakdown, ✕ Log, the open state of Update Eating Lists, Copy Day and Copy Week …) | `#3f3f46` | `#ffffff` | `#3f3f46` |
+| `edit` | Edit, Change, Update Eating Lists (closed), Copy Day and Copy Week (closed; JC 26 Dec) | `#52525b` | `#ffffff` | `#52525b` |
+| `secondary` | Update, Back, Edit Previous Entry, Undo, Try again, Retake, Sign out, the Debug on/off toggle, Add custom | `#d4d4d8` | `#27272a` | `#a1a1aa` |
 | `cancel` | Cancel, Not now, Later, Skip, No | `#f4f4f5` | `#52525b` | `#e4e4e7` |
-| `select` (on / off) | option pickers: Single item / Build a meal / My own; st/lb or kg; portions ½ 1 1½ 2; Help-me meal chips; generator choices; result lists (the exercise search match is `primary`) | on: `var(--lc-select-on)`; off: `var(--lc-select-off)` (themed, table 2) | on `#ffffff`, off `#1e293b` | on = fill, off `var(--lc-select-off-border)` |
-| `open` | Open, View | `#eff6ff` | `#1d4ed8` | `#93c5fd` |
+| `select` (on / off) | option pickers: Single item / Build a meal / My own; st/lb or kg; Individual / All; portions ½ 1 1½ 2; Help-me meal chips; generator choices; My Shop Default; Bug / Feature in Send Feedback; result lists (the exercise search match is `primary`) | on: solid dark accent `var(--lc-select-on)`; off: `#ffffff` | on `#ffffff`; off: the dark accent `var(--lc-select-on)` | on = fill; off = theme accent `var(--lc-select-off-border)` |
+| `open` | Open, View, Show audit trail (admin) | `#eff6ff` | `#1d4ed8` | `#93c5fd` |
 | `log` | 📋 Log (opens a log form) | `#f1f5fb` | `#1e3a8a` | `#8da2c8` |
 | `progress` | 👁 Progress, Full Breakdown | `#e0e7ff` | `#4338ca` | `#a5b4fc` |
 | `danger` | Delete, Clear Week, Clear List | `#dc2626` | `#ffffff` | `#dc2626` |
 | `danger-soft` | Remove, Del, Stop | `#fee2e2` | `#b91c1c` | `#fca5a5` |
-| `outline` | Show / Hide Feedback, Feedback History, Show less / View more | transparent | `#475569` | `#e2e8f0` |
+| `outline` | Show / Hide Feedback, Feedback History, Show less / View more, the footer Send Feedback (every page) | transparent | `#475569` | `#e2e8f0` |
 | `recheck` | Re-rate all lists, Re-check nutrition, Re-check (kept as they were) | `#f1f5f9` | `#475569` | `#e2e8f0` |
-| `tile` | the white icon tiles (icon above label): Snap / Upload / Bar Code, the Add-meal sheet row, header-row actions (My Body "Log") | `#ffffff` | `#334155` | `#e2e8f0` |
+| `tile` | the white icon tiles (icon above label): Snap / Upload / Bar Code, the Add-meal sheet row, header-row actions (My Body "Log"; My Medications and My Bloods "Upload" and "+ Add", JC 26 Dec) | `#ffffff` | `#334155` | `#e2e8f0` |
 
 The four greys (`close`, `edit`, `secondary`, `cancel`) are the same in every theme. The three view blues (`open`, `log`,
 `progress`) differ from each other, from the electric blue and from every theme's pale background.
@@ -63,22 +63,48 @@ These keep their own style. Nothing else may use `keep`; the static test fails o
 
 Classic blue sets no variables, so the fallbacks apply. Other themes derive from their accent (`themes.js`).
 
-| Theme | `--lc-select-on` | `--lc-select-off` | `--lc-select-off-border` |
+**Select rule (Architect Q4, 26 Dec 11:30): one rule for every theme.** Unselected = white fill, theme-accent border,
+dark-accent text. Selected = solid dark accent, white text.
+
+| Theme | `--lc-select-on` (selected fill, unselected text) | `--lc-select-off-border` | `--lc-note-bg` / `--lc-note-text` (note pills, What-to-Eat + Summary) |
 |---|---|---|---|
-| Classic blue | `#1e40af` | `#e8effc` | `#b9cdf5` |
-| Slate | `#1e293b` | `#e2e8f0` | `#94a3b8` |
-| Others | accent at 26% lightness | accent at 93% | accent at 80% |
+| Classic blue | `#1e3a8a` (Q3) | `#1d4ed8` | `#c9d6f8` / `#0f2970` |
+| Slate | `#1e293b` | `#334155` | `#d9dfe8` / `#1e293b` |
+| Others | accent at 26% lightness | the accent | accent at 88% / dark accent |
+
+**Info style** (My Profile; `INFO_BOX` in `FormCard.jsx`): `var(--lc-banner-bg)` fill, `var(--lc-banner-border)` border,
+`var(--lc-banner-text2)` text. Used for every information box and info message, e.g. the log form's "Set for this session /
+Last session", "Notes from last session" and "Companion feedback (week n)", and the My Shop "Plan your week…" notice
+(a status message starting with "ℹ"). **Red/pink is for errors and destructive actions only.**
 
 ## 3. Forms: always FormCard
 
 `<FormCard>` (or `formCard(layout)` on an existing panel, which also gets `data-formcard="true"`): a very light grey card
-`#f8fafc`, border `1px solid #e2e8f0`, radius 12, shadow `0 4px 14px rgba(15,23,42,0.12)`, white fields. It replaces the
+`#f1f5f9` (the My Comments grey), border `1px solid #e2e8f0`, radius 12, shadow `0 4px 14px rgba(15,23,42,0.12)`, white fields. It replaces the
 thick 2px accent outline. Used by: exercise log, Confirm/Add exercise, body measurement log + add measurement, weigh-in
 Body Composition, health medication and blood-results forms, the exercise generator, the Add breakfast/lunch/dinner/…
-forms and the Update Lists add form.
+forms, the Update Lists add form and the Manage Lists panel, the Copy Day / Copy Week panels and the Send Feedback form.
 
-Inside a form: info boxes use the My Profile info style; Session Quality keeps the theme background; exercise note pills
-use a darker tint of the theme background (B3–B5: see the screenshot review for what is done and what is open).
+Inside a form: info boxes use the info style (section 2); Session Quality keeps the theme background; exercise note
+pills use `--lc-note-bg` / `--lc-note-text` (a darker tint of the theme background). Update Eating Lists layers as
+light-grey FormCard → theme box → white lifted content boxes. The My Eating Summary uses the "Help Me with What to Eat"
+box style (`WHAT_TO_EAT_BOX`).
+
+**Floating bars:** while the floating Save shows, the page gets extra bottom room equal to its height
+(`--lc-float-pad`), so the last fields can always scroll clear of it.
+
+### Panels that are not forms (allow-list for the static test)
+A toggled panel (`xOpen && (<div style={{ background…`) must be a FormCard unless it is listed here:
+
+| Panel | Why it is not a form |
+|---|---|
+| `panel:eatWeekEyeOpen` | the week's Nutrition Overview (a data view) |
+| `panel:eatDayEyeOpen` | the day's Nutrition Overview (a data view) |
+
+### Documented non-button exception
+| Exception | Rule |
+|---|---|
+| `exception:meal-row-plus` | the round "+" (or ✎) inside each meal box (`data-testid="row-icon"`) is part of the field, not a button: it stays subtle grey `#f1f5f9` when empty (JC 26 Dec 11:50). Pinned by `tests/z6-design.spec.js`. |
 
 ## 4. Charts
 

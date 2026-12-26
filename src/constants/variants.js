@@ -23,9 +23,10 @@ export const DANGER = {                                      // A6 (unchanged lo
 export const OUTLINE = { bg: "transparent", text: "#475569", border: "#e2e8f0" };   // A7: Show Feedback (+ history)
 export const RECHECK = { bg: "#f1f5f9", text: "#475569", border: "#e2e8f0" };       // A8: Re-rate all lists, Re-check… (kept)
 export const TILE = { bg: "#ffffff", text: "#334155", border: "#e2e8f0" };          // JC 22:58: icon tiles (icon above label)
-export const SELECT = {                                      // A4, THEMED: on = darker theme accent, off = lighter theme tint
-  on:  { bg: "var(--lc-select-on, #1e40af)", text: "#ffffff", border: "var(--lc-select-on, #1e40af)" },
-  off: { bg: "var(--lc-select-off, #e8effc)", text: "#1e293b", border: "var(--lc-select-off-border, #b9cdf5)" },
+export const SELECT = {   // A4, THEMED. One rule in every theme (Architect 26 Dec 11:30, Q3/Q4): selected = solid dark accent + white text;
+                          // unselected = white + accent border + dark-accent text. So a select never looks like a grey or electric-blue button.
+  on:  { bg: "var(--lc-select-on, #1e3a8a)", text: "#ffffff", border: "var(--lc-select-on, #1e3a8a)" },
+  off: { bg: "#ffffff", text: "var(--lc-select-on, #1e3a8a)", border: "var(--lc-select-off-border, #1d4ed8)" },
 };
 export const SHADOW = {                                      // A9: subtle, scaled to size (the chat bubble / Save = lg)
   sm: "0 1px 2px rgba(15,23,42,0.12)",

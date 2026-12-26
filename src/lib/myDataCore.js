@@ -1,5 +1,5 @@
 // v2.16.7 P2: pure helpers for export/deletion (no Firebase import, so they can be tested directly).
-export var SHARED_BY_PERSON = ["feedback_results", "feedback_history", "eat_feedback", "body_feedback", "meas_feedback", "health_feedback", "help_history", "qa_history", "meal_defaults"];
+export var SHARED_BY_PERSON = ["feedback_results", "feedback_history", "eat_feedback", "eat_feedback_history", "body_feedback", "meas_feedback", "health_feedback", "help_history", "qa_history", "meal_defaults"];
 var esc = function(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
 /** Keys that belong to one person: <x>_<p>, <x>:<p>, <x>:<p>:<y>, <x>:<y>:<p>, comment_<p>_…, session_fb_<p>_… */
 export function personKeyMatcher(person) { return new RegExp("(^|[_:])" + esc(person) + "($|[_:])"); }

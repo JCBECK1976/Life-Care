@@ -20,7 +20,7 @@ import { SheetSelect } from "./BottomSheet.jsx";
 // generic foods → UK products); "Describe it instead" when nothing matches; a portion check for per-100 g / sauce
 // products; the earlier light-blue panel and deep-blue buttons (JC).
 var BLUE = GRAD_PRIMARY;
-var box = { background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 8, padding: 10, marginBottom: 8 };
+var box = { background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 8, padding: 10, marginBottom: 8, boxShadow: "0 4px 14px rgba(15,23,42,0.12)" };   // Z6 B7: white content box, lifted like FormCard
 var inp = { width: "100%", boxSizing: "border-box", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, background: "#fff" };
 var btn = { padding: "8px 16px", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer", border: "1px solid var(--lc-open-text, #2563eb)", background: "#fff", color: "var(--lc-banner-text2, #1e3a8a)", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 4 };
 var btnP = Object.assign({}, btn, { background: BLUE, color: "#fff", border: "1px solid var(--lc-outline, #1e3a5f)" });
@@ -443,7 +443,7 @@ export default function UpdateLists(props) {
     {props.returnTo && <div data-testid="return-to" style={{ fontSize: 12, color: "var(--lc-banner-text2, #1e3a8a)", background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 8, padding: 8, marginBottom: 8 }}>
       Adding for <b>{props.returnTo.label}</b>. <Button variant="secondary" type="button" style={Object.assign({}, btn, { padding: "2px 8px", fontSize: 11 })} onClick={props.onBackToSlot}>Back to {props.returnTo.label}</Button></div>}
     <div role="tablist" aria-label="Update Lists" data-testid="ul-tabs" style={{ display: "grid", gridTemplateColumns: "repeat(" + tabs.length + ", minmax(0, 1fr))", gap: 6, marginBottom: 10 }}>
-      {tabs.map(function(t) { var on = tab === t[0]; return <Button variant="keep" keep="tabs" key={t[0]} role="tab" aria-selected={on} type="button" onClick={function() { props.setTab(t[0]); setK(k + 1); }}
+      {tabs.map(function(t) { var on = tab === t[0]; return <Button variant="select" on={on} key={t[0]} role="tab" aria-selected={on} type="button" onClick={function() { props.setTab(t[0]); setK(k + 1); }}
         style={Object.assign({}, btn, { padding: "8px 4px", minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, on ? { background: BLUE, color: "#fff", border: "1px solid var(--lc-outline, #1e3a5f)" } : {})}>{t[1]}</Button>; })}
     </div>
     {tab === "single" && <SingleItem key={"s" + k} {...common} />}

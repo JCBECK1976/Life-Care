@@ -110,7 +110,7 @@ export default function SettingsSection({ ctx }) {
           {isAdmin && (<div data-testid="debug-mode" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>🔧 Debug Mode</div>
-              <Button variant="primary" onClick={function() { var on = !debugMode; setDebugMode(on); saveDebugMode(on); if (on) setDebugLog([]); }} style={{ padding: "6px 14px", background: debugMode ? "#dc2626" : accentBtnLight, color: debugMode ? "#fff" : "#475569", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>{debugMode ? "ON — Turn Off" : "Turn On"}</Button>
+              <Button variant="secondary" onClick={function() { var on = !debugMode; setDebugMode(on); saveDebugMode(on); if (on) setDebugLog([]); }} style={{ padding: "6px 14px", background: debugMode ? "#dc2626" : accentBtnLight, color: debugMode ? "#fff" : "#475569", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>{debugMode ? "ON — Turn Off" : "Turn On"}</Button>
             </div>
             <div style={{ fontSize: 10, color: "#475569", lineHeight: 1.5, marginTop: 4 }}>Logs a safe summary of Home check-in feedback, eating feedback and Ask a Question calls on this device: HTTP status, stop reason and token counts. Never the question, the reply or keys. Stays on (red 🔧 DEBUG ON badge in the header) until you turn it off; the log clears on reload.</div>
             {debugMode && (<div data-testid="debug-panel" style={{ marginTop: 10 }}>

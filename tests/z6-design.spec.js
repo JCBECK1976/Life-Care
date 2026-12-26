@@ -12,6 +12,7 @@ const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e
 const SRC = walk("src");
 const DOC = fs.readFileSync("docs/design/DESIGN_SYSTEM.md", "utf8");
 const KEEP_DOC = [...DOC.matchAll(/^\| `keep:([a-z-]+)` \|/gm)].map((m) => m[1]);
+const PANEL_DOC = [...DOC.matchAll(/^\| `panel:([A-Za-z]+)` \|/gm)].map((m) => m[1]);   // toggled panels that are not forms
 
 test("Z6 static: buttons only through <Button variant>, keep only for documented exceptions, forms only through FormCard", () => {
   const raw = [], noVariant = [], badKeep = [], panels = [];
@@ -23,12 +24,21 @@ test("Z6 static: buttons only through <Button variant>, keep only for documented
       const k = /variant="keep" keep="([a-z-]+)"/.exec(m[1]); if (k && !KEEP_DOC.includes(k[1])) badKeep.push(f + ": keep=" + k[1]);
     }
     for (const m of s.matchAll(/border: ?"[23]px solid ?" ?\+ ?accent/g)) panels.push(f + ":" + s.slice(0, m.index).split("\n").length);
+    // Z6 review 9 (Architect 26 Dec 11:30): the check above only caught thick accent outlines, so 1px tinted or white
+    // toggled panels (Copy Day, Send Feedback…) slipped through. Any `xOpen/xForm/showX && (<div style={{ background`
+    // panel must be a FormCard (data-formcard) unless DESIGN_SYSTEM.md lists it as a non-form panel.
+    for (const m of s.matchAll(/\b([A-Za-z]*(?:Open|Form)|show[A-Z][A-Za-z]*) && \(?<div style=\{\{ ?background/g)) if (!PANEL_DOC.includes(m[1])) panels.push(f + ":" + s.slice(0, m.index).split("\n").length + " " + m[1]);
   }
   expect(raw, "raw <button> outside Button.jsx").toEqual([]);
   expect(noVariant, "<Button> without a variant").toEqual([]);
   expect(badKeep, "keep exceptions not documented in DESIGN_SYSTEM.md").toEqual([]);
   expect(panels, "thick accent-outline form panels (use FormCard)").toEqual([]);
   expect(KEEP_DOC.length).toBeGreaterThan(0);
+  // JC 26 Dec 11:50: the round "+" in each meal box is a documented exception: part of the field, subtle grey, not a Button.
+  expect(DOC).toContain("`exception:meal-row-plus`");
+  const eat = fs.readFileSync("src/sections/Eating.jsx", "utf8"), icon = /<span data-testid="row-icon"[^>]*>/.exec(eat);
+  expect(icon, "row-icon span in Eating.jsx").not.toBeNull();
+  expect(icon[0]).toContain('"#f1f5f9"');
 });
 
 const NOPICK = async (page) => {

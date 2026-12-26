@@ -22,7 +22,9 @@ test("shared outlined buttons: same shape, own colours, filled when open, not tr
   await check(page.getByRole("button", { name: "📋 Log", exact: true }).first(), GREEN);
   await page.getByRole("button", { name: PROGRESS }).first().click();
   await expect(page.getByRole("button", { name: CLOSE_PROGRESS })).toHaveCSS("background-color", NAVY);
-  await check(page.getByRole("button", { name: /^Open week/ }).first(), BLUE);
+  // Z6 (DESIGN_SYSTEM.md, supersedes Z5's btnAdd look): the history Open is the `open` variant (Open, View)
+  { const ow = page.getByRole("button", { name: /^Open week/ }).first();
+    await expect(ow).toBeVisible(); expect(await ow.getAttribute("data-variant")).toBe("open"); await notTruncated(ow); }
   // My Eating: 📷 Snap (= Open) + Open + 👁 Progress
   await tab(page, "My Eating");
   // v2.50.0: the rows' Snap / Open buttons moved into the picker's action bar

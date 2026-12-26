@@ -274,8 +274,10 @@ test("6 Today table at 360 px: 'Your goal deficit' on one line; Body burn bold; 
   const cells = async (id) => (await card.getByTestId(id).locator("td").allInnerTexts()).map(num);
   const [gP, gA] = await cells("pa-goal"), [eP, eA] = await cells("pa-eating");
   const p = await card.getByTestId("pa-ontrack-planned").innerText(), a = await card.getByTestId("pa-ontrack-actual").innerText();
-  expect(num(p)).toBe(eP - gP); expect(num(a)).toBe(eA - gA);
-  expect(p).toMatch(/%/); expect(a).toMatch(/%/);
+  expect(num(p)).toBe(eP - gP); expect(p).toMatch(/%/);
+  // v2.157.0 (Z5): nothing eaten logged today → the Actual column is neutral ("Nothing logged yet", "—"), no RAG, no %
+  if (await card.getByTestId("pa-eating-empty").count()) { await expect(card.getByTestId("pa-eating-empty")).toHaveText("Nothing logged yet"); expect(a).toBe("—"); void gA; void eA; }
+  else { expect(num(a)).toBe(eA - gA); expect(a).toMatch(/%/); }
   const color = async (id) => card.getByTestId(id).evaluate((e) => getComputedStyle(e).color);
   expect(await color("pa-ontrack-planned")).toBe(eP - gP <= 0 ? "rgb(21, 128, 61)" : "rgb(185, 28, 28)");
   const xs = async (id) => (await card.getByTestId(id).locator("td").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().right))));
