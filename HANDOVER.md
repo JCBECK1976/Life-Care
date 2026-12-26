@@ -6981,3 +6981,12 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
     - a UK IPO trade mark search for "Lifecare Companion" (classes 9 / 42 / 44);
     - a business address and phone number for the Play trader details, before the listing is public.
   - **G5 Server AI before invites:** the "AI runs through Google Cloud in the EU" claim needs switch 1 (useAiProxy / Vertex EU) ON. That's go-live section C, and it must be live and proven before the first pilot invite.
+
+
+### (Architect) 26 Dec 2026 18:20 — JC's /build/ review of v2.156.0: NOT OK. New process: UI_BASELINE.md + UX Reviewer
+**JC's verdict:** too many misses again (yellow boxes, white forms, unshadowed cards, buttons wrong, nesting not followed, greys too alike, "My comments" lower-case c still there). Nothing goes to beta.
+**New single source of truth:** `docs/design/UI_BASELINE.md` (on main). It supersedes DESIGN_SYSTEM.md wherever they differ. Every rule has an ID. JC's 18:04 list is built in (shadows on every content container, the L0–L4 nesting, grey forms, info boxes, B3–B6 greys, Session Quality = Help Me colour, meal form layout, Update Lists layout, Capital C).
+**Process from now on:**
+1. **Coder (Z7):** implement UI_BASELINE.md in full on build. Align the tokens and the enforcement tests to the document's values (a test passing while a screen breaks a rule = a test defect). Then the screenshot harness (every page, tab, form and open state, Slate + Classic, 412 px, synthetic data). Tell the Architect; don't ask JC to look.
+2. **UX Reviewer** (a separate Claude Code session, read-only on app code): runs the app locally from build with synthetic data, checks every state against UI_BASELINE.md, and writes `docs/design/ux-reviews/<date>.md` (shot, rule ID, what it sees, what it should be). It does not fix anything.
+3. **Architect + JC triage** the report (accept, reject or change the baseline). Then Coder fixes, then UX Reviewer re-checks. Repeat until 0 findings. Only then does JC look at /build/.
