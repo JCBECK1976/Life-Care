@@ -39,7 +39,7 @@ export default function WeighInsPanel({ p, data, activeTab, saveData }) {
   var ask = !mine && phone && !tips.scalesAsk;
   var tip = !mine && !ask && !tips.scalesTip && manualCount(p) >= 3 && days.length === 0;
   return (<div data-testid="weighins-panel">
-    {ask && <div data-testid="scales-ask" style={Object.assign({}, card, { background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)" })}>
+    {ask && <div data-testid="scales-ask" style={Object.assign({}, card, { background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)" })}>
       <b>Do you use smart scales or a weight app?</b> <span style={{ color: "#475569" }}>(for example {SCALES_APPS})</span>
       <div style={{ fontSize: 12, color: "#475569" }}>If they share with {nativeSource() === "healthKit" ? "Apple Health" : "Health Connect"}, your weigh-ins can arrive here automatically. We'll ask your permission first.</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>

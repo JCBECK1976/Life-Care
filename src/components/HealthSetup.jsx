@@ -16,7 +16,7 @@ import { isoDay } from "../lib/calories.js";
 var box = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" };
 var btn = { padding: "10px 14px", minHeight: 44, borderRadius: 8, border: "1px solid var(--lc-outline, #1e3a5f)", background: "#fff", color: "var(--lc-heading, #1e3a5f)", fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "none", display: "inline-flex", alignItems: "center" };
 var btnP = Object.assign({}, btn, { background: GRAD_PRIMARY, color: "#fff", border: "none" });
-var note = { marginTop: 10, padding: 10, borderRadius: 8, background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 13, color: "#0f172a", lineHeight: 1.5 };
+var note = { marginTop: 10, padding: 10, borderRadius: 8, background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 13, color: "#0f172a", lineHeight: 1.5 };
 var ok = Object.assign({}, note, { background: "#f0fdf4", border: "1px solid #bbf7d0" });
 export var SCALES_APPS = "Fitdays, Renpho, Withings, Eufy, Garmin, Fitbit, Samsung Health";
 var SAMSUNG_HEALTH = "https://play.google.com/store/apps/details?id=com.sec.android.app.shealth";

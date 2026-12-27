@@ -213,7 +213,7 @@ export default function HomeSection({ ctx }) {
                   <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>My Profile</div>
                   <div style={{ fontSize: 10, color: "#475569", marginBottom: 10 }}>Auto-generated from your setup information. Complete the other tabs then generate your profile below.</div>
                   {/* v2.18.0: the person's goal */}
-                  <div data-testid="my-goal" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 11, color: "#0f172a", padding: 10, marginBottom: 8, background: "var(--lc-banner-bg, #eff6ff)", borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)" }}>
+                  <div data-testid="my-goal" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 11, color: "#0f172a", padding: 10, marginBottom: 8, background: "var(--lc-note-bg, #c9d6f8)", borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)" }}>
                     <span style={{ flex: 1 }}><b>My goal:</b> {goalDef(p.goal && p.goal.id) ? (function() { var _t = dayTable(p, isoDay(new Date()), null); return _t.ready ? aimText(_t.aim) : goalDef(p.goal.id).label; })() : "not set yet"}</span>
                     <Button variant="edit" type="button" onClick={openGoalSetup} style={{ padding: "4px 10px", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer", border: "1px solid #1d4ed8", background: "#fff", color: "var(--lc-link, #1d4ed8)" }}>Change my goal</Button>
                   </div>
@@ -322,7 +322,7 @@ export default function HomeSection({ ctx }) {
                     </div>
 
                     {/* Body Composition Targets */}
-                    <div style={{ background: "var(--lc-banner-bg, #eff6ff)", borderRadius: 10, padding: 12, border: "1px solid var(--lc-banner-border, #bfdbfe)", marginBottom: 10 }}>
+                    <div style={{ background: "var(--lc-note-bg, #c9d6f8)", borderRadius: 10, padding: 12, border: "1px solid var(--lc-banner-border, #bfdbfe)", marginBottom: 10 }}>
                       <div style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-banner-text, #1e40af)", marginBottom: 8 }}>Body Composition</div>
                       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, fontSize: 11 }}>
                         <div style={{ background: "#fff", borderRadius: 6, padding: 8, textAlign: "center" }}>
@@ -356,7 +356,7 @@ export default function HomeSection({ ctx }) {
                   {rf([["sex", "Sex", "select", "", "Male", "Female"], ["height", "Height (e.g. 5ft 11)"]])}
 
                   {/* Body Type Photo Upload */}
-                  <div style={{ marginTop: 12, padding: 12, background: "var(--lc-banner-bg, #eff6ff)", borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)" }}>
+                  <div style={{ marginTop: 12, padding: 12, background: "var(--lc-note-bg, #c9d6f8)", borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)" }}>
                     <div style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 6 }}>📸 Body Type Photos</div>
                     <div style={{ fontSize: 10, color: "#475569", lineHeight: 1.5, marginBottom: 8 }}>Upload photos for your Companion's body type analysis. Best results from:<br/>• Front relaxed (full body, arms at sides)<br/>• Bicep flex (single arm, side on)<br/>• Side profile (relaxed)<br/>• Back relaxed or flexed<br/>• Legs: quad flex and calf raise</div>
                     <label style={{ display: "block", padding: 10, background: "#fff", border: "2px dashed var(--lc-open-border, #93c5fd)", borderRadius: 8, textAlign: "center", cursor: "pointer", fontSize: 11, color: "var(--lc-heading, #1e3a5f)" }}>
@@ -376,7 +376,7 @@ export default function HomeSection({ ctx }) {
                   </div>
 
                   {/* My Companion Body Type Check */}
-                  <div style={{ marginTop: 10, padding: 12, background: "var(--lc-banner-bg, #eff6ff)", borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)" }}>
+                  <div style={{ marginTop: 10, padding: 12, background: "var(--lc-note-bg, #c9d6f8)", borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)" }}>
                     <div style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 6 }}>🔍 My Companion Body Type Check</div>
                     <div style={{ fontSize: 10, color: "#475569", lineHeight: 1.5, marginBottom: 8 }}>Uses your answers, photos, and body comp data to determine body type, fibre dominance, ideal weight, and personalised assessment.</div>
                     <Button variant="ai" onClick={async function() {
@@ -759,7 +759,7 @@ export default function HomeSection({ ctx }) {
             <div style={{ padding: "8px 14px", borderBottom: "1px solid #e2e8f0" }}><div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ fontSize: 14 }}>☕</span><span style={{ fontSize: 11, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)" }}>Companion Check-in</span></div></div>
             {fb.chat ? (<div style={{ padding: "14px 16px" }}>{fb.chat.split("\n\n").map(function(para, pi) { return <p key={pi} style={{ fontSize: 12, lineHeight: 1.6, color: "#334155", margin: pi === 0 ? 0 : "10px 0 0 0" }}>{para}</p>; })}</div>) : (<div>
             <div style={{ padding: "12px 14px", background: "#e0f2fe", borderBottom: "1px solid #bae6fd" }}><div style={{ fontSize: 12, fontWeight: 700, color: "#0c4a6e" }}>What's going well</div>{fb.good?.map((g, i) => <div key={i} style={{ fontSize: 12, color: "#0c4a6e", marginTop: 4 }}>✓ {g}</div>)}</div>
-            <div style={{ padding: "12px 14px", background: "#fef3c7", borderBottom: "1px solid #fcd34d" }}><div style={{ fontSize: 12, fontWeight: 700, color: "#92400e" }}>Opportunities</div>{fb.opportunities?.map((o, i) => <div key={i} style={{ fontSize: 12, color: "#92400e", marginTop: 4 }}>→ {o}</div>)}</div>
+            <div style={{ padding: "12px 14px", background: "var(--lc-note-bg, #c9d6f8)", borderBottom: "1px solid var(--lc-banner-border, #bfdbfe)" }}><div style={{ fontSize: 12, fontWeight: 700, color: "#92400e" }}>Opportunities</div>{fb.opportunities?.map((o, i) => <div key={i} style={{ fontSize: 12, color: "#92400e", marginTop: 4 }}>→ {o}</div>)}</div>
             <div style={{ padding: "12px 14px", background: "#dbeafe" }}><div style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-banner-text, #1e40af)" }}>Focus next 2 weeks</div>{(Array.isArray(fb.focus) ? fb.focus : [fb.focus]).map((f, i) => <div key={i} style={{ fontSize: 12, color: "var(--lc-banner-text, #1e40af)", marginTop: 4 }}>★ {f}</div>)}</div>
             </div>)}
           </div>

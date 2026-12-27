@@ -19,6 +19,7 @@ test("tester journey: a new account from sign-in to Send Feedback", async ({ pag
   test.setTimeout(180000);
   await page.setViewportSize({ width: 360, height: 800 });
   await put("apps/lifecare", null);
+  await page.clock.setFixedTime(new Date(2026, 11, 30, 10, 0, 0));   // Z8-T (Architect 27 Dec 18:05): a fixed clock (a Wednesday, after the synthetic data), so the journey does not depend on today's date (it failed on a Sunday)
   await page.addInitScript(() => localStorage.setItem("lc_flags", JSON.stringify({ useOnboarding: true })));
   const { errors, aiCalls } = await openApp(page, "member");
   // 1 onboarding / consent

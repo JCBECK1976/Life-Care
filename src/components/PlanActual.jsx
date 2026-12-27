@@ -90,13 +90,13 @@ export default function PlanActual(props) {
             <Button variant="cancel" type="button" style={btn} onClick={function() { setEdit(false); }}>Cancel</Button></span>}
       </div>
     </div>)}
-    {sug && (<div data-testid="goal-suggestion" style={{ marginTop: 8, padding: 8, borderRadius: 6, background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 11, color: "#1e293b" }}>
+    {sug && (<div data-testid="goal-suggestion" style={{ marginTop: 8, padding: 8, borderRadius: 6, background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 11, color: "#1e293b" }}>
       {sug.text}
       <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
         <Button variant="primary" type="button" style={Object.assign({}, btn, { background: "#166534", color: "#fff", border: "none" })} onClick={function() { save(function(pp) { pp.goal = Object.assign({}, pp.goal, sug.to, { setAt: isoDay(new Date()) }); if (sug.to.id === "maintain") { delete pp.goal.months; delete pp.goal.targetKg; } }, "✓ Goal updated"); }}>Accept</Button>
         <Button variant="cancel" type="button" style={btn} onClick={function() { save(function(pp) { pp.goal = Object.assign({}, pp.goal); pp.goal.dismissed = Object.assign({}, pp.goal.dismissed); pp.goal.dismissed[sug.key] = isoDay(new Date()); }, "Kept your goal"); }}>Not now</Button>
       </div></div>)}
-    {pending && (<div data-testid="adj-suggestion" style={{ marginTop: 8, padding: 8, borderRadius: 6, background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 11, color: "#1e293b" }}>
+    {pending && (<div data-testid="adj-suggestion" style={{ marginTop: 8, padding: 8, borderRadius: 6, background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 11, color: "#1e293b" }}>
       <b>Your Companion suggests an activity adjustment of {pending.value}%</b>{pending.reason ? " — " + pending.reason : ""}
       <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
         <Button variant="primary" type="button" style={Object.assign({}, btn, { background: "#166534", color: "#fff", border: "none" })} onClick={function() { save(function(pp) { decideSuggestion(pp, "accepted"); }, "✓ Adjustment set to " + pending.value + "%"); }}>Accept</Button>

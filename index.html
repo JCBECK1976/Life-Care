@@ -28,6 +28,7 @@
        sizes are back to beta v2.20.2. AA 2.5.8 is met by ≥ 24 px targets or spacing (styles.js gives small buttons 2 px each side). */
     /* v2.17.0 P6 (WCAG 2.4.7): a clearly visible keyboard focus on every control */
     :focus-visible { outline: 3px solid var(--lc-focus, #2563eb); outline-offset: 2px; border-radius: 4px; }
+    input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--lc-focus, #2563eb); outline-offset: 0; }   /* UI_CHANGES_v2 #19 (Architect 27 Dec 18:05) */
     @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
     .loading-dots span { animation: dotPulse 1.4s infinite; font-size: 18px; }
     .loading-dots span:nth-child(2) { animation-delay: 0.2s; }

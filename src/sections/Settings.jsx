@@ -116,7 +116,7 @@ export default function SettingsSection({ ctx }) {
             {debugMode && (<div data-testid="debug-panel" style={{ marginTop: 10 }}>
               <div style={{ fontSize: 10, color: "#b91c1c", fontWeight: 600, marginBottom: 6 }}>Debug Mode is ON. Try My Companion Feedback or Ask a Question.</div>
               {debugLog.length === 0 && <div style={{ fontSize: 11, color: "#475569", padding: 8 }}>No API calls yet.</div>}
-              {debugLog.map(function(log, li) { return (<div key={li} style={{ padding: 8, background: li === 0 ? "#fef3c7" : "#f8fafc", borderRadius: 6, marginBottom: 4, fontSize: 10, fontFamily: "monospace", wordBreak: "break-all", lineHeight: 1.5 }}>
+              {debugLog.map(function(log, li) { return (<div key={li} style={{ padding: 8, background: li === 0 ? "var(--lc-note-bg, #c9d6f8)" : "#f8fafc", borderRadius: 6, marginBottom: 4, fontSize: 10, fontFamily: "monospace", wordBreak: "break-all", lineHeight: 1.5 }}>
                 <div style={{ fontWeight: 700, color: "#0f172a" }}>{log.time} — {log.action}</div>
                 {log.status !== undefined && <div>HTTP: <strong>{log.status} {log.statusText}</strong></div>}
                 {log.data && <div style={{ color: "#475569", marginTop: 2 }}>{log.data}</div>}

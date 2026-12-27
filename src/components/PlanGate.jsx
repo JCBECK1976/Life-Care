@@ -6,7 +6,7 @@ import { useDialog } from "../lib/a11y.js";
 
 // v2.22.0 (ADR 0017): the gating prompt. "[Feature] is part of Silver." + See plans (opens Settings → My Plan).
 // A Platinum family member can't buy: "Ask [owner] about your family plan." and no button.
-var box = { background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 10, padding: 12, fontSize: 13, color: "#0f172a", lineHeight: 1.45 };   // v2.22.3: calm info style, not an error
+var box = { background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 10, padding: 12, fontSize: 13, color: "#0f172a", lineHeight: 1.45 };   // v2.22.3: calm info style, not an error
 var seeBtn = { marginTop: 8, padding: "10px 16px", minHeight: 44, borderRadius: 8, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, fontSize: 13, cursor: "pointer" };
 
 /** Inline prompt, shown where a feature the plan doesn't include would be. */

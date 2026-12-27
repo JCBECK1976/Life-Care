@@ -57,8 +57,8 @@ test("E3: Log header order — Logging for, Log: <exercise>, then the yellow box
   const box = page.getByTestId("log-target-box");
   await expect(box.getByTestId("log-set-line")).toBeVisible();
   await expect(box.getByTestId("log-last-line")).toHaveText(`Last session (week ${wk - 1}): 25kg × 8 × 3`);
-  // Z6 review 13/B3 (Architect 26 Dec 11:30): the My Profile info style (theme banner tokens), rounded — no longer amber
-  const st = await box.evaluate((e) => { const s = getComputedStyle(e), p = document.createElement("div"); p.style.background = "var(--lc-banner-bg, #eff6ff)"; p.style.border = "1px solid var(--lc-banner-border, #bfdbfe)"; document.body.appendChild(p); const w = getComputedStyle(p); const r = [s.backgroundColor === w.backgroundColor, s.borderTopColor === w.borderTopColor, s.borderTopLeftRadius]; p.remove(); return r; });
+  // UI_CHANGES_v2 #9 (Architect 27 Dec 18:05): the info colour (--lc-note-bg); border still the banner border, rounded
+  const st = await box.evaluate((e) => { const s = getComputedStyle(e), p = document.createElement("div"); p.style.background = "var(--lc-note-bg, #c9d6f8)";   /* UI_CHANGES_v2 #9 (Z8): the Help Me with What to Eat colour */  p.style.border = "1px solid var(--lc-banner-border, #bfdbfe)"; document.body.appendChild(p); const w = getComputedStyle(p); const r = [s.backgroundColor === w.backgroundColor, s.borderTopColor === w.borderTopColor, s.borderTopLeftRadius]; p.remove(); return r; });
   expect(st).toEqual([true, true, "8px"]);
   // a normal line space above the box, a small gap between its two lines
   const r = await rects(page);

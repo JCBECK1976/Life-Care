@@ -14,7 +14,7 @@ export default function LegalViewer(props) {
     if (!props.find || !text || !box.current) return;
     var el = Array.prototype.find.call(box.current.querySelectorAll("h2,h3,h4,p,li"), function(e) { return e.textContent.indexOf(props.find) >= 0; });
     if (!el) return;
-    el.setAttribute("data-testid", "legal-target"); el.style.background = "#fef9c3";
+    el.setAttribute("data-testid", "legal-target"); el.style.background = "var(--lc-note-bg, #c9d6f8)";
     el.scrollIntoView({ block: "start" });
   }, [props.find, text]);
   return (<div role="dialog" aria-modal="true" aria-label={doc.title} data-testid={"legal-" + props.which} data-ai-ok="" style={{ position: "fixed", inset: 0, zIndex: 140, background: "rgba(15,23,42,0.5)", display: "flex", justifyContent: "center" }}>

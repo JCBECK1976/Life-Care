@@ -1,3 +1,4 @@
+import { put as fbPut } from "./fbnext-helpers.js";   // Z8: synthetic Weekly Defaults for the change 13 crop
 import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
@@ -28,6 +29,8 @@ const PLAN = {
     ["add-exercise", [(p) => byName(p, /^Sun$/).click(), /\+ Add Exercise/]], ["week-tab-mon", [(p) => byName(p, /^Mon$/).click()]],
     /* Z8 crops: viewed entry (Edit/Close, change 20) and Show Feedback (change 7) */
     ["viewed-entry", [(p) => byName(p, /^Sun$/).click(), /Progress$/, (p) => p.locator('[data-variant="open"]:visible').first().click()]],
+    /* Z8 change 20 crop: the log form's Save / Cancel without the floating Save bar over them (hidden for the shot only) */
+    ["log-form-nofloat", [(p) => byName(p, /^Sun$/).click(), (p) => p.getByRole("button", { name: "📋 Log", exact: true }).first().click(), (p) => p.addStyleTag({ content: '[data-testid="floating-save"] { display: none !important; }' })]],
     ["show-feedback", [(p) => byName(p, /^Sun$/).click(), /Show Feedback$/]]],
   "My Eating": [["page", []], ["add-dinner-sheet", [(p) => p.getByTestId("picker-trigger").filter({ hasText: /Add dinner/ }).first().click()]],
     ["update-lists", [/Update Eating Lists/]], ["copy-day", [/Copy Day/]], ["help-what-to-eat", [(p) => p.locator('[data-variant="select"]:visible').filter({ hasText: /^breakfast$/ }).first().click()]],
@@ -37,7 +40,9 @@ const PLAN = {
     ["copy-week", [(p) => p.getByRole("button", { name: "Week", exact: true }).first().click(), /Copy Week/]],
     ["show-feedback", [(p) => p.getByRole("button", { name: "Week", exact: true }).first().click(), /Show Feedback$/]],
     ["adding-for", [(p) => p.getByTestId("picker-trigger").filter({ hasText: /Add dinner/ }).first().click(), /Not in my list/]]],
-  "My Shop": [["page", []], ["shopping-generator", [/Shopping Generator/]]],
+  "My Shop": [["page", []], ["shopping-generator", [/Shopping Generator/]],
+    /* Z8 change 13 crop: one shopping-list item ticked as a Weekly Default (synthetic) */
+    ["weekly-defaults", [async (p) => { await fbPut("shop_defaults", ["Synthetic oats", "Synthetic milk"]); await p.reload(); await p.getByRole("button", { name: "My Shop", exact: true }).click(); await p.getByText("Weekly Defaults", { exact: true }).waitFor(); }]]],   // synthetic defaults (as tests/v21390)
   "My Health": [["page", []], ["tab-2", [(p) => p.locator('[data-testid^="health-tab-"]').nth(1).click()]], ["tab-3", [(p) => p.locator('[data-testid^="health-tab-"]').nth(2).click()]],
     ["tab-4", [(p) => p.locator('[data-testid^="health-tab-"]').nth(3).click()]], ["med-form", [(p) => p.locator('[data-testid^="health-tab-"]').nth(2).click(), /^\+ ?Add/]],
     /* Z8: the pilot tabs (flag usePilotFeatures, on for build), for change 21 (symptom cards) */
