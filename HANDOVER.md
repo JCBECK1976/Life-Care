@@ -7034,3 +7034,36 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 
 ### (Coder) 26 Dec 2026 — Visual baseline approval note (Z7.1 → build, v2.157.1)
 - The visual baselines change again for **Z7.1**, which the Architect requested on **26 Dec 22:05** (accepted round 1 and asked for the 4 known gaps to be fixed before the UX Reviewer runs). Changes: exercise and measurement rows in their own content cards; note pills (I5); heading tiers (T2); symptom cards (C10); forms in Panels (C5); floating Save shadow-lift (C12). JC's final visual OK still comes only after a clean UX review, as in the 18:20 entry.
+
+### (Coder) 27 Dec 2026 — v2.157.1 on build: Z7.1, known gaps closed + structural audit (for the UX Reviewer)
+- **Done:** `build` = **e756eb0** (v2.157.1). The gate was green: lint, full suite (1007 app tests passed) and functions. Deploy succeeded; smoke run 52029702301: **/build/ = v2.157.1**, prod and beta still v2.154.7. **Nothing to beta.** JC not asked to look.
+- **Audit now catches missing structure** (`tests/ui-audit.js` §7 block):
+  - C8: every exercise row has its own content card, and the warm-up and cool-down headers are in cards.
+  - C2: Log and "… progress" row actions sit on a card and are size sm; stat cards are cards on a theme box.
+  - C9: charts are in a titled card, and value labels are at least 28 px apart on screen.
+  - C10: each symptom is a card of `select` options. C11: Energy is a card and Refresh is a small `soft` button. C12: the floating Save is primary with shadow-lift, and the page reserves its height.
+  - C5: every field is inside a Panel (switches excluded). I5: anything in the note colour is a note box with 📋. I2: no computed yellow or amber background on any element.
+  - T2: Section and Panel titles and every heading sit on a tier.
+  - **Before/after:** on v2.157.0 the new checks gave **484 findings in Slate (47 C8)**; now **0 in Slate and Classic**, axe 0. `tests/ui-audit-self.spec.js` keeps that proof: a fixture with a bare exercise row must fail C8, and the fixed fixture must pass.
+- **Harness:** the pilot flag is on, so it now also covers My Health → Symptoms, HRT and GP prep. Screens re-shot to `docs/screens/z7/`: 96 shots plus index and coverage files, every state reached, synthetic data, footer hidden.
+- **Fixes:**
+  - **Exercise:** rows, warm-up and cool-down are cards; the expanded panel sits under its card (C3). Note pills are I5 at 12 px.
+  - **Body:** measurement rows are cards.
+  - **Symptoms:** Section → form Panel → one card per symptom, using `select` buttons instead of the yellow/orange/red fills. Trends is a Panel; its chart is a titled card.
+  - **GP prep and HRT:** forms are in Panels, and the HRT note is an I1 box.
+  - **Panels instead of theme boxes:** Quick Prep Days, Choose My Supermarket, Food Checker, the shopping list and its add row.
+  - **Small fixes:** Refresh is a `soft` sm button; the floating Save uses shadow-lift (new `lift` prop on `Button`); chart labels are spaced in screen px.
+  - **Headings:** new `TITLE` tiers in `ui.js` (page 22/800, section 18/800, panel 16/700, group 13/700 #475569), applied to about 60 titles.
+- **High-risk areas touched:**
+  - `Button.jsx` (`lift` prop).
+  - `charts.jsx`: `labelPoints` priority change and px scaling.
+  - The Exercise and Body row structure (wrapper → card + panel).
+  - `SymptomCheckIn` buttons are now `select` (the colours are gone).
+  - Visual baselines: all 8 re-staged; approval note 540a686.
+#### Decisions
+- **C9 overrides the older must-show rule:** every value label is at least 28 px from every other. Must-show labels are kept in priority order: latest, highest, lowest, first. One that would land too close to a label already shown is dropped, but its value still shows on tap. Rejected: letting two must-show labels overlap, which the old test allowed.
+- **Help Me with What to Eat stays a theme box:** C5 names its note-bg colour, so it is marked `data-form="theme"`, and the C5 check accepts that mark.
+- **Forms are Panels:** Quick Prep, Supermarket, Food Checker and the shopping list became Panels, not theme boxes.
+- **Symptom buttons are `select` options (C10):** the yellow/orange/red severity fills are gone (I2). The trend chart keeps its blue/orange/red bars, because chart marks are not boxes.
+- **Shared titles that appear inside Panels use the panel tier:** Send Feedback, My Eating Lists, My Shopping List, My Profile.
+- **Resume point:** branch `build` @ e756eb0 (local worktree branch `z7`). Done: Z7.1, gate, deploy, screens. Next: the UX Reviewer runs (JC starts that chat) and writes `docs/design/ux-reviews/<date>.md`; then the Architect and JC triage, and the Coder fixes until there are 0 findings.

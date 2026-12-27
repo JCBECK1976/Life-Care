@@ -38,6 +38,9 @@ slate--MyHealth--tab-3: ok
 slate--MyHealth--tab-4: ok
 slate--MyHealth--med-form: ok
 slate--MyHealth--bloods-form: ok
+slate--MyHealth--symptoms: ok
+slate--MyHealth--hrt: ok
+slate--MyHealth--gp-prep: ok
 slate--Settings--page: ok
 
 AXE:

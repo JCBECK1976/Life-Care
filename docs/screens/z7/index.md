@@ -1,6 +1,6 @@
 # Z7 screenshot set (412 px, synthetic emulator data)
 
-Branch `build` @ 53e747a (v2.157.0, Z7: `docs/design/UI_BASELINE.md` v1.0 implemented). Each state is shown OPEN, in **Slate** (the default) and **Classic blue**.
+Branch `build` @ e756eb0 (v2.157.1, Z7 + Z7.1: `docs/design/UI_BASELINE.md` v1.0 implemented, structural checks added). Each state is shown OPEN, in **Slate** (the default) and **Classic blue**.
 Made by `tests/z6-pages.spec.js` (`SHOTDIR=… npx playwright test tests/z6-pages.spec.js`), which also runs axe and the UI_BASELINE audit (`tests/ui-audit.js`) on every state:
 `coverage-slate.txt` / `coverage-classic.txt` list every state with its axe and audit counts (both 0). The footer is hidden in every shot.
 
@@ -76,8 +76,11 @@ Made by `tests/z6-pages.spec.js` (`SHOTDIR=… npx playwright test tests/z6-page
 |---|---|---|
 | `bloods-form` | ![slate--MyHealth--bloods-form](slate--MyHealth--bloods-form.png) | ![classic--MyHealth--bloods-form](classic--MyHealth--bloods-form.png) |
 | `empty` | — | ![classic--MyHealth--empty](classic--MyHealth--empty.png) |
+| `gp-prep` | ![slate--MyHealth--gp-prep](slate--MyHealth--gp-prep.png) | ![classic--MyHealth--gp-prep](classic--MyHealth--gp-prep.png) |
+| `hrt` | ![slate--MyHealth--hrt](slate--MyHealth--hrt.png) | ![classic--MyHealth--hrt](classic--MyHealth--hrt.png) |
 | `med-form` | ![slate--MyHealth--med-form](slate--MyHealth--med-form.png) | ![classic--MyHealth--med-form](classic--MyHealth--med-form.png) |
 | `page` | ![slate--MyHealth--page](slate--MyHealth--page.png) | ![classic--MyHealth--page](classic--MyHealth--page.png) |
+| `symptoms` | ![slate--MyHealth--symptoms](slate--MyHealth--symptoms.png) | ![classic--MyHealth--symptoms](classic--MyHealth--symptoms.png) |
 | `tab-2` | ![slate--MyHealth--tab-2](slate--MyHealth--tab-2.png) | ![classic--MyHealth--tab-2](classic--MyHealth--tab-2.png) |
 | `tab-3` | ![slate--MyHealth--tab-3](slate--MyHealth--tab-3.png) | ![classic--MyHealth--tab-3](classic--MyHealth--tab-3.png) |
 | `tab-4` | ![slate--MyHealth--tab-4](slate--MyHealth--tab-4.png) | ![classic--MyHealth--tab-4](classic--MyHealth--tab-4.png) |

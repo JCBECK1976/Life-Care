@@ -38,6 +38,9 @@ classic--MyHealth--tab-3: ok
 classic--MyHealth--tab-4: ok
 classic--MyHealth--med-form: ok
 classic--MyHealth--bloods-form: ok
+classic--MyHealth--symptoms: ok
+classic--MyHealth--hrt: ok
+classic--MyHealth--gp-prep: ok
 classic--Settings--page: ok
 classic--Home--second-person-tab: ok
 
