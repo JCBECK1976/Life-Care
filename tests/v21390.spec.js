@@ -25,6 +25,8 @@ test("N4: Weekly Defaults is one rounded box whose header and border stand out f
   expect(s.radius).toBe("10px 10px 10px 10px");                                                    // the same radius as the other cards
   expect(s.overflow).toBe("hidden");                                                               // the header follows the rounded top
   expect(s.headBg).not.toBe(s.panelBg);                                                            // the header is visible against the panel
+  // UI_CHANGES_v2 #13 + Q11 (Architect 27 Dec 19:40): the header strip is the Help Me with What to Eat colour (--lc-note-bg)
+  expect(s.headBg).toBe(await page.evaluate(() => { const p = document.createElement("div"); p.style.background = "var(--lc-note-bg, #c9d6f8)"; document.body.appendChild(p); const c = getComputedStyle(p).backgroundColor; p.remove(); return c; }));
   expect(s.border).not.toBe(s.panelBg);
   expect(s.border).not.toBe("rgb(226, 232, 240)");                                                 // the near-white border made the top corners vanish
   await box.screenshot({ path: "test-results/v21390-shots/weekly-defaults-360.png" });
