@@ -3,16 +3,17 @@ import Button from "./Button.jsx";
 import React, { useEffect, useState } from "react";
 import { gateText, gateReason, openPlans, usePlan, setPreview } from "../lib/myPlan.js";
 import { useDialog } from "../lib/a11y.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // v2.22.0 (ADR 0017): the gating prompt. "[Feature] is part of Silver." + See plans (opens Settings → My Plan).
 // A Platinum family member can't buy: "Ask [owner] about your family plan." and no button.
-var box = { background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 10, padding: 12, fontSize: 13, color: "#0f172a", lineHeight: 1.45 };   // v2.22.3: calm info style, not an error
+var box = layer("info", { background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 10, padding: 12, fontSize: 13, color: "#0f172a", lineHeight: 1.45 });   // v2.22.3: calm info style, not an error
 var seeBtn = { marginTop: 8, padding: "10px 16px", minHeight: 44, borderRadius: 8, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, fontSize: 13, cursor: "pointer" };
 
 /** Inline prompt, shown where a feature the plan doesn't include would be. */
 export function GatePrompt(props) {
   var plan = usePlan();
-  return (<div data-testid={"plan-gate-" + props.feature} role="note" style={Object.assign({}, box, props.style)}>
+  return (<div data-testid={"plan-gate-" + props.feature} role="note" data-layer="info" style={Object.assign({}, box, props.style)}>
     <div><span aria-hidden="true">ℹ️ </span>{gateText(props.feature, props.label)}</div>
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
       {gateReason(props.feature) === "plan" && <Button variant="primary" type="button" data-testid="see-plans" style={seeBtn} onClick={function() { if (props.onSee) props.onSee(); openPlans(); }}>See plans</Button>}

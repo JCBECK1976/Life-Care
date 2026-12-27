@@ -2,10 +2,11 @@ import { GRAD_PRIMARY } from "../constants/tokens.js";
 import Button from "./Button.jsx";
 import React, { useState } from "react";
 import { HRT_TYPES, HRT_ROUTES, HRT_ACTIONS, ymd, niceDate, hrtCurrent, hrtLine } from "../lib/pilot.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // v2.30.0 (Part 5b, flag usePilotFeatures): the HRT log — a RECORD ONLY. Never sent to the AI (the GP summary lists it
 // as recorded, without AI), and every AI request carries the rule that the Companion never advises about HRT.
-var card = { background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", padding: 12, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" };
+var card = layer("L1", { background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", padding: 12, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" });
 var inp = { display: "block", width: "100%", boxSizing: "border-box", marginTop: 4, padding: "8px 10px", minHeight: 44, border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, fontFamily: "inherit", background: "#fff" };
 var lab = { display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginTop: 8 };
 var btnMain = { width: "100%", padding: 12, minHeight: 48, marginTop: 12, borderRadius: 8, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" };
@@ -39,14 +40,14 @@ export default function HrtLog({ p, data, activeTab, saveData }) {
     setMsg("Entry deleted.");
   };
 
-  return (<div style={card} data-testid="hrt">
-    <div role="note" data-testid="hrt-record-only" style={{ background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 8, padding: 10, fontSize: 12, color: "#0f172a", lineHeight: 1.45 }}>
+  return (<div data-layer="L1" style={card} data-testid="hrt">
+    <div role="note" data-testid="hrt-record-only" data-layer="info" style={layer("info", { background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 8, padding: 10, fontSize: 12, color: "#0f172a", lineHeight: 1.45 })}>
       <b>Your record only.</b> Keep track of what you use and when it changed, to share with your GP or nurse. The Companion never gives advice about HRT — please ask your GP, nurse or pharmacist.</div>
     <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginTop: 12 }}>Current HRT</div>
     {current.length === 0 ? <div style={{ fontSize: 12, color: "#475569", padding: "6px 0" }}>Nothing recorded as current.</div>
       : current.map(function(e) { return (<div key={e.id + e.d} data-testid="hrt-current" style={{ padding: "8px 0", borderBottom: "1px solid #f1f5f9", fontSize: 13, color: "#0f172a" }}><b>{hrtLine(e)}</b><div style={{ fontSize: 11, color: "#475569" }}>since {niceDate(e.d)}{e.notes ? " · " + e.notes : ""}</div></div>); })}
     {!open && <Button variant="add" type="button" data-testid="hrt-add" onClick={function() { setOpen(true); setMsg(""); }} style={btnMain}>+ Add to my HRT record</Button>}
-    {open && <div style={{ marginTop: 10, background: "#f8fafc", borderRadius: 10, padding: 10, border: "1px solid #e2e8f0" }}>
+    {open && <div data-layer="form" style={layer("form", { marginTop: 10, background: "#f8fafc", borderRadius: 10, padding: 10, border: "1px solid #e2e8f0" })}>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 8 }}>
         <label style={lab}>Date<input type="date" data-testid="hrt-date" value={f.d} max={ymd()} onChange={function(e) { set("d", e.target.value); }} style={inp} /></label>
         <label style={lab}>What happened<select data-testid="hrt-action" value={f.action} onChange={function(e) { set("action", e.target.value); }} style={inp}>{Object.keys(HRT_ACTIONS).map(function(k) { return (<option key={k} value={k}>{HRT_ACTIONS[k]}</option>); })}</select></label>

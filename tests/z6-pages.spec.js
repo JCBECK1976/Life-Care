@@ -19,11 +19,11 @@ const byName = (page, rx) => page.getByRole("button", { name: rx }).first();
 // page → list of [shot name, steps]; a step is a regex (click the first visible button whose text or name matches) or a function
 const PLAN = {
   "Home": [["page", []], ["my-day", [/^My Day/]], ["recent-entries", [/^Recent Entries/]],
-    ["setup-tab-2", [/My Profile/, (p) => p.locator('[data-keep="tabs"]:visible').nth(1).click()]], ["profile", [/My Profile/]], ["feedback-history", [/Feedback History/]],
+    ["setup-tab-2", [/My Profile/, (p) => p.locator('[data-keep="tabs"]:visible').nth(1).click()]], ["profile", [/My Profile/]], ["setup-tab-1", [/My Profile/, (p) => p.locator('[data-keep="tabs"]:visible').nth(0).click()]], ["setup-tab-3", [/My Profile/, (p) => p.locator('[data-keep="tabs"]:visible').nth(2).click()]], ["setup-tab-4", [/My Profile/, (p) => p.locator('[data-keep="tabs"]:visible').nth(3).click()]],   /* Z9: every sub-tab */ ["feedback-history", [/Feedback History/]],
     ["send-feedback", [(p) => p.locator("button:visible").filter({ hasText: /Send Feedback/ }).last().click()]]],   /* Z8 crops: the Send Feedback form (change 8) */
   "My Body": [["page", []], ["weigh-in-form", [(p) => p.locator('[data-variant="tile"][aria-label="📋 Log"]').first().click()]], ["weight-progress", [/Progress$/]],
     ["measurements", [(p) => byName(p, /^Measurements$/).click()]], ["measurement-log", [(p) => byName(p, /^Measurements$/).click(), (p) => p.locator('[data-variant="log"]:visible').first().click()]],
-    ["add-measurement", [(p) => byName(p, /^Measurements$/).click(), /Add Body Measurement/]]],
+    ["add-measurement", [(p) => byName(p, /^Measurements$/).click(), /Add Body Measurement/]], ["measurement-progress", [(p) => byName(p, /^Measurements$/).click(), (p) => p.locator('[data-variant="progress"]:visible').first().click()]]   /* Z9-3 */],
   "My Exercise": [["page", [(p) => byName(p, /^Sun$/).click()]], ["progress", [(p) => byName(p, /^Sun$/).click(), /Progress$/]],
     ["log-form", [(p) => byName(p, /^Sun$/).click(), (p) => p.getByRole("button", { name: "📋 Log", exact: true }).first().click()]],
     ["add-exercise", [(p) => byName(p, /^Sun$/).click(), /\+ Add Exercise/]], ["week-tab-mon", [(p) => byName(p, /^Mon$/).click()]],
@@ -31,7 +31,8 @@ const PLAN = {
     ["viewed-entry", [(p) => byName(p, /^Sun$/).click(), /Progress$/, (p) => p.locator('[data-variant="open"]:visible').first().click()]],
     /* Z8 change 20 crop: the log form's Save / Cancel without the floating Save bar over them (hidden for the shot only) */
     ["log-form-nofloat", [(p) => byName(p, /^Sun$/).click(), (p) => p.getByRole("button", { name: "📋 Log", exact: true }).first().click(), (p) => p.addStyleTag({ content: '[data-testid="floating-save"] { display: none !important; }' })]],
-    ["show-feedback", [(p) => byName(p, /^Sun$/).click(), /Show Feedback$/]]],
+    ["show-feedback", [(p) => byName(p, /^Sun$/).click(), /Show Feedback$/]], ...["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => ["day-" + d.toLowerCase(), [(p) => byName(p, new RegExp("^" + d + "$")).click()]]),   /* Z9: every day */
+    ["viewed-entry-edit", [(p) => byName(p, /^Sun$/).click(), /Progress$/, (p) => p.locator('[data-variant="open"]:visible').first().click(), (p) => p.getByTestId("prog-open-form").getByRole("button", { name: "Edit", exact: true }).click()]]   /* Z9-15 */],
   "My Eating": [["page", []], ["add-dinner-sheet", [(p) => p.getByTestId("picker-trigger").filter({ hasText: /Add dinner/ }).first().click()]],
     ["update-lists", [/Update Eating Lists/]], ["copy-day", [/Copy Day/]], ["help-what-to-eat", [(p) => p.locator('[data-variant="select"]:visible').filter({ hasText: /^breakfast$/ }).first().click()]],
     ["week", [(p) => p.getByRole("button", { name: "Week", exact: true }).first().click()]], ["day-breakdown", [/Full Breakdown/]],
@@ -39,12 +40,14 @@ const PLAN = {
     ["meal-form", [(p) => p.getByTestId("picker-trigger").filter({ hasText: /Add dinner/ }).first().click(), (p) => p.getByTestId("picker-results").locator("[role=option]").first().click()]],
     ["copy-week", [(p) => p.getByRole("button", { name: "Week", exact: true }).first().click(), /Copy Week/]],
     ["show-feedback", [(p) => p.getByRole("button", { name: "Week", exact: true }).first().click(), /Show Feedback$/]],
-    ["adding-for", [(p) => p.getByTestId("picker-trigger").filter({ hasText: /Add dinner/ }).first().click(), /Not in my list/]]],
+    ["adding-for", [(p) => p.getByTestId("picker-trigger").filter({ hasText: /Add dinner/ }).first().click(), /Not in my list/]],
+    ["week-days-shown", [(p) => p.getByRole("button", { name: "Week", exact: true }).first().click(), (p) => p.getByTestId("sum-toggle").first().click()]],   /* Z9-8 */
+    ["week-breakdown", [(p) => p.getByRole("button", { name: "Week", exact: true }).first().click(), /Full Breakdown/]]   /* Z9-19 */],
   "My Shop": [["page", []], ["shopping-generator", [/Shopping Generator/]],
     /* Z8 change 13 crop: one shopping-list item ticked as a Weekly Default (synthetic) */
     ["weekly-defaults", [async (p) => { await fbPut("shop_defaults", ["Synthetic oats", "Synthetic milk"]); await p.reload(); await p.getByRole("button", { name: "My Shop", exact: true }).click(); await p.getByText("Weekly Defaults", { exact: true }).waitFor(); }]]],   // synthetic defaults (as tests/v21390)
   "My Health": [["page", []], ["tab-2", [(p) => p.locator('[data-testid^="health-tab-"]').nth(1).click()]], ["tab-3", [(p) => p.locator('[data-testid^="health-tab-"]').nth(2).click()]],
-    ["tab-4", [(p) => p.locator('[data-testid^="health-tab-"]').nth(3).click()]], ["med-form", [(p) => p.locator('[data-testid^="health-tab-"]').nth(2).click(), /^\+ ?Add/]],
+    ["tab-4", [(p) => p.locator('[data-testid^="health-tab-"]').nth(3).click()]], ["med-form", [(p) => p.locator('[data-testid^="health-tab-"]').nth(2).click(), /^\+ ?Add/]], ["med-edit", [(p) => p.locator('[data-testid^="health-tab-"]').nth(2).click(), (p) => p.getByRole("button", { name: /Edit/ }).first().click()]],   /* Z9-16 */
     /* Z8: the pilot tabs (flag usePilotFeatures, on for build), for change 21 (symptom cards) */
     ["symptoms", [(p) => p.getByTestId("health-tab-symptoms").click()]], ["hrt", [(p) => p.getByTestId("health-tab-hrt").click()]], ["gp-prep", [(p) => p.getByTestId("health-tab-gp").click()]]],
   "Settings": [["page", []]],
@@ -64,6 +67,34 @@ async function dumpBoxes(page, name) {
     return out; });
   fs.writeFileSync(process.env.BOXDIR + "/" + name + ".json", JSON.stringify(boxes));
 }
+// Z9 (Architect 27 Dec 20:45): with AUDITDIR set, every visible box that looks like a container (a background unlike its
+// parent's, a border or a shadow; at least 100 x 24 px; not a button, field, header or tab bar) is listed per state with its
+// data-layer (L1 / L2 / L3 / form / info, from src/constants/layers.js) so none is left without a layer.
+async function auditLayers(page, name) {
+  if (!process.env.AUDITDIR) return;
+  const list = await page.evaluate(() => {
+    const out = [], vis = (c) => c && c !== "rgba(0, 0, 0, 0)" && c !== "transparent";
+    const bgOf = (e) => { for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x).backgroundColor; if (vis(c)) return c; } return "rgb(255, 255, 255)"; };
+    const hdrBtn = document.querySelector("[data-keep=header]"); let HDR = hdrBtn; while (HDR && getComputedStyle(HDR).backgroundImage === "none") HDR = HDR.parentElement;   // the header band (R4)
+    const inFixed = (e) => { for (let x = e; x; x = x.parentElement) if (getComputedStyle(x).position === "fixed") return true; return false; };
+    document.querySelectorAll("body div, body section, body details, body form, body li, body ul, body table").forEach((el) => {
+      if (el.closest("button, [data-keep=header], [data-keep=tabs], [data-testid=person-tabs], header, footer, [data-field], [role=status], [role=alert]")) return;   // header/tab bars (R4), fields, status messages
+      if (HDR && (HDR.contains(el) || el.contains(HDR))) return;   // the header band and the page roots around it (R4)
+      if (el.querySelectorAll(":scope > button[data-keep], :scope > [data-keep] > button").length >= 2) return;   // a tab bar (R4)
+      if (inFixed(el)) return;   // dialogs, sheets and toasts: listed separately in CONTAINERS.md
+      const r = el.getBoundingClientRect(); if (r.width < 100 || r.height < 24) return;
+      const cs = getComputedStyle(el); if (cs.visibility === "hidden" || cs.display === "none" || cs.position === "fixed") return;
+      const bg = cs.backgroundColor, bgi = cs.backgroundImage !== "none", own = (vis(bg) && bg !== bgOf(el.parentElement)) || bgi;
+      const bw = ["Top", "Right", "Bottom", "Left"].filter((sd) => parseFloat(cs["border" + sd + "Width"]) > 0 && vis(cs["border" + sd + "Color"])).length;
+      const sh = cs.boxShadow !== "none";
+      if (!own && bw < 3 && !sh) return;
+      if (bw < 3 && !sh && r.height < 40) return;   // a tinted strip or row inside its card (header strips, toggles)
+      let txt = ""; for (const n of el.querySelectorAll("*")) { const t = (n.children.length === 0 ? n.textContent : "").trim(); if (t) { txt = t.slice(0, 40); break; } }
+      out.push({ layer: el.getAttribute("data-layer") || "", y: Math.round(r.top + scrollY), w: Math.round(r.width), h: Math.round(r.height), bg, bgi, border: bw ? cs.borderTopWidth + " " + cs.borderTopColor : "", radius: cs.borderTopLeftRadius, shadow: sh ? cs.boxShadow.slice(0, 60) : "", testid: el.getAttribute("data-testid") || "", txt });
+    });
+    return out; });
+  fs.writeFileSync(process.env.AUDITDIR + "/" + name + ".json", JSON.stringify(list));
+}
 async function step(page, s) { if (typeof s === "function") await s(page); else await btn(page, s).click({ timeout: 4000 }); await page.waitForTimeout(450); }
 async function goPage(page, name) {
   await page.reload(); await page.getByText("Week ", { exact: false }).first().waitFor({ timeout: 20000 });
@@ -71,7 +102,7 @@ async function goPage(page, name) {
   await page.waitForTimeout(400);
 }
 
-for (const theme of ["slate", "classic"]) {
+for (const theme of (process.env.Z6_THEMES || "slate,classic").split(",")) {   // Z9: Z6_THEMES limits the themes
   test("Z6 axe + screens (" + theme + "): every page, tab, form and dialog open — 0 violations", async ({ page }) => {
     test.setTimeout(600000);
     await page.setViewportSize({ width: 412, height: 915 });
@@ -93,7 +124,7 @@ for (const theme of ["slate", "classic"]) {
           v.forEach((x) => violations.push(name + " · " + x.id + " ×" + x.nodes.length + " e.g. " + x.nodes[0].html.slice(0, 110)));
           if (process.env.Z6_DETAIL) v.forEach((x) => x.nodes.forEach((n) => console.log("AXE " + name + " " + x.id + " | " + n.html.slice(0, 160) + " | " + JSON.stringify((n.any[0] || n.all[0] || {}).data || {}).slice(0, 160))));
           coverage.push(name + ": ok" + (v.length ? " (" + v.length + " axe)" : ""));
-          if (SHOTDIR) { await hideFooter(page); await page.screenshot({ path: SHOTDIR + "/" + name + ".png", fullPage: true, animations: "disabled", caret: "hide" }); } await dumpBoxes(page, name);
+          if (SHOTDIR) { await hideFooter(page); await page.screenshot({ path: SHOTDIR + "/" + name + ".png", fullPage: true, animations: "disabled", caret: "hide" }); } await dumpBoxes(page, name); await auditLayers(page, name);
         }
       }
       if (theme === "classic" && !process.env.Z6_ONLY) {
@@ -102,7 +133,7 @@ for (const theme of ["slate", "classic"]) {
           const v = (await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations;
           v.forEach((x) => violations.push(name + " · " + x.id + " ×" + x.nodes.length + " e.g. " + x.nodes[0].html.slice(0, 110)));
           coverage.push(name + ": ok" + (v.length ? " (" + v.length + " axe)" : ""));
-          if (SHOTDIR) { await hideFooter(page); await page.screenshot({ path: SHOTDIR + "/" + name + ".png", fullPage: true, animations: "disabled", caret: "hide" }); } await dumpBoxes(page, name);
+          if (SHOTDIR) { await hideFooter(page); await page.screenshot({ path: SHOTDIR + "/" + name + ".png", fullPage: true, animations: "disabled", caret: "hide" }); } await dumpBoxes(page, name); await auditLayers(page, name);
         };
         // Becks's tab on Home: the person switch is unchanged
         await extra("classic--Home--second-person-tab", async () => { await goPage(page, "Home"); await page.getByTestId("person-tabs").getByRole("button").nth(1).click(); await page.waitForTimeout(600); });
@@ -125,7 +156,7 @@ test("Z6 axe + screens: the empty state (no data) of every page — 0 violations
     const v = (await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations;
     v.forEach((x) => violations.push(name + " · " + x.id + " ×" + x.nodes.length + " e.g. " + x.nodes[0].html.slice(0, 110)));
     coverage.push(name + ": ok" + (v.length ? " (" + v.length + " axe)" : ""));
-    if (SHOTDIR) { await hideFooter(page); await page.screenshot({ path: SHOTDIR + "/" + name + ".png", fullPage: true, animations: "disabled", caret: "hide" }); } await dumpBoxes(page, name);
+    if (SHOTDIR) { await hideFooter(page); await page.screenshot({ path: SHOTDIR + "/" + name + ".png", fullPage: true, animations: "disabled", caret: "hide" }); } await dumpBoxes(page, name); await auditLayers(page, name);
   };
   // empty states: the same synthetic account with its section emptied, then put back
         const KEY = DB("dashboard:data"), orig = await (await fetch(KEY, { headers: H })).json();

@@ -13,6 +13,7 @@ import { GatePrompt } from "./PlanGate.jsx";
 import { HELP_FIRST } from "../lib/supportChat.js";
 import { consentBlocks, NOTE } from "../lib/accountConsent.js";
 import { readImageForAI } from "../lib/image.js";
+import { btnCloseX } from "../constants/styles.js";   // Z9-22: one size for icon-only close buttons
 
 export default function ChatPanel({ ctx }) {
   const {
@@ -31,7 +32,7 @@ export default function ChatPanel({ ctx }) {
         <div ref={dlgRef} role="dialog" aria-modal="true" aria-label="Chat with your Companion" style={{ position: "absolute", bottom: 0, left: 0, right: 0, maxHeight: "75vh", background: "#fff", borderRadius: "16px 16px 0 0", boxShadow: "0 -4px 24px rgba(0,0,0,0.15)", display: "flex", flexDirection: "column", overflow: "hidden" }}>
           <div style={{ padding: "14px 16px 0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>Chat with your Companion{support && <span data-testid="help-mode"> · Connections help</span>}</div>
-            <Button variant="close" aria-label="Close chat" onClick={close} style={{...btnClose, fontSize: 14, padding: "4px 8px"}}>✕</Button>
+            <Button variant="close" aria-label="Close chat" onClick={close} style={btnCloseX}>✕</Button>
           </div>
           {planAllows("chat") ? (
           <div style={{ padding: "8px 16px 8px", borderBottom: "1px solid #f1f5f9" }}>   {/* v2.20.0: input at the top, above the newest message */}

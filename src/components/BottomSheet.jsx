@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import Button from "./Button.jsx";
 import { useDialog } from "../lib/a11y.js";
+import { btnCloseX } from "../constants/styles.js";   // Z9-22: one size for icon-only close buttons
 
 // v2.30.1 (FINAL DROP Part 6): bottom-sheet pickers — big rows within thumb reach instead of the small native list.
 // <BottomSheet> is the panel (focus kept inside, Escape / Back / the backdrop close it); <SheetSelect> is a drop-in for a
@@ -14,7 +15,7 @@ export function BottomSheet({ open, title, onClose, children, testId }) {
       <div aria-hidden="true" style={{ width: 40, height: 4, borderRadius: 2, background: "#cbd5e1", margin: "8px auto 4px" }} />
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 12px 8px 16px" }}>
         <div style={{ fontSize: 16, fontWeight: 700, color: "#0f172a" }}>{title}</div>
-        <Button variant="close" type="button" aria-label="Close" onClick={onClose} style={{ minWidth: 44, minHeight: 44, border: "none", background: "transparent", fontSize: 22, color: "#475569", cursor: "pointer" }}>×</Button>
+        <Button variant="close" type="button" aria-label="Close" onClick={onClose} style={btnCloseX}>×</Button>
       </div>
       <div style={{ overflowY: "auto", padding: "0 8px 12px" }}>{children}</div>
     </div>

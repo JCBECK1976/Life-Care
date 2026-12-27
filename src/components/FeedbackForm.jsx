@@ -24,7 +24,7 @@ export default function FeedbackForm({ ctx }) {
 <div style={{ padding: "8px 16px", textAlign: "center" }}>
         {!feedbackOpen && !feedbackSent && <Button variant="outline" onClick={function(){ setFeedbackOpen(true); setFeedbackType("bug"); setFeedbackText(""); }} style={{ padding: "6px 16px", background: "none", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 10, fontWeight: 600, color: "#475569", cursor: "pointer" }}>💬 Send Feedback</Button>}
         {feedbackSent && <div data-testid="feedback-done" role="status" style={{ fontSize: 11, color: "#15803d", fontWeight: 600, padding: 8, lineHeight: 1.5 }}>{doneMsg || "✓ Saved to the Tracker for the app owner — thank you!"}</div>}
-        {feedbackOpen && (<div data-formcard="true" style={formCard({ textAlign: "left", marginTop: 6 })}>
+        {feedbackOpen && (<div data-formcard="true" data-layer="form" style={formCard({ textAlign: "left", marginTop: 6 })}>
           <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>Send Feedback</div>
           <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
             <Button variant="select" on={feedbackType === "bug"} aria-pressed={feedbackType === "bug"} onClick={function(){ setFeedbackType("bug"); }} style={{ flex: 1, padding: "6px 10px", background: feedbackType === "bug" ? "#fef2f2" : "#f8fafc", border: "1px solid " + (feedbackType === "bug" ? "#fca5a5" : "#e2e8f0"), borderRadius: 6, fontSize: 11, fontWeight: 600, color: feedbackType === "bug" ? "#b91c1c" : "#475569", cursor: "pointer" }}>🐛 Bug</Button>

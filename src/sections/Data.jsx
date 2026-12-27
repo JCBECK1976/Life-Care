@@ -7,6 +7,7 @@ import { personName } from "../components/PersonTabs.jsx";
 import { useEffect, useState } from "react";
 import { APP_ENV } from "../constants/version.js";
 import { backupCounts, parseBackupInput, restoreTarget } from "../lib/backup.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 /* v2.6.5 Download backup: the REAL data ("data", whatever environment this is) plus "data_build", in the same shape
    as a Firebase console export of the database root: { "data": {...}, "data_build": {...} }. */
@@ -114,7 +115,7 @@ export default function DataSection({ ctx }) {
 <div>
   <Button variant="secondary" onClick={function() { setSection("admin"); }} style={{ ...btnMuted, marginBottom: 12 }}>← Back to Settings</Button>
   <div style={{ fontSize: 16, fontWeight: 700, color: "#0f172a", marginBottom: 12 }}>Firebase Data Viewer</div>
-  <div data-testid="backup" style={{ padding: 10, background: "var(--lc-note-bg, #c9d6f8)", borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)", marginBottom: 12 }}>
+  <div data-testid="backup" data-layer="info" style={layer("info", { padding: 10, background: "var(--lc-note-bg, #c9d6f8)", borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)", marginBottom: 12 })}>
     <div style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 4 }}>Backup</div>
     <div style={{ fontSize: 10, color: "#475569", marginBottom: 6, lineHeight: 1.4 }}>Downloads all real data ("data", shared by the app and beta) {DATA_ROOT !== "data" ? <> and this test app's own copy ({DATA_ROOT})</> : null} as one dated file, in the same layout as a Firebase console export. Keep it somewhere safe; it contains health data.</div>
     <Button variant="primary" onClick={downloadBackup} disabled={backupBusy} style={{ width: "100%", padding: 8, background: GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>{backupBusy ? "Preparing…" : "⬇️ Download backup"}</Button>
@@ -167,7 +168,7 @@ export default function DataSection({ ctx }) {
           })}
         </div>);
       })}
-      <div style={{ marginTop: 16, padding: 10, background: accentLight, borderRadius: 8, border: "1px solid " + accentBorder }}>
+      <div data-layer="L2" style={layer("L2", { marginTop: 16, padding: 10, background: accentLight, borderRadius: 8, border: "1px solid " + accentBorder })}>
         <div style={{ fontSize: 11, fontWeight: 700, marginBottom: 6 }}>Raw Firebase Keys</div>
         <Button variant="primary" onClick={async function() {
           setFormMsg("Reading Firebase...");
@@ -184,7 +185,7 @@ export default function DataSection({ ctx }) {
           setTimeout(function(){setFormMsg("");}, 30000);
         }} style={{ width: "100%", padding: 8, background: accent, color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>Show All Firebase Keys</Button>
       </div>
-      <div style={{ marginTop: 10, padding: 10, background: "var(--lc-note-bg, #c9d6f8)", borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)" }}>
+      <div data-layer="info" style={layer("info", { marginTop: 10, padding: 10, background: "var(--lc-note-bg, #c9d6f8)", borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)" })}>
         <div style={{ fontSize: 11, fontWeight: 700, marginBottom: 6 }}>Recovery: Read Comment Keys</div>
         <div style={{ fontSize: 10, color: "#475569", marginBottom: 6 }}>Comments are saved separately at log time. Missing weeks may be recoverable.</div>
         <Button variant="primary" onClick={async function() {

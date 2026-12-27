@@ -13,7 +13,7 @@ export const GREYS = {                                       // A3: four fixed n
 };
 export const VIEW = {                                        // A5: three DIFFERENT blues, light fill + coloured border/text
   open:     { bg: "#eff6ff", text: "#1d4ed8", border: "#93c5fd" },    // Open (blue)
-  log:      { bg: "#f1f5fb", text: "#1e3a8a", border: "#8da2c8" },    // Log (deeper navy-blue)
+  log:      { bg: "#e0e7ff", text: "#4338ca", border: "#a5b4fc" },    // Log: Z9-13 (JC 27 Dec 20:42) the same style as the Progress button beside it
   progress: { bg: "#e0e7ff", text: "#4338ca", border: "#a5b4fc" },    // Progress, Full Breakdown (indigo-blue)
 };
 export const DANGER = {                                      // A6 (unchanged look) + Stop → pink

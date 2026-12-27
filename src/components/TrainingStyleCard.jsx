@@ -10,6 +10,7 @@ import { planAllows, gateText } from "../lib/myPlan.js";
 var sel = { width: "100%", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 12, background: "#fff", color: "#0f172a", boxSizing: "border-box" };
 var lab = { display: "block", fontSize: 11, fontWeight: 600, color: "#334155", margin: "8px 0 4px" };
 import { isCardioEx as isCardioType } from "../lib/cardio.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 function Strength(props) {
   var data = props.data, who = props.activeTab, person = (data && data[who]) || {};
@@ -78,10 +79,10 @@ function Cardio(props) {
 export default function TrainingStyleCard(props) {
   var allowed = planAllows("aiFeedback");
   return (
-    <div data-testid="training-style" style={Object.assign({ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 12, marginTop: 8, marginBottom: 8, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" }, props.style || {})}>
+    <div data-testid="training-style" data-layer="L3" style={layer("L3", Object.assign({ borderRadius: 12, border: "1px solid #e2e8f0", padding: 12, marginTop: 8, marginBottom: 8 }, props.style || {}))}>
       <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>🏋️ My training style</div>
       <div style={{ fontSize: 10, color: "#475569", marginBottom: 4, lineHeight: 1.4 }}>How your Companion suggests your next step. It only ever suggests ranges (e.g. 2.5–5% more), never an exact weight.</div>
-      {!allowed ? <div data-testid="training-style-gate" style={{ fontSize: 11, color: "#475569", background: "#f8fafc", borderRadius: 8, padding: 8 }}>{gateText("aiFeedback")}</div>
+      {!allowed ? <div data-testid="training-style-gate" data-layer="info" style={layer("info", { fontSize: 11, color: "#475569", background: "#f8fafc", borderRadius: 8, padding: 8 })}>{gateText("aiFeedback")}</div>
         : <><Strength data={props.data} activeTab={props.activeTab} saveData={props.saveData} /><Cardio data={props.data} activeTab={props.activeTab} saveData={props.saveData} /></>}
     </div>
   );

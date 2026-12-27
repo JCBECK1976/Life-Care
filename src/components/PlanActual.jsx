@@ -2,6 +2,7 @@ import React from "react";
 import Button from "./Button.jsx";
 import { dayTable, weekToDate, aimText, goalSuggestion, ACTIVITY } from "../lib/goals.js";
 import { weekDates, isoDay, decideSuggestion, pendingSuggestion, recordAdj } from "../lib/calories.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // v2.18.0 the Planned | Actual table (docs/design/CALORIES.md §7): Home "Today", each My Eating day, and the week view.
 export var FOOTNOTE = "Actual includes eating selections stored in the day which need to be kept up to date, plus any exercises logged when completed";
@@ -51,8 +52,8 @@ export default function PlanActual(props) {
   if (!p) return null;
   var now = props.now || new Date();
   var t = dayTable(p, props.date, props.doc);
-  var box = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: "10px 12px", marginBottom: 12, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" };
-  if (!t.ready) return (<div data-testid={props.testid || "plan-actual"} style={box}>
+  var box = layer("L3", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: "10px 12px", marginBottom: 12, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" });
+  if (!t.ready) return (<div data-testid={props.testid || "plan-actual"} data-layer="L3" style={box}>
     <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>{props.title || "Today"}</div>
     <div data-testid="pa-setup-needed" style={{ fontSize: 12, color: "#334155", marginBottom: 6 }}>Finish your goal setup and the app will work out your daily calorie goal.</div>
     {props.onSetup && <Button variant="primary" type="button" style={btn} onClick={props.onSetup}>Set up my goal</Button>}
@@ -63,7 +64,7 @@ export default function PlanActual(props) {
   var earlier = props.showEarlier ? weekDates(now).filter(function(d) { return d < today; }) : [];
   var sug = props.showSuggestions ? goalSuggestion(p, now) : null;
   var pending = props.showSuggestions ? pendingSuggestion(p) : null;
-  return (<div data-testid={props.testid || "plan-actual"} style={box}>
+  return (<div data-testid={props.testid || "plan-actual"} data-layer="L3" style={box}>
     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
       <span style={{ fontSize: 13, fontWeight: 800, color: "#0f172a", flex: 1 }}>{props.title || "Today"}</span>
       {wtd && wtd.pct != null && <span data-testid="wtd-pill" style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 10, background: wtd.colour === "green" ? "#dcfce7" : "#fee2e2", color: wtd.colour === "green" ? "#166534" : "#991b1b" }}>Week to date {signed(wtd.pct)}%</span>}
@@ -90,13 +91,13 @@ export default function PlanActual(props) {
             <Button variant="cancel" type="button" style={btn} onClick={function() { setEdit(false); }}>Cancel</Button></span>}
       </div>
     </div>)}
-    {sug && (<div data-testid="goal-suggestion" style={{ marginTop: 8, padding: 8, borderRadius: 6, background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 11, color: "#1e293b" }}>
+    {sug && (<div data-testid="goal-suggestion" data-layer="info" style={layer("info", { marginTop: 8, padding: 8, borderRadius: 6, background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 11, color: "#1e293b" })}>
       {sug.text}
       <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
         <Button variant="primary" type="button" style={Object.assign({}, btn, { background: "#166534", color: "#fff", border: "none" })} onClick={function() { save(function(pp) { pp.goal = Object.assign({}, pp.goal, sug.to, { setAt: isoDay(new Date()) }); if (sug.to.id === "maintain") { delete pp.goal.months; delete pp.goal.targetKg; } }, "✓ Goal updated"); }}>Accept</Button>
         <Button variant="cancel" type="button" style={btn} onClick={function() { save(function(pp) { pp.goal = Object.assign({}, pp.goal); pp.goal.dismissed = Object.assign({}, pp.goal.dismissed); pp.goal.dismissed[sug.key] = isoDay(new Date()); }, "Kept your goal"); }}>Not now</Button>
       </div></div>)}
-    {pending && (<div data-testid="adj-suggestion" style={{ marginTop: 8, padding: 8, borderRadius: 6, background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 11, color: "#1e293b" }}>
+    {pending && (<div data-testid="adj-suggestion" data-layer="info" style={layer("info", { marginTop: 8, padding: 8, borderRadius: 6, background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 11, color: "#1e293b" })}>
       <b>Your Companion suggests an activity adjustment of {pending.value}%</b>{pending.reason ? " — " + pending.reason : ""}
       <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
         <Button variant="primary" type="button" style={Object.assign({}, btn, { background: "#166534", color: "#fff", border: "none" })} onClick={function() { save(function(pp) { decideSuggestion(pp, "accepted"); }, "✓ Adjustment set to " + pending.value + "%"); }}>Accept</Button>
@@ -114,7 +115,7 @@ export function WeekPlanActual(props) {
   if (!rows[0].t.ready) return (<div data-testid="week-plan-actual" style={{ fontSize: 12, color: "#334155", marginBottom: 10 }}>Finish your goal setup and the app will work out your daily calorie goal.</div>);
   var wtd = weekToDate(p, props.doc, now);
   var showWtd = props.dates.indexOf(today) >= 0 && wtd.pct != null;
-  return (<div data-testid="week-plan-actual" style={{ background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "8px 10px", marginBottom: 10, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" }}>
+  return (<div data-testid="week-plan-actual" data-layer="L3" style={layer("L3", { background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "8px 10px", marginBottom: 10, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>
     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
       <span style={{ fontSize: 12, fontWeight: 800, color: "#0f172a", flex: 1 }}>Planned vs Actual</span>
       {showWtd && <span data-testid="wtd-pill" style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 10, background: wtd.colour === "green" ? "#dcfce7" : "#fee2e2", color: wtd.colour === "green" ? "#166534" : "#991b1b" }}>Week to date {signed(wtd.pct)}%</span>}

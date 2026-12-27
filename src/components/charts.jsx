@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { btnFilledOn, btnProgress } from "../constants/styles.js";
 import Button from "./Button.jsx";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 // ═══════════════════════════════════════════════════
 // CHART COMPONENTS
 // ═══════════════════════════════════════════════════
@@ -85,7 +86,7 @@ export function FullChart({ series, height = 160, title, refLine, fmt: fmtV, sta
   const y = v => PT + cH - ((v - lo) / rng) * cH;
   const lab = v => fmtV ? fmtV(v) : (v % 1 === 0 ? v : v.toFixed(1));
   return (
-    <div style={{ position: "relative", background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "10px 8px", marginBottom: 10, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" }}>
+    <div data-layer="L3" style={layer("L3", { position: "relative", background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "10px 8px", marginBottom: 10, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>
       {title && <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6, paddingLeft: 4 }}>{title}</div>}
       <svg viewBox={"0 0 " + W + " " + height} role="img" aria-label={(title ? title + " chart. " : "Chart. ") + series.map(s => seriesText(s.label, s.data, fmtV)).join(". ")} style={{ width: "100%", height: "auto" }}>
         {axisLabels(wks, start, Math.floor(cW / AXIS_SLOT) + 1).map(a => (<text key={a.wk} data-axis-label="true" transform={"translate(" + (x(a.wk) + 3) + "," + (height - PB + 6) + ") rotate(-90)"} textAnchor="end" fontSize="9" fill="#64748b">{a.label}</text>))}
@@ -120,6 +121,6 @@ export function FullChart({ series, height = 160, title, refLine, fmt: fmtV, sta
 export function BodyCard({ label, value, rating, trend, onEye, eyeOpen }) {
   const hasVal = value != null && String(value).trim() !== "";   // Z6 review 2: no value = no rating
   const rc = rating === "Excellent" || rating === "Acceptable" ? "#15803d" : rating === "Standard" ? "#2563eb" : rating === "High" || rating === "Too High" ? "#b91c1c" : rating === "Low" ? "#d97706" : "#64748b";
-  return (<div style={{ background: "#fff", borderRadius: 10, padding: "10px 12px", border: "1px solid #e2e8f0", display: "flex", flexDirection: "column", gap: 3, position: "relative", height: "100%", boxSizing: "border-box", boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" }}><div style={{ fontSize: 11, color: "#475569", fontWeight: 500 }}>{label}</div><div style={{ fontSize: 22, fontWeight: 700, color: "#0f172a", lineHeight: 1.1 }}>{hasVal ? value : "—"}</div>{hasVal && rating && <div style={{ fontSize: 10, fontWeight: 600, color: rc, textTransform: "uppercase" }}>{rating}</div>}{trend && <div style={{ fontSize: 10, color: String(trend).startsWith("-") ? "#15803d" : String(trend).startsWith("+") ? "#b91c1c" : "#475569" }}>{trend}</div>}{onEye && <Button variant={(eyeOpen) ? "close" : "progress"} onClick={onEye} style={Object.assign({}, eyeOpen ? btnFilledOn : btnProgress, { alignSelf: "flex-end", marginTop: "auto" })}   /* v2.13.4: pinned to the bottom of the card (cards in a row are equal height), so every Progress button lines up */ title={"View " + label + " detail"} aria-label={(eyeOpen ? "Close " : "") + label + " progress"} aria-expanded={!!eyeOpen}>{eyeOpen ? "✕ Progress" : "👁 Progress"}</Button>}</div>);
+  return (<div data-layer="L3" style={layer("L3", { background: "#fff", borderRadius: 10, padding: "10px 12px", border: "1px solid #e2e8f0", display: "flex", flexDirection: "column", gap: 3, position: "relative", height: "100%", boxSizing: "border-box", boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}><div style={{ fontSize: 11, color: "#475569", fontWeight: 500 }}>{label}</div><div style={{ fontSize: 22, fontWeight: 700, color: "#0f172a", lineHeight: 1.1 }}>{hasVal ? value : "—"}</div>{hasVal && rating && <div style={{ fontSize: 10, fontWeight: 600, color: rc, textTransform: "uppercase" }}>{rating}</div>}{trend && <div style={{ fontSize: 10, color: String(trend).startsWith("-") ? "#15803d" : String(trend).startsWith("+") ? "#b91c1c" : "#475569" }}>{trend}</div>}{onEye && <Button variant={(eyeOpen) ? "close" : "progress"} onClick={onEye} style={Object.assign({}, eyeOpen ? btnFilledOn : btnProgress, { alignSelf: "flex-end", marginTop: "auto" })}   /* v2.13.4: pinned to the bottom of the card (cards in a row are equal height), so every Progress button lines up */ title={"View " + label + " detail"} aria-label={(eyeOpen ? "Close " : "") + label + " progress"} aria-expanded={!!eyeOpen}>{eyeOpen ? "✕ Progress" : "👁 Progress"}</Button>}</div>);
 }
 

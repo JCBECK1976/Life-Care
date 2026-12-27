@@ -9,11 +9,13 @@ import { planAllows, usePlan } from "../lib/myPlan.js";
 import { setupComplete } from "../lib/goals.js";
 import { buildFlag } from "../lib/platform.js";
 import { loadSetup, saveSetup, stepsFor, emptySetup, checklist, SECTIONS, SECTION_NAME, VISITS, TIPS, PATHS } from "../lib/setupGuide.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
+import { btnCloseX } from "../constants/styles.js";   // Z9-22: one size for icon-only close buttons
 
 // v2.38.0 (Architect brief 23 Nov, PART 5c): the set-up that follows the choice in onboarding (and Settings → Set-up
 // guide): the guide once, colour, health (quick); + a guided first visit to each section (full); the "Finish setting up"
 // checklist on Home (explore); first-visit tips in sections that were skipped. Saved after every step (resumable).
-var card = { background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 12, padding: 12, margin: "0 0 12px", fontSize: 12, color: "#0f172a" };
+var card = layer("L1", { background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 12, padding: 12, margin: "0 0 12px", fontSize: 12, color: "#0f172a" });
 var small = { fontSize: 11, color: "#475569" };
 
 export default function SetupGuide(props) {
@@ -59,14 +61,14 @@ export default function SetupGuide(props) {
   }
   var head = function(title) { return <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 6 }}><b style={{ fontSize: 13 }}>{title}</b><span style={small}>Set-up · step {(s.step || 0) + 1} of {steps.length}</span></div>; };
   var stop = <Button variant="danger-soft" type="button" data-testid="setup-stop" onClick={function() { var sk = Object.assign({}, s.skipped); steps.slice(s.step).forEach(function(x) { if (x.indexOf("visit:") === 0) sk[x.slice(6)] = true; }); save({ finished: true, skipped: sk }); }} style={Object.assign({}, btnMuted, { marginLeft: "auto" })}>Stop the set-up</Button>;
-  if (step === "colour" && !waitGoal) out.push(<section key="colour" data-testid="setup-colour" aria-label="Set-up: colour" style={card}>
+  if (step === "colour" && !waitGoal) out.push(<section key="colour" data-testid="setup-colour" aria-label="Set-up: colour" data-layer="L1" style={card}>
     {head("Pick a colour")}
     <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{Object.entries(COLOUR_THEMES).map(function(pr) { return <Button variant="keep" keep="theme-picker" key={pr[0]} type="button" data-testid={"setup-colour-" + pr[0]} onClick={async function() { if (props.setColour) props.setColour(pr[0]); await sSet("user_colour_" + who, pr[0]); next({ done: Object.assign({}, s.done, { colour: true }) }); }} style={{ padding: "6px 10px", borderRadius: 8, border: "2px solid " + pr[1].accent, background: pr[1].light, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>{pr[1].label}</Button>; })}</div>
     <div style={{ display: "flex", gap: 6, marginTop: 8 }}><Button variant="cancel" type="button" data-testid="setup-skip" onClick={function() { next(); }} style={btnS}>Skip</Button>{stop}</div>
   </section>);
   if (step === "health" && !waitGoal) {
     var paid = planAllows("healthSync");
-    out.push(<section key="health" data-testid="setup-health" aria-label="Set-up: health data" style={card}>
+    out.push(<section key="health" data-testid="setup-health" aria-label="Set-up: health data" data-layer="L1" style={card}>
       {head("Connect your health data")}
       {s.done.health ? <div>✓ Already connected during sign-up.</div>
         : paid ? <div>Steps (and weigh-ins from smart scales) can come in by themselves. In the Lifecare phone app (Android): <b>Settings → 🔗 Connections</b>. It's optional.</div>
@@ -76,7 +78,7 @@ export default function SetupGuide(props) {
   }
   if (visit && !waitGoal && props.section === visit) {
     var i = SECTIONS.indexOf(visit), after = SECTIONS[i + 1];
-    out.push(<section key={"v" + visit} data-testid="setup-visit" aria-label={"First visit: " + SECTION_NAME[visit]} style={card}>
+    out.push(<section key={"v" + visit} data-testid="setup-visit" aria-label={"First visit: " + SECTION_NAME[visit]} data-layer="L1" style={card}>
       {head("First visit: " + SECTION_NAME[visit])}
       <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.5 }}>{VISITS[visit].map(function(t, k) { var o = typeof t === "string" ? { text: t } : t; var locked = o.tier && !planAllows(o.tier); return <li key={k}>{o.text}{locked ? <span data-testid="setup-visit-tier" style={small}> (part of Gold — 🔒 See plans)</span> : null}</li>; })}</ul>
       {visit === "weights" && props.data && props.saveData && <TrainingStyleCard data={props.data} activeTab={who} saveData={props.saveData} />}   {/* v2.46.0: the Exercise step */}
@@ -89,9 +91,9 @@ export default function SetupGuide(props) {
   // explore: the checklist on Home
   if (exploring && !s.hidden && props.section === "overview" && s.guideSeen) {
     var items = checklist(p, s, { colour: props.colour });
-    if (!items.every(function(x) { return x.done; })) out.push(<section key="chk" data-testid="setup-checklist" aria-labelledby="setup-chk-title" style={card}>
+    if (!items.every(function(x) { return x.done; })) out.push(<section key="chk" data-testid="setup-checklist" aria-labelledby="setup-chk-title" data-layer="L1" style={card}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><b id="setup-chk-title" style={{ fontSize: 13 }}>Finish setting up</b>
-        <Button variant="close" type="button" aria-label="Hide the set-up checklist" onClick={function() { save({ hidden: true }); }} style={Object.assign({}, btnClose, { padding: "2px 8px" })}>✕</Button></div>
+        <Button variant="close" type="button" aria-label="Hide the set-up checklist" onClick={function() { save({ hidden: true }); }} style={btnCloseX}>✕</Button></div>
       <ul style={{ listStyle: "none", margin: "6px 0 0", padding: 0 }}>{items.map(function(x) { return <li key={x.k} data-testid={"setup-item-" + x.k} style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 0", borderBottom: "1px solid #f1f5f9" }}>
         <span aria-hidden="true" style={{ color: x.done ? "#15803d" : "#94a3b8", fontWeight: 700 }}>{x.done ? "✓" : "○"}</span>
         <span style={{ flex: 1, color: x.done ? "#475569" : "#0f172a", textDecoration: x.done ? "line-through" : "none" }}>{x.label}<span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{x.done ? " — done" : " — to do"}</span></span>
@@ -101,9 +103,9 @@ export default function SetupGuide(props) {
   }
   // first-visit tips in a section that was skipped (or, exploring, not visited yet)
   var sec = props.section;
-  if (TIPS[sec] && !s.tipsDone[sec] && !visit && (s.skipped[sec] || (exploring && sec !== "overview")) && !(exploring && !s.guideSeen)) out.push(<section key={"t" + sec} data-testid="setup-tips" aria-label={"Tips for " + SECTION_NAME[sec]} style={Object.assign({}, card, { borderColor: "#e2e8f0" })}>
+  if (TIPS[sec] && !s.tipsDone[sec] && !visit && (s.skipped[sec] || (exploring && sec !== "overview")) && !(exploring && !s.guideSeen)) out.push(<section key={"t" + sec} data-testid="setup-tips" aria-label={"Tips for " + SECTION_NAME[sec]} data-layer="L1" style={Object.assign({}, card, { borderColor: "#e2e8f0" })}>
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><b style={{ fontSize: 12 }}>Tips for {SECTION_NAME[sec]}</b>
-      <Button variant="close" type="button" aria-label={"Dismiss the tips for " + SECTION_NAME[sec]} data-testid="setup-tips-close" onClick={function() { save({ tipsDone: Object.assign({}, s.tipsDone, { [sec]: true }) }); }} style={Object.assign({}, btnClose, { padding: "2px 8px" })}>✕</Button></div>
+      <Button variant="close" type="button" aria-label={"Dismiss the tips for " + SECTION_NAME[sec]} data-testid="setup-tips-close" onClick={function() { save({ tipsDone: Object.assign({}, s.tipsDone, { [sec]: true }) }); }} style={btnCloseX}>✕</Button></div>
     <ul style={{ margin: "4px 0 0", paddingLeft: 18, lineHeight: 1.5 }}>{TIPS[sec].map(function(t, k) { return <li key={k}>{t}</li>; })}</ul>
   </section>);
   return out.length ? <>{out}</> : null;
@@ -123,7 +125,7 @@ export function SetupGuideCard() {
   var [open, setOpen] = React.useState(false);
   var [msg, setMsg] = React.useState("");
   if (!buildFlag("useOnboarding")) return null;
-  return (<div data-testid="setup-guide-card" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" }}>
+  return (<div data-testid="setup-guide-card" data-layer="L1" style={layer("L1", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>
     <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>🧭 Set-up guide</div>
     <div style={small}>Go through setting up again: explore yourself, a quick set-up or a full guided tour.</div>
     {!open ? <Button variant="primary" type="button" data-testid="setup-guide-open" onClick={function() { setOpen(true); setMsg(""); }} style={Object.assign({}, btnMuted, { marginTop: 8 })}>Open the set-up guide</Button>

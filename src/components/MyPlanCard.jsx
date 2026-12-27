@@ -7,12 +7,13 @@ import { buyPlan, buyTopUp, manageUrl } from "../lib/billing.js";
 import { pilotOn } from "../lib/pilot.js";
 import { auth } from "../lib/firebase.js";
 import { callFunction, APP_ID } from "../lib/platform.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // v2.22.0 (ADR 0017): Settings → My Plan. Collapsible, collapsed by default, under the colour theme.
 // 1 current plan (+ renewal, Companion Energy %), 2 the four plans compared (monthly / yearly), 3 Upgrade / Change / Manage,
 // 4 the £5 top-up (Silver and up), 5 Platinum owner: My family. A Platinum member never sees this card (Settings shows
 // "You're on [owner]'s Platinum Family plan" instead).
-var card = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 0, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" };
+var card = layer("L1", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 0, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" });
 var btn = { padding: "10px 14px", minHeight: 44, borderRadius: 8, border: "1px solid var(--lc-outline, #1e3a5f)", background: "#fff", color: "var(--lc-heading, #1e3a5f)", fontWeight: 700, fontSize: 13, cursor: "pointer" };
 var btnP = Object.assign({}, btn, { background: GRAD_PRIMARY, color: "#fff", border: "none" });
 var ROWS = [
@@ -52,7 +53,7 @@ export default function MyPlanCard(props) {
   var fam = async function(name, data) { return run(async function() { await callFunction(name, Object.assign({ appId: APP_ID }, data), await auth.currentUser.getIdToken()); return { ok: true, msg: "✓ Done." }; }); };
   var cell = { padding: "6px 2px", textAlign: "center", fontSize: 12, borderBottom: "1px solid #f1f5f9" };
 
-  return (<div ref={ref} data-testid="my-plan" style={card}>
+  return (<div ref={ref} data-testid="my-plan" data-layer="L1" style={card}>
     <Button variant="keep" keep="accordion" type="button" aria-expanded={open} aria-controls="my-plan-body" data-testid="my-plan-toggle" onClick={function() { setOpen(!open); }}
       style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", background: "none", border: "none", padding: 0, minHeight: 44, cursor: "pointer", textAlign: "left" }}>
       <span style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>💳 My Plan <span style={{ fontWeight: 500, color: "#475569" }}>· {TIER_NAMES[cur]}</span></span>
@@ -60,7 +61,7 @@ export default function MyPlanCard(props) {
     </Button>
     {open && <div id="my-plan-body">
       {/* 1. current plan */}
-      <div data-testid="plan-current" style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: 10, marginTop: 8, fontSize: 13, color: "#0f172a", lineHeight: 1.5 }}>
+      <div data-testid="plan-current" data-layer="L3" style={layer("L3", { background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: 10, marginTop: 8, fontSize: 13, color: "#0f172a", lineHeight: 1.5 })}>
         <div>You're on <b>{TIER_NAMES[cur]}</b>{plan.preview ? " (preview)" : ""}.</div>
         {plan.joint && !plan.preview && <div style={{ fontSize: 12, color: "#475569" }}>Shared account: all features on until each of you has your own login; then JC is the Platinum Family owner and Becks a member, at no charge.</div>}
         {!plan.joint && plan.source === "admin" && <div style={{ fontSize: 12, color: "#475569" }}>Granted by the developer: never billed.</div>}
@@ -107,7 +108,7 @@ export default function MyPlanCard(props) {
       {yearly && <div style={{ fontSize: 11, color: "#475569", marginTop: 4 }}>Yearly saves about two months.</div>}
 
       {/* v2.27.3: what Companion Energy is (figures from config: admin-configurable) */}
-      <details data-testid="energy-explainer" open style={{ marginTop: 10, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: "8px 10px", fontSize: 12, color: "#0f172a", lineHeight: 1.5 }}>
+      <details data-testid="energy-explainer" open data-layer="L3" style={layer("L3", { marginTop: 10, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: "8px 10px", fontSize: 12, color: "#0f172a", lineHeight: 1.5 })}>
         <summary style={{ fontWeight: 700, cursor: "pointer" }}>⚡ About Companion Energy</summary>
         <div style={{ marginTop: 4 }}>Energy pays for your Companion's work. Typical Energy per action:</div>
         <ul style={{ margin: "4px 0", paddingLeft: 18 }}>

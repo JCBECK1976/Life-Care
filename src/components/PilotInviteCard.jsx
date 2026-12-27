@@ -6,6 +6,7 @@ import { callFunction, APP_ID } from "../lib/platform.js";
 import { isConsentExempt } from "../lib/accountGuard.js";
 import { accountsOn } from "../lib/accounts.js";
 import { TIER_ORDER, TIER_NAMES } from "../constants/tiers.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // v2.25.0 (flag useAccounts): the admin invites a pilot test user by email with a plan (default Gold, free, never
 // billed). The tester opens the link, signs in with that email and lands in their OWN account (never the shared data).
@@ -26,7 +27,7 @@ export default function PilotInviteCard() {
     } catch (e) { setMsg("Couldn't create the invite: " + ((e && e.message) || e) + (/fetch|network|404|HTTP/i.test(String(e && e.message)) ? " (the server functions aren't deployed yet: GO_LIVE_CHECKLIST)" : "")); }
     setBusy(false);
   };
-  return (<div data-testid="pilot-invite" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" }}>
+  return (<div data-testid="pilot-invite" data-layer="L1" style={layer("L1", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>
     <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>🧪 Pilot test users</div>
     <div style={{ fontSize: 12, color: "#475569", margin: "4px 0 8px" }}>Invite a tester by email. They get their own account (empty, never your data) with the plan you choose, free.</div>
     <label htmlFor="pilot-email" style={{ fontSize: 12, fontWeight: 600 }}>Tester's email</label>

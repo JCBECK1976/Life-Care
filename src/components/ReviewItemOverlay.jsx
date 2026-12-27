@@ -3,6 +3,7 @@ import Button from "./Button.jsx";
 import { btnActionLg, btnClose } from "../constants/styles.js";
 import NoFoodPanel from "./NoFoodPanel.jsx";
 import { ratingsShown, ratingColor, ratingBg, ratingBorder, ratingDot, ratingLabel } from "../lib/rating.js";
+import { btnCloseX } from "../constants/styles.js";   // Z9-22: one size for icon-only close buttons
 
 // Moved verbatim from Dashboard in App.jsx. It receives the Dashboard values it uses
 // (state, setters, handlers) as one `ctx` prop; state management is unchanged.
@@ -18,7 +19,7 @@ export default function ReviewItemOverlay({ ctx }) {
         <div ref={dlgRef} role="dialog" aria-modal="true" aria-label="Review item" style={{ background: "#f0fdf4", borderRadius: 12, padding: 14, border: "1px solid #86efac", maxWidth: 400, width: "100%", maxHeight: "80vh", overflowY: "auto", boxShadow: "0 20px 60px rgba(0,0,0,0.3)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
             <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>Review Item</div>
-            <Button variant="close" aria-label="Close photo review" onClick={function() { setCameraPreview(null); setReviewCategories([]); setReviewSideType(""); }} style={{...btnClose, fontSize: 14, padding: "4px 8px"}}>✕</Button>
+            <Button variant="close" aria-label="Close photo review" onClick={function() { setCameraPreview(null); setReviewCategories([]); setReviewSideType(""); }} style={btnCloseX}>✕</Button>
           </div>
           {cameraPreview.noFood ? (<NoFoodPanel testid="review-no-food" desc={cameraPreview.desc} onRecheck={function(d) { if (window._lcRecheckAddPhoto) window._lcRecheckAddPhoto(d); }} onCancel={function() { setCameraPreview(null); setReviewCategories([]); setReviewSideType(""); }} />) : (<>
           <div style={{ marginBottom: 6 }}>

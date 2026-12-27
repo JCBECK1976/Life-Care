@@ -22,13 +22,14 @@ import PilotInviteCard from "../components/PilotInviteCard.jsx";
 import ReviewDemoCard from "../components/ReviewDemoCard.jsx";
 import GoLiveSwitches from "../components/GoLiveSwitches.jsx";
 import { tiersOn, usePlan, setPreview } from "../lib/myPlan.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // v2.15.0 C: admin sections. "Reset to Default Data" was removed (recovery = Download backup + Restore).
 var REPO = "https://github.com/JCBECK1976/Life-Care";
 var DOC = REPO + "/blob/main/";
 var PAGES = "https://jcbeck1976.github.io/Life-Care/";
 var PROJECT = (function() { try { return firebase.app().options.projectId; } catch (e) { return ""; } })();
-var card = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 8, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" };
+var card = layer("L1", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 8, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" });
 function AdminSection(props) {
   return (<div data-testid={"admin-section-" + props.id} data-ai-ok="" style={{ marginTop: 22, paddingTop: 10, borderTop: "2px solid #e2e8f0" }}>
     <div role="heading" aria-level={3} style={{ fontSize: 14, fontWeight: 800, color: "#0f172a" }}>{props.title}</div>
@@ -54,7 +55,7 @@ export default function SettingsSection({ ctx }) {
           
 
           {/* Colour Theme Picker */}
-          <div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" }}>
+          <div data-layer="L1" style={layer("L1", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>
             <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>🎨 My Colour Theme</div>
             <div style={{ fontSize: 10, color: "#475569", marginBottom: 10, lineHeight: 1.4 }}>Personalise your app with your chosen colour. This changes your highlighted tabs, info boxes, and accent colours throughout.</div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -82,14 +83,14 @@ export default function SettingsSection({ ctx }) {
           {/* v2.15.0 C: admin Settings in clear sections, each with short helper text */}
           {isAdmin && <AdminSection id="app-ai" title="App & AI" help="The Claude key, Companion Energy, what the AI has used, where feedback emails go, and Debug Mode." />}
           {/* API Key — Admin only */}
-          {isAdmin && (<div data-ai-ok="" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" }}>
+          {isAdmin && (<div data-ai-ok="" data-layer="L1" style={layer("L1", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>
             <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>🔑 API Keys</div>
             <div style={{ fontSize: 10, color: "#475569", lineHeight: 1.5, marginBottom: 8 }}>Required for AI features. Get your Claude key from <strong>console.anthropic.com</strong> → API Keys.</div>
             <label style={labelStyle}>Claude API Key</label>
             <input type="password" id="api-key-input" defaultValue="" placeholder="sk-ant-api03-..." style={{ width: "100%", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, fontFamily: "monospace", boxSizing: "border-box", marginBottom: 6 }} />
             <Button variant="primary" onClick={async function() { var key = document.getElementById("api-key-input").value.trim(); if (!key) return; await sSet("anthropic_api_key", key); window._anthropicKey = key; setFormMsg("✓ Claude API key saved"); setTimeout(function() { setFormMsg(""); }, 3000); }} style={{ ...btnP(), width: "100%", marginBottom: 10 }}>Save Claude Key</Button>
           </div>)}
-          {isAdmin && (<div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" }}>
+          {isAdmin && (<div data-layer="L1" style={layer("L1", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>
             <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>⚡ Companion Energy Level</div>
             <div style={{ fontSize: 10, color: "#475569", marginBottom: 8, lineHeight: 1.4 }}>After topping up credit at console.anthropic.com, enter the new balance in US dollars. That amount becomes 100% and $0 is 0%. Users only ever see the percentage.{companionEnergy && companionEnergy.initial ? " Current 100% level: $" + Number(companionEnergy.initial).toFixed(2) + (companionEnergy.calibratedAt ? " (set " + new Date(companionEnergy.calibratedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ")" : "") + "." : ""}</div>
             <div style={{ display: "flex", gap: 6 }}>
@@ -107,7 +108,7 @@ export default function SettingsSection({ ctx }) {
           {isAdmin && <AiUsageCard />}
           {isAdmin && <ContactEmailCard />}
           {/* Debug Mode — Admin only */}
-          {isAdmin && (<div data-testid="debug-mode" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" }}>
+          {isAdmin && (<div data-testid="debug-mode" data-layer="L1" style={layer("L1", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>🔧 Debug Mode</div>
               <Button variant="secondary" onClick={function() { var on = !debugMode; setDebugMode(on); saveDebugMode(on); if (on) setDebugLog([]); }} style={{ padding: "6px 14px", background: debugMode ? "#dc2626" : accentBtnLight, color: debugMode ? "#fff" : "#475569", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>{debugMode ? "ON — Turn Off" : "Turn On"}</Button>
@@ -132,7 +133,7 @@ export default function SettingsSection({ ctx }) {
 
 
           {isAdmin && <AdminSection id="data" title="Data & backups" help="Each opens the Data tools page at that tool. Recovery is Download backup, then Restore." />}
-          {isAdmin && (<div data-testid="data-links" style={card}>
+          {isAdmin && (<div data-testid="data-links" data-layer="L1" style={card}>
             {[["backup", "⬇️ Download backup", "Saves all data to a file on this device."], ["restore-export", "♻️ Restore", "Paste a backup file: preview, then Merge (safe) or Full restore."], ["data-viewer", "🗂 Data viewer", "Read-only view of the stored data and raw keys."]].map(function(r) { return (<div key={r[0]} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 0", borderBottom: "1px solid #f1f5f9" }}>
               <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 12, fontWeight: 600, color: "#0f172a" }}>{r[1]}</div><div style={{ fontSize: 10, color: "#475569" }}>{r[2]}</div></div>
               <Button variant="open" aria-label={"Open " + r[1].replace(/^\S+\s/, "")} onClick={function() { window._lcDataFocus = r[0]; setSection("data"); window.scrollTo(0, 0); }} style={btnOpen}>Open</Button>
@@ -140,7 +141,7 @@ export default function SettingsSection({ ctx }) {
           </div>)}
 
           {isAdmin && <AdminSection id="firebase" title="Firebase" help="Where the data and sign-in live. Rules and data are changed only in the Firebase console, never from here." />}
-          {isAdmin && (<div data-testid="firebase-info" style={card}>
+          {isAdmin && (<div data-testid="firebase-info" data-layer="L1" style={card}>
             <InfoRow k="Project" v={PROJECT} />
             <InfoRow k="This app's data" v={DATA_ROOT + (DATA_ROOT === "data" ? " (real data, shared by the app and beta)" : " (Build's own copy)")} />
             <InfoRow k="Sign-in" v="Google, allowed accounts only (database rules)" />
@@ -149,7 +150,7 @@ export default function SettingsSection({ ctx }) {
           </div>)}
 
           {isAdmin && <AdminSection id="github" title="GitHub & releases" help="Changes go build → beta → main. Build is checked by the Architect, beta is tested by JC, then released to the app." />}
-          {isAdmin && (<div data-testid="github-info" style={card}>
+          {isAdmin && (<div data-testid="github-info" data-layer="L1" style={card}>
             <InfoRow k="This version" v={APP_VERSION + " (" + APP_ENV + ")"} />
             <Links items={[["Repository", REPO], ["Deploys (Actions)", REPO + "/actions"], ["Releases / tags", REPO + "/tags"], ["Changelog", DOC + "docs/CHANGELOG.md"]]} />
             <Links items={[["App", PAGES], ["Beta", PAGES + "beta/"], ["Build", PAGES + "build/"]]} />
@@ -162,7 +163,7 @@ export default function SettingsSection({ ctx }) {
           {isAdmin && <Tracker person={activeTab} />}
 
           {isAdmin && <AdminSection id="docs" title="Documentation" help="Public documents are in the repository. Private ones are in the vault and are not linked here." />}
-          {isAdmin && (<div data-testid="docs-links" style={card}>
+          {isAdmin && (<div data-testid="docs-links" data-layer="L1" style={card}>
             {DOCS_INDEX.map(function(g) { return (<div key={g.group} data-testid={"docs-group"} style={{ marginBottom: 8 }}>
               <div style={{ fontSize: 11, fontWeight: 700, color: g.draft ? "#9a3412" : "#334155" }}>{g.group}</div>
               <Links items={g.docs.map(function(d) { return [d[0], d[1].indexOf("@pages:") === 0 ? PAGES + d[1].slice(7) : DOC + d[1]]; })} />

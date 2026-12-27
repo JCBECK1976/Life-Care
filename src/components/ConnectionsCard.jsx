@@ -9,6 +9,7 @@ import { HC_PLAY_URL, SOURCES, availability, withTimeout, deviceSettings, getHea
 import { WEIGH_TYPES, removeWeighIns, syncWeighIns } from "../lib/weighIns.js";
 import { isoDay } from "../lib/calories.js";
 import LegalViewer from "./LegalViewer.jsx";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // v2.95.0 (K4): ONE "Connections" section in Settings (phone app); the web shows one line.
 // v2.113.0 (Architect 9 Dec 13:05, JC): wording only — numbered headers ("Step 1 – …"); Step 1 says the other apps must WRITE into
@@ -24,13 +25,13 @@ import LegalViewer from "./LegalViewer.jsx";
 //   Nothing waits without an outcome: every Health Connect call has a time limit (lib/steps.js plainHealth), and the
 //   permission screen 20 s; then a red reason with Details. Coming back to the app checks again.
 //   The root cause of "allowed, but the app doesn't see it" was in getHealth() (see lib/steps.js).
-var card = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" };
+var card = layer("L1", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" });
 var btn = { padding: "8px 12px", minHeight: 44, borderRadius: 8, border: "1px solid var(--lc-outline, #1e3a5f)", background: "#fff", color: "var(--lc-heading, #1e3a5f)", fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "none", display: "inline-flex", alignItems: "center" };
 var btnP = Object.assign({}, btn, { background: GRAD_PRIMARY, color: "#fff", border: "none" });
 var small = { fontSize: 12, color: "#475569", lineHeight: 1.45 };
 var title = { fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 4 };
 var stepBox = { borderTop: "1px solid #f1f5f9", padding: "8px 0" };
-var greyNote = { fontSize: 12, color: "#475569", background: "#f1f5f9", padding: "8px 10px", borderRadius: 6, marginTop: 4, lineHeight: 1.45 };   // v2.113.0: the grey note style of the exercise Log form
+var greyNote = layer("info", { fontSize: 12, color: "#475569", background: "#f1f5f9", padding: "8px 10px", borderRadius: 6, marginTop: 4, lineHeight: 1.45 });   // v2.113.0: the grey note style of the exercise Log form
 
 /** What can be synced and the health-store types each needs. */
 export var ITEMS = [
@@ -107,11 +108,11 @@ export default function ConnectionsCard(props) {
     return function() { document.removeEventListener("visibilitychange", back); window.removeEventListener("lc-steps-sync", sync); window.removeEventListener("lc-health-settings", sync); window.removeEventListener("lc-steps-read", sync); };
   }, [nativeOk]);   // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (native === "none") return (<div data-testid="connections" style={card}>
+  if (native === "none") return (<div data-testid="connections" data-layer="L1" style={card}>
     <div style={title}>🔗 Connections</div>
-    <div data-testid="connections-web" style={{ fontSize: 13, color: "#0f172a", padding: 10, borderRadius: 8, background: "#f8fafc", border: "1px solid #e2e8f0" }}>📱 Connect steps and weigh-ins in the Lifecare phone app.</div>
+    <div data-testid="connections-web" data-layer="info" style={layer("info", { fontSize: 13, color: "#0f172a", padding: 10, borderRadius: 8, background: "#f8fafc", border: "1px solid #e2e8f0" })}>📱 Connect steps and weigh-ins in the Lifecare phone app.</div>
   </div>);
-  if (!planAllows("healthSync")) return (<div data-testid="connections" style={card}><div style={title}>🔗 Connections</div><GatePrompt feature="healthSync" /></div>);
+  if (!planAllows("healthSync")) return (<div data-testid="connections" data-layer="L1" style={card}><div style={title}>🔗 Connections</div><GatePrompt feature="healthSync" /></div>);
 
   var whoNeeded = people.length > 1 && !st.person;
   var openHC = async function() { try { var h = await getHealth(); if (h && h.openHealthConnectSettings) await h.openHealthConnectSettings(); } catch (e) { setMsg("Couldn't open " + store + ": " + errText(e)); } };
@@ -215,11 +216,11 @@ export default function ConnectionsCard(props) {
   ].concat(log.current.map(function(l) { return "· " + l; })).concat(["App: " + APP_VERSION + " · " + (window.Capacitor && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : native)]);
 
   var help = function() { openSupportChat(detailLines.join("\n")); };
-  return (<div data-testid="connections" style={card}>
+  return (<div data-testid="connections" data-layer="L1" style={card}>
     <div style={title}>🔗 Connections</div>
     <div style={small}>Read your steps and weigh-ins from {store} on this phone, in four steps.</div>
     {/* v2.117.0 (F5, JC / Architect 10 Dec 13:10): what Health Connect is, and what the person chooses there (Android) */}
-    {!ios && <div id="conn-about-hc" data-testid="conn-about-hc" role="note" style={Object.assign({}, greyNote, { marginTop: 8 })}>
+    {!ios && <div id="conn-about-hc" data-testid="conn-about-hc" role="note" data-layer="info" style={Object.assign({}, greyNote, { marginTop: 8 })}>
       <div style={{ fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>About Health Connect</div>
       <div>Health Connect is part of Android on your phone. It gathers health data in one place: the steps your phone counts itself, plus data from apps you've allowed to share with it (for example Samsung Health or Fitdays).</div>
       <div style={{ marginTop: 4 }}>Lifecare Companion only reads from Health Connect. It doesn't connect to those other apps directly.</div>
@@ -241,8 +242,8 @@ export default function ConnectionsCard(props) {
       <div style={{ display: "flex", gap: 8, alignItems: "center" }}><Mark n="1" done={step1} testid="conn-done-1" /><b style={{ fontSize: 13 }}>Step 1 – Set up {store}</b></div>
       <div style={Object.assign({}, small, { marginLeft: 30 })}>
         {hc.avail && !hc.avail.ok && !ios ? <span data-testid="conn-hc-missing"><b style={{ color: "#b91c1c" }}>{hc.avail.reason === "update" ? "Health Connect needs an update." : "Health Connect isn't on this phone."}</b> </span> : null}
-        <div data-testid="conn-step1-note" role="note" style={greyNote}>{ios ? "Your step counter and scales app need to save their data into Apple Health. In each of those apps, turn on sharing with Apple Health (Steps / Weight / Body fat). Then come back here." : "Your step counter (e.g. Samsung Health) and scales app (e.g. Fitdays) need to save their data into Health Connect. Open Health Connect → App permissions → choose each of those apps → allow it to write Steps / Weight / Body fat. Then come back here."}</div>
-        {!ios && <div data-testid="conn-step1-priority" role="note" style={greyNote}>If more than one app counts your steps (the phone at the top is usually the most complete): <Button variant="keep" keep="link" type="button" data-testid="conn-about-link" onClick={function() { var el = document.getElementById("conn-about-hc"); if (el && el.scrollIntoView) el.scrollIntoView({ block: "start", behavior: "smooth" }); }} style={{ background: "none", border: "none", padding: 0, color: "var(--lc-link, #1d4ed8)", textDecoration: "underline", fontSize: 12, cursor: "pointer" }}>see About Health Connect above</Button>.</div>}{/* v2.117.0 (F5): short, the box above covers it */}
+        <div data-testid="conn-step1-note" role="note" data-layer="info" style={greyNote}>{ios ? "Your step counter and scales app need to save their data into Apple Health. In each of those apps, turn on sharing with Apple Health (Steps / Weight / Body fat). Then come back here." : "Your step counter (e.g. Samsung Health) and scales app (e.g. Fitdays) need to save their data into Health Connect. Open Health Connect → App permissions → choose each of those apps → allow it to write Steps / Weight / Body fat. Then come back here."}</div>
+        {!ios && <div data-testid="conn-step1-priority" role="note" data-layer="info" style={greyNote}>If more than one app counts your steps (the phone at the top is usually the most complete): <Button variant="keep" keep="link" type="button" data-testid="conn-about-link" onClick={function() { var el = document.getElementById("conn-about-hc"); if (el && el.scrollIntoView) el.scrollIntoView({ block: "start", behavior: "smooth" }); }} style={{ background: "none", border: "none", padding: 0, color: "var(--lc-link, #1d4ed8)", textDecoration: "underline", fontSize: 12, cursor: "pointer" }}>see About Health Connect above</Button>.</div>}{/* v2.117.0 (F5): short, the box above covers it */}
         <div style={{ fontSize: 11, marginTop: 4 }}>The ✓ means {store} is on this phone. Whether the other apps write to it, Lifecare can't check this from here.</div>
         <div style={{ marginTop: 4 }}>{hc.avail && !hc.avail.ok && !ios
           ? <a data-testid="conn-hc-get" href={HC_PLAY_URL} target="_blank" rel="noopener noreferrer" style={btn}>Get Health Connect</a>
@@ -261,7 +262,7 @@ export default function ConnectionsCard(props) {
               : hc.err ? <div data-testid="conn-not-allowed" style={{ marginTop: 2 }}>{store} didn't say what's allowed ({hc.err}).</div> : <div style={{ marginTop: 2 }}>Checking…</div>}
           </>}
         {step1 && !step2 && <div style={{ marginTop: 4 }}><Button variant="primary" type="button" data-testid="conn-allow" disabled={!!busy} style={btnP} onClick={allow}>{busy === "allow" ? "Waiting for " + store + "…" : "Allow"}</Button></div>}
-        {step1 && !step2 && <div data-testid="conn-step2-note" role="note" style={greyNote}>{ios ? "Or in the Health app → tap your picture → Apps → Lifecare Companion → Turn On All." : "Or in Health Connect → App permissions → Lifecare Companion (it may be under 'See more apps' or 'Not allowed access') → Allow all."}</div>}
+        {step1 && !step2 && <div data-testid="conn-step2-note" role="note" data-layer="info" style={greyNote}>{ios ? "Or in the Health app → tap your picture → Apps → Lifecare Companion → Turn On All." : "Or in Health Connect → App permissions → Lifecare Companion (it may be under 'See more apps' or 'Not allowed access') → Allow all."}</div>}
       </div>
     </div>
 
@@ -290,7 +291,7 @@ export default function ConnectionsCard(props) {
 
     {/* v2.127.0 (H5, Architect 11 Dec 23:15): steps allowed and read, but Health Connect has none today (a tester's Samsung
         Health hadn't shared anything: its health-data consent was off) → say so, with the short checklist */}
-    {noSteps && <div data-testid="conn-no-steps" role="status" style={{ marginTop: 8, padding: 10, borderRadius: 8, background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 12, color: "#7c2d12", lineHeight: 1.5 }}>
+    {noSteps && <div data-testid="conn-no-steps" role="status" data-layer="info" style={layer("info", { marginTop: 8, padding: 10, borderRadius: 8, background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 12, color: "#7c2d12", lineHeight: 1.5 })}>
       <h3 style={{ margin: "0 0 4px", fontSize: 13, color: "#7c2d12" }}>Health Connect has no steps on this phone yet</h3>
       <div>Lifecare is allowed to read your steps, but no app has shared any with Health Connect today. If you use Samsung Health:</div>
       <ol style={{ margin: "4px 0 0", paddingLeft: 20 }}>
@@ -301,7 +302,7 @@ export default function ConnectionsCard(props) {
       </ol>
       <Button variant="ai" type="button" data-testid="conn-no-steps-chat" onClick={help} style={Object.assign({}, btn, { marginTop: 6 })}>Having problems? Chat with your Companion</Button>
     </div>}
-    {noWeigh && <div data-testid="conn-no-weighins" role="status" style={{ marginTop: 8, padding: 10, borderRadius: 8, background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 12, color: "#7c2d12", lineHeight: 1.5 }}>
+    {noWeigh && <div data-testid="conn-no-weighins" role="status" data-layer="info" style={layer("info", { marginTop: 8, padding: 10, borderRadius: 8, background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 12, color: "#7c2d12", lineHeight: 1.5 })}>
       <h3 style={{ margin: "0 0 4px", fontSize: 13, color: "#7c2d12" }}>Health Connect has no weigh-ins on this phone yet</h3>
       <div>Lifecare is allowed to read your weigh-ins, but no app has shared one with Health Connect in the last 7 days. If you use smart scales (for example Fitdays):</div>
       <ol style={{ margin: "4px 0 0", paddingLeft: 20 }}>

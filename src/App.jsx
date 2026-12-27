@@ -81,7 +81,6 @@ import { gramsLine as snapGrams } from "./lib/snap.js";
 import { stepsCtx } from "./lib/stepsView.js";
 import { stepsShown } from "./components/StepsLine.jsx";
 import { INFO_BOX } from "./components/FormCard.jsx";   // Z6 review 7
-import { startBubbleLift } from "./lib/bubbleLift.js";   // Z6 review 8
 
 const { useState, useEffect, useCallback, useRef } = React;
 function Dashboard() {
@@ -1284,7 +1283,6 @@ function Dashboard() {
     try { await sSet("eat_feedback_history", JSON.stringify(hist)); } catch (se) { /* kept in memory */ }
   };
 
-  useEffect(function() { return startBubbleLift(); }, []);   // Z6 review 8: the chat bubble lifts off right-edge buttons
 
   // ─── EATING DAY FEEDBACK ───
   const generateEatFeedback = async (dayKey) => {
@@ -2074,7 +2072,7 @@ function Dashboard() {
 
       {/* Floating Ask a Question button */}
       
-      {!qaOpen && !helpOpen && <Button variant="ai" data-lc-bubble="true" onClick={() => setQaOpen(true)} style={{ transition: "transform 0.2s", position: "fixed", bottom: "calc(12px + env(safe-area-inset-bottom))", right: "calc(12px + env(safe-area-inset-right))", width: 52, height: 52, borderRadius: "50%", background: GRAD_PRIMARY, color: "#fff", border: "none", boxShadow: "0 4px 14px rgba(30,58,95,0.4)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }} title="Chat with your Companion" aria-label="Chat with your Companion"><svg aria-hidden="true" focusable="false" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.7-.8L3 21l1.9-5.1A8.3 8.3 0 0 1 3.5 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/><circle cx="8.5" cy="11.5" r="0.6" fill="#fff"/><circle cx="12" cy="11.5" r="0.6" fill="#fff"/><circle cx="15.5" cy="11.5" r="0.6" fill="#fff"/></svg></Button>}
+      {!qaOpen && !helpOpen && <Button variant="keep" keep="chat bubble" data-lc-bubble="true" onClick={() => setQaOpen(true)} style={{ position: "fixed", bottom: "calc(12px + env(safe-area-inset-bottom))", right: "calc(12px + env(safe-area-inset-right))", width: 52, height: 52, borderRadius: "50%", background: GRAD_PRIMARY, color: "#fff", border: "none", boxShadow: "0 4px 14px rgba(30,58,95,0.4)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }} title="Chat with your Companion" aria-label="Chat with your Companion"><svg aria-hidden="true" focusable="false" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.7-.8L3 21l1.9-5.1A8.3 8.3 0 0 1 3.5 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/><circle cx="8.5" cy="11.5" r="0.6" fill="#fff"/><circle cx="12" cy="11.5" r="0.6" fill="#fff"/><circle cx="15.5" cy="11.5" r="0.6" fill="#fff"/></svg></Button>}
 
       {/* Ask a Question overlay panel */}
       <ErrorBoundary name="HelpPanel"><HelpPanel ctx={{ accentBorder, accentChatUser, activeTab, askHelp, helpHistory, helpLoading, helpMsg, helpOpen, setHelpOpen, setShowHelpHistory, showHelpHistory }} /></ErrorBoundary>

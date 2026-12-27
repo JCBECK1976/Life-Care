@@ -9,6 +9,7 @@ import { planAllows, usePlan } from "../lib/myPlan.js";
 import HelpFaq from "./HelpFaq.jsx";
 import HowItWorks from "./HowItWorks.jsx";
 import { GatePrompt } from "./PlanGate.jsx";
+import { btnCloseX } from "../constants/styles.js";   // Z9-22: one size for icon-only close buttons
 
 // Moved verbatim from Dashboard in App.jsx. It receives the Dashboard values it uses
 // (state, setters, handlers) as one `ctx` prop; state management is unchanged.
@@ -26,7 +27,7 @@ export default function HelpPanel({ ctx }) {
         <div ref={dlgRef} role="dialog" aria-modal="true" aria-label="Help — using the app" style={{ position: "absolute", bottom: 0, left: 0, right: 0, maxHeight: "75vh", background: "#fff", borderRadius: "16px 16px 0 0", boxShadow: "0 -4px 24px rgba(0,0,0,0.15)", display: "flex", flexDirection: "column", overflow: "hidden" }}>
           <div style={{ padding: "14px 16px 0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>Help — using the app</div>
-            <Button variant="close" aria-label="Close help" onClick={() => setHelpOpen(false)} style={{...btnClose, fontSize: 14, padding: "4px 8px"}}>✕</Button>
+            <Button variant="close" aria-label="Close help" onClick={() => setHelpOpen(false)} style={btnCloseX}>✕</Button>
           </div>
           {/* v2.38.0 (brief P5a): one scrolling list — How Lifecare works (all plans, no AI), then the guide's FAQ (all plans;
               the whole of Help on Bronze), then Ask the Companion (AI Help, Silver and up). */}

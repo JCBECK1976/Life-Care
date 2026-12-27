@@ -5,6 +5,7 @@ import firebase, { auth } from "../lib/firebase.js";
 import { callFunction, APP_ID } from "../lib/platform.js";
 import { accountsOn, pendingInvite, clearInvite } from "../lib/accounts.js";
 import { loadPlan } from "../lib/myPlan.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // v2.25.0 (Step 5, ADR 0012): accepting an invite after signing in.
 //  Family (?join=<hid>.<code>): the signed-in email must match the invite (the server checks) → join the Platinum
@@ -12,7 +13,7 @@ import { loadPlan } from "../lib/myPlan.js";
 //  Pilot (?pilot=<code>): a test user set up by the admin, with the plan the admin chose (default Gold).
 var page = { position: "fixed", inset: 0, zIndex: 2150, background: "#f1f5f9", overflowY: "auto" };   // v2.27.2: above the chat button
 var box = { maxWidth: 480, margin: "0 auto", padding: 16 };
-var cardS = { background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "4px 12px", marginTop: 10, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" };
+var cardS = layer("L3", { background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "4px 12px", marginTop: 10, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" });
 var row = { display: "flex", gap: 10, alignItems: "flex-start", padding: "10px 0", borderBottom: "1px solid #f1f5f9", fontSize: 13, color: "#0f172a", minHeight: 44 };
 var btnP = { width: "100%", marginTop: 12, padding: 12, minHeight: 48, borderRadius: 8, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" };
 var btn2 = Object.assign({}, btnP, { background: "#fff", color: "var(--lc-heading, #1e3a5f)", border: "1px solid var(--lc-outline, #1e3a5f)" });
@@ -57,7 +58,7 @@ export default function InviteScreen() {
     {step === "privacy" && <>
       <h2 id="inv-title" style={{ fontSize: 20, margin: "8px 0 6px", color: "#0f172a" }}>Sharing with your family</h2>
       <div style={{ fontSize: 13, color: "#334155", lineHeight: 1.55 }}>You've joined. Choose what the other members can see. You can change this any time.</div>
-      <div role="radiogroup" aria-label="Who can see my data" style={cardS}>
+      <div role="radiogroup" aria-label="Who can see my data" data-layer="L3" style={cardS}>
         <label style={row}><input type="radio" name="inv-vis" data-testid="vis-hidden" checked={!visible} onChange={function() { setVisible(false); setLogForMe(false); }} style={{ width: 20, height: 20, marginTop: 2 }} /><span><b>Hidden</b> (recommended)<br /><span style={{ fontSize: 12, color: "#475569" }}>Others see your name greyed out with "keeps this private". No data.</span></span></label>
         <label style={Object.assign({}, row, { borderBottom: "none" })}><input type="radio" name="inv-vis" data-testid="vis-visible" checked={visible} onChange={function() { setVisible(true); }} style={{ width: 20, height: 20, marginTop: 2 }} /><span><b>Visible</b><br /><span style={{ fontSize: 12, color: "#475569" }}>Family members can see your data.</span></span></label>
       </div>

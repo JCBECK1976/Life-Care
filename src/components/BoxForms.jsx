@@ -14,12 +14,13 @@ import { BLOOD_TESTS } from "../constants/health.js";
 import NutriNum from "./NutriNum.jsx";
 import Additives from "./Additives.jsx";
 import NutriKey from "./NutriKey.jsx";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // v2.70.0 (30 Nov B2/B3): forms that open INSIDE the "What is this?" box, below the option chosen.
 //  · FoodCheckForm — the Food Checker's own check (lib/foodCheck.js) → Add to a list / Shopping list / Cancel.
 //  · HealthForm — Health → the My Health tabs that read a photo (Medications, Bloods) → extract → the person reviews and
 //    edits → Confirm saves. Nothing is saved before Confirm; the photo is never stored.
-var box = { background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: 10, padding: 10, margin: "0 0 8px" };
+var box = layer("form", { border: "1px solid", borderRadius: 10, padding: 10, margin: "0 0 8px" });   // Z9: a form
 var b = { minHeight: 40, padding: "8px 12px", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: "pointer" };
 var primary = Object.assign({}, b, { flex: 1, background: GRAD_PRIMARY, color: "#fff", border: "none" });
 var muted = Object.assign({}, b, { flex: 1, background: "#f1f5f9", color: "#334155", border: "1px solid #cbd5e1" });
@@ -42,7 +43,7 @@ export function FoodCheckForm(props) {
       if (hit) setRes(decideAdditives(hit, null)); else setErr(code ? "Barcode " + code + " isn't in Open Food Facts — use Check this food." : "No barcode found in this photo — use Check this food."); }
     catch (e) { setErr("Product lookup isn't available right now — use Check this food."); }
     setBusy(false); };
-  return (<div data-testid="wit-food-form" style={box}>
+  return (<div data-testid="wit-food-form" data-layer="form" style={box}>
     {busy && <Busy t="Your Companion is checking this food…" />}<Err t={err} />
     {!res ? (<div>
       <input aria-label="Food description" value={desc} onChange={function(e) { setDesc(e.target.value); }} placeholder="Optional: what it is, e.g. '28g bar'" style={Object.assign({}, input, { marginBottom: 8 })} />
@@ -131,7 +132,7 @@ export function HealthForm(props) {
   };
   var opt = { display: "block", width: "100%", textAlign: "left", padding: "10px 12px", marginBottom: 6, background: "#fff", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, fontWeight: 600, color: "#0f172a", cursor: "pointer" };
   var has = res && (res.meds.length || res.vitals.length || res.general.length || Object.keys(res.bloods.tests).length || kind === "bloods");
-  return (<div data-testid="wit-health-form" style={box}>
+  return (<div data-testid="wit-health-form" data-layer="form" style={box}>
     {kind === null && (<div>
       <div style={{ fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 6 }}>Which part of My Health?</div>
       {ai && <Button variant="ai" type="button" data-testid="wit-health-auto" onClick={function() { go(""); }} style={Object.assign({}, opt, { borderColor: "var(--lc-open-text, #2563eb)" })}>✨ Let my Companion decide<div style={{ fontSize: 10, fontWeight: 400, color: "#475569" }}>it finds which tab(s) this belongs to — you check before anything is saved</div></Button>}
@@ -199,7 +200,7 @@ export function BodyStatsForm(props) {
     setHighlight({ area: "body", wk: r.wk, metrics: metrics });
     props.onDone("Saved " + r.saved.length + " body stat" + (r.saved.length === 1 ? "" : "s") + " (week " + r.wk + ")", metrics[0]);
   };
-  return (<div data-testid="wit-body-form" style={box}>
+  return (<div data-testid="wit-body-form" data-layer="form" style={box}>
     {busy && <Busy t="Reading your photo…" />}<Err t={err} />
     {vals && !busy && (<div data-testid="wit-body-review">
       {note ? <div role="status" data-testid="wit-body-note" style={{ fontSize: 12, fontWeight: 600, color: "#92400e", marginBottom: 6 }}>{note}</div> : <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 6 }}>Check what was read, then Confirm:</div>}
@@ -229,7 +230,7 @@ export function HelpEatForm(props) {
   var _c = React.useState(props.defaultCat || "lunch"), cat = _c[0], setCat = _c[1];
   var ask = async function() { setBusy(true); setErr(""); try { setRes(await runHelpEat(props.file, cat, where, props.who === "jc", props.person)); } catch (e) { setErr(errMsg(e)); } setBusy(false); };
   var slot = (HELP_CATS.find(function(x) { return x[0] === cat; }) || ["", "o"])[1];
-  return (<div data-testid="wit-help-form" style={box}>
+  return (<div data-testid="wit-help-form" data-layer="form" style={box}>
     {busy && <Busy t="Your Companion is looking at the options…" />}<Err t={err} />
     {!res ? (<div>
       <label htmlFor="wit-help-cat" style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 4 }}>I'm looking for</label>

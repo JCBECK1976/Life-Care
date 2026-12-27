@@ -11,6 +11,7 @@ import { companionProfileCtx } from "../lib/profileCtx.js";
 import { SheetSelect } from "./BottomSheet.jsx";
 import LoadingDots from "./LoadingDots.jsx";
 import { GEN_DAYS, DAY_LABEL, batchPrompt, chatSystem, parseBatch, parseChat, checkRecs, existingNames, profileEquipment, exercisesText, addFormFor, addToDays } from "../lib/exGenerator.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // v2.143.0 — X1–X5 (Architect 17 Dec 09:25, JC design): "My Companion Generate Exercises", under "+ Add Exercise".
 // v2.144.0 (Y7/Y8, Architect 18 Dec 19:58): Gold and up — planAllows("aiPlans"), and every request is sent as aiPlans so
@@ -27,7 +28,7 @@ var genBtn = { width: "100%", minHeight: 44, padding: "10px 12px", border: "none
 var outBtn = { minHeight: 40, padding: "8px 12px", background: "#fff", color: "var(--lc-heading, #1e3a5f)", border: "1px solid var(--lc-outline, #1e3a5f)", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer" };
 var input = { width: "100%", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, boxSizing: "border-box", minHeight: 40 };
 var lab = { display: "block", fontSize: 11, fontWeight: 600, color: "#475569", marginBottom: 3 };
-var card = { background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 10, padding: 10, marginBottom: 8, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" };
+var card = layer("L3", { background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 10, padding: 10, marginBottom: 8, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" });
 
 async function askCompanion(feature, system, messages, maxTokens) {
   var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": feature, "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
@@ -148,7 +149,7 @@ export default function ExerciseGenerator(props) {
   var types = Object.keys(EXERCISE_TYPES).map(function(t) { return { value: t, label: EXERCISE_TYPES[t].label }; });
   if (form) {
     var tc = getExerciseTypeConfig(form.type), set = function(patch) { setForm(Object.assign({}, form, patch, { err: "" })); };
-    return (<div data-testid="exgen-add-form" data-formcard="true" style={formCard({ marginTop: 8, padding: 10 })}>
+    return (<div data-testid="exgen-add-form" data-formcard="true" data-layer="form" style={formCard({ marginTop: 8, padding: 10 })}>
       <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>Add: {form.name}</div>
       <label style={lab} htmlFor="exgen-name">Exercise</label>
       <input id="exgen-name" value={form.name} onChange={function(e) { set({ name: e.target.value }); }} style={Object.assign({}, input, { marginBottom: 8 })} />
@@ -184,7 +185,7 @@ export default function ExerciseGenerator(props) {
       <Button variant="close" type="button" data-testid="exgen-exit-top" onClick={exit} style={Object.assign({}, outBtn, { flexShrink: 0, minHeight: 36, padding: "6px 12px" })}>Exit</Button>
     </div>
     <div style={{ fontSize: 11, color: "#475569", marginBottom: 8 }}>Suggestions for you, starting from {open.day.charAt(0).toUpperCase() + open.day.slice(1)}. Please check them — your Companion isn't a medical professional.</div>
-    <div data-testid="exgen-setup" style={{ background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 10, padding: 8, marginBottom: 8 }}>
+    <div data-testid="exgen-setup" data-layer="L3" style={layer("L3", { background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 10, padding: 8, marginBottom: 8 })}>
       <label style={lab} htmlFor="exgen-equip">Your equipment</label>
       <textarea id="exgen-equip" value={equip} rows={1} placeholder="Tell me what equipment you have (e.g. home multi gym, dumbbells, bands)" onChange={function(e) { setEquip(e.target.value); setReady(true); }} onBlur={function() { if (!asking) saveEquip(equip); }} style={Object.assign({}, input, { minHeight: 40, marginBottom: 6, resize: "vertical" })} />
       {asking && <div data-testid="exgen-equip-ask" style={{ marginBottom: 6 }}>
@@ -198,7 +199,7 @@ export default function ExerciseGenerator(props) {
       </div>
       {(function() { var can = ready && !busy && !!equip.trim(); return <Button variant="ai" type="button" data-testid="exgen-find" disabled={!can} onClick={find} style={Object.assign({}, genBtn, { minHeight: 40, marginTop: 8, opacity: can ? 1 : 0.6 })}>{found ? "Find new exercises" : "Find exercises"}</Button>; })()}
     </div>
-    {recs.map(function(r) { var a = added[r.name]; return (<div key={r.name} data-testid="exgen-card" data-name={r.name} style={card}>
+    {recs.map(function(r) { var a = added[r.name]; return (<div key={r.name} data-testid="exgen-card" data-name={r.name} data-layer="L3" style={card}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "flex-start" }}>
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 13, fontWeight: 700 }}>{r.name}{r.fromChat ? <span style={{ fontSize: 10, fontWeight: 600, color: "var(--lc-link, #1d4ed8)" }}> · from your chat</span> : null}</div>
@@ -215,7 +216,7 @@ export default function ExerciseGenerator(props) {
     {!busy && note && <div data-testid="exgen-note" style={{ fontSize: 11, color: "#475569", margin: "4px 0 8px" }}>{note}</div>}
     {msg && <div role="status" data-testid="exgen-msg" style={{ fontSize: 12, color: /^✓/.test(msg) ? "#15803d" : "#92400e", margin: "4px 0 8px" }}>{msg}</div>}
     {found && <Button variant="secondary" type="button" data-testid="exgen-more" disabled={busy} onClick={function() { batch(open.day); }} style={Object.assign({}, outBtn, { width: "100%", marginBottom: 10, opacity: busy ? 0.6 : 1 })}>More Options</Button>}
-    <div data-testid="exgen-chat" style={{ background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 10, padding: 8, marginBottom: 10 }}>
+    <div data-testid="exgen-chat" data-layer="L3" style={layer("L3", { background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 10, padding: 8, marginBottom: 10 })}>
       <div style={{ fontSize: 11, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 6 }}>💬 Talk it through with your Companion</div>
       {chat.map(function(m, i) { return <div key={i} data-testid={"exgen-chat-" + m.who} style={{ fontSize: 12, lineHeight: 1.45, whiteSpace: "pre-wrap", margin: "0 0 6px", padding: 8, borderRadius: 8, background: m.who === "you" ? "#dbeafe" : "#f8fafc", marginLeft: m.who === "you" ? 24 : 0, marginRight: m.who === "you" ? 0 : 24 }}>{m.text}</div>; })}
       {chatBusy && <div role="status" style={{ fontSize: 11, color: "#475569" }}>Your Companion is replying <LoadingDots /></div>}

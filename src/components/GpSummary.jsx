@@ -6,22 +6,23 @@ import { planAllows, usePlan } from "../lib/myPlan.js";
 import { GP_AREAS, GP_NOTE, ymd, addDays, niceDate, gpFacts, gpPrompt, gpDocument, symptomsAllowed } from "../lib/pilot.js";
 import { makePdf, sharePdf } from "../lib/pdf.js";
 import { SkeletonLines } from "./Skeleton.jsx";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // v2.30.0 (Part 5c, flag usePilotFeatures; Silver and up, uses Energy): a factual summary of the person's OWN records for a
 // GP appointment. The AI only describes what was recorded (no diagnosis, no advice, nothing about medication or HRT —
 // those are listed as recorded, never sent to the AI). The person reviews and can edit it before saving or sharing.
-var card = { background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", padding: 12, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" };
+var card = layer("L1", { background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", padding: 12, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" });
 var inp = { display: "block", width: "100%", boxSizing: "border-box", marginTop: 4, padding: "8px 10px", minHeight: 44, border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, fontFamily: "inherit" };
 var btnMain = { width: "100%", padding: 12, minHeight: 48, marginTop: 12, borderRadius: 8, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" };
 var btn2 = { flex: 1, minWidth: 120, padding: 10, minHeight: 44, borderRadius: 8, border: "1px solid #94a3b8", background: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer", color: "#0f172a" };
-var note = { marginTop: 10, padding: 10, borderRadius: 8, background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 12, color: "#0f172a", lineHeight: 1.45 };
+var note = layer("info", { marginTop: 10, padding: 10, borderRadius: 8, background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 12, color: "#0f172a", lineHeight: 1.45 });
 
 function DocView({ doc, testid }) {
-  return (<div data-testid={testid} style={{ border: "1px solid #e2e8f0", borderRadius: 10, padding: 12, marginTop: 10, background: "#fff", boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" }}>
+  return (<div data-testid={testid} data-layer="L3" style={layer("L3", { border: "1px solid #e2e8f0", borderRadius: 10, padding: 12, marginTop: 10, background: "#fff", boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>
     <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>{doc.title}</div>
     <div style={{ fontSize: 12, color: "#475569", marginBottom: 6 }}>{doc.period}</div>
     {doc.sections.slice(1).map(function(s) { return (<div key={s.h} style={{ marginTop: 8 }}><div style={{ fontSize: 13, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)" }}>{s.h}</div>{s.lines.map(function(l, i) { return (<div key={i} style={{ fontSize: 12, color: "#334155", padding: "2px 0" }}>{l}</div>); })}</div>); })}
-    <div role="note" style={note}>{doc.note}</div>
+    <div role="note" data-layer="info" style={note}>{doc.note}</div>
   </div>);
 }
 
@@ -39,7 +40,7 @@ export default function GpSummary({ p, data, activeTab, saveData }) {
   var [openSaved, setOpenSaved] = useState(null);
   var saved = (Array.isArray(p.gpSummaries) ? p.gpSummaries : []).slice().reverse();
   var name = (p.profile && p.profile.name) || "me";
-  if (!planAllows("gpSummary")) return (<div style={card} data-testid="gp"><div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>GP prep summary</div>
+  if (!planAllows("gpSummary")) return (<div data-layer="L1" style={card} data-testid="gp"><div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>GP prep summary</div>
     <div style={{ fontSize: 12, color: "#475569", marginBottom: 8 }}>A clear summary of your own records to take to a GP appointment.</div><GatePrompt feature="gpSummary" /></div>);
 
   var prepare = async function() {
@@ -80,7 +81,7 @@ export default function GpSummary({ p, data, activeTab, saveData }) {
     await saveData(nd); setOpenSaved(null); setMsg("Summary deleted.");
   };
 
-  return (<div style={card} data-testid="gp">
+  return (<div data-layer="L1" style={card} data-testid="gp">
     <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>GP prep summary</div>
     <div style={{ fontSize: 12, color: "#475569", margin: "2px 0 8px" }}>A clear, factual summary of your own records to take to a GP appointment. You check it before saving or sharing. Uses about 5 Companion Energy.</div>
     {!draft && <>

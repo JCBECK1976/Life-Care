@@ -1,3 +1,4 @@
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 /* v2.153.0 (Z2, Architect 22 Dec 13:20; JC design): ONE card for every page's "My comments + My Companion … Feedback" block
    (Home, My Body ×2, My Exercise, My Eating day + week, My Health), laid out like Home → My Journal: a white card with an inner
    box, light grey instead of the Journal's light blue. The page passes its own comments box, feedback button, helper text,
@@ -10,9 +11,9 @@ const BOX_CSS = "[data-fb-box] > * { margin-top: 0 !important; margin-bottom: 0 
 
 export default function FeedbackCard({ id, testid, margin, children }) {
   return (
-    <div data-testid={testid || "fb-card-" + id} data-fb-card={id} style={Object.assign({}, FEEDBACK_CARD, { margin: margin || "20px 0 14px" })}>
+    <div data-testid={testid || "fb-card-" + id} data-fb-card={id} data-layer="L3" style={layer("L3", Object.assign({}, FEEDBACK_CARD, { margin: margin || "20px 0 14px" }))}>
       <style>{BOX_CSS}</style>
-      <div data-testid={"fb-box-" + id} data-fb-box="" style={FEEDBACK_BOX}>{children}</div>
+      <div data-testid={"fb-box-" + id} data-fb-box="" data-layer="L2" style={layer("L2", FEEDBACK_BOX)}>{children}</div>
     </div>
   );
 }

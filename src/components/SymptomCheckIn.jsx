@@ -2,6 +2,7 @@ import { GRAD_PRIMARY } from "../constants/tokens.js";
 import Button from "./Button.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { SYMPTOMS, SCALE, ymd, addDays, niceDate, upsertCheckIn, trendStats, trendText } from "../lib/pilot.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // v2.30.0 (Part 5a, flag usePilotFeatures): the daily symptom check-in (0–3 + notes) and its trends. All plans; no AI.
 var card = { background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", padding: 12, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" };
@@ -41,12 +42,13 @@ export default function SymptomCheckIn({ p, data, activeTab, saveData, setFormMs
   var maxT = Math.max(6, Math.max.apply(null, st.totals.map(function(t) { return t.t; }).concat([0])));
   var bw = 300 / days.length;
 
-  return (<div style={card} data-testid="symptoms">
+  return (<div data-layer="L1" style={layer("L1", card)} data-testid="symptoms">
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
       <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>Daily check-in</div>
       <label style={{ fontSize: 12, color: "#475569", display: "flex", alignItems: "center", gap: 6 }}>Day
         <input type="date" data-testid="sym-date" value={d} max={today} onChange={function(e) { if (e.target.value) setD(e.target.value); }} style={{ padding: "6px 8px", minHeight: 44, border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13 }} /></label>
     </div>
+    <div data-testid="symptoms-box" data-layer="L2" style={layer("L2", { marginTop: 10, padding: 12, borderRadius: 8, border: "1px solid" })}>   {/* Z9-17: inside a theme container, like the other Health tabs */}
     <div style={{ fontSize: 12, color: "#475569", margin: "4px 0 8px" }}>How much has each one bothered you today? {existing ? "You can change today's answers." : ""}</div>
     {SYMPTOMS.map(function(sym) { var v = s[sym.k]; return (<div key={sym.k} style={{ padding: "6px 0", borderTop: "1px solid #f1f5f9" }}>
       <div id={"sym-l-" + sym.k} style={{ fontSize: 13, fontWeight: 600, color: "#0f172a", marginBottom: 4 }}>{sym.l}</div>
@@ -80,6 +82,7 @@ export default function SymptomCheckIn({ p, data, activeTab, saveData, setFormMs
         <thead><tr style={{ color: "#475569", textAlign: "left" }}><th scope="col" style={{ padding: 4 }}>Symptom</th><th scope="col" style={{ padding: 4 }}>Average</th><th scope="col" style={{ padding: 4 }}>Highest</th><th scope="col" style={{ padding: 4 }}>Moderate+ days</th></tr></thead>
         <tbody>{st.per.filter(function(x) { return x.n; }).map(function(x) { return (<tr key={x.k} style={{ borderTop: "1px solid #f1f5f9" }}><th scope="row" style={{ padding: 4, textAlign: "left", fontWeight: 500 }}>{x.l}</th><td style={{ padding: 4 }}>{x.avg}</td><td style={{ padding: 4 }}>{SCALE[x.max]}</td><td style={{ padding: 4 }}>{x.modPlus} of {x.n}</td></tr>); })}</tbody>
       </table>}
+    </div>
     </div>
   </div>);
 }

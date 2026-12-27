@@ -10,13 +10,14 @@ import NutriKey from "./NutriKey.jsx";
 import FoodConfirmCard from "./FoodConfirmCard.jsx";
 import { setUserAdditives } from "../lib/additives.js";
 import { CHECKING } from "../lib/checking.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // v2.62.0 (Architect 30 Nov, B1/B2): "Add to today's eating" INSIDE the "What is this?" overlay (from Home Snap and from
 // share-in): today's category, the details box, the Companion's check of the photo already taken, the result with
 // Portions, then Confirm / Re-check / Cancel. Confirm saves a NEW row and hands back { who, slot }.
 var TIP = "💡 Additional Information – for improved accuracy, you may provide any known weight, calories or portion sizes to help your companion analysis";
 var RETIP = "💡 Re-check – for improved accuracy, you may provide any known weight, calories or portion sizes to help your companion analysis";
-var yellow = { marginBottom: 8, padding: 6, border: "2px solid var(--lc-banner-border, #bfdbfe)", background: "var(--lc-note-bg, #c9d6f8)", borderRadius: 8 };
+var yellow = layer("info", { marginBottom: 8, padding: 6, border: "2px solid var(--lc-banner-border, #bfdbfe)", background: "var(--lc-note-bg, #c9d6f8)", borderRadius: 8 });
 var tipText = { fontSize: 10, color: "#78350f", fontWeight: 600, marginBottom: 4 };
 var detail = { width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 12 };
 var b = { minHeight: 44, padding: "8px 12px", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: "pointer" };
@@ -49,7 +50,7 @@ export default function SnapEatForm(props) {
     {busy && <div role="status" style={{ fontSize: 12, fontWeight: 600, color: "var(--lc-heading, #1e3a5f)", marginBottom: 6 }}>⏳ Your Companion is looking at your photo…</div>}
     {err && <div role="alert" style={{ fontSize: 12, color: "#991b1b", marginBottom: 6 }}>{err}</div>}
     {!res && (<div>
-      <div style={yellow}><div style={tipText}>{TIP}</div><input aria-label="Photo description" value={desc} onChange={function(e) { setDesc(e.target.value); }} placeholder="Optional: size and detail, e.g. 'large plate', '2 sausages'" style={detail} /></div>
+      <div data-layer="info" style={yellow}><div style={tipText}>{TIP}</div><input aria-label="Photo description" value={desc} onChange={function(e) { setDesc(e.target.value); }} placeholder="Optional: size and detail, e.g. 'large plate', '2 sausages'" style={detail} /></div>
       <div style={{ display: "flex", gap: 6 }}>
         <Button variant="ai" type="button" data-testid="wit-eat-check" disabled={busy} onClick={function() { check(false); }} style={primary}>{busy ? CHECKING : "Check with my Companion"}</Button>
         <Button variant="cancel" type="button" onClick={props.onCancel} style={muted}>Cancel</Button>

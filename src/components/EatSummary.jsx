@@ -1,3 +1,4 @@
+import { layer, SHADOW_CARD } from "../constants/layers.js";   // Z9: the shared container layers
 import React from "react";
 import Button from "./Button.jsx";
 import { dayStatus, dayTable, weekToDate } from "../lib/goals.js";
@@ -12,7 +13,7 @@ var signed = function(x) { return (x > 0 ? "+" : x < 0 ? "−" : "±") + n(Math.
 var DAYNAME = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 // Z6 B6 (Architect 26 Dec 11:30): the Summary uses the "Help Me with What to Eat" box style (theme tint, accent border).
 export var WHAT_TO_EAT_BOX = { background: "var(--lc-note-bg, #c9d6f8)", borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)" };
-var box = Object.assign({}, WHAT_TO_EAT_BOX, { padding: "10px 12px", marginBottom: 12 });
+var box = layer("L2", { padding: "10px 12px", marginBottom: 12, borderRadius: 8, border: "1px solid" });   // Z9-19: the same L2 theme container as Week — Nutrition Overview
 /* v2.56.2: every row the same height (room for the two-line On Track cell), headers and numbers centred, Day left */
 var td = { padding: "4px 3px", borderTop: "1px solid #f1f5f9", textAlign: "center", whiteSpace: "nowrap", height: 40, boxSizing: "border-box", verticalAlign: "middle" };
 var thc = Object.assign({}, td, { borderTop: "none", color: "#475569", fontSize: 10, fontWeight: 700, whiteSpace: "normal", lineHeight: 1.2, verticalAlign: "bottom", height: "auto" });
@@ -20,7 +21,7 @@ var COL = { green: "#166534", red: "#991b1b" };   // Z6 B6: darker so they keep 
 
 function Pill(props) {
   var tone = props.ok == null ? { background: "#f1f5f9", color: "#334155" } : props.ok ? { background: "#dcfce7", color: "#166534" } : { background: "#fee2e2", color: "#991b1b" };
-  return <span data-testid={props.testid} data-ok={props.ok == null ? "" : String(props.ok)} style={Object.assign({ flex: "1 1 0", minWidth: 0, textAlign: "center", fontSize: 12, fontWeight: 700, padding: "6px 8px", borderRadius: 12 }, tone)}>{props.children}</span>;
+  return <span data-testid={props.testid} data-ok={props.ok == null ? "" : String(props.ok)} style={Object.assign({ flex: "1 1 0", minWidth: 0, textAlign: "center", fontSize: 12, fontWeight: 700, padding: "6px 8px", borderRadius: 12, boxShadow: SHADOW_CARD }, tone)}>{props.children}</span>;
 }
 /** Week to date through a day (inclusive): the days of the week up to it with eating logged. */
 export function wtdThrough(p, doc, dates, upto) {
@@ -80,18 +81,18 @@ export function WeekSummary(props) {
   var p = props.data && props.data[props.who]; if (!p) return null;
   var now = props.now || new Date(), today = isoDay(now);
   var rows = props.dates.map(function(d) { return { d: d, t: dayTable(p, d, props.doc) }; });
-  if (!rows[0].t.ready) return (<div data-testid="week-summary" style={box}><b style={{ fontSize: 12 }}>Week Summary</b><div style={{ fontSize: 12, color: "#334155", marginTop: 4 }}>Finish your goal setup and the app will work out your daily calorie goal.</div></div>);
+  if (!rows[0].t.ready) return (<div data-testid="week-summary" data-layer="L2" style={box}><b style={{ fontSize: 12 }}>Week Summary</b><div style={{ fontSize: 12, color: "#334155", marginTop: 4 }}>Finish your goal setup and the app will work out your daily calorie goal.</div></div>);
   var avg = averageDaily(p, props.doc, props.dates, today);
   var w = props.dates.indexOf(today) >= 0 ? weekToDate(p, props.doc, now) : wtdThrough(p, props.doc, props.dates, props.dates[props.dates.length - 1]);
   var wtd = w && w.pct != null ? { kcal: w.kcal, pct: w.pct, ok: w.kcal <= 0 } : null;
-  return (<div data-testid="week-summary" style={box}>
+  return (<div data-testid="week-summary" data-layer="L2" style={box}>
     <div style={{ fontSize: 12, fontWeight: 800, color: "#0f172a" }}>Week Summary</div>
     <div style={{ height: 8 }} />
     <div style={{ display: "flex", gap: 8 }}>
       <Pill testid="sum-avg" ok={avg ? avg.ok : null}>Average daily calories: {avg ? n(avg.kcal) : "—"}</Pill>
       <Pill testid="sum-wtd" ok={wtd ? wtd.ok : null}>{wtdText(wtd)}</Pill>
     </div>
-    <Button variant="outline" type="button" data-testid="sum-toggle" aria-expanded={!!props.open} onClick={function() { props.setOpen(!props.open); }} style={{ marginTop: 8, padding: 0, border: "none", background: "none", color: "var(--lc-link, #1d4ed8)", fontSize: 12, fontWeight: 600, cursor: "pointer", minHeight: 24 }}>{props.open ? "▾ Hide days" : "▸ Show days"}</Button>
+    <Button variant="link" type="button" data-testid="sum-toggle" aria-expanded={!!props.open} onClick={function() { props.setOpen(!props.open); }} style={{ marginTop: 8, padding: 0, border: "none", background: "none", color: "var(--lc-link, #1d4ed8)", fontSize: 12, fontWeight: 600, cursor: "pointer", minHeight: 24 }}>{props.open ? "▾ Hide days" : "▸ Show days"}</Button>
     {props.open && <SummaryTable rows={rows} today={today} testid="week-sum-table" />}
   </div>);
 }
@@ -100,9 +101,9 @@ export function WeekSummary(props) {
 export function DaySummary(props) {
   var p = props.data && props.data[props.who]; if (!p) return null;
   var now = props.now || new Date(), today = isoDay(now), t = dayTable(p, props.date, props.doc);
-  if (!t.ready) return (<div data-testid="day-summary" style={box}><b style={{ fontSize: 12 }}>Summary</b><div style={{ fontSize: 12, color: "#334155", marginTop: 4 }}>Finish your goal setup and the app will work out your daily calorie goal.</div></div>);
+  if (!t.ready) return (<div data-testid="day-summary" data-layer="L2" style={box}><b style={{ fontSize: 12 }}>Summary</b><div style={{ fontSize: 12, color: "#334155", marginTop: 4 }}>Finish your goal setup and the app will work out your daily calorie goal.</div></div>);
   var kcal = props.dayKcal != null ? props.dayKcal : t.eating.actual, w = wtdThrough(p, props.doc, props.dates, props.date);
-  return (<div data-testid="day-summary" style={box}>
+  return (<div data-testid="day-summary" data-layer="L2" style={box}>
     <div style={{ fontSize: 12, fontWeight: 800, color: "#0f172a" }}>Summary</div>
     <div style={{ height: 8 }} />
     <div style={{ display: "flex", gap: 8 }}>

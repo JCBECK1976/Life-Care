@@ -4,6 +4,7 @@ import React from "react";
 import { btnP, btnS, btnAction, btnEdit, btnOpen, btnSnap, btnProgress, btnLog, btnFilledOn, btnDelete, btnMuted, btnClose, btnClear, btnAdd } from "../constants/styles.js";
 import { PAST_PILLS, SKIPPED_PILL } from "../lib/pills.js";
 import { MOOD_EMOJIS } from "../constants/mood.js";
+import { btnCloseX } from "../constants/styles.js";   // Z9-22: one size for icon-only close buttons
 
 // v2.45.0 (night batch P7): sections, a 3-column table, a filtering search. v2.38.0 (Architect brief 23 Nov, PART 5a): "How Lifecare works" — the app's REAL controls (the same shared styles the
 // screens use), grouped, one plain line each, generic meanings. No AI, all plans. Shown once in onboarding (after the
@@ -135,7 +136,7 @@ export function HowItWorksDialog(props) {
     <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="hiw-title" data-testid="how-it-works-dialog" style={{ background: "#fff", width: "100%", maxWidth: 480, maxHeight: "88vh", overflowY: "auto", borderRadius: "16px 16px 0 0", padding: 16 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
         <h2 id="hiw-title" style={{ fontSize: 17, margin: 0, color: "#0f172a" }}>How Lifecare works</h2>
-        <Button variant="close" type="button" aria-label="Close the guide" data-testid="how-it-works-close" onClick={props.onClose} style={Object.assign({}, btnClose, { fontSize: 14, padding: "4px 8px" })}>✕</Button>
+        <Button variant="close" type="button" aria-label="Close the guide" data-testid="how-it-works-close" onClick={props.onClose} style={btnCloseX}>✕</Button>
       </div>
       <HowItWorks />
       <p style={{ fontSize: 11, color: "#475569", margin: "8px 0 0" }}>You can see this again any time: <b>Help</b>, at the top.</p>
