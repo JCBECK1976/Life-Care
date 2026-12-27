@@ -2299,8 +2299,19 @@
       "version": "v2.156.1",
       "id": "Z8",
       "title": "UI_CHANGES_v2 only (changes 1–23 + 2 Also) on v2.156.0, as v2.156.1",
-      "status": "On build",
-      "notes": "27 Dec: v2.156.1 on build (865bf80, ship.sh full gate green): Z7/Z7.1 reverts + UI_CHANGES_v2 1-23 + Also + Q11 (b). Visual baseline re-staged (Architect-approved crops; JC final OK pending /build/ check). Smoke: /build/ = v2.156.1. Waiting for JC on /build/. Nothing to beta."
+      "status": "Superseded by Z9",
+      "notes": "27 Dec 20:45: JC did not OK v2.156.1 (inconsistent containers); superseded by Z9. 27 Dec: v2.156.1 on build (865bf80, ship.sh full gate green): Z7/Z7.1 reverts + UI_CHANGES_v2 1-23 + Also + Q11 (b). Visual baseline re-staged (Architect-approved crops; JC final OK pending /build/ check). Smoke: /build/ = v2.156.1. Waiting for JC on /build/. Nothing to beta."
+    },
+    {
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "priority": "High",
+      "tokenPct": "None",
+      "version": "v2.156.2",
+      "id": "Z9",
+      "title": "Z9 consistency pass: five shared layers on every container + items Z9-1..22, as v2.156.2",
+      "status": "In review (Architect)",
+      "notes": "27 Dec: built on local branch z9 from 865bf80; evidence in docs/screens/z9 (CONTAINERS.md, 58 Slate shots, 27 crops, BOXDIFF.md, 7 questions). Not on build; nothing to beta."
     },
     {
       "category": "Feature",

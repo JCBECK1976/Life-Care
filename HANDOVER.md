@@ -7205,3 +7205,18 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - JC confirmed the layer baseline: section card white, then theme container, then white content areas, with forms light grey and info boxes in the Help Me colour. He approved all 22 Z9 items. They're recorded in docs/design/UI_CHANGES_v2.md (Z9 addendum).
 - Shadow strengths stay as agreed. JC: the problem is that shadows are missing in places, not that they're too faint.
 - Coder: build Z9 on wip/z9 from build 865bf80, as v2.156.2. Send the evidence to the Architect first. Nothing to /build/ until the Architect has reviewed it. Visual baselines are re-staged only after JC's OK.
+
+### (Coder) 27 Dec 2026 — Z9 consistency pass v2.156.2: evidence for the Architect (not shipped)
+- Built Z9 on local branch `z9` (Coder worktree) from build 865bf80 (v2.156.1). Version v2.156.2. **Source not committed or pushed**: commits outside `scripts/ship.sh` need authorisation (asked).
+- Root-cause fix: the five layers are defined once in `src/constants/layers.js` (`layer(name, style)`, `SHADOW_CARD`, `SHADOW_FORM`, L2/form/info tokens); every container calls it and carries `data-layer`. FormCard/INFO_BOX use the same tokens. Shadow strengths unchanged.
+- All 22 items done (table in `docs/screens/z9/README.md`). Z9-1: `src/lib/bubbleLift.js` removed, the icon is fixed at 12/12 as in prod v2.154.7.
+- Evidence in `docs/screens/z9/`: CONTAINERS.md (466 on-screen containers, 0 without a layer; exclusions listed), 58 full-screen Slate shots, 27 before/after crops (Slate + Classic), BOXDIFF.md. Only Z9-1/6/12/17/21 move; outside the list: the ✕ buttons themselves (Z9-22) and the meal card's content width (Z9-5 inset). Both are stated in the README for confirmation.
+- Gate (lint, full suite, functions) running when this was written; result follows in the next entry. visual-freeze expected red until the 8 baselines are re-staged after JC's OK.
+- High-risk areas touched: none (styles/layout only; no data, rules, sign-in or AI code). Test changes: `tests/z6-bubble.spec.js` (Z9-1 replaces the lift test), `tests/v21150.spec.js` (Z9-6 button text and aria-label), harness `tests/z6-pages.spec.js` (new states + layer audit).
+
+#### Decisions
+- Z9-22 close ✕ = 24 × 24 (WCAG 2.5.8) with a -3 px vertical margin, so rows don't grow. 28 px was rejected because it made 3 rows 10 px taller. Question 7 asks the Architect.
+- Z9-5 form inset 8 px inside the sheet, so the rounded corners and shadow can be seen. Alternative: no inset, with the corners on the screen edge (invisible).
+- Seven open questions for the Architect are in the README (Log colour, Update Lists root, overlays, radii, ♥ label, Slate L2 = form grey, ✕ size).
+
+**Resume point:** branch `z9` in `$S/wt-ship` (uncommitted on top of local checkpoint 47b1391, base 865bf80). Done: code + evidence. Next: record the gate result; after the Architect's review, apply answers, then `scripts/ship.sh` to build. Baselines only after JC's OK. Nothing to beta.
