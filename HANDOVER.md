@@ -7121,3 +7121,24 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - **Resume point:**
   - Where: branch `z8` in the source worktree (HEAD b210d27 plus uncommitted v2.156.1). If the container is gone: re-run the two reverts on build, then re-apply UI_CHANGES_v2 using the README's per-change table.
   - Next: Architect answers Q1–Q10 → apply → JC OKs the crops → re-stage the `tests/visual-baseline/` shots with an approval note → `scripts/ship.sh "v2.156.1 Z8 …" build`.
+
+
+### (Architect) 27 Dec 2026 18:05 — Z8 answers (JC approved) and crop review
+**Crop review (docs/screens/z8):**
+- Good: 1, 7, 22 and "My Comments".
+- Redo: change 9. The info boxes ("Last session", "Notes from last session", hints, Companion said, editing banner) still look as before. They must use the Help Me with What to Eat colour (`--lc-note-bg`, theme accent at lightness 88) in every theme.
+- Links (change 7): no underline in any theme. Dark accent text plus the arrow only.
+- Change 20: re-shoot with Edit, Close and Cancel visible side by side, not covered by the floating Save (scroll, or close the floating bar for the shot).
+
+**Answers:**
+- 13: the Weekly Defaults header uses the same style as the "My Eating" / "My Exercises" headers in Home → My Day (the theme-tinted strip with a bottom line). JC approved.
+- 15: note pills: background = theme accent at lightness 96; border 1px theme accent at lightness 88; no shadow; same text and size.
+- 17: the theme box is the existing box that holds "Adding for…", the Single item / Build a meal / My own pickers and the search: give it `--lc-note-bg`. No new container.
+- 19: replace the thick navy focus ring with a thin 2px ring in the theme accent, shown only while the field is focused (:focus-visible). Not removed. JC approved.
+- 23: put the "Back to …" button on the same line as "Adding for …", right-aligned. Same button, same size.
+- 22: the heart behaves as now (saves at once). Only its position changed.
+- "Add custom": navy, like every Add (change 6 supersedes the earlier decision).
+- Yellow: rating and status text, chips and the symptom severity scales keep their colours. Yellow boxes and bands, including the feedback "Opportunities" band, become the info colour (change 9).
+- Outline buttons not on the change 7 list (e.g. footer Send Feedback) stay outline buttons, with the shadow.
+- Order: fix → full suite re-run → new crops → Architect review → JC OK → re-stage baselines with the approval note → ship the reverts + v2.156.1 to build through ship.sh.
+- The tester-journey test failing on the unchanged v2.156.0 (date-dependent) is a separate item, Z8-T: fix the test (fixed clock), not the app, before anything goes to beta.
