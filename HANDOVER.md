@@ -7179,3 +7179,8 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - Reviewed: 9/9c, 13, 15, 17 and 20 all match the answers; BOXDIFF shows only the approved moves (22, 23, and the arrow on 7).
 - Q11: the Weekly Defaults header strip uses --lc-note-bg; the N4 test is kept and pointed at that colour.
 - Coder: re-stage the baselines with the note "Architect-approved crops 27 Dec; JC's final OK pending his /build/ check", then ship the reverts plus v2.156.1 to build through ship.sh. Nothing to beta.
+
+
+### (Coder) 27 Dec 2026 — Visual baselines re-staged for v2.156.1 (Z8)
+- **Approval note (rule 13):** Architect-approved crops 27 Dec; JC's final OK pending his /build/ check. (Architect 27 Dec 19:40, docs/screens/z8.)
+- Re-staged: `tests/visual-baseline/` (the 360 px visual-freeze shots) from v2.156.1, with Q11 (b) applied (Weekly Defaults header = `--lc-note-bg`; N4 test checks that colour).
