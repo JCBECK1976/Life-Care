@@ -7067,3 +7067,12 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - **Symptom buttons are `select` options (C10):** the yellow/orange/red severity fills are gone (I2). The trend chart keeps its blue/orange/red bars, because chart marks are not boxes.
 - **Shared titles that appear inside Panels use the panel tier:** Send Feedback, My Eating Lists, My Shopping List, My Profile.
 - **Resume point:** branch `build` @ e756eb0 (local worktree branch `z7`). Done: Z7.1, gate, deploy, screens. Next: the UX Reviewer runs (JC starts that chat) and writes `docs/design/ux-reviews/<date>.md`; then the Architect and JC triage, and the Coder fixes until there are 0 findings.
+
+
+### (Architect) 27 Dec 2026 08:45 — Z7.1 v2.157.1 accepted; UI_BASELINE v1.1; UX Reviewer can start
+- Checked: the diff touches no rules, functions, account, data or payment code (data-call lines only in tests). The audit now fails on missing structure (484 → 0), with a self-test in the gate. 1007 tests green.
+- All three Coder decisions accepted and folded into UI_BASELINE.md v1.1 (so the Reviewer doesn't flag them):
+  - chart label priority (latest always; high/low/first only if they fit; all on tap);
+  - Help Me with What to Eat and Session Quality are the only "form in a theme box" cases;
+  - Quick Prep, Choose My Supermarket, Food Checker and the Shopping List are Panels.
+- Next: JC starts the UX Reviewer (Fable 5.1). Its report comes to the Architect. Nothing goes to beta.
