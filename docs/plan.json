@@ -2288,8 +2288,19 @@
       "version": "v2.157.1",
       "id": "Z7",
       "title": "UI_BASELINE.md v1.0 in full on build (layers L0–L4, shadows, fields, message boxes, button table, text, components)",
-      "status": "review",
-      "notes": "26 Dec: v2.157.0 on build (53e747a). 27 Dec Z7.1 (Architect 22:05): v2.157.1 on build (e756eb0), gate green, smoke /build/ = v2.157.1. 4 known gaps closed (C8, I5, C2/T2, C9/C10/C12); tests/ui-audit.js now checks missing structure (failed 484 findings on v2.157.0 incl. 47 C8, 0 after), plus tests/ui-audit-self.spec.js. Screens re-shot in docs/screens/z7/. Next: UX Reviewer run (JC starts the chat). Nothing to beta."
+      "status": "Done",
+      "notes": "27 Dec: SCRAPPED by JC (Architect 15:40). v2.157.0/v2.157.1 reverted in Z8; UI_BASELINE.md withdrawn. Earlier: 26 Dec: v2.157.0 on build (53e747a). 27 Dec Z7.1 (Architect 22:05): v2.157.1 on build (e756eb0), gate green, smoke /build/ = v2.157.1. 4 known gaps closed (C8, I5, C2/T2, C9/C10/C12); tests/ui-audit.js now checks missing structure (failed 484 findings on v2.157.0 incl. 47 C8, 0 after), plus tests/ui-audit-self.spec.js. Screens re-shot in docs/screens/z7/. Next: UX Reviewer run (JC starts the chat). Nothing to beta."
+    },
+    {
+      "category": "Feature",
+      "phase": "Before pilot users",
+      "priority": "High",
+      "tokenPct": "None",
+      "version": "v2.156.1",
+      "id": "Z8",
+      "title": "UI_CHANGES_v2 only (changes 1–23 + 2 Also) on v2.156.0, as v2.156.1",
+      "status": "Waiting for JC",
+      "notes": "27 Dec (Coder): reverts of 53e747a/e756eb0 + v2.156.1 made locally (not on build). 18 of 23 changes + both Also done; 13, 15, 17, 19, 23 wait on Architect questions (docs/screens/z8/README.md). Position diff: nothing moved >1 px except #22 and the ▸ on Show Feedback History (#7). Crops in docs/screens/z8/. Waiting: Architect answers + JC OK on crops, then re-stage baselines and ship to build."
     },
     {
       "category": "Feature",

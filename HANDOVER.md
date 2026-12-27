@@ -7097,3 +7097,27 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 ### (Architect) 27 Dec 2026 15:55 — UI_CHANGES_v2 final, approved item by item by JC (changes 1–23 + 2 "Also")
 - Add buttons = solid navy #1e3a5f with white text. Show Feedback is a link. Companion Energy gets the Snap card shadow. Add to Favourites goes top right of the meal form.
 - Items 15–23 added from the 25 and 26 Dec reviews, each confirmed by JC today. Z8 = exactly this document, nothing else.
+
+
+### (Coder) 27 Dec 2026 — Z8: UI_CHANGES_v2 as v2.156.1 (local, not on build); 10 questions for the Architect
+- **Reverts done locally:** `be1dfd2` (Z7) and `b210d27` (Z7.1) on the source worktree (branch `z8` from build e756eb0). `git diff fb268b8` is empty. **Not pushed:** they go out with the v2.156.1 ship.
+- **v2.156.1 applied, uncommitted:** a source commit outside ship.sh was refused, and ship.sh can't go green before the baselines are re-staged.
+  - Done: 18 of the 23 changes plus both "Also" items. Status per change and the crops: `docs/screens/z8/README.md`.
+  - Colours and shadows only, except #22 (Favourites top right), the "▸" arrow on Show Feedback History (#7) and "My Comments".
+  - New theme vars `--lc-light` / `--lc-light-border` (#1) and new variants `add` (#6) and `link` (#7).
+- **Position diff (`docs/screens/z8/BOXDIFF.md`):** 91 states, Slate + Classic, 412 px. Nothing moved or resized by more than 1 px, except #22 (meal card 50 px shorter) and #7 (Show Feedback History 8.6 px wider for its ▸).
+- **Gate (run without ship.sh):**
+  - Passed: lint 0 errors; functions tests.
+  - Playwright full run: 990 passed, 18 failed.
+  - 16 of the 18 asserted the old look or variants, or came from one harness state I had added. Fixed: tests updated to the spec values; "Add custom" set back to outlined (Q7); the link background made transparent; the bloods-form state removed. All 25 of those tests now pass on rerun.
+  - Still failing (2):
+    - `visual-freeze`: expected, baselines are not re-staged until JC OKs the crops.
+    - `tester-journey`: "Log Dumbbell Bench Press" is never stable. **It fails on the unchanged v2.156.0 source too:** pre-existing, probably date-related (27 Dec). Not fixed (out of scope); needs its own item.
+  - The full suite was not re-run after the fixes.
+- **Not done, waiting on questions (R3):** #13, #15, #17, #19 (removing the focus ring would fail WCAG 2.4.7), #23. Further questions on #22 save timing, "Add custom", what counts as yellow, other outline buttons, and gate vs baselines (Q1–Q10 in the README).
+- Pre-existing, not fixed: the Bloods form's value field has no label (axe "label").
+- High-risk areas touched: none (no rules, functions, account, data or payment code). Tests changed only to match the spec's colours and variants.
+- **For JC:** look at the crops in `docs/screens/z8/` (left is today, right is new). Nothing is on build or beta.
+- **Resume point:**
+  - Where: branch `z8` in the source worktree (HEAD b210d27 plus uncommitted v2.156.1). If the container is gone: re-run the two reverts on build, then re-apply UI_CHANGES_v2 using the README's per-change table.
+  - Next: Architect answers Q1–Q10 → apply → JC OKs the crops → re-stage the `tests/visual-baseline/` shots with an approval note → `scripts/ship.sh "v2.156.1 Z8 …" build`.
