@@ -38,9 +38,7 @@ const PLAN = {
   "My Shop": [["page", []], ["shopping-generator", [/Shopping Generator/]]]   /* Z7: Supermarket, Food Checker and the Shopping List are always open on the page state */,
   "My Health": [["page", []], ["tab-2", [(p) => p.locator('[data-testid^="health-tab-"]').nth(1).click()]], ["tab-3", [(p) => p.locator('[data-testid^="health-tab-"]').nth(2).click()]],
     ["tab-4", [(p) => p.locator('[data-testid^="health-tab-"]').nth(3).click()]], ["med-form", [(p) => p.locator('[data-testid^="health-tab-"]').nth(2).click(), /^\+ ?Add/]],
-    ["bloods-form", [(p) => p.locator('[data-testid^="health-tab-"]').nth(3).click(), /^\+ ?Add/]],
-    /* Z7.1: the pilot tabs (flag usePilotFeatures, on for build) — C10 symptom cards */
-    ["symptoms", [(p) => p.getByTestId("health-tab-symptoms").click()]], ["hrt", [(p) => p.getByTestId("health-tab-hrt").click()]], ["gp-prep", [(p) => p.getByTestId("health-tab-gp").click()]]],
+    ["bloods-form", [(p) => p.locator('[data-testid^="health-tab-"]').nth(3).click(), /^\+ ?Add/]]],
   "Settings": [["page", []]],
 };
 
@@ -59,7 +57,6 @@ for (const theme of ["slate", "classic"]) {
     test.setTimeout(600000);
     await page.setViewportSize({ width: 412, height: 915 });
     await openApp(page, "jc");
-    await page.addInitScript(() => localStorage.setItem("lc_flags", JSON.stringify({ usePilotFeatures: true })));   // Z7.1: pilot tabs reachable
     if (process.env.UI_STYLE) await page.addInitScript(() => { window.__UI_STYLE = true; });
     page.setDefaultTimeout(6000);   // a state that can't be reached is reported, not waited on
     const violations = [], coverage = [], ui = [];

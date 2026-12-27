@@ -24,7 +24,7 @@ import { tiersOn, usePlan } from "../lib/myPlan.js";
 import TrainingStyleCard from "../components/TrainingStyleCard.jsx";
 import HomeSnap from "../components/HomeSnap.jsx";
 import { StepsDay } from "../components/StepsLine.jsx";
-import { box, layer, TITLE } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
+import { box, layer } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // Moved verbatim from Dashboard in App.jsx. It receives the Dashboard values it uses
 // (state, setters, handlers) as one `ctx` prop; state management is unchanged.
@@ -114,7 +114,7 @@ export default function HomeSection({ ctx }) {
               </div>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 <div style={{ fontSize: 9, color: "#475569" }}>{statusEmoji}{statusLabel}</div>
-                  <Button variant="soft" size="sm" onClick={checkCompanionEnergy} disabled={energyLoading}>↻ Refresh</Button>
+                  <Button variant="keep" keep="link" onClick={checkCompanionEnergy} disabled={energyLoading} style={{ background: "none", border: "none", fontSize: 9, color: "var(--lc-link, #1d4ed8)", cursor: energyLoading ? "not-allowed" : "pointer", padding: "2px 6px" }}>↻ Refresh</Button>
               </div>
             </div>} />);
           })()}
@@ -122,7 +122,7 @@ export default function HomeSection({ ctx }) {
           {/* Profile */}
           {(() => { const prof = p.profile || {}; const hasBaseline = p.body && p.body.weight && p.body.weight.length > 0; var welcomeMsgs = ["Ready to make today count?", "Let's keep the momentum going!", "Small steps, big results — let's go!", "Your future self will thank you for today.", "Consistency beats perfection — you've got this!", "Every healthy choice adds up. What's first today?", "Welcome back — let's pick up where you left off!", "Progress isn't always visible, but it's always happening.", "You're building something great here — one day at a time.", "Let's check in and keep things moving forward."]; var welcomeIdx = Math.floor((new Date().getHours() * 60 + new Date().getMinutes()) / 144) % welcomeMsgs.length; var firstName = (prof.name || "").split(" ")[0]; var greetHour = new Date().getHours(); var greetWord = greetHour < 12 ? "Good morning" : greetHour < 17 ? "Good afternoon" : "Good evening"; return (<div data-layer="section" style={layer("section", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", marginTop: 14, marginBottom: 14, overflow: "hidden" })}>
             <div style={{ padding: "18px 16px", borderBottom: showOnboarding ? "1px solid #e2e8f0" : "none" }}>
-              <div role="heading" aria-level={2} style={{ ...TITLE.page, letterSpacing: "-0.01em" }}>{firstName ? greetWord + ", " + firstName : "New User"}</div>
+              <div role="heading" aria-level={2} style={{ fontSize: 20, fontWeight: 800, color: "#0f172a", letterSpacing: "-0.01em" }}>{firstName ? greetWord + ", " + firstName : "New User"}</div>
               {!showOnboarding && <div style={{ fontSize: 13, color: accent, marginTop: 6, lineHeight: 1.4, fontStyle: "italic" }}>{welcomeMsgs[welcomeIdx]}</div>}
             </div>
 
@@ -211,7 +211,7 @@ export default function HomeSection({ ctx }) {
 
                 {/* ═══ MY PROFILE (read-only generated) ═══ */}
                 {setupTab === "profile" && (<div>
-                  <div style={{ ...TITLE.panel, marginBottom: 6 }}>My Profile</div>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>My Profile</div>
                   <div style={{ fontSize: 10, color: "#475569", marginBottom: 10 }}>Auto-generated from your setup information. Complete the other tabs then generate your profile below.</div>
                   {/* v2.18.0: the person's goal */}
                   <div data-testid="my-goal" data-box="info" style={box("info", { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 11, color: "#0f172a", padding: 10, marginBottom: 8, background: "var(--lc-banner-bg, #eff6ff)", borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)" })}>
@@ -324,7 +324,7 @@ export default function HomeSection({ ctx }) {
 
                     {/* Body Composition Targets */}
                     <div data-layer="theme" style={layer("theme", { background: "var(--lc-banner-bg, #eff6ff)", borderRadius: 10, padding: 12, border: "1px solid var(--lc-banner-border, #bfdbfe)", marginBottom: 10 })}>
-                      <div style={{ ...TITLE.panel, marginBottom: 8 }}>Body Composition</div>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-banner-text, #1e40af)", marginBottom: 8 }}>Body Composition</div>
                       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, fontSize: 11 }}>
                         <div data-layer="card" style={layer("card", { background: "#fff", borderRadius: 6, padding: 8, textAlign: "center" })}>
                           <div style={{ color: "#475569", fontSize: 9 }}>Target Weight</div>
@@ -508,7 +508,7 @@ export default function HomeSection({ ctx }) {
 
                 {/* ═══ MY HEALTH ═══ */}
                 {setupTab === "health" && (<div>
-                  <div style={{ ...TITLE.section, marginBottom: 6 }}>My Health</div>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>My Health</div>
                   <div style={{ fontSize: 10, color: "#475569", marginBottom: 10 }}>Medical history and current health status. This helps your Companion understand your starting point.</div>
                   {rf([
                     ["conditions", "Medical conditions", "ta", "e.g. Thyroid, high cholesterol, diabetes, PCOS, heart conditions..."],
@@ -551,7 +551,7 @@ export default function HomeSection({ ctx }) {
           {/* ── MY MOOD ── */}
           <div data-layer="section" style={layer("section", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: "10px 16px", marginBottom: 14 })}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <div role="heading" aria-level={3} style={{ ...TITLE.section }}>My Mood</div>
+              <div role="heading" aria-level={3} style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>My Mood</div>
               {userMood !== null && <div style={{ fontSize: 10, color: MOOD_TEXT[userMood], fontWeight: 600 }}>{MOOD_LABELS[userMood]}</div>}
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, marginTop: 6 }}>
@@ -677,12 +677,12 @@ export default function HomeSection({ ctx }) {
           <div data-layer="section" style={layer("section", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", marginBottom: 14, overflow: "hidden" })}>
             <div style={{ padding: "10px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                <span role="heading" aria-level={3} style={{ ...TITLE.section }}>My Journal</span>
+                <span role="heading" aria-level={3} style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>My Journal</span>
                 <span style={{ fontSize: 10, color: "#475569" }}>{(() => { var todayEntries = journalEntries.filter(function(e) { return e.date === new Date().toISOString().split("T")[0]; }); return todayEntries.length > 0 ? todayEntries.length + " today" : ""; })()}</span>
               </div>
             </div>
             <div data-layer="panel" style={layer("panel", { margin: "0 12px 12px", background: accentLight, borderRadius: 8, border: "1px solid " + accentBorder, padding: 12 })}>
-              <div style={{ ...TITLE.panel, marginBottom: 6 }}>Journal Entry</div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>Journal Entry</div>
               <textarea value={journalText} onChange={function(e) { setJournalText(e.target.value); }} placeholder="How are you feeling? What's on your mind today..." style={{ width: "100%", minHeight: 60, padding: "10px 12px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 12, lineHeight: 1.5, color: "#334155", resize: "vertical", fontFamily: "inherit", boxSizing: "border-box", background: "#fff" }} />
               <Button variant="primary" onClick={async function() {
                 if (!journalText.trim()) return;

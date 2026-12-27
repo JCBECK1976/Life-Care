@@ -10,7 +10,7 @@ import { planAllows, gateText } from "../lib/myPlan.js";
 var sel = { width: "100%", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 12, background: "#fff", color: "#0f172a", boxSizing: "border-box" };
 var lab = { display: "block", fontSize: 13, fontWeight: 600, color: "#334155", margin: "8px 0 4px" };
 import { isCardioEx as isCardioType } from "../lib/cardio.js";
-import { layer, TITLE } from "../constants/ui.js";   // Z7
+import { layer } from "../constants/ui.js";   // Z7
 
 function Strength(props) {
   var data = props.data, who = props.activeTab, person = (data && data[who]) || {};
@@ -32,7 +32,7 @@ function Strength(props) {
     delete per[exName]; t.perExercise = per; nd[who].trainingStyle = t; props.saveData(nd);
   }
   return (<section data-testid="training-style-strength" aria-labelledby="ts-strength-h" style={{ borderTop: "1px solid #e2e8f0", paddingTop: 8, marginTop: 6 }}>
-    <h4 id="ts-strength-h" style={{ ...TITLE.group, margin: 0 }}>Strength</h4>
+    <h4 id="ts-strength-h" style={{ fontSize: 12, margin: 0, color: "#0f172a" }}>Strength</h4>
     <div style={{ fontSize: 10, color: "#475569", margin: "2px 0 4px" }}>The rep range you work in and how fast you like to move up.</div>
     <label style={lab} htmlFor="ts-exercise">For</label>
     <select id="ts-exercise" value={exName} onChange={function(e) { setExName(e.target.value); }} style={sel}>
@@ -62,7 +62,7 @@ function Cardio(props) {
     t.cardio = Object.assign({}, t.cardio || {}); t.cardio[field] = value; nd[who].trainingStyle = t; props.saveData(nd);
   }
   return (<section data-testid="training-style-cardio" aria-labelledby="ts-cardio-h" style={{ borderTop: "1px solid #e2e8f0", paddingTop: 8, marginTop: 10 }}>
-    <h4 id="ts-cardio-h" style={{ ...TITLE.group, margin: 0 }}>Cardio</h4>
+    <h4 id="ts-cardio-h" style={{ fontSize: 12, margin: 0, color: "#0f172a" }}>Cardio</h4>
     <div style={{ fontSize: 10, color: "#475569", margin: "2px 0 4px" }}>How your walks, runs, bikes and rows build up: one thing at a time, no more than 10% a week.</div>
     <label style={lab} htmlFor="ts-cardio-focus">Focus</label>
     <select id="ts-cardio-focus" value={cur.focus} onChange={function(e) { save("focus", e.target.value); }} style={sel}>
@@ -80,7 +80,7 @@ export default function TrainingStyleCard(props) {
   var allowed = planAllows("aiFeedback");
   return (
     <div data-testid="training-style" data-layer="panel" style={layer("panel", Object.assign({ padding: 12, marginTop: 8, marginBottom: 8 }, props.style || {}))}>
-      <div style={{ ...TITLE.panel, marginBottom: 4 }}>🏋️ My training style</div>
+      <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>🏋️ My training style</div>
       <div style={{ fontSize: 10, color: "#475569", marginBottom: 4, lineHeight: 1.4 }}>How your Companion suggests your next step. It only ever suggests ranges (e.g. 2.5–5% more), never an exact weight.</div>
       {!allowed ? <div data-testid="training-style-gate" style={{ fontSize: 11, color: "#475569", background: "#f8fafc", borderRadius: 8, padding: 8 }}>{gateText("aiFeedback")}</div>
         : <><Strength data={props.data} activeTab={props.activeTab} saveData={props.saveData} /><Cardio data={props.data} activeTab={props.activeTab} saveData={props.saveData} /></>}

@@ -34,10 +34,3 @@ export const TAB_BAR_RADIUS = "16px 16px 0 0";
 var TEXT = ["color", "fontSize"];
 /** Style for a message box (I1–I7): the box's own fill, border, radius, text colour and size; `layout` adds layout only. */
 export function box(kind, layout) { var l = {}; Object.keys(layout || {}).forEach(function(k) { if (TEXT.indexOf(k) < 0) l[k] = layout[k]; }); return keepLayout(BOXES[kind], l); }
-// T2 heading tiers (Z7.1): page title 22/800; section title 18/800; panel title 16/700; group label 13/700 #475569
-export const TITLE = {
-  page: { fontSize: 22, fontWeight: 800, color: "#0f172a" },
-  section: { fontSize: 18, fontWeight: 800, color: "#0f172a" },
-  panel: { fontSize: 16, fontWeight: 700, color: "#0f172a" },
-  group: { fontSize: 13, fontWeight: 700, color: "#475569" },
-};

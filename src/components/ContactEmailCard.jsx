@@ -2,7 +2,7 @@ import React from "react";
 import Button from "./Button.jsx";
 import { btnAction, btnOpen, inputStyle } from "../constants/styles.js";
 import { loadContactEmail, saveContactEmail, validEmail } from "../lib/contact.js";
-import { layer, TITLE } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
+import { layer } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // v2.14.1 (admin only): where 💬 Send Feedback emails go, also shown in the Privacy Policy. Stored in the database, not in
 // the source. Empty = no email; feedback is still saved to the 📝 Tracker.
@@ -20,7 +20,7 @@ export default function ContactEmailCard() {
     setMsg(v ? "✓ Saved" : "✓ Saved: no email, feedback goes to the Tracker only");
   };
   return (<div data-testid="contact-email" data-layer="section" style={layer("section", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14 })}>
-    <div style={{ ...TITLE.section, marginBottom: 4 }}>📧 Feedback email</div>
+    <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>📧 Feedback email</div>
     <div style={{ fontSize: 10, color: "#475569", lineHeight: 1.5, marginBottom: 8 }}>Feedback is always saved to the 📝 Tracker. If an address is set here, 💬 Send Feedback also opens the person's email app with a message to it filled in (they press Send there). Also shown as the contact in the Privacy Policy.</div>
     {draft === null ? (<div style={{ display: "flex", gap: 6, alignItems: "center" }}>
       <div data-testid="contact-email-value" style={{ flex: 1, minWidth: 0, fontSize: 12, color: saved ? "#0f172a" : "#475569", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{saved || "Not set (Tracker only)"}</div>

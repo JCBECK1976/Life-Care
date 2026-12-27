@@ -1,4 +1,4 @@
-import { useState, useRef, useLayoutEffect } from "react";
+import { useState } from "react";
 import { btnFilledOn, btnProgress } from "../constants/styles.js";
 import Button from "./Button.jsx";
 import { layer } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
@@ -35,15 +35,19 @@ export function changePoints(vals) { return vals.map(function(v, i) { return i =
 /** Z6 (Architect 26 Dec 14:55): which value labels to draw so they never overlap. First, last, highest and lowest always
  *  show; any other change point shows only if its label sits at least `gap` (≈ px) from the last label drawn (in drawing
  *  order) and from the next one that must show. Every point's value still shows on tap. `xy` = [[x, y], …] per point. */
-export function labelPoints(vals, xy, gap) {   // Z7.1 (UI_BASELINE C9): every shown value label is >= gap from every other
-  gap = gap || 28; var n = vals.length, ch = changePoints(vals);
+export function labelPoints(vals, xy, gap) {
+  gap = gap || 28; var n = vals.length, ch = changePoints(vals), must = vals.map(function() { return false; });
   if (!n) return [];
   var hi = 0, lo = 0; vals.forEach(function(v, i) { if (v > vals[hi]) hi = i; if (v < vals[lo]) lo = i; });
+  must[0] = must[n - 1] = must[hi] = must[lo] = true;
   var d = function(a, b) { return Math.hypot(xy[a][0] - xy[b][0], xy[a][1] - xy[b][1]); };
-  var out = vals.map(function() { return false; }), shown = [];
-  var tryAdd = function(i) { if (out[i]) return; if (shown.every(function(k) { return d(i, k) >= gap; })) { out[i] = true; shown.push(i); } };
-  [n - 1, hi, lo, 0].forEach(tryAdd);   // priority: the latest value, the highest, the lowest, the first (a dropped one shows on tap)
-  for (var i = 0; i < n; i++) if (ch[i]) tryAdd(i);
+  var out = vals.map(function() { return false; }), last = -1;
+  for (var i = 0; i < n; i++) {
+    if (must[i]) { out[i] = true; last = i; continue; }
+    if (!ch[i]) continue;
+    var next = -1; for (var j = i + 1; j < n; j++) if (must[j]) { next = j; break; }
+    if ((last < 0 || d(i, last) >= gap) && (next < 0 || d(i, next) >= gap)) { out[i] = true; last = i; }
+  }
   return out;
 }
 // Z6 C (Architect 25 Dec 22:30): x-axis labels are VERTICAL, and the granularity steps up when they stop fitting:
@@ -69,8 +73,6 @@ export function axisLabels(wks, start, slots) {
 }
 export function FullChart({ series, height = 160, title, refLine, fmt: fmtV, start }) {   // v2.32.2: fmt = how a value is written (e.g. stones and pounds)
   const [tap, setTap] = useState(null);   // Z5: the tapped point shows its value
-  const svgRef = useRef(null), [pxU, setPxU] = useState(1);   // Z7.1 C9: screen px per SVG unit, so value labels are >= 28 px apart as drawn
-  useLayoutEffect(() => { const el = svgRef.current; if (el) { const w = el.getBoundingClientRect().width; if (w > 0) setPxU(w / 320); } }, []);
   const W = 320, PAD = 36, PR = 16, PB = 40, PT = 8;
   const cW = W - PAD - PR, cH = height - PB - PT;
   let allVals = [], allWks = [];
@@ -86,7 +88,7 @@ export function FullChart({ series, height = 160, title, refLine, fmt: fmtV, sta
   return (
     <div data-layer="card" style={layer("card", { position: "relative", background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "10px 8px", marginBottom: 10 })}>
       {title && <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6, paddingLeft: 4 }}>{title}</div>}
-      <svg ref={svgRef} viewBox={"0 0 " + W + " " + height} role="img" aria-label={(title ? title + " chart. " : "Chart. ") + series.map(s => seriesText(s.label, s.data, fmtV)).join(". ")} style={{ width: "100%", height: "auto" }}>
+      <svg viewBox={"0 0 " + W + " " + height} role="img" aria-label={(title ? title + " chart. " : "Chart. ") + series.map(s => seriesText(s.label, s.data, fmtV)).join(". ")} style={{ width: "100%", height: "auto" }}>
         {axisLabels(wks, start, Math.floor(cW / AXIS_SLOT) + 1).map(a => (<text key={a.wk} data-axis-label="true" transform={"translate(" + (x(a.wk) + 3) + "," + (height - PB + 6) + ") rotate(-90)"} textAnchor="end" fontSize="9" fill="#64748b">{a.label}</text>))}
         {refLine && <line x1={PAD} x2={W - PR} y1={y(refLine)} y2={y(refLine)} stroke="#ef4444" strokeWidth="1" strokeDasharray="4,3" opacity="0.5" />}
         {refLine && <text x={PAD - 2} y={y(refLine) + 3} textAnchor="end" fontSize="8" fill="#ef4444">{refLine}</text>}
@@ -98,7 +100,7 @@ export function FullChart({ series, height = 160, title, refLine, fmt: fmtV, sta
             {pts.length > 1 && <polyline points={line} fill="none" stroke={s.color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity={series.length > 3 ? 0.8 : 1} />}
             {pts.map((d, i) => <circle key={i} cx={x(d.wk)} cy={y(d.v)} r={series.length > 5 ? 2.5 : 3} fill={s.color} />)}
             {pts.map((d, i) => <circle key={"h"+i} data-testid="chart-point" cx={x(d.wk)} cy={y(d.v)} r="9" fill="transparent" style={{ cursor: "pointer" }} onClick={() => setTap(tap && tap.s === si && tap.i === i ? null : { s: si, i })} />)}
-            {(() => { const ch = labelPoints(pts.map(d => d.v), pts.map(d => [x(d.wk), y(d.v)]), 28 / Math.min(1, pxU)); return pts.map((d, i) => ((series.length <= 3 && ch[i]) || (tap && tap.s === si && tap.i === i)) ? <text key={"t"+i} data-testid="chart-value" x={x(d.wk)} y={y(d.v) - 6} textAnchor="middle" fontSize="8" fill={s.color} fontWeight="600">{lab(d.v)}</text> : null); })()}
+            {(() => { const ch = labelPoints(pts.map(d => d.v), pts.map(d => [x(d.wk), y(d.v)]), 28); return pts.map((d, i) => ((series.length <= 3 && ch[i]) || (tap && tap.s === si && tap.i === i)) ? <text key={"t"+i} data-testid="chart-value" x={x(d.wk)} y={y(d.v) - 6} textAnchor="middle" fontSize="8" fill={s.color} fontWeight="600">{lab(d.v)}</text> : null); })()}
           </g>);
         })}
       </svg>

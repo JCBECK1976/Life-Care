@@ -8,7 +8,7 @@ import { confirmItsYou } from "../lib/appLock.js";
 import { auditLog, loadAudit } from "../lib/audit.js";
 import { auth } from "../lib/firebase.js";
 import { isProtectedForDeletion, PROTECTED_MSG } from "../lib/accountGuard.js";
-import { layer, TITLE } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
+import { layer } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // v2.16.7 P2 / P8 / P9: Settings → Privacy & your data. Download my data is always available.
 // The pilot items (legal docs, consent choices, delete my data) appear only while the pilotConsent flag is on.
@@ -28,7 +28,7 @@ export default function PrivacyDataCard(props) {
   React.useEffect(function() { var live = true; var u = auth.currentUser; isProtectedForDeletion(u && u.uid).then(function(p) { if (live) setLocked(p); }); return function() { live = false; }; }, []);
   var say = function(t) { setMsg(t); setTimeout(function() { setMsg(""); }, 4000); };
   return (<div data-testid="privacy-data-card" data-ai-ok="" data-layer="section" style={card}>
-    <div style={{ ...TITLE.section, marginBottom: 6 }}>🔒 Privacy & your data — {props.name}</div>
+    <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>🔒 Privacy & your data — {props.name}</div>
     <Button variant="primary" style={btn} data-testid="export-my-data" onClick={async function() { try { await confirmItsYou("Confirm it's you to download your data"); await exportMyData(who); auditLog("export", who, "JSON download"); say("✓ Your data was downloaded as a JSON file"); } catch (e) { say("✗ Couldn't export: " + String(e.message || e).slice(0, 60)); } }}>⬇ Download my data (JSON)</Button>
     <div style={{ fontSize: 10, color: "#475569", marginTop: 4 }}>Everything recorded for {props.name}, in a portable file. Photos are never stored, so none are included.</div>
     <AiPhotoChoices person={who} />   {/* v2.119.0 (G4): the AI and photo switches, here for every account */}

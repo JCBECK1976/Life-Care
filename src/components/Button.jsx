@@ -24,7 +24,7 @@ export function sizeOf(size, style, variant) {
 
 export default function Button(props) {
   var variant = ALIASES[props.variant] || props.variant, on = props.on, keep = props.keep, style = props.style;
-  var rest = Object.assign({}, props); delete rest.variant; delete rest.on; delete rest.keep; delete rest.style; delete rest.size; delete rest.lift;
+  var rest = Object.assign({}, props); delete rest.variant; delete rest.on; delete rest.keep; delete rest.style; delete rest.size;
   var colours = variantColours(variant, on), data = { "data-variant": variant || "missing" }, final;
   if (!colours) final = style || {};
   else if (variant === "tile") final = Object.assign(layoutOnly(style), style && style.height ? { height: style.height } : null, style && style.minHeight ? { minHeight: style.minHeight } : null, colours, { borderRadius: 12, boxShadow: SHADOWS.card });   // a tile keeps its fixed tile size (PIC_TILE_H)   // §2: tiles = shadow-card
@@ -32,7 +32,7 @@ export default function Button(props) {
     var size = sizeOf(props.size, style, variant), sz = SIZES[size];
     data["data-size"] = size;
     final = Object.assign({ display: "inline-flex", alignItems: "center", justifyContent: "center" }, layoutOnly(style), colours,
-      { minHeight: Math.max(sz.minHeight, (size === "md" && style && parseFloat(style.minHeight)) || 0), borderRadius: sz.borderRadius, boxShadow: props.lift ? SHADOWS.lift : size === "md" ? SHADOW.md : SHADOW.sm });   // lift: C12 floating Save   // md keeps a taller caller minHeight (56 px picker rows, agreed exception)
+      { minHeight: Math.max(sz.minHeight, (size === "md" && style && parseFloat(style.minHeight)) || 0), borderRadius: sz.borderRadius, boxShadow: size === "md" ? SHADOW.md : SHADOW.sm });   // md keeps a taller caller minHeight (56 px picker rows, agreed exception)
     if (size === "sm" && !(style && style.alignSelf)) final.alignSelf = "center";   // a 32 px button never stretches to a row's height
   }
   if (colours && final.cursor === undefined) final.cursor = rest.disabled ? "default" : "pointer";

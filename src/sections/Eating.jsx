@@ -1,5 +1,5 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
-import { box, layer, attachedSection, TAB_BAR_RADIUS, TITLE } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
+import { box, layer, attachedSection, TAB_BAR_RADIUS } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 import EnsureSection from "../components/EnsureSection.jsx";   // Z7 N1
 import { formCard } from "../components/FormCard.jsx";
 import Button from "../components/Button.jsx";
@@ -1225,7 +1225,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
 
           {/* My Eating Lists — collapsible */}
           {manageListsOpen && (<EnsureSection style={{ marginTop: 8, marginBottom: 10 }}><div data-formcard="true" style={formCard({})}>   {/* Z6 B7: light-grey card → theme box (UpdateLists) → white lifted content */}
-            <div style={{ ...TITLE.panel, marginBottom: 8 }}>🍽️ My Eating Lists<RatingsHint /></div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>🍽️ My Eating Lists<RatingsHint /></div>
             <UpdateLists key={ownSeed ? ownSeed.k : 0} seed={ownSeed ? ownSeed.text : ""} initialTurns={ownSeed ? ownSeed.turns : null} tab={ulTab} setTab={setUlTab} cats={CATS} catalogue={CATALOGUE} available={CATALOGUE} ownItems={OWN_ITEMS} lookup={_listLookup} isJC={isJC} returnTo={returnTo} onAddNow={addNowToSlot} onBackToSlot={backToSlot} slotFor={slotFor} accentLight={accentLight} accentBorder={accentBorder} />
             {bulkHelp.length > 0 && (<div data-testid="bulk-help" data-box="info" style={box("info", { background: "#fffbeb", border: "1px solid #fcd34d", borderRadius: 8, padding: 8, marginBottom: 8, fontSize: 12, color: "#0f172a" })}>
               <b>{bulkHelp.length} {bulkHelp.length === 1 ? "line needs" : "lines need"} a little more from you</b> — your Companion couldn't tell what or how much:
@@ -1442,12 +1442,12 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
 
           <style>{".lc-head-title{flex:1 1 auto;min-width:0}@media (max-width:480px){.lc-head-title{flex-basis:100%}}"}</style>   {/* v2.51.0 (P3b): on a phone the buttons get their own line */}
           {eatDay === "week" && (<div data-layer="section" style={attachedSection({ padding: 12 })}>
-            <div data-testid="week-head" className="lc-head" style={{ ...TITLE.section, marginBottom: 10,  display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6 }}><span role="heading" aria-level={2} className="lc-head-title" style={{ display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", minWidth: 0, flexShrink: 1 }}>My Week</span><div style={{ display: "flex", gap: 4, flexShrink: 0 }}><Button variant={copyWeekOpen ? "close" : "edit"} onClick={function(){ setCopyWeekOpen(!copyWeekOpen); setCopyWeekTargets({}); }} style={Object.assign({}, copyWeekOpen ? btnClose : btnAction)}>{copyWeekOpen ? "✕" : <span>📋 Copy Week</span>}</Button><Button variant={(eatWeekEyeOpen) ? "close" : "view-progress"} onClick={function(){ if (!eatWeekEyeOpen) setWeekSumOpen(true); setEatWeekEyeOpen(!eatWeekEyeOpen); }} aria-label={(eatWeekEyeOpen ? "Close " : "") + "Week full breakdown"} aria-expanded={!!eatWeekEyeOpen} style={eatWeekEyeOpen ? btnFilledOn : btnProgress}>{eatWeekEyeOpen ? "✕ Full Breakdown" : "👁 Full Breakdown"}</Button></div></div>
+            <div data-testid="week-head" className="lc-head" style={{ fontSize: 13, fontWeight: 800, marginBottom: 10, color: "#0f172a", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6 }}><span role="heading" aria-level={2} className="lc-head-title" style={{ display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", minWidth: 0, flexShrink: 1 }}>My Week</span><div style={{ display: "flex", gap: 4, flexShrink: 0 }}><Button variant={copyWeekOpen ? "close" : "edit"} onClick={function(){ setCopyWeekOpen(!copyWeekOpen); setCopyWeekTargets({}); }} style={Object.assign({}, copyWeekOpen ? btnClose : btnAction)}>{copyWeekOpen ? "✕" : <span>📋 Copy Week</span>}</Button><Button variant={(eatWeekEyeOpen) ? "close" : "view-progress"} onClick={function(){ if (!eatWeekEyeOpen) setWeekSumOpen(true); setEatWeekEyeOpen(!eatWeekEyeOpen); }} aria-label={(eatWeekEyeOpen ? "Close " : "") + "Week full breakdown"} aria-expanded={!!eatWeekEyeOpen} style={eatWeekEyeOpen ? btnFilledOn : btnProgress}>{eatWeekEyeOpen ? "✕ Full Breakdown" : "👁 Full Breakdown"}</Button></div></div>
 
             {/* v2.18.0: the same Planned | Actual figures for the week, one row per day */}
             <WeekSummary data={data} who={activeTab} dates={DAYS.map(function(d) { return dateOf(weekStart, d); })} doc={weekChildren} open={weekSumOpen} setOpen={setWeekSumOpen} />   {/* v2.53.0 (night batch 25 Nov P2) */}
             {copyWeekOpen && (<div data-formcard="true" style={formCard({ marginBottom: 10 })}>
-              <div style={{ ...TITLE.group, marginBottom: 6 }}>Copy this week's day selections to:</div>
+              <div style={{ fontSize: 11, fontWeight: 600, color: "#475569", marginBottom: 6 }}>Copy this week's day selections to:</div>
               <div style={{ maxHeight: 200, overflowY: "auto", marginBottom: 8 }}>
                 {(function() {
                   var weeks = [];
@@ -1492,7 +1492,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
 
             {eatWeekEyeOpen && (<div data-layer="panel" style={layer("panel", { background: accentLight, borderRadius: 8, padding: 12, marginBottom: 10, border: "1px solid " + accentBorder })}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                <span style={{ ...TITLE.panel }}>Week — Nutrition Overview (g)</span>
+                <span style={{ fontSize: 11, fontWeight: 700, color: "#0f172a" }}>Week — Nutrition Overview (g)</span>
                 <Button variant="close" aria-label="Close week view" onClick={function(){setEatWeekEyeOpen(false);}} style={{ padding: "2px 8px", background: GRAD_PRIMARY, border: "none", borderRadius: 4, fontSize: 12, color: "#fff", cursor: "pointer", lineHeight: 1 }}>✕</Button>
               </div>
               {(function() {
@@ -1713,9 +1713,9 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
               })()}
             </div>)}
 
-            <div data-layer="panel" style={layer("panel", { marginBottom: 10, padding: 10 })}>
+            <div data-layer="theme" style={layer("theme", { marginBottom: 10, padding: 10, background: accentVariant(accent, 88), borderRadius: 8, border: "1px solid " + accentBorder })}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                <span style={{ ...TITLE.panel }}>⏱ Quick Prep Days</span>
+                <span style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>⏱ Quick Prep Days</span>
                 <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
                   <input type="number" aria-label="Minutes to prepare" value={quickPrepMins} onChange={function(e) { setQuickPrepMins(parseInt(e.target.value) || 20); }} style={{ width: 40, padding: "3px 6px", border: "1px solid " + accentBorder, borderRadius: 8, fontSize: 11, textAlign: "center", background: "#fff" }} />
                   <span style={{ fontSize: 10, color: "#475569" }}>mins</span>
@@ -1733,7 +1733,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             </div>
 
             <div data-layer="panel" style={layer("panel", { background: accentLight, borderRadius: 8, padding: 12, marginBottom: 10, border: "1px solid " + accentBorder })}>
-            <div style={{ ...TITLE.panel, marginBottom: 6 }}>Set Defaults</div>
+            <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>Set Defaults</div>
             <div style={{ fontSize: 10, color: "#475569", marginBottom: 8 }}>Set default meals. Use "All" to apply to all people or "Individual" for just {personName(data, activeTab)}.</div>
 
             <div style={{ marginBottom: 8 }}>
@@ -1958,11 +1958,11 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
 
           {/* Day content */}
           {eatDay !== "week" && <div data-layer="section" style={attachedSection({ padding: 12 })}>
-            <div data-testid="day-head" className="lc-head" style={{ ...TITLE.section, marginBottom: 8, display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 6 }}><span role="heading" aria-level={3} className="lc-head-title">{eatDay.charAt(0).toUpperCase() + eatDay.slice(1)}</span><div style={{ display: "flex", gap: 4 }}><Button variant={copyDayOpen ? "close" : "edit"} onClick={function(){ setCopyDayOpen(!copyDayOpen); setCopyDayTargets({}); }} style={Object.assign({},copyDayOpen?btnClose:btnAction)}>{copyDayOpen ? "✕ Close" : "📋 Copy Day"}</Button><Button variant={(eatDayEyeOpen) ? "close" : "view-progress"} onClick={function(){setEatDayEyeOpen(!eatDayEyeOpen);}} aria-label={(eatDayEyeOpen ? "Close " : "") + "Day full breakdown"} aria-expanded={!!eatDayEyeOpen} style={eatDayEyeOpen ? btnFilledOn : btnProgress}>{eatDayEyeOpen ? "✕ Full Breakdown" : "👁 Full Breakdown"}</Button></div></div>
+            <div data-testid="day-head" className="lc-head" style={{ fontSize: 13, fontWeight: 800, color: "#0f172a", marginBottom: 8, display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 6 }}><span role="heading" aria-level={3} className="lc-head-title">{eatDay.charAt(0).toUpperCase() + eatDay.slice(1)}</span><div style={{ display: "flex", gap: 4 }}><Button variant={copyDayOpen ? "close" : "edit"} onClick={function(){ setCopyDayOpen(!copyDayOpen); setCopyDayTargets({}); }} style={Object.assign({},copyDayOpen?btnClose:btnAction)}>{copyDayOpen ? "✕ Close" : "📋 Copy Day"}</Button><Button variant={(eatDayEyeOpen) ? "close" : "view-progress"} onClick={function(){setEatDayEyeOpen(!eatDayEyeOpen);}} aria-label={(eatDayEyeOpen ? "Close " : "") + "Day full breakdown"} aria-expanded={!!eatDayEyeOpen} style={eatDayEyeOpen ? btnFilledOn : btnProgress}>{eatDayEyeOpen ? "✕ Full Breakdown" : "👁 Full Breakdown"}</Button></div></div>
             <DaySummary data={data} who={activeTab} date={dateOf(weekStart, eatDay)} dates={DAYS.map(function(d) { return dateOf(weekStart, d); })} doc={weekChildren} dayKcal={getDayKcal(eatDay)} />   {/* v2.54.0 (night batch 25 Nov P3) */}
 
             {copyDayOpen && (<div data-formcard="true" style={formCard({ marginBottom: 10 })}>
-              <div style={{ ...TITLE.group, marginBottom: 6 }}>Copy {eatDay.charAt(0).toUpperCase() + eatDay.slice(1)}'s selections to:</div>
+              <div style={{ fontSize: 11, fontWeight: 600, color: "#475569", marginBottom: 6 }}>Copy {eatDay.charAt(0).toUpperCase() + eatDay.slice(1)}'s selections to:</div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
                 {DAYS.filter(function(d){ return d !== eatDay; }).map(function(d) {
                   return (<label key={d} style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, cursor: "pointer", padding: "4px 8px", background: copyDayTargets[d] ? "#dbeafe" : accentBtnLight, border: "1px solid " + (copyDayTargets[d] ? "#1e3a5f" : accentBtnBorder), borderRadius: 6 }}>
@@ -1993,7 +1993,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             
             {eatDayEyeOpen && (<div data-layer="panel" style={layer("panel", { background: accentLight, borderRadius: 8, padding: 12, marginBottom: 10, border: "1px solid " + accentBorder })}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                <span style={{ ...TITLE.panel }}>{eatDay.charAt(0).toUpperCase() + eatDay.slice(1)} — Nutrition Overview (g)</span>
+                <span style={{ fontSize: 11, fontWeight: 700, color: "#0f172a" }}>{eatDay.charAt(0).toUpperCase() + eatDay.slice(1)} — Nutrition Overview (g)</span>
                 <Button variant="close" aria-label="Close day view" onClick={function(){setEatDayEyeOpen(false);}} style={{ padding: "2px 8px", background: GRAD_PRIMARY, border: "none", borderRadius: 4, fontSize: 12, color: "#fff", cursor: "pointer", lineHeight: 1 }}>✕</Button>
               </div>
               {(function() {
@@ -2189,7 +2189,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             </div>)}
 
             <div data-layer="panel" style={layer("panel", { background: accentLight, borderRadius: 8, padding: 12, marginBottom: 10, border: "1px solid " + accentBorder })}>
-            <div style={{ ...TITLE.panel, marginBottom: 10 }}>Daily Eating Tracker</div>
+            <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 10 }}>Daily Eating Tracker</div>
 
             {/* Breakfast */}
             <div style={{ marginBottom: 8 }}>
@@ -2433,7 +2433,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
 
             </div>
             {/* Help Me with What to Eat */}
-            <div data-layer="theme" data-form="theme" style={Object.assign({}, WHAT_TO_EAT_BOX, { padding: 10, marginTop: 10, marginBottom: 10 })}>   {/* Z6 B6: one shared style with the Summary */}
+            <div data-layer="theme" style={Object.assign({}, WHAT_TO_EAT_BOX, { padding: 10, marginTop: 10, marginBottom: 10 })}>   {/* Z6 B6: one shared style with the Summary */}
               <div style={{ fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 4 }}>🍽 Help Me with What to Eat</div>
               <div style={{ fontSize: 9, color: "#334155", marginBottom: 8, lineHeight: 1.4 }}>State or describe where you are including brand named place if available and if possible, provide an image upload of your options (i.e menu, buffet, supermarket shelves)<div style={{ marginTop: 3 }}>Otherwise, just describe what you fancy eating.</div></div>
               {!helpEatResult ? (<div>

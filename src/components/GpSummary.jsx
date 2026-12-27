@@ -6,7 +6,7 @@ import { planAllows, usePlan } from "../lib/myPlan.js";
 import { GP_AREAS, GP_NOTE, ymd, addDays, niceDate, gpFacts, gpPrompt, gpDocument, symptomsAllowed } from "../lib/pilot.js";
 import { makePdf, sharePdf } from "../lib/pdf.js";
 import { SkeletonLines } from "./Skeleton.jsx";
-import { attachedSection, layer } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
+import { attachedSection } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // v2.30.0 (Part 5c, flag usePilotFeatures; Silver and up, uses Energy): a factual summary of the person's OWN records for a
 // GP appointment. The AI only describes what was recorded (no diagnosis, no advice, nothing about medication or HRT —
@@ -82,9 +82,9 @@ export default function GpSummary({ p, data, activeTab, saveData }) {
   };
 
   return (<div data-layer="section" style={card} data-testid="gp">
-    <div style={{ fontSize: 18, fontWeight: 800, color: "#0f172a" }}>GP Prep Summary</div>
+    <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>GP prep summary</div>
     <div style={{ fontSize: 12, color: "#475569", margin: "2px 0 8px" }}>A clear, factual summary of your own records to take to a GP appointment. You check it before saving or sharing. Uses about 5 Companion Energy.</div>
-    {!draft && <div data-layer="panel" style={layer("panel", { padding: 12 })}>
+    {!draft && <>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 8 }}>
         <label style={{ fontSize: 12, fontWeight: 600, color: "#334155" }}>From<input type="date" data-testid="gp-from" value={from} max={today} onChange={function(e) { setFrom(e.target.value); }} style={inp} /></label>
         <label style={{ fontSize: 12, fontWeight: 600, color: "#334155" }}>To<input type="date" data-testid="gp-to" value={to} max={today} onChange={function(e) { setTo(e.target.value); }} style={inp} /></label>
@@ -98,7 +98,7 @@ export default function GpSummary({ p, data, activeTab, saveData }) {
           <input type="checkbox" data-testid={"gp-area-" + a.k} checked={areas.indexOf(a.k) >= 0} onChange={function(e) { setAreas(e.target.checked ? areas.concat([a.k]) : areas.filter(function(x) { return x !== a.k; })); }} style={{ width: 20, height: 20 }} />{a.l}</label>); })}
       </fieldset>
       <Button variant="primary" type="button" data-testid="gp-prepare" disabled={busy} aria-busy={busy} onClick={prepare} style={Object.assign({}, btnMain, { opacity: busy ? 0.6 : 1 })}>{busy ? "Preparing…" : "Prepare summary"}</Button>
-    </div>}
+    </>}
     {busy && !draft && <SkeletonLines lines={6} label="Preparing your summary…" testId="gp-skeleton" />}
     {draft && <div data-testid="gp-review">
       <div role="status" style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginTop: 4 }}>Check your summary</div>

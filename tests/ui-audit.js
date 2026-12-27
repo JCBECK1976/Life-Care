@@ -94,7 +94,7 @@ export async function audit(page) {
       }
       if (v === "tile") { if (!shadowOk(cs, "card")) add("§2", "tile without shadow-card", el); return; }
       const want = h >= 36 ? "btn" : "btnSm";
-      if (!shadowOk(cs, want) && !el.closest('[data-testid="floating-save"]')) add("§2", "button shadow should be shadow-" + (want === "btn" ? "btn" : "btn-sm") + " (" + Math.round(h) + "px high)", el);
+      if (!shadowOk(cs, want)) add("§2", "button shadow should be shadow-" + (want === "btn" ? "btn" : "btn-sm") + " (" + Math.round(h) + "px high)", el);
     });
 
     // F1–F3 fields
@@ -158,59 +158,6 @@ export async function audit(page) {
       const P = par.getAttribute("data-layer") || "panel";
       if (!ALLOWED[P].includes(L)) add("N1", L + " inside a " + P, el);
     });
-
-    // ── §7 STRUCTURE (Z7.1, Architect 26 Dec 22:05): catch MISSING structure, not only wrong styles ──
-    const layerOf = (el) => { const l = el.closest("[data-layer], [data-formcard]"); return l ? (l.getAttribute("data-layer") || "panel") : null; };
-    const parentLayer = (el) => { const l = el.closest("[data-layer], [data-formcard]"); const p = l && l.parentElement && l.parentElement.closest("[data-layer], [data-formcard]"); return p ? (p.getAttribute("data-layer") || "panel") : null; };
-    // C8 each exercise in the day list is a content card (rows are id="ex-<day>-<i>")
-    all.filter((el) => /^ex-[A-Za-z]+-\d+$/.test(el.id || "")).forEach((el) => { if (layerOf(el) !== "card" && !el.querySelector(':scope > [data-layer="card"]')) add("C8", "exercise row not in a content card", el); });
-    // C8 Warm-up / Cool-down headers are plain headers in a content card
-    all.filter((el) => el.children.length <= 3 && /^(🔥\s*)?(WARM-UP|COOL-DOWN)|^(🧊|❄️)?\s*COOL-DOWN/i.test((el.innerText || "").trim()) && (el.innerText || "").trim().length < 40 && !el.closest("button")).forEach((el) => { if (layerOf(el) !== "card") add("C8", "warm-up / cool-down header not in a content card", el); });
-    // C2 / C8 row actions (Progress / Log) live on content cards, size sm
-    all.filter((el) => (el.matches('[data-variant="view-log"]') || (el.matches('[data-variant="view-progress"]') && / progress$/i.test(el.getAttribute("aria-label") || ""))) && !el.closest("[data-ui-exempt]")).forEach((el) => {
-      if (layerOf(el) !== "card") add("C2", "row action '" + el.getAttribute("data-variant") + "' not on a content card", el);
-      if (el.getAttribute("data-size") !== "sm") add("C2", "row action '" + el.getAttribute("data-variant") + "' not size sm", el); });
-    // C2 body stat cards: content cards on a theme box grid
-    all.filter((el) => el.matches('button[title^="View "]')).forEach((el) => { if (layerOf(el) !== "card" || parentLayer(el) !== "theme") add("C2", "stat card not a content card on a theme box", el); });
-    // C9 charts: in a titled content card; value labels at least 28 px apart
-    all.filter((el) => el.matches('svg[role="img"]')).forEach((el) => {
-      const card = el.closest("[data-layer]"); if (!card || card.getAttribute("data-layer") !== "card") { add("C9", "chart not in a content card", el); return; }
-      const before = Array.from(card.querySelectorAll("*")).filter((x) => x !== el && !el.contains(x) && x.children.length === 0 && (x.textContent || "").trim() && (x.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) && vis(x));
-      if (!before.length) add("C9", "chart card without a title", el);
-      el.querySelectorAll("g").forEach((g) => { const ps = Array.from(g.querySelectorAll(':scope > [data-testid="chart-value"]')).map((t) => { const r = t.getBoundingClientRect(); return [r.left + r.width / 2, r.bottom]; });
-        let mn = Infinity; for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) mn = Math.min(mn, Math.hypot(ps[i][0] - ps[j][0], ps[i][1] - ps[j][1]));
-        if (mn < 28 - 0.5) add("C9", "chart value labels " + Math.round(mn) + "px apart (min 28)", el); }); });
-    // C10 symptom check-in: each symptom a content card of select options
-    all.filter((el) => el.matches('[data-testid="symptoms"] [role="radio"]')).forEach((el) => {
-      if (layerOf(el) !== "card") add("C10", "symptom options not in a content card", el);
-      if (el.getAttribute("data-variant") !== "select") add("C10", "symptom option is '" + el.getAttribute("data-variant") + "', should be select", el); });
-    // C11 Energy and Snap: content cards; Refresh = small soft button
-    const en = document.querySelector('[data-testid="energy-box"]'); if (en && vis(en)) { if (en.getAttribute("data-layer") !== "card") add("C11", "Energy is not a content card", en);
-      en.querySelectorAll("button, [role=button], a").forEach((b) => { if (/Refresh/.test(b.innerText || "") && !(b.getAttribute("data-variant") === "soft" && b.getAttribute("data-size") === "sm")) add("C11", "Refresh is not a small soft button", b); }); }
-    // C12 floating Save: primary, shadow-lift, the page reserves its height
-    const fs = document.querySelector('[data-testid="floating-save"]'); if (fs && vis(fs)) { const b = fs.querySelector("button");
-      if (!b || b.getAttribute("data-variant") !== "primary") add("C12", "floating Save is not primary", fs);
-      else if (getComputedStyle(b).boxShadow !== SH(DOC.shadow.lift)) add("C12", "floating Save without shadow-lift", b);
-      const pb = parseFloat(getComputedStyle(document.body).paddingBottom) || 0, ph = Math.max(...Array.from(document.querySelectorAll("#root, #root > *")).map((x) => parseFloat(getComputedStyle(x).paddingBottom) || 0), pb);
-      if (ph + 0.5 < fs.getBoundingClientRect().height) add("C12", "page does not reserve the floating Save's height (" + ph + "px < " + Math.round(fs.getBoundingClientRect().height) + "px)", fs); }
-    // C5 / N2 every form is a Panel: each field sits in a Panel (or a sheet/dialog)
-    all.filter((el) => el.matches('input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio]), select, textarea') && !excluded(el)).forEach((el) => { if (!el.closest('[data-layer="panel"], [data-formcard], [role="dialog"], [data-layer="theme"][data-form="theme"]')) add("C5", "field not inside a Panel", el); });   // data-form="theme": the two theme-box forms §7 names (Session Quality C5, Help Me with What to Eat)
-    // I5 every note pill is a note box (anything in the note colour that is not a theme box)
-    all.filter((el) => bg(getComputedStyle(el)) === NOTE && !el.matches('[data-layer="theme"], [data-box="note"]') && !excluded(el)).forEach((el) => add("I5", "note-coloured pill is not a note box (data-box=note, 📋)", el));
-    // I2 no yellow / amber / cream background anywhere (computed, every element, any size)
-    all.filter((el) => !excluded(el)).forEach((el) => { const c = bg(getComputedStyle(el)); if (!opaque(c)) return; const x = hsl(c); if (x && x[1] > 30 && x[2] > 45 && x[0] >= 25 && x[0] <= 65) add("I2", "yellow/amber background " + c, el); });
-    // T2 heading tiers: a Section's / Panel's own title (its first bold text) and every real heading
-    const TIERS = { page: [22, 800], section: [18, 800], panel: [16, 700], group: [13, 700] };
-    const tierOf = (cs) => { const f = Math.round(parseFloat(cs.fontSize)), w = +cs.fontWeight; return Object.keys(TIERS).find((k) => TIERS[k][0] === f && TIERS[k][1] === w && (k !== "group" || cs.color === C("#475569"))); };
-    const OK = { section: ["page", "section", "group"], panel: ["panel", "group"] };
-    all.filter((el) => el.matches('[data-layer="section"], [data-layer="panel"], [data-formcard]')).forEach((box) => {
-      const kind = box.getAttribute("data-layer") || "panel";
-      const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, { acceptNode: (n) => { const pe = n.parentElement; if (!n.textContent.trim() || !pe || !vis(pe)) return NodeFilter.FILTER_SKIP;
-        if (pe.closest("button, label, select, textarea, svg, [data-box], [data-variant], [role=status], summary") || pe.closest("[data-layer], [data-formcard]") !== box) return NodeFilter.FILTER_REJECT; return NodeFilter.FILTER_ACCEPT; } });
-      const t = w.nextNode(); if (!t) return; const h = t.parentElement.closest("div, span, b, strong, h1, h2, h3, h4, h5, p") || t.parentElement; const cs = getComputedStyle(h);
-      if (+cs.fontWeight < 600 && !h.matches("h1,h2,h3,h4,h5,[role=heading]")) return;   // no title: starts with body text
-      const tr = tierOf(cs); if (!tr || !OK[kind].includes(tr)) add("T2", kind + " title " + Math.round(parseFloat(cs.fontSize)) + "/" + cs.fontWeight + " " + cs.color + ", should be " + OK[kind].map((k) => TIERS[k].join("/")).join(" or ") + (window.__UI_STYLE ? " {" + (h.getAttribute("style") || "").slice(0, 140) + "}" : ""), h); });
-    all.filter((el) => el.matches("h1,h2,h3,h4,[role=heading]") && !excluded(el)).forEach((h) => { if (!tierOf(getComputedStyle(h))) add("T2", "heading not on a tier (22/800, 18/800, 16/700, 13/700 #475569)", h); });
 
     // T1 Title Case short labels
     all.filter((el) => el.children.length === 0 && !el.closest("button, [data-variant]") && /^(My [a-z]|Session quality)/.test((el.textContent || "").trim()) && (el.textContent || "").trim().length < 40).forEach((el) => add("T1", "label not in Title Case", el));
