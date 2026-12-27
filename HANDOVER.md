@@ -7184,3 +7184,16 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 ### (Coder) 27 Dec 2026 — Visual baselines re-staged for v2.156.1 (Z8)
 - **Approval note (rule 13):** Architect-approved crops 27 Dec; JC's final OK pending his /build/ check. (Architect 27 Dec 19:40, docs/screens/z8.)
 - Re-staged: `tests/visual-baseline/` (the 360 px visual-freeze shots) from v2.156.1, with Q11 (b) applied (Weekly Defaults header = `--lc-note-bg`; N4 test checks that colour).
+
+
+### (Coder) 27 Dec 2026 — v2.156.1 (Z8) on build
+- **Shipped:** `scripts/ship.sh` to build as **865bf80**, full gate green (lint, full Playwright suite, functions tests). The push contains:
+  - the Z7/Z7.1 reverts (be1dfd2, b210d27);
+  - the wip/z8 work (b774a6a, e61c3d7);
+  - Q11 (b): the Weekly Defaults header strip uses `--lc-note-bg`, and the N4 test now checks that colour;
+  - the re-staged visual baseline. Only `home.png` went past the 1% tolerance; the other 7 screens stayed within it.
+- **Smoke after deploy:** /build/ = v2.156.1. Prod and beta are unchanged at v2.154.7.
+- **For JC:** check /build/. Close the tab, reopen it, and confirm the footer says v2.156.1-build.
+- **Nothing to beta.**
+- High-risk areas touched: none.
+- **Resume point:** build at 865bf80 (v2.156.1). Next: JC's OK on /build/, then a PR build → beta (only when the Architect or JC asks).

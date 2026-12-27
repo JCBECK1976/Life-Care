@@ -2299,8 +2299,8 @@
       "version": "v2.156.1",
       "id": "Z8",
       "title": "UI_CHANGES_v2 only (changes 1–23 + 2 Also) on v2.156.0, as v2.156.1",
-      "status": "review",
-      "notes": "27 Dec round 2 (Architect 18:05 answers): all answers + crop-review fixes applied on wip/z8 (e61c3d7). Full suite 1004 passed / 4 failed → 2 old-look tests updated (pass); visual-freeze waits for JC; v21390 (N4) vs change 13 = question Q11. Z8-T tester-journey fixed clock, 3/3 pass. Crops + BOXDIFF in docs/screens/z8/. Next: Architect review of crops → JC OK → re-stage baselines → ship to build."
+      "status": "On build",
+      "notes": "27 Dec: v2.156.1 on build (865bf80, ship.sh full gate green): Z7/Z7.1 reverts + UI_CHANGES_v2 1-23 + Also + Q11 (b). Visual baseline re-staged (Architect-approved crops; JC final OK pending /build/ check). Smoke: /build/ = v2.156.1. Waiting for JC on /build/. Nothing to beta."
     },
     {
       "category": "Feature",
