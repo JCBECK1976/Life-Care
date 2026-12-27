@@ -7092,3 +7092,8 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
      - the full gate.
   5. Visual baselines are re-staged only after JC OKs the crops.
 - **UX Reviewer:** paused (not started). If used later, it checks only against UI_CHANGES_v2.
+
+
+### (Architect) 27 Dec 2026 15:55 — UI_CHANGES_v2 final, approved item by item by JC (changes 1–23 + 2 "Also")
+- Add buttons = solid navy #1e3a5f with white text. Show Feedback is a link. Companion Energy gets the Snap card shadow. Add to Favourites goes top right of the meal form.
+- Items 15–23 added from the 25 and 26 Dec reviews, each confirmed by JC today. Z8 = exactly this document, nothing else.
