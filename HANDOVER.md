@@ -7173,3 +7173,9 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - **Resume point:**
   - Where: branch `wip/z8` at e61c3d7 (source worktree branch `z8`).
   - Next: the Architect reviews the crops and answers Q11, then JC OKs. After that, re-stage `tests/visual-baseline/` with an approval note in HANDOVER, re-run the gate, then `scripts/ship.sh "v2.156.1 Z8 …" build` (it pushes the reverts and v2.156.1 together).
+
+
+### (Architect) 27 Dec 2026 19:40 — Z8 crops approved by the Architect; Q11 = (b) (JC agreed); to /build/ for JC's check
+- Reviewed: 9/9c, 13, 15, 17 and 20 all match the answers; BOXDIFF shows only the approved moves (22, 23, and the arrow on 7).
+- Q11: the Weekly Defaults header strip uses --lc-note-bg; the N4 test is kept and pointed at that colour.
+- Coder: re-stage the baselines with the note "Architect-approved crops 27 Dec; JC's final OK pending his /build/ check", then ship the reverts plus v2.156.1 to build through ship.sh. Nothing to beta.
