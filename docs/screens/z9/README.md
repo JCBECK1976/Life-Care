@@ -49,7 +49,10 @@ Allowed and expected:
 Outside the list (please confirm):
 - **Z9-22**: the close ✕ buttons themselves change size (e.g. 14×18 → 24×24 on the My Eating health banner; 30×26 → 24×24 on the chart close). A -3 px vertical margin keeps their rows at the old height, so nothing around them moves.
 - **Z9-5**: the 8 px inset narrows the meal card's content by 18 px, so on Classic "= 450 kcal" wraps under the portion buttons. Without the inset the corners and shadow sit on the screen edge and cannot be seen.
-Fixed during the pass: the first ✕ size (28 px) made the health banner and two chart headers 10 px taller (now 0). The first Z9-6 padding narrowed the whole card (now only the name line).
+- **Z9-12**: the open measurement panel (Progress / Log) uses 6 px of the row card's side padding, so the Log form inside keeps its width and the Snap Confirm / Re-check / Cancel buttons still fit at 360 px.
+Fixed during the pass: the first ✕ size (28 px) made the health banner and two chart headers 10 px taller (now 0). The first Z9-6 padding narrowed the whole card (now only the name line). Gate run 1 caught a cut-off Re-check button at 360 px (fixed as above).
+
+Test changes: `tests/v21150.spec.js` checks the new button text and aria-label, and waits 350 ms between taps. The button text now starts with "Add", so the existing double-tap guard (`src/lib/tapGuard.js`, 300 ms) applies to it, as it does to every Add button.
 
 ## Questions (R3: not decided by the Coder)
 1. **Z9-13**: Log now uses exactly the Progress colours (indigo). Or should Log keep its own colour with the same shape?

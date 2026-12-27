@@ -158,10 +158,10 @@ Tolerance 1 px on x, y, width, height. Buttons, fields, headings, labels, boxes 
 - moved `div` div:0 "" {'h': 63.0} (was x0 y0 w412 h1495.4)
 
 ### classic--MyBody--page
-- moved `button` button:7 "Chat with your Companion" {'y': 64} (was x348 y867 w52 h52)
+- moved `button` button:7 "Chat with your Companion" {'y': -16} (was x348 y867 w52 h52)
 
 ### classic--MyBody--weigh-in-form
-- moved `button` button:7 "Chat with your Companion" {'y': 64} (was x348 y867 w52 h52)
+- moved `button` button:7 "Chat with your Companion" {'y': -16} (was x348 y867 w52 h52)
 
 ### classic--MyBody--weight-progress
 - moved `button` button:1 "✕" {'x': 5.7, 'w': -5.7, 'h': -2} (was x325.3 y980.9 w29.7 h26)
@@ -319,10 +319,10 @@ Tolerance 1 px on x, y, width, height. Buttons, fields, headings, labels, boxes 
 - moved `div` div:0 "" {'h': 63.0} (was x0 y0 w412 h1495.4)
 
 ### slate--MyBody--page
-- moved `button` button:7 "Chat with your Companion" {'y': 64} (was x348 y867 w52 h52)
+- moved `button` button:7 "Chat with your Companion" {'y': -16} (was x348 y867 w52 h52)
 
 ### slate--MyBody--weigh-in-form
-- moved `button` button:7 "Chat with your Companion" {'y': 64} (was x348 y867 w52 h52)
+- moved `button` button:7 "Chat with your Companion" {'y': -16} (was x348 y867 w52 h52)
 
 ### slate--MyBody--weight-progress
 - moved `button` button:1 "✕" {'x': 5.7, 'w': -5.7, 'h': -2} (was x325.3 y980.9 w29.7 h26)
