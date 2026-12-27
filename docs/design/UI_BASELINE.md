@@ -1,6 +1,6 @@
 # Lifecare Companion: UI Baseline (the single source of truth for how the app looks)
 
-Owner: Lifecare Companion Architect. Approved by JC. Version 1.0, 26 Dec 2026.
+Owner: Lifecare Companion Architect. Approved by JC. Version 1.1, 27 Dec 2026 (1.1: Z7.1 decisions folded in).
 This document **supersedes `DESIGN_SYSTEM.md` wherever they differ**. The Coder merges the token table into code and DESIGN_SYSTEM.md. The UX Reviewer checks the app against this document only.
 Every rule has an ID (e.g. `C3`). Reports and fixes quote the ID. Applies to **every theme** unless a rule says "themed".
 
@@ -14,8 +14,8 @@ Every screen is built from four layers, always in this order. Nothing skips a la
 |---|---|---|---|---|
 | **L0** | Page background | `#f8fafc` | none | behind everything |
 | **L1** | Section | white, radius 16, 1px `#e2e8f0` | **none** (it's a background container) | the big white panel under each page's week header ("My Shop", "Friday") |
-| **L2** | **Panel** (grey) | `#f1f5f9`, radius 14, 1px `#e2e8f0` | `shadow-lift` | every form and every expanded panel: log forms (exercise, measurement, weigh-in, medication, bloods), Add Exercise, Copy Day/Week, Update Eating Lists, the meal selection form, an exercise's expanded panel, a measurement's Progress panel, Send Feedback form, My Comments card |
-| **L3** | **Theme box** (themed) | theme tint `--lc-note-bg` (accent at lightness 88), radius 12, no border | none (it sits inside a Panel or Section) | Help Me with What to Eat, Session Quality, Summary, Daily Eating Tracker, Choose My Supermarket, Food Checker, My Shopping List, Latest Results group, the stat-card grid background |
+| **L2** | **Panel** (grey) | `#f1f5f9`, radius 14, 1px `#e2e8f0` | `shadow-lift` | every form and every expanded panel: log forms (exercise, measurement, weigh-in, medication, bloods), Add Exercise, Copy Day/Week, Update Eating Lists, the meal selection form, an exercise's expanded panel, a measurement's Progress panel, Send Feedback form, My Comments card, Quick Prep Days, Choose My Supermarket, Food Checker, My Shopping List (anything holding input fields) |
+| **L3** | **Theme box** (themed) | theme tint `--lc-note-bg` (accent at lightness 88), radius 12, no border | none (it sits inside a Panel or Section) | Help Me with What to Eat and Session Quality (the two allowed "form in a theme box" cases, marked in code), Summary, Daily Eating Tracker, Latest Results group, the stat-card grid background |
 | **L4** | **Content card** | white, radius 12, 1px `#e2e8f0` | `shadow-card` | body stat cards, measurement cards, chart cards, Companion Energy card, Snap tile, symptom cards, list items, journal entries, a viewed log entry ("Bicep — week 19"), blood result card, "Set for this session" box |
 
 **The nesting rule (N1):** Section (L1) → Panel (L2, grey) → Theme box (L3) → Content card (L4, white). A Panel may hold content cards directly. A theme box may sit directly in a Section. **White is only ever for content cards and input fields**: never for a form or a panel.
@@ -130,7 +130,7 @@ One `Button` component. Every button has a `variant`. Sizes: **md** 44px high (p
 - Each exercise is a content card (title, "Set for this session", note pill I5, status chip, sm `view-progress` + `view-log`).
 - Expanded = C3.
 
-**C9 Charts:** a content card (L4), titled, vertical x-axis labels with stepped granularity, value labels spaced at least 28px apart, tap for the value. Close = `close` icon.
+**C9 Charts:** a content card (L4), titled, vertical x-axis labels with stepped granularity, value labels at least 28px apart from every other label. Priority: latest value always; then highest, lowest, first only if they fit; every value on tap. Close = `close` icon.
 
 **C10 Symptom check-in:** each symptom is a content card (L4) holding its four `select` options.
 
