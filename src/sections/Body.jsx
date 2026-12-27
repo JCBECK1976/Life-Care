@@ -92,7 +92,7 @@ export default function BodySection({ ctx }) {
             <BodyCard label="Body Age" value={p.body.bodyAge?.[p.body.bodyAge.length-1]?.v} rating="High" trend={isJC ? "Actual: 49" : "Actual: 48"} onEye={() => { setBodyMetricShowAll(false); setBodyMetricOpen(bodyMetricOpen === "bodyAge" ? null : "bodyAge"); }} eyeOpen={bodyMetricOpen === "bodyAge"} />
           </div>
           {bodyMetricOpen && (function() { var metricLabels = { weight: "Weight (st)", bodyFat: "Body Fat %", muscleMass: "Muscle Mass", muscleRate: "Muscle Rate %", visceralFat: "Visceral Fat", subcutFat: "Subcut Fat %", bodyWater: "Body Water %", boneMass: "Bone Mass", bmr: "BMR (kcal)", bodyAge: "Body Age", skeletalMuscle: "Skeletal Muscle %" }; var mArr = p.body[bodyMetricOpen] || []; return (<div ref={scrollOnMount} data-testid="body-metric-panel" data-layer="L1" style={layer("L1", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginBottom: 10, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, minHeight: 26 }}>
               <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>👁 {metricLabels[bodyMetricOpen] || bodyMetricOpen} Progress</div>
               <Button variant="close" aria-label="Close history" onClick={() => setBodyMetricOpen(null)} style={btnCloseX}>✕</Button>
             </div>
@@ -197,7 +197,7 @@ export default function BodySection({ ctx }) {
                   <Button variant={(measLogKey === k) ? "close" : "log"} onClick={function(){ if (measLogKey === k) { setMeasLogKey(null); } else { setMeasMetricOpen(k); setMeasLogKey(k); setMeasLogInputs({ week: calcWeek(data.config.trainingStart), value: "", note: "", image: null }); } }} style={measLogKey === k ? btnFilledOn : btnLog}>{measLogKey === k ? "✕ Log" : "📋 Log"}</Button>
                 </div>
               </div>
-              {measMetricOpen === k && (<div ref={scrollOnMount} data-testid="meas-panel" data-layer="L3" style={layer("L3", { marginTop: 10, padding: 12, borderRadius: 8, border: "1px solid #e2e8f0", width: "100%" })}>
+              {measMetricOpen === k && (<div ref={scrollOnMount} data-testid="meas-panel" data-layer="L3" style={layer("L3", { marginTop: 10, marginLeft: -6, marginRight: -6, padding: 12, borderRadius: 8, border: "1px solid #e2e8f0", width: "calc(100% + 12px)", boxSizing: "border-box" })}>
                 <Button variant="primary" onClick={function(){ if (measLogKey === k) { setMeasLogKey(null); } else { setMeasLogKey(k); setMeasLogInputs({ week: calcWeek(data.config.trainingStart), value: "", note: "", image: null }); } }} style={btnActionLg}>📋 Log {k.replace(/([A-Z])/g, " $1").replace(/^./, function(s){return s.toUpperCase();})}</Button>
                 {measLogKey === k && (<div data-formcard="true" data-layer="form" style={formCard({ marginTop: 10, marginBottom: 14 })}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: accent, marginBottom: 2 }}>{(p.profile && p.profile.name) || activeTab}</div>

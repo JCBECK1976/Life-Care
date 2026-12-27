@@ -44,7 +44,7 @@ export const btnAdd = Object.assign({}, btnMuted, { background: "var(--lc-add-bg
 
 // Close/Clear
 // Z9-22 (JC 27 Dec 20:42): every icon-only close ✕ / × is one size; its colours (#1e293b) come from the close variant.
-export const btnCloseX = { width: 28, height: 28, padding: 0, borderRadius: 6, fontSize: 14, fontWeight: 600, lineHeight: 1, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, boxSizing: "border-box" };
+export const btnCloseX = { width: 24, height: 24, margin: "-3px 0", padding: 0, borderRadius: 6, fontSize: 14, fontWeight: 600, lineHeight: 1, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, boxSizing: "border-box" };
 export const btnClose = { padding: "4px 10px", background: GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 3 };
 
 export const btnClear = { padding: "4px 10px", background: "#dc2626", color: "#fff", border: "none", borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 3 };

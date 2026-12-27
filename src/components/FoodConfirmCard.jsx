@@ -34,8 +34,8 @@ export default function FoodConfirmCard(props) {
   var total = Math.round((parseFloat(info.kcal) || 0) * (parseFloat(qty) || 1));
   var rr = !none ? rateByPortion(info, props.limits) : null;
   return (<div data-testid={ids.card} style={{ position: "relative" }}>
-    <div data-testid={ids.result} style={props.fav && !none ? { paddingRight: 48 } : undefined}>   {/* Z9-6: room for the square Favourites button */}
-      <b style={{ display: "block", fontSize: 13, color: "#0f172a", marginBottom: 4 }}>{none ? "📷 No food found" : props.title || ((info._deep ? "🔎 " : props.icon || "📷 ") + (info.name || "Food"))}</b>
+    <div data-testid={ids.result}>
+      <b style={{ display: "block", fontSize: 13, color: "#0f172a", marginBottom: 4, paddingRight: props.fav && !none ? 48 : undefined, minHeight: props.fav && !none ? 40 : undefined }}>{none ? "📷 No food found" : props.title || ((info._deep ? "🔎 " : props.icon || "📷 ") + (info.name || "Food"))}</b>
       {basisLine(info) && <div data-testid="snap-basis" style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 4 }}>{basisLine(info)}</div>}
       {recheckLine(info) && <div data-testid="snap-change" style={{ fontSize: 11, fontWeight: 600, color: "#334155", marginBottom: 4 }}>{recheckLine(info)}</div>}
       {recheckQuestion(info) && <div role="status" style={{ display: "flex", fontSize: 12, fontWeight: 700, color: "var(--lc-banner-text2, #1e3a8a)", background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 6, padding: "4px 8px", marginBottom: 6 }}><span aria-hidden="true" style={{ marginRight: 4 }}>💬</span><span data-testid="recheck-question">{recheckQuestion(info)}</span></div>}{/* v2.99.0 (K5): the AI's one question */}
