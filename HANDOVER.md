@@ -7220,3 +7220,10 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - Seven open questions for the Architect are in the README (Log colour, Update Lists root, overlays, radii, ♥ label, Slate L2 = form grey, ✕ size).
 
 **Resume point:** branch `z9` in `$S/wt-ship` (uncommitted on top of local checkpoint 47b1391, base 865bf80). Done: code + evidence. Next: record the gate result; after the Architect's review, apply answers, then `scripts/ship.sh` to build. Baselines only after JC's OK. Nothing to beta.
+
+### (Coder) 27 Dec 2026 — Z9 gate result (v2.156.2, not shipped)
+- Gate run 2 on the Z9 working tree (local branch `z9`): lint 0 errors; Playwright 1007 passed, 1 failed = `visual-freeze` only (expected until the 8 baselines are re-staged after JC's OK); functions tests all ok.
+- Run 1 had found two real issues, both fixed: (a) `tests/v21150.spec.js`: the Favourites button text now starts with "Add", so the existing double-tap guard (`src/lib/tapGuard.js`, 300 ms) applies; the test now taps 350 ms apart. (b) At 360 px the measurement Snap Re-check button was cut off inside the new Z9-12 row card; the open measurement panel now uses 6 px of the row card's side padding. Evidence refreshed (main aadf8f0).
+- High-risk areas touched: none.
+
+**Resume point:** branch `z9` in `$S/wt-ship`, uncommitted (local checkpoint 47b1391, base 865bf80). Waiting on (1) the Architect's review of `docs/screens/z9/` and its 7 questions, and (2) approval to commit to `wip/z9` outside ship.sh. Then: apply the answers, then `scripts/ship.sh` to build. Baselines only after JC's OK. Nothing to beta.
