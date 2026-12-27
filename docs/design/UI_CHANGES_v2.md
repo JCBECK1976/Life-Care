@@ -54,3 +54,53 @@ Also:
 ## Evidence before JC looks
 - Before/after crops (v2.156.0 vs new), 412 px, synthetic data, in Slate and Classic blue, **one pair per change number (1–23, plus the two "Also" items)**.
 - A pixel-diff check: apart from colour and shadow, nothing has moved. Element boxes (x, y, width, height) for every button, heading, card and field must be identical to v2.156.0, within 1 px. Any element that moved is listed and explained, or fixed.
+
+---
+
+## Z9 addendum — approved by JC 27 Dec 2026 20:42 (after his /build/ v2.156.1 check)
+
+R1–R4 still apply. Base: build v2.156.1 (865bf80). Nothing else changes.
+
+### The layer system (one definition, used by every container)
+| Layer | Look | Shadow |
+|---|---|---|
+| L1 Section card | white, rounded | card shadow (change 3) |
+| L2 Theme container | theme tint, rounded | card shadow |
+| L3 Content area (stat tiles, charts, list rows, view cards, opened panels) | white, rounded | card shadow |
+| Form (anything opened to enter or edit) | `#f1f5f9`, rounded, 1px `#e2e8f0`, white fields | form shadow (change 8) |
+| Info box | `--lc-note-bg` (the Help Me colour) | none |
+
+Shadow strengths stay as agreed (changes 3, 5, 8). The fault is that they're missing in places, not their strength. Every container must be one of these layers, set through shared classes/tokens and not styled screen by screen.
+
+### Fixes (JC's list)
+- Z9-1 **Chat icon** fixed at bottom right exactly as in v2.154.7 (prod): no jumping between heights and no new scroll behaviour.
+- Z9-2 **My Body → Measurements:** the white content areas get the card shadow.
+- Z9-3 **Measurements → opened Progress panel:** L3 white with shadow, not theme tint on theme tint.
+- Z9-4 **Exercise opened Progress panel** (e.g. Leg Extension): the same as Z9-3.
+- Z9-5 **Meal selection form** (Add breakfast etc.): rounded corners and the form shadow.
+- Z9-6 **Add to Favourites:** a square button in the navy Add style (change 6). "Add" on top with a ♡ underneath, top right beside the item name, saving at once as now.
+- Z9-7 **Week Summary pills** (Average daily calories, Week to date) get the card shadow.
+- Z9-8 **"Hide days" / "Show days"** become a link (change 7), not a button.
+- Z9-9 **My Eating → Week Summary, the Week view and the Day views:** containers shadowed as in My Eating Lists.
+- Z9-10 **My Shop:** all containers shadowed.
+- Z9-11 **My Health (all tabs):** all containers shadowed.
+
+### Fixes (Architect findings, JC said yes to all)
+- Z9-12 **Measurements rows** (Bicep, Forearm …): each row is an L3 white content card inside the theme container.
+- Z9-13 **Log button** (Measurements and exercises): the same style as the Progress button beside it.
+- Z9-14 **My Body Stats header tiles:** Snap, Upload and Log have an identical shadow (Log is heavier today).
+- Z9-15 **Exercise week EDITING card:** becomes a Form (grey). The VIEWING card stays L3 white.
+- Z9-16 **Add/Edit Medication form:** a Form (grey) panel, not fields straight on the theme colour.
+- Z9-17 **Symptoms daily check-in:** inside an L2 theme container like the other Health tabs (with change 21 shadows).
+- Z9-18 **JC/Becks Recommendations:** Daily Nutrition box and "Your information is private" box become `--lc-note-bg`, not mint.
+- Z9-19 **Week Summary and Week Nutrition Overview:** the same L2 theme container (same shade, same border).
+- Z9-20 **Exercise status labels:** "Moved up" gets the same pill shape as "Consolidated" and "Eased back". Each keeps its own colour.
+- Z9-21 **Regenerate Warm-Up & Cool-Down:** the same full width as the Generate button above it.
+- Z9-22 **Icon-only close X buttons** ("Health data updated" banner, Nutrition Overview, and any others): one size, `#1e293b`.
+
+### Evidence before JC looks
+1. `docs/screens/z9/CONTAINERS.md`: every container in the app, giving screen, component or class, and layer. No container is left without a layer.
+2. Full-screen phone screenshots (412 px, synthetic data, Slate) of every tab and sub-tab, both the default state and with each form or panel open. These are whole screens, not crops.
+3. Before/after crops for Z9-1 to Z9-22.
+4. A box diff against v2.156.1. Only the approved changes move: Z9-6, Z9-8, Z9-12, Z9-17, Z9-21, and Z9-1 if needed.
+5. The Architect reviews all of it before it goes to /build/ for JC.
