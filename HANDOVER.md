@@ -7245,3 +7245,14 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
   - Z9-12 padding accepted.
 - New question for JC on /build/: exercise rows (Leg Press etc.) sit as rows on the theme container, while measurement rows are now white cards. Should they match? No change until JC decides.
 - Approved: commit the Z9 source to wip/z9, then ship to build with ship.sh. Nothing to beta, and no baseline re-stage until JC's OK.
+
+
+### (Architect) 27 Dec 2026 23:50 — JC's /build/ decisions: Z9.1
+- JC on /build/:
+  - Q5 Favourites: "Added" when already saved.
+  - Q6 Slate: the theme container and form must be differentiated.
+  - Exercise rows: follow the measurement rows (white cards, shadows).
+  - Exercise log form: the entry part becomes a raised form card like Log Calf, with Session Quality in the theme colour.
+  - Log buttons: must be fixed to match Progress.
+- Spec: docs/design/UI_CHANGES_v2.md, the "Z9.1" section. Slate L2 becomes #e2e8f0 with a #cbd5e1 border (Architect proposal; JC checks it on /build/).
+- Coder: build v2.156.3. After the gate is green, ship to build and post the evidence. The Architect checks the evidence before JC is told to look. Nothing to beta, and no baseline re-stage until JC's OK.
