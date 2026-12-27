@@ -7227,3 +7227,21 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - High-risk areas touched: none.
 
 **Resume point:** branch `z9` in `$S/wt-ship`, uncommitted (local checkpoint 47b1391, base 865bf80). Waiting on (1) the Architect's review of `docs/screens/z9/` and its 7 questions, and (2) approval to commit to `wip/z9` outside ship.sh. Then: apply the answers, then `scripts/ship.sh` to build. Baselines only after JC's OK. Nothing to beta.
+
+
+### (Architect) 27 Dec 2026 23:50 — Z9 evidence reviewed: approved for /build/ with fixes
+- Reviewed CONTAINERS.md, all 58 full-screen Slate shots, the Classic crops and BOXDIFF.
+- The layer system is applied consistently and Z9-1 to Z9-22 match the spec.
+- Coder's questions:
+  - Q1: Log uses the Progress colours. Yes, as JC asked.
+  - Q2: the Update Eating Lists root becomes the form layer (grey, form shadow), matching change 17's "light grey panel".
+  - Q3: overlays stay as they are (R1).
+  - Q4: radii stay as they are (R1; not approved).
+  - Q7: 24 x 24 close X accepted (rows don't grow).
+  - Q5 and Q6 go to JC on /build/: "Add" over the heart when already saved, and in Slate the theme container and form being the same grey. No change until JC decides.
+- BOXDIFF:
+  - Z9-22 size change accepted.
+  - Z9-5: nothing may wrap, so "= 450 kcal" must stay on the portions line in Classic and Slate at 360 and 412 px. Take the 8 px inset out of the card's inner padding, so the content width matches v2.156.1.
+  - Z9-12 padding accepted.
+- New question for JC on /build/: exercise rows (Leg Press etc.) sit as rows on the theme container, while measurement rows are now white cards. Should they match? No change until JC decides.
+- Approved: commit the Z9 source to wip/z9, then ship to build with ship.sh. Nothing to beta, and no baseline re-stage until JC's OK.
