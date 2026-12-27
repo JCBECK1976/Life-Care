@@ -104,3 +104,12 @@ Shadow strengths stay as agreed (changes 3, 5, 8). The fault is that they're mis
 3. Before/after crops for Z9-1 to Z9-22.
 4. A box diff against v2.156.1. Only the approved changes move: Z9-6, Z9-8, Z9-12, Z9-17, Z9-21, and Z9-1 if needed.
 5. The Architect reviews all of it before it goes to /build/ for JC.
+
+## Z9.1 — JC decisions on /build/, 27 Dec 2026 23:46
+- Z9.1-1 **Favourites, already saved:** the button shows "Added" with ♥ (not "Add").
+- Z9.1-2 **Slate: theme containers and forms must look different.** Forms stay `#f1f5f9` with the form shadow, and L3 stays white. Slate's L2 tint becomes `#e2e8f0` with a 1px `#cbd5e1` border (Architect proposal; JC checks it on /build/). Other themes are unchanged.
+- Z9.1-3 **Exercise rows** (Leg Press, Leg Curl …) become L3 white cards with the card shadow, the same as the measurement rows (Z9-12).
+- Z9.1-4 **Exercise log/edit form:** the entry part, from "Week" through Sets, "Skipped this session", Session Quality, Progression and My Notes down to the Save/Update and Cancel buttons, sits in its own raised Form card (grey, rounded, form shadow), like the "Log Calf" measurement log form. Session Quality inside it is an L2 theme-colour box. The read-only boxes above it (Editing banner, Logged, Notes from last session, Companion feedback, Range line) stay above the card.
+- Z9.1-5 **Log buttons (closed state)** are identical to the Progress button beside them: same fill, border, text colour and shadow, on Measurements, My Body Stats and Exercises. The open state stays the dark "✕ Log", matching "✕ Progress".
+- Z9.1-6 **Check Z9-12 on the real build in Slate:** JC's phone shows measurement rows as plain rows with dividers on the container, not white cards.
+- Plus the Z9-5 fix: "= 450 kcal" must not wrap.
