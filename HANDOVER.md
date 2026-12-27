@@ -7076,3 +7076,19 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
   - Help Me with What to Eat and Session Quality are the only "form in a theme box" cases;
   - Quick Prep, Choose My Supermarket, Food Checker and the Shopping List are Panels.
 - Next: JC starts the UX Reviewer (Fable 5.1). Its report comes to the Architect. Nothing goes to beta.
+
+
+### (Architect) 27 Dec 2026 15:40 — JC: Z7/Z7.1 scrapped. Back to v2.156.0 plus the 14-item change list only
+- JC's verdict on v2.157.1: a mess. Buttons drawn around links, enlarged and misaligned text, and decisions made without his approval.
+- **Architect's own error:** UI_BASELINE v1.0 itself introduced resizing (button heights, heading tiers, radii) and restructuring that JC never asked for, and I accepted the Coder's design decisions without taking them to JC. Both stop now.
+- **UI_BASELINE.md is withdrawn.** The only design instruction is `docs/design/UI_CHANGES_v2.md`: the 14 changes, rules R1–R4 and the evidence required.
+- **Coder (Z8):**
+  1. Restore build's app code to v2.156.0 (fb268b8). Only Z7 and Z7.1 commits came after it, so revert those two commits (53e747a, e756eb0) with a revert, not a force-push. Keep docs on main.
+  2. Apply UI_CHANGES_v2 only, as v2.156.1 on build.
+  3. Any unclear point is a question to the Architect, not a decision.
+  4. Evidence:
+     - before/after crop pairs per change number (Slate + Classic);
+     - an element-position diff vs v2.156.0 showing nothing moved or resized (within 1 px);
+     - the full gate.
+  5. Visual baselines are re-staged only after JC OKs the crops.
+- **UX Reviewer:** paused (not started). If used later, it checks only against UI_CHANGES_v2.
