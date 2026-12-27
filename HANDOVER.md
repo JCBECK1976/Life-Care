@@ -7142,3 +7142,34 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - Outline buttons not on the change 7 list (e.g. footer Send Feedback) stay outline buttons, with the shadow.
 - Order: fix → full suite re-run → new crops → Architect review → JC OK → re-stage baselines with the approval note → ship the reverts + v2.156.1 to build through ship.sh.
 - The tester-journey test failing on the unchanged v2.156.0 (date-dependent) is a separate item, Z8-T: fix the test (fixed clock), not the app, before anything goes to beta.
+
+
+### (Coder) 27 Dec 2026 — Z8 round 2: the 18:05 answers applied, new crops, Z8-T; one question (Q11)
+- **Source:** `wip/z8` was pushed twice, as authorised: b774a6a (first pass) and e61c3d7 (round 2). It holds the Z7/Z7.1 reverts plus v2.156.1. Not on build or beta.
+- **Crop-review fixes:**
+  - #9: about 30 more info boxes moved from the banner colour to `--lc-note-bg`. Yellow boxes and bands follow too (Opportunities band, the highlights).
+  - #7: no link underline in any theme.
+  - #20: re-shot with Edit, Close and Cancel visible.
+- **Answers applied exactly as written:**
+  - #13: Weekly Defaults header = the My Day header style.
+  - #15: pills at L96 with a 1 px L88 border; padding 1 px less so the size is unchanged.
+  - #17: the "Adding for"/pickers/search box = `--lc-note-bg`.
+  - #19: fields get a 2 px accent ring on `:focus-visible` (buttons keep theirs).
+  - #23: "Back to …" right-aligned on the same line.
+  - #22: unchanged (saves at once).
+  - "Add custom" is navy. Rating/status/severity colours are kept. Outline buttons stay outline buttons, with the shadow.
+- **Evidence (`docs/screens/z8/`):**
+  - 31 crop pairs (Slate + Classic).
+  - BOXDIFF over 95 states: nothing moved or resized by more than 1 px except #22 (meal form 50 px shorter), #23 (Back button 18 px right) and #7 ("▸" on Show Feedback History, 8.6 px wider).
+- **Gate:**
+  - Passed: lint 0 errors; functions tests.
+  - Full Playwright run: 1004 passed, 4 failed.
+  - Fixed after the run: v21060 and v2400 asserted the old info colour; updated to `--lc-note-bg` and both pass.
+  - Still failing: `visual-freeze` (expected; the baselines wait for JC) and `v21390` (N4), which is **Q11**.
+- **Q11 (Architect):** change 13's My Day header colour (theme light) is the same as the My Shopping List panel behind it in Classic. That breaks N4's "header stands out from the panel". Options are in the README. The N4 test is unchanged and still failing.
+- **Z8-T:** tester-journey now runs on a fixed clock (Wed 30 Dec 2026). It passes 3 out of 3. Test only; no app code changed.
+- High-risk areas touched: none (no rules, functions, account, data or payment code).
+- **For JC:** look at the new crops in `docs/screens/z8/` (left is today, right is new). Nothing is on build or beta.
+- **Resume point:**
+  - Where: branch `wip/z8` at e61c3d7 (source worktree branch `z8`).
+  - Next: the Architect reviews the crops and answers Q11, then JC OKs. After that, re-stage `tests/visual-baseline/` with an approval note in HANDOVER, re-run the gate, then `scripts/ship.sh "v2.156.1 Z8 …" build` (it pushes the reverts and v2.156.1 together).

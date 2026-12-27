@@ -21,7 +21,7 @@ Tolerance 1 px on x, y, width, height. Buttons, fields, headings, labels, boxes 
 | classic--MyBody--weigh-in-form | 170 | 0 | 0 | 0 |
 | classic--MyBody--weight-progress | 139 | 0 | 0 | 0 |
 | classic--MyEating--add-dinner-sheet | 144 | 0 | 0 | 0 |
-| classic--MyEating--adding-for | 213 | 0 | 0 | 0 |
+| classic--MyEating--adding-for | 213 | 1 | 0 | 0 |
 | classic--MyEating--copy-day | 145 | 0 | 0 | 0 |
 | classic--MyEating--copy-week | 201 | 0 | 0 | 0 |
 | classic--MyEating--day-breakdown | 131 | 0 | 0 | 0 |
@@ -34,6 +34,7 @@ Tolerance 1 px on x, y, width, height. Buttons, fields, headings, labels, boxes 
 | classic--MyEating--week | 169 | 0 | 0 | 0 |
 | classic--MyExercise--add-exercise | 117 | 0 | 0 | 0 |
 | classic--MyExercise--empty | 67 | 0 | 0 | 0 |
+| classic--MyExercise--log-form-nofloat | 212 | 0 | 0 | 0 |
 | classic--MyExercise--log-form | 214 | 0 | 0 | 0 |
 | classic--MyExercise--page | 115 | 0 | 0 | 0 |
 | classic--MyExercise--progress | 156 | 0 | 0 | 0 |
@@ -52,6 +53,7 @@ Tolerance 1 px on x, y, width, height. Buttons, fields, headings, labels, boxes 
 | classic--MyShop--empty | 71 | 0 | 0 | 0 |
 | classic--MyShop--page | 71 | 0 | 0 | 0 |
 | classic--MyShop--shopping-generator | 72 | 0 | 0 | 0 |
+| classic--MyShop--weekly-defaults | 77 | 0 | 0 | 0 |
 | classic--Settings--page | 222 | 0 | 0 | 0 |
 | slate--Home--feedback-history | 153 | 1 | 0 | 0 |
 | slate--Home--my-day | 112 | 1 | 0 | 0 |
@@ -67,7 +69,7 @@ Tolerance 1 px on x, y, width, height. Buttons, fields, headings, labels, boxes 
 | slate--MyBody--weigh-in-form | 170 | 0 | 0 | 0 |
 | slate--MyBody--weight-progress | 139 | 0 | 0 | 0 |
 | slate--MyEating--add-dinner-sheet | 144 | 0 | 0 | 0 |
-| slate--MyEating--adding-for | 213 | 0 | 0 | 0 |
+| slate--MyEating--adding-for | 213 | 1 | 0 | 0 |
 | slate--MyEating--copy-day | 145 | 0 | 0 | 0 |
 | slate--MyEating--copy-week | 201 | 0 | 0 | 0 |
 | slate--MyEating--day-breakdown | 131 | 0 | 0 | 0 |
@@ -78,6 +80,7 @@ Tolerance 1 px on x, y, width, height. Buttons, fields, headings, labels, boxes 
 | slate--MyEating--update-lists | 211 | 0 | 0 | 0 |
 | slate--MyEating--week | 169 | 0 | 0 | 0 |
 | slate--MyExercise--add-exercise | 117 | 0 | 0 | 0 |
+| slate--MyExercise--log-form-nofloat | 212 | 0 | 0 | 0 |
 | slate--MyExercise--log-form | 214 | 0 | 0 | 0 |
 | slate--MyExercise--page | 115 | 0 | 0 | 0 |
 | slate--MyExercise--progress | 156 | 0 | 0 | 0 |
@@ -94,6 +97,7 @@ Tolerance 1 px on x, y, width, height. Buttons, fields, headings, labels, boxes 
 | slate--MyHealth--tab-4 | 80 | 0 | 0 | 0 |
 | slate--MyShop--page | 71 | 0 | 0 | 0 |
 | slate--MyShop--shopping-generator | 72 | 0 | 0 | 0 |
+| slate--MyShop--weekly-defaults | 77 | 0 | 0 | 0 |
 | slate--Settings--page | 222 | 0 | 0 | 0 |
 
 ## Details (outermost moved element per group)
@@ -118,6 +122,9 @@ Tolerance 1 px on x, y, width, height. Buttons, fields, headings, labels, boxes 
 
 ### classic--Home--send-feedback
 - moved `button` button:0 "Show Feedback History (1)" {'x': -4.2, 'w': 8.6} (was x126.6 y1569.6 w158.7 h26)
+
+### classic--MyEating--adding-for
+- moved `button` button:1 "Back to Sunday dinner" {'x': 18.1} (was x205.7 y429 w137.2 h18)
 
 ### classic--MyEating--meal-form
 - moved `div` div:0 "" {'h': -50} (was x0 y254 w412 h405)
@@ -145,6 +152,9 @@ Tolerance 1 px on x, y, width, height. Buttons, fields, headings, labels, boxes 
 
 ### slate--Home--send-feedback
 - moved `button` button:0 "Show Feedback History (1)" {'x': -4.2, 'w': 8.6} (was x126.6 y1569.6 w158.7 h26)
+
+### slate--MyEating--adding-for
+- moved `button` button:1 "Back to Sunday dinner" {'x': 18.1} (was x205.7 y429 w137.2 h18)
 
 ### slate--MyEating--meal-form
 - moved `div` div:0 "" {'h': -50} (was x0 y254 w412 h405)

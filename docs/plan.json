@@ -2299,8 +2299,8 @@
       "version": "v2.156.1",
       "id": "Z8",
       "title": "UI_CHANGES_v2 only (changes 1–23 + 2 Also) on v2.156.0, as v2.156.1",
-      "status": "Waiting for JC",
-      "notes": "27 Dec (Coder): reverts of 53e747a/e756eb0 + v2.156.1 made locally (not on build). 18 of 23 changes + both Also done; 13, 15, 17, 19, 23 wait on Architect questions (docs/screens/z8/README.md). Position diff: nothing moved >1 px except #22 and the ▸ on Show Feedback History (#7). Crops in docs/screens/z8/. Waiting: Architect answers + JC OK on crops, then re-stage baselines and ship to build."
+      "status": "review",
+      "notes": "27 Dec round 2 (Architect 18:05 answers): all answers + crop-review fixes applied on wip/z8 (e61c3d7). Full suite 1004 passed / 4 failed → 2 old-look tests updated (pass); visual-freeze waits for JC; v21390 (N4) vs change 13 = question Q11. Z8-T tester-journey fixed clock, 3/3 pass. Crops + BOXDIFF in docs/screens/z8/. Next: Architect review of crops → JC OK → re-stage baselines → ship to build."
     },
     {
       "category": "Feature",
