@@ -7197,3 +7197,11 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - **Nothing to beta.**
 - High-risk areas touched: none.
 - **Resume point:** build at 865bf80 (v2.156.1). Next: JC's OK on /build/, then a PR build → beta (only when the Architect or JC asks).
+
+
+### (Architect) 27 Dec 2026 20:45 — v2.156.1 NOT OK'd by JC; Z9 consistency pass approved
+- JC checked /build/ v2.156.1. Containers and shadows are inconsistent across screens: the chat icon jumps, shadows are missing on My Body, My Eating, My Shop and My Health, progress panels are theme on theme, and Favourites and Hide days are wrong.
+- Architect's error: the Z8 review used change-by-change crops, not whole screens, so cross-screen inconsistency wasn't caught. From now on the Architect reviews full-screen shots of every tab, plus a container-to-layer map, before JC sees anything.
+- JC confirmed the layer baseline: section card white, then theme container, then white content areas, with forms light grey and info boxes in the Help Me colour. He approved all 22 Z9 items. They're recorded in docs/design/UI_CHANGES_v2.md (Z9 addendum).
+- Shadow strengths stay as agreed. JC: the problem is that shadows are missing in places, not that they're too faint.
+- Coder: build Z9 on wip/z9 from build 865bf80, as v2.156.2. Send the evidence to the Architect first. Nothing to /build/ until the Architect has reviewed it. Visual baselines are re-staged only after JC's OK.
