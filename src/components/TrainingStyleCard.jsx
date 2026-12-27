@@ -78,7 +78,7 @@ function Cardio(props) {
 export default function TrainingStyleCard(props) {
   var allowed = planAllows("aiFeedback");
   return (
-    <div data-testid="training-style" style={Object.assign({ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 12, marginTop: 8, marginBottom: 8 }, props.style || {})}>
+    <div data-testid="training-style" style={Object.assign({ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 12, marginTop: 8, marginBottom: 8, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" }, props.style || {})}>
       <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>🏋️ My training style</div>
       <div style={{ fontSize: 10, color: "#475569", marginBottom: 4, lineHeight: 1.4 }}>How your Companion suggests your next step. It only ever suggests ranges (e.g. 2.5–5% more), never an exact weight.</div>
       {!allowed ? <div data-testid="training-style-gate" style={{ fontSize: 11, color: "#475569", background: "#f8fafc", borderRadius: 8, padding: 8 }}>{gateText("aiFeedback")}</div>

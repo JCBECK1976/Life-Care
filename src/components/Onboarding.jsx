@@ -16,7 +16,7 @@ import { storeAgeSignal } from "../lib/ageSignal.js";
 // mandatory goal setup (it opens by itself when the profile isn't set up).
 var page = { position: "fixed", inset: 0, zIndex: 2100, background: "#f1f5f9", overflowY: "auto" };   // v2.27.2: above the chat button (no chat before consent)
 var wrap = { maxWidth: 480, margin: "0 auto", padding: 16 };
-var cardS = { background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "4px 12px", marginTop: 10 };
+var cardS = { background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "4px 12px", marginTop: 10, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" };
 var row = { display: "flex", gap: 10, alignItems: "flex-start", padding: "10px 0", borderBottom: "1px solid #f1f5f9", fontSize: 13, color: "#0f172a", minHeight: 44 };
 var btnP = { width: "100%", marginTop: 12, padding: 12, minHeight: 48, borderRadius: 8, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" };
 var link = { flex: 1, padding: 10, minHeight: 44, borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)", background: "#fff", color: "var(--lc-link, #1d4ed8)", fontWeight: 600, cursor: "pointer" };

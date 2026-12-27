@@ -27,7 +27,7 @@ var genBtn = { width: "100%", minHeight: 44, padding: "10px 12px", border: "none
 var outBtn = { minHeight: 40, padding: "8px 12px", background: "#fff", color: "var(--lc-heading, #1e3a5f)", border: "1px solid var(--lc-outline, #1e3a5f)", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer" };
 var input = { width: "100%", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, boxSizing: "border-box", minHeight: 40 };
 var lab = { display: "block", fontSize: 11, fontWeight: 600, color: "#475569", marginBottom: 3 };
-var card = { background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 10, padding: 10, marginBottom: 8 };
+var card = { background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 10, padding: 10, marginBottom: 8, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" };
 
 async function askCompanion(feature, system, messages, maxTokens) {
   var resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-lc-feature": feature, "Content-Type": "application/json", "x-api-key": await window.ensureApiKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
@@ -172,7 +172,7 @@ export default function ExerciseGenerator(props) {
       <div style={{ fontSize: 11, color: "#475569", marginBottom: 8 }}>Your first target is these starting values.</div>
       {form.err && <div role="alert" style={{ fontSize: 12, color: "#b91c1c", marginBottom: 6 }}>{form.err}</div>}
       <div style={{ display: "flex", gap: 8 }}>
-        <Button variant="primary" type="button" data-testid="exgen-add-confirm" disabled={!form.days.length || !form.name.trim()} onClick={confirmAdd} style={Object.assign({}, genBtn, { flex: 1, opacity: form.days.length ? 1 : 0.5 })}>{"Add to " + form.days.length + (form.days.length === 1 ? " day" : " days")}</Button>
+        <Button variant="add" type="button" data-testid="exgen-add-confirm" disabled={!form.days.length || !form.name.trim()} onClick={confirmAdd} style={Object.assign({}, genBtn, { flex: 1, opacity: form.days.length ? 1 : 0.5 })}>{"Add to " + form.days.length + (form.days.length === 1 ? " day" : " days")}</Button>
         <Button variant="secondary" type="button" onClick={function() { setForm(null); }} style={outBtn}>Back</Button>
       </div>
     </div>);
@@ -207,7 +207,7 @@ export default function ExerciseGenerator(props) {
           <div data-testid="exgen-card-start" style={{ fontSize: 11, color: "var(--lc-heading, #1e3a5f)", marginTop: 3 }}>{EXERCISE_TYPES[r.type].label}{startValues(r) ? " · start " + startValues(r) : ""}{r.repRange ? " · " + r.repRange : ""}</div>
           {a && <div data-testid="exgen-card-added" style={{ fontSize: 11, color: "#15803d", fontWeight: 600, marginTop: 3 }}>✓ Added to {a.map(function(d) { return DAY_LABEL[d]; }).join(", ")}</div>}
         </div>
-        <Button variant="primary" type="button" aria-label={"Add " + r.name} onClick={function() { setMsg(""); setForm(Object.assign(addFormFor(r, open.day), { recName: r.name, err: "" })); }} style={Object.assign({}, outBtn, { flexShrink: 0 })}>Add</Button>
+        <Button variant="add" type="button" aria-label={"Add " + r.name} onClick={function() { setMsg(""); setForm(Object.assign(addFormFor(r, open.day), { recName: r.name, err: "" })); }} style={Object.assign({}, outBtn, { flexShrink: 0 })}>Add</Button>
       </div>
       {a && lastAdded === r.name && <Button variant="close" type="button" data-testid="exgen-card-exit" onClick={exit} style={Object.assign({}, outBtn, { width: "100%", marginTop: 8 })}>Exit</Button>}
     </div>); })}

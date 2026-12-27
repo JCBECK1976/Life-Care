@@ -16,9 +16,9 @@ import { CHECKING } from "../lib/checking.js";
 // Portions, then Confirm / Re-check / Cancel. Confirm saves a NEW row and hands back { who, slot }.
 var TIP = "💡 Additional Information – for improved accuracy, you may provide any known weight, calories or portion sizes to help your companion analysis";
 var RETIP = "💡 Re-check – for improved accuracy, you may provide any known weight, calories or portion sizes to help your companion analysis";
-var yellow = { marginBottom: 8, padding: 6, border: "2px solid #f59e0b", background: "#fffbeb", borderRadius: 8 };
+var yellow = { marginBottom: 8, padding: 6, border: "2px solid var(--lc-banner-border, #bfdbfe)", background: "var(--lc-note-bg, #c9d6f8)", borderRadius: 8 };
 var tipText = { fontSize: 10, color: "#78350f", fontWeight: 600, marginBottom: 4 };
-var detail = { width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #f59e0b", borderRadius: 8, fontSize: 12 };
+var detail = { width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 12 };
 var b = { minHeight: 44, padding: "8px 12px", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: "pointer" };
 var primary = Object.assign({}, b, { flex: 1, background: GRAD_PRIMARY, color: "#fff", border: "none" });
 var muted = Object.assign({}, b, { flex: 1, background: "#f1f5f9", color: "#334155", border: "1px solid #cbd5e1" });

@@ -15,7 +15,7 @@ export default function ConsentScreen(props) {
     <div style={{ maxWidth: 480, margin: "0 auto", padding: 16 }}>
       <h2 id="consent-title" style={{ fontSize: 18, margin: "8px 0 4px", color: "#0f172a" }}>Before you start{props.name ? ", " + props.name : ""}</h2>
       <div style={{ fontSize: 12, color: "#334155", lineHeight: 1.5, marginBottom: 10 }}>Lifecare Companion keeps health and fitness data you enter. We only use it with your permission. Choose what you're happy with; you can change it any time in Settings.</div>
-      <div style={{ background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "4px 12px" }}>
+      <div style={{ background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "4px 12px", boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" }}>
         {CHOICES.map(function(c) { return (<label key={c.k} style={row}>
           <input type="checkbox" data-testid={"consent-" + c.k} checked={!!ch[c.k]} onChange={function(e) { var n = Object.assign({}, ch); n[c.k] = e.target.checked; setCh(n); }} style={{ marginTop: 2, width: 18, height: 18 }} />
           <span><b>{c.label}</b><br /><span style={{ color: "#475569", fontSize: 11 }}>{c.hint}</span></span>

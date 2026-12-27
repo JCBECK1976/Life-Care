@@ -6,10 +6,10 @@ import { GRAD_PRIMARY } from "./tokens.js";
 
 export const ELECTRIC = GRAD_PRIMARY;                         // the electric-blue gradient (ai + primary)
 export const GREYS = {                                       // A3: four fixed neutral greys (zinc scale), every theme
-  close:     { bg: "#3f3f46", text: "#ffffff", border: "#3f3f46" },   // darkest: every Close / ✕ …
-  edit:      { bg: "#52525b", text: "#ffffff", border: "#52525b" },   // dark: Edit, Update Eating Lists
+  close:     { bg: "#1e293b", text: "#ffffff", border: "#1e293b" },   // darkest: every Close / ✕ … (UI_CHANGES_v2 #20)
+  edit:      { bg: "#64748b", text: "#ffffff", border: "#64748b" },   // dark: Edit, Update Eating Lists (UI_CHANGES_v2 #20: clearly lighter than Close)
   secondary: { bg: "#d4d4d8", text: "#27272a", border: "#a1a1aa" },   // mid: Update, Back, Edit Previous Entry
-  cancel:    { bg: "#f4f4f5", text: "#52525b", border: "#e4e4e7" },   // light: Cancel
+  cancel:    { bg: "#f8fafc", text: "#334155", border: "#cbd5e1" },   // light: Cancel (UI_CHANGES_v2 #20)
 };
 export const VIEW = {                                        // A5: three DIFFERENT blues, light fill + coloured border/text
   open:     { bg: "#eff6ff", text: "#1d4ed8", border: "#93c5fd" },    // Open (blue)
@@ -22,15 +22,17 @@ export const DANGER = {                                      // A6 (unchanged lo
 };
 export const OUTLINE = { bg: "transparent", text: "#475569", border: "#e2e8f0" };   // A7: Show Feedback (+ history)
 export const RECHECK = { bg: "#f1f5f9", text: "#475569", border: "#e2e8f0" };       // A8: Re-rate all lists, Re-check… (kept)
+export const ADD = { bg: "#1e3a5f", text: "#ffffff" };   // UI_CHANGES_v2 #6: every "+ Add …" / "Add" / "Add to …" = solid navy, white text, no gradient, every theme
+export const LINK = { text: "var(--lc-link, #1d4ed8)" };   // UI_CHANGES_v2 #7: "more information" links: theme dark accent text, no border/background/shadow
 export const TILE = { bg: "#ffffff", text: "#334155", border: "#e2e8f0" };          // JC 22:58: icon tiles (icon above label)
 export const SELECT = {   // A4, THEMED. One rule in every theme (Architect 26 Dec 11:30, Q3/Q4): selected = solid dark accent + white text;
                           // unselected = white + accent border + dark-accent text. So a select never looks like a grey or electric-blue button.
   on:  { bg: "var(--lc-select-on, #1e3a8a)", text: "#ffffff", border: "var(--lc-select-on, #1e3a8a)" },
   off: { bg: "#ffffff", text: "var(--lc-select-on, #1e3a8a)", border: "var(--lc-select-off-border, #1d4ed8)" },
 };
-export const SHADOW = {                                      // A9: subtle, scaled to size (the chat bubble / Save = lg)
-  sm: "0 1px 2px rgba(15,23,42,0.12)",
-  md: "0 2px 6px rgba(15,23,42,0.16)",
+export const SHADOW = {                                      // A9: subtle, scaled to size (the chat bubble / Save = lg). UI_CHANGES_v2 #5 values
+  sm: "0 1px 2px rgba(15,23,42,.10)",
+  md: "0 1px 2px rgba(15,23,42,.12), 0 2px 6px rgba(15,23,42,.10)",
   lg: "0 4px 14px rgba(30,58,95,0.4)",
 };
 
@@ -38,6 +40,8 @@ export const SHADOW = {                                      // A9: subtle, scal
 export function variantColours(variant, on) {
   switch (variant) {
     case "ai": case "primary": return { background: ELECTRIC, color: "#ffffff", border: "none" };
+    case "add": return { background: ADD.bg, color: ADD.text, border: "none" };
+    case "link": return { background: "transparent", color: LINK.text, border: "1px solid transparent" };   // transparent border: the box keeps its size
     case "close": case "edit": case "secondary": case "cancel": { const g = GREYS[variant]; return { background: g.bg, color: g.text, border: "1px solid " + g.border }; }
     case "open": case "log": case "progress": { const v = VIEW[variant]; return { background: v.bg, color: v.text, border: "1px solid " + v.border }; }
     case "danger": return { background: DANGER.solid.bg, color: DANGER.solid.text, border: "1px solid " + DANGER.solid.border };
@@ -49,4 +53,4 @@ export function variantColours(variant, on) {
     default: return null;   // keep (documented exceptions) or unknown
   }
 }
-export const VARIANTS = ["ai", "primary", "close", "edit", "secondary", "cancel", "select", "open", "log", "progress", "danger", "danger-soft", "outline", "recheck", "tile", "keep"];
+export const VARIANTS = ["ai", "primary", "add", "link", "close", "edit", "secondary", "cancel", "select", "open", "log", "progress", "danger", "danger-soft", "outline", "recheck", "tile", "keep"];

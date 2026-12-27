@@ -13,7 +13,7 @@ export default function RecentlyDeleted(props) {
     if (r.refuse) { setMsg(r.refuse); return; }
     await props.saveData(nd); setMsg("✓ Restored");
   };
-  return (<div data-testid="recently-deleted" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 12, marginBottom: 12 }}>
+  return (<div data-testid="recently-deleted" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 12, marginBottom: 12, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" }}>
     <div role="heading" aria-level={2} style={{ fontSize: 13, fontWeight: 800, color: "#0f172a", marginBottom: 4 }}>🗑 Recently deleted</div>
     <div style={{ fontSize: 10, color: "#475569", marginBottom: 8 }}>Kept for 30 days with all their history, then removed for good.</div>
     {list.slice().reverse().map(function(e) { return (<div key={e.id} data-testid="rd-row" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 0", borderTop: "1px solid #f1f5f9" }}>

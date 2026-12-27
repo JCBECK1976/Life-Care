@@ -9,9 +9,9 @@ export default function EatFbHistory(props) {
   if (items.length === 0) return null;
   var line = function(t, i, mark) { return <div key={i} style={{ fontSize: 11, color: "#334155", marginTop: 2 }}>{mark} {t}</div>; };
   return (<div data-testid={props.testid || "eat-fb-history"} style={{ marginTop: 10, textAlign: "center" }}>
-    <Button variant="outline" type="button" aria-expanded={open} onClick={function() { setOpen(!open); }} style={{ fontSize: 11, borderRadius: 6, padding: "6px 12px", marginBottom: 8 }}>{open ? "Hide" : "Show"} Feedback History ({items.length})</Button>
+    <Button variant="link" type="button" aria-expanded={open} onClick={function() { setOpen(!open); }} style={{ fontSize: 11, borderRadius: 6, padding: "6px 12px", marginBottom: 8 }}>{open ? "▾ Hide" : "▸ Show"} Feedback History ({items.length})</Button>
     {open && items.map(function(hb, hi) { return (
-      <div key={hi} data-testid="eat-fb-history-item" style={{ background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", marginBottom: 8, overflow: "hidden", textAlign: "left" }}>
+      <div key={hi} data-testid="eat-fb-history-item" style={{ background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", marginBottom: 8, overflow: "hidden", textAlign: "left", boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" }}>
         <div style={{ padding: "6px 12px", background: "#f8fafc", fontSize: 10, color: "#475569", borderBottom: "1px solid #e2e8f0" }}>Generated {hb._when}</div>
         <div style={{ padding: "8px 12px" }}>
           {hb.chat ? hb.chat.split("\n\n").map(function(p, pi) { return <p key={pi} style={{ margin: pi ? "6px 0 0" : 0, fontSize: 11, color: "#334155", lineHeight: 1.5 }}>{p}</p>; })

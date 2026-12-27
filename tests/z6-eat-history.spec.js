@@ -38,7 +38,7 @@ test("UI: a new week feedback keeps the old one in My Eating's Feedback History 
     await page.getByRole("button", { name: "My Companion Week's Feedback" }).click();
     const btn = page.getByTestId("eat-week-fb-history").getByRole("button", { name: "Show Feedback History (1)" });
     await expect(btn).toBeVisible({ timeout: 15000 });
-    expect(await btn.getAttribute("data-variant")).toBe("outline");
+    expect(await btn.getAttribute("data-variant")).toBe("link");   // UI_CHANGES_v2 #7 (Z8): a link, not a button
     await btn.click();
     const item = page.getByTestId("eat-fb-history-item");
     await expect(item).toHaveCount(1);

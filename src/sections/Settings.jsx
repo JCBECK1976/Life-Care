@@ -28,7 +28,7 @@ var REPO = "https://github.com/JCBECK1976/Life-Care";
 var DOC = REPO + "/blob/main/";
 var PAGES = "https://jcbeck1976.github.io/Life-Care/";
 var PROJECT = (function() { try { return firebase.app().options.projectId; } catch (e) { return ""; } })();
-var card = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 8, marginBottom: 14 };
+var card = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 8, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" };
 function AdminSection(props) {
   return (<div data-testid={"admin-section-" + props.id} data-ai-ok="" style={{ marginTop: 22, paddingTop: 10, borderTop: "2px solid #e2e8f0" }}>
     <div role="heading" aria-level={3} style={{ fontSize: 14, fontWeight: 800, color: "#0f172a" }}>{props.title}</div>
@@ -54,7 +54,7 @@ export default function SettingsSection({ ctx }) {
           
 
           {/* Colour Theme Picker */}
-          <div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14 }}>
+          <div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" }}>
             <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>🎨 My Colour Theme</div>
             <div style={{ fontSize: 10, color: "#475569", marginBottom: 10, lineHeight: 1.4 }}>Personalise your app with your chosen colour. This changes your highlighted tabs, info boxes, and accent colours throughout.</div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -82,14 +82,14 @@ export default function SettingsSection({ ctx }) {
           {/* v2.15.0 C: admin Settings in clear sections, each with short helper text */}
           {isAdmin && <AdminSection id="app-ai" title="App & AI" help="The Claude key, Companion Energy, what the AI has used, where feedback emails go, and Debug Mode." />}
           {/* API Key — Admin only */}
-          {isAdmin && (<div data-ai-ok="" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14 }}>
+          {isAdmin && (<div data-ai-ok="" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" }}>
             <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>🔑 API Keys</div>
             <div style={{ fontSize: 10, color: "#475569", lineHeight: 1.5, marginBottom: 8 }}>Required for AI features. Get your Claude key from <strong>console.anthropic.com</strong> → API Keys.</div>
             <label style={labelStyle}>Claude API Key</label>
             <input type="password" id="api-key-input" defaultValue="" placeholder="sk-ant-api03-..." style={{ width: "100%", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, fontFamily: "monospace", boxSizing: "border-box", marginBottom: 6 }} />
             <Button variant="primary" onClick={async function() { var key = document.getElementById("api-key-input").value.trim(); if (!key) return; await sSet("anthropic_api_key", key); window._anthropicKey = key; setFormMsg("✓ Claude API key saved"); setTimeout(function() { setFormMsg(""); }, 3000); }} style={{ ...btnP(), width: "100%", marginBottom: 10 }}>Save Claude Key</Button>
           </div>)}
-          {isAdmin && (<div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14 }}>
+          {isAdmin && (<div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" }}>
             <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>⚡ Companion Energy Level</div>
             <div style={{ fontSize: 10, color: "#475569", marginBottom: 8, lineHeight: 1.4 }}>After topping up credit at console.anthropic.com, enter the new balance in US dollars. That amount becomes 100% and $0 is 0%. Users only ever see the percentage.{companionEnergy && companionEnergy.initial ? " Current 100% level: $" + Number(companionEnergy.initial).toFixed(2) + (companionEnergy.calibratedAt ? " (set " + new Date(companionEnergy.calibratedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ")" : "") + "." : ""}</div>
             <div style={{ display: "flex", gap: 6 }}>
@@ -107,7 +107,7 @@ export default function SettingsSection({ ctx }) {
           {isAdmin && <AiUsageCard />}
           {isAdmin && <ContactEmailCard />}
           {/* Debug Mode — Admin only */}
-          {isAdmin && (<div data-testid="debug-mode" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14 }}>
+          {isAdmin && (<div data-testid="debug-mode" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>🔧 Debug Mode</div>
               <Button variant="secondary" onClick={function() { var on = !debugMode; setDebugMode(on); saveDebugMode(on); if (on) setDebugLog([]); }} style={{ padding: "6px 14px", background: debugMode ? "#dc2626" : accentBtnLight, color: debugMode ? "#fff" : "#475569", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>{debugMode ? "ON — Turn Off" : "Turn On"}</Button>
@@ -124,7 +124,7 @@ export default function SettingsSection({ ctx }) {
               {customMeasTypes.map(function(mt) { return (
                 <div key={mt} style={{ marginBottom: 6 }}><label style={labelStyle}>{mt} (cm)</label><input type="number" step="0.1" value={measInputs[mt] || ""} onChange={function(e) { setMeasInputs(function(q) { var n = Object.assign({}, q); n[mt] = e.target.value; return n; }); }} style={inputStyle} /></div>
               ); })}
-              <Button variant="primary" onClick={function() { var name = prompt("New measurement name (e.g. Forearm, Neck, Shoulders):"); if (name && name.trim()) { var updated = [].concat(customMeasTypes, [name.trim()]); setCustomMeasTypes(updated); sSet("custom_meas_types", JSON.stringify(updated)); } }} type="button" style={{ ...btnAdd, padding: "6px 12px", marginBottom: 8 }}>+ Add Measurement Type</Button>
+              <Button variant="add" onClick={function() { var name = prompt("New measurement name (e.g. Forearm, Neck, Shoulders):"); if (name && name.trim()) { var updated = [].concat(customMeasTypes, [name.trim()]); setCustomMeasTypes(updated); sSet("custom_meas_types", JSON.stringify(updated)); } }} type="button" style={{ ...btnAdd, padding: "6px 12px", marginBottom: 8 }}>+ Add Measurement Type</Button>
 
               {debugLog.length > 0 && <div style={{ marginTop: 8 }}><Button variant="danger" onClick={function() { setDebugLog([]); }} style={{...btnClear, fontSize: 10, marginTop: 4}}>🗑 Clear Log</Button></div>}
             </div>)}

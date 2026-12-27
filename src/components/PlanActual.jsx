@@ -51,7 +51,7 @@ export default function PlanActual(props) {
   if (!p) return null;
   var now = props.now || new Date();
   var t = dayTable(p, props.date, props.doc);
-  var box = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: "10px 12px", marginBottom: 12 };
+  var box = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: "10px 12px", marginBottom: 12, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" };
   if (!t.ready) return (<div data-testid={props.testid || "plan-actual"} style={box}>
     <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>{props.title || "Today"}</div>
     <div data-testid="pa-setup-needed" style={{ fontSize: 12, color: "#334155", marginBottom: 6 }}>Finish your goal setup and the app will work out your daily calorie goal.</div>
@@ -71,13 +71,13 @@ export default function PlanActual(props) {
     <DayRows t={t} />
     {t.floored && <div data-testid="calorie-floor" style={{ fontSize: 10, color: "#9a3412", marginTop: 2 }}>Goal limited to your safe minimum ({n(t.minimum)} kcal).</div>}
     {t.estimate && <div style={{ fontSize: 10, color: "#9a3412", marginTop: 2 }}>BMR is an estimate — add a weigh-in with body fat % for a better figure.</div>}
-    {earlier.length > 0 && <Button variant="outline" type="button" aria-expanded={early} onClick={function() { setEarly(!early); }} style={Object.assign({}, btn, { marginTop: 6, border: "none", background: "none", padding: 0, color: "var(--lc-link, #1d4ed8)" })}>{early ? "▾ Hide earlier days this week" : "▸ Show earlier days this week"}</Button>}
+    {earlier.length > 0 && <Button variant="link" type="button" aria-expanded={early} onClick={function() { setEarly(!early); }} style={Object.assign({}, btn, { marginTop: 6, border: "none", background: "none", padding: 0, color: "var(--lc-link, #1d4ed8)" })}>{early ? "▾ Hide earlier days this week" : "▸ Show earlier days this week"}</Button>}
     {early && <div data-testid="pa-earlier">{earlier.map(function(d) { var dt = dayTable(p, d, props.doc); return (<div key={d} style={{ marginTop: 8 }}>
       <div style={{ fontSize: 11, fontWeight: 700, color: "#334155" }}>{DAYNAME[new Date(d + "T12:00:00").getDay()]}{dt.hasActual ? "" : " — not logged"}</div>
       <DayRows t={dt} testid="pa-table-earlier" /></div>); })}</div>}
     <div data-testid="pa-goalname" style={{ fontSize: 10, color: "#475569", marginTop: 6 }}>Goal: {aimText(t.aim)} ({signed(t.aim.kcal)} kcal a day). On track = eating − goal; green at or under, red over.</div>
     <div data-testid="pa-footnote" style={{ fontSize: 10, color: "#475569", marginTop: 4, fontStyle: "italic" }}>{FOOTNOTE}</div>
-    <Button variant="outline" type="button" aria-expanded={how} onClick={function() { setHow(!how); }} style={Object.assign({}, btn, { marginTop: 4, border: "none", background: "none", padding: 0, color: "var(--lc-link, #1d4ed8)" })}>{how ? "▾" : "▸"} How this is calculated</Button>
+    <Button variant="link" type="button" aria-expanded={how} onClick={function() { setHow(!how); }} style={Object.assign({}, btn, { marginTop: 4, border: "none", background: "none", padding: 0, color: "var(--lc-link, #1d4ed8)" })}>{how ? "▾" : "▸"} How this is calculated</Button>
     {how && (<div data-testid="calorie-how" style={{ fontSize: 10, color: "#334155", lineHeight: 1.6, marginTop: 4 }}>
       <div>BMR {n(t.bmr)} kcal ({t.method === "katch" ? "from your lean mass" : "estimate"}). Body burn = BMR × {t.measured ? "1.15 (step data today" + (t.exercise.source ? " from " + t.exercise.source : "") + ")" : (ACTIVITY[t.activity].factor + " (" + ACTIVITY[t.activity].label.toLowerCase() + ")")} = {n(t.burn)}.</div>
       <div>Aim {signed(t.aim.kcal)} kcal: {t.aim.approach}{t.aim.pace ? " — about " + t.aim.pace.kgPerWeek + " kg a week" : ""}{t.aim.capped ? " (limited for safety)" : ""}.</div>
@@ -114,7 +114,7 @@ export function WeekPlanActual(props) {
   if (!rows[0].t.ready) return (<div data-testid="week-plan-actual" style={{ fontSize: 12, color: "#334155", marginBottom: 10 }}>Finish your goal setup and the app will work out your daily calorie goal.</div>);
   var wtd = weekToDate(p, props.doc, now);
   var showWtd = props.dates.indexOf(today) >= 0 && wtd.pct != null;
-  return (<div data-testid="week-plan-actual" style={{ background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "8px 10px", marginBottom: 10 }}>
+  return (<div data-testid="week-plan-actual" style={{ background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "8px 10px", marginBottom: 10, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" }}>
     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
       <span style={{ fontSize: 12, fontWeight: 800, color: "#0f172a", flex: 1 }}>Planned vs Actual</span>
       {showWtd && <span data-testid="wtd-pill" style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 10, background: wtd.colour === "green" ? "#dcfce7" : "#fee2e2", color: wtd.colour === "green" ? "#166534" : "#991b1b" }}>Week to date {signed(wtd.pct)}%</span>}

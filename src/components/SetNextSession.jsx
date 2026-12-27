@@ -92,7 +92,7 @@ export default function SetNextSession(props) {
           </div>); })}
       </div>
       {/* v2.130.0 (K6, Architect 13 Dec 22:00): "Use alternative" removed — the alternative stays as text above; the boxes are what Accept saves */}
-      {advice && <div data-testid="set-next-advice" role="status" style={{ marginTop: 6, padding: 8, background: "#fff7ed", border: "1px solid #fdba74", borderRadius: 8, fontSize: 11, color: "#7c2d12" }}>
+      {advice && <div data-testid="set-next-advice" role="status" style={{ marginTop: 6, padding: 8, background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 8, fontSize: 11, color: "#7c2d12" }}>
         {advice.map(function(a, k) { return <div key={k} style={{ marginBottom: k < advice.length - 1 ? 4 : 0 }}>{a}</div>; })}
       </div>}
     </div>

@@ -13,7 +13,7 @@ function layoutOnly(style) {
 }
 /** Shadow scaled to the button's size (A9): small buttons barely, full-width ones more. */
 function shadowFor(style, variant) {
-  if (variant === "outline" || variant === "recheck") return "none";
+  if (variant === "link") return "none";   // UI_CHANGES_v2 #5: every button has a shadow; #7: links have none
   var fs = parseFloat((style && style.fontSize) || 12), wide = style && (style.width === "100%" || style.flex);
   if (fs <= 10.5 && !wide) return SHADOW.sm;
   return SHADOW.md;

@@ -18,24 +18,46 @@ const byName = (page, rx) => page.getByRole("button", { name: rx }).first();
 // page → list of [shot name, steps]; a step is a regex (click the first visible button whose text or name matches) or a function
 const PLAN = {
   "Home": [["page", []], ["my-day", [/^My Day/]], ["recent-entries", [/^Recent Entries/]],
-    ["setup-tab-2", [/My Profile/, (p) => p.locator('[data-keep="tabs"]:visible').nth(1).click()]], ["profile", [/My Profile/]], ["feedback-history", [/Feedback History/]]],
+    ["setup-tab-2", [/My Profile/, (p) => p.locator('[data-keep="tabs"]:visible').nth(1).click()]], ["profile", [/My Profile/]], ["feedback-history", [/Feedback History/]],
+    ["send-feedback", [(p) => p.locator("button:visible").filter({ hasText: /Send Feedback/ }).last().click()]]],   /* Z8 crops: the Send Feedback form (change 8) */
   "My Body": [["page", []], ["weigh-in-form", [(p) => p.locator('[data-variant="tile"][aria-label="📋 Log"]').first().click()]], ["weight-progress", [/Progress$/]],
     ["measurements", [(p) => byName(p, /^Measurements$/).click()]], ["measurement-log", [(p) => byName(p, /^Measurements$/).click(), (p) => p.locator('[data-variant="log"]:visible').first().click()]],
     ["add-measurement", [(p) => byName(p, /^Measurements$/).click(), /Add Body Measurement/]]],
   "My Exercise": [["page", [(p) => byName(p, /^Sun$/).click()]], ["progress", [(p) => byName(p, /^Sun$/).click(), /Progress$/]],
     ["log-form", [(p) => byName(p, /^Sun$/).click(), (p) => p.getByRole("button", { name: "📋 Log", exact: true }).first().click()]],
-    ["add-exercise", [(p) => byName(p, /^Sun$/).click(), /\+ Add Exercise/]], ["week-tab-mon", [(p) => byName(p, /^Mon$/).click()]]],
+    ["add-exercise", [(p) => byName(p, /^Sun$/).click(), /\+ Add Exercise/]], ["week-tab-mon", [(p) => byName(p, /^Mon$/).click()]],
+    /* Z8 crops: viewed entry (Edit/Close, change 20) and Show Feedback (change 7) */
+    ["viewed-entry", [(p) => byName(p, /^Sun$/).click(), /Progress$/, (p) => p.locator('[data-variant="open"]:visible').first().click()]],
+    ["show-feedback", [(p) => byName(p, /^Sun$/).click(), /Show Feedback$/]]],
   "My Eating": [["page", []], ["add-dinner-sheet", [(p) => p.getByTestId("picker-trigger").filter({ hasText: /Add dinner/ }).first().click()]],
     ["update-lists", [/Update Eating Lists/]], ["copy-day", [/Copy Day/]], ["help-what-to-eat", [(p) => p.locator('[data-variant="select"]:visible').filter({ hasText: /^breakfast$/ }).first().click()]],
-    ["week", [(p) => p.getByRole("button", { name: "Week", exact: true }).first().click()]], ["day-breakdown", [/Full Breakdown/]]],
+    ["week", [(p) => p.getByRole("button", { name: "Week", exact: true }).first().click()]], ["day-breakdown", [/Full Breakdown/]],
+    /* Z8 crops: meal selection form (changes 8/9/22), Copy Week, Show Feedback, "Adding for …" (change 23) */
+    ["meal-form", [(p) => p.getByTestId("picker-trigger").filter({ hasText: /Add dinner/ }).first().click(), (p) => p.getByTestId("picker-results").locator("[role=option]").first().click()]],
+    ["copy-week", [(p) => p.getByRole("button", { name: "Week", exact: true }).first().click(), /Copy Week/]],
+    ["show-feedback", [(p) => p.getByRole("button", { name: "Week", exact: true }).first().click(), /Show Feedback$/]],
+    ["adding-for", [(p) => p.getByTestId("picker-trigger").filter({ hasText: /Add dinner/ }).first().click(), /Not in my list/]]],
   "My Shop": [["page", []], ["shopping-generator", [/Shopping Generator/]]],
   "My Health": [["page", []], ["tab-2", [(p) => p.locator('[data-testid^="health-tab-"]').nth(1).click()]], ["tab-3", [(p) => p.locator('[data-testid^="health-tab-"]').nth(2).click()]],
-    ["tab-4", [(p) => p.locator('[data-testid^="health-tab-"]').nth(3).click()]], ["med-form", [(p) => p.locator('[data-testid^="health-tab-"]').nth(2).click(), /^\+ ?Add/]]],
+    ["tab-4", [(p) => p.locator('[data-testid^="health-tab-"]').nth(3).click()]], ["med-form", [(p) => p.locator('[data-testid^="health-tab-"]').nth(2).click(), /^\+ ?Add/]],
+    /* Z8: the pilot tabs (flag usePilotFeatures, on for build), for change 21 (symptom cards) */
+    ["symptoms", [(p) => p.getByTestId("health-tab-symptoms").click()]], ["hrt", [(p) => p.getByTestId("health-tab-hrt").click()]], ["gp-prep", [(p) => p.getByTestId("health-tab-gp").click()]]],
   "Settings": [["page", []]],
 };
 
 async function hideFooter(page) {
   await page.evaluate(() => { document.querySelectorAll("*").forEach((el) => { if (el.children.length === 0 && /Created by/.test(el.textContent || "")) { (el.closest("footer") || el.parentElement).style.visibility = "hidden"; } }); });
+}
+// Z8 evidence (UI_CHANGES_v2 §Evidence): with BOXDIR set, every visible element's box (x, y, width, height, page coordinates)
+// is saved per state, keyed by its DOM path, so two versions can be compared element by element (tests/z8-boxdiff.mjs).
+async function dumpBoxes(page, name) {
+  if (!process.env.BOXDIR) return;
+  const boxes = await page.evaluate(() => {
+    const out = {}, path = (el) => { const p = []; for (let e = el; e && e !== document.body; e = e.parentElement) { const i = Array.prototype.indexOf.call(e.parentElement.children, e); p.unshift(e.tagName.toLowerCase() + ":" + i); } return p.join("/"); };
+    document.querySelectorAll("body *").forEach((el) => { const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return; const cs = getComputedStyle(el); if (cs.visibility === "hidden" || cs.display === "none") return;
+      out[path(el)] = { x: Math.round((r.left + scrollX) * 10) / 10, y: Math.round((r.top + scrollY) * 10) / 10, w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, t: el.tagName.toLowerCase(), txt: (el.children.length === 0 ? (el.textContent || "") : (el.getAttribute("aria-label") || "")).trim().slice(0, 40) }; });
+    return out; });
+  fs.writeFileSync(process.env.BOXDIR + "/" + name + ".json", JSON.stringify(boxes));
 }
 async function step(page, s) { if (typeof s === "function") await s(page); else await btn(page, s).click({ timeout: 4000 }); await page.waitForTimeout(450); }
 async function goPage(page, name) {
@@ -48,6 +70,7 @@ for (const theme of ["slate", "classic"]) {
   test("Z6 axe + screens (" + theme + "): every page, tab, form and dialog open — 0 violations", async ({ page }) => {
     test.setTimeout(600000);
     await page.setViewportSize({ width: 412, height: 915 });
+    await page.addInitScript(() => localStorage.setItem("lc_flags", JSON.stringify({ usePilotFeatures: true })));   // Z8: pilot tabs reachable
     await openApp(page, "jc");
     page.setDefaultTimeout(6000);   // a state that can't be reached is reported, not waited on
     const violations = [], coverage = [];
@@ -65,7 +88,7 @@ for (const theme of ["slate", "classic"]) {
           v.forEach((x) => violations.push(name + " · " + x.id + " ×" + x.nodes.length + " e.g. " + x.nodes[0].html.slice(0, 110)));
           if (process.env.Z6_DETAIL) v.forEach((x) => x.nodes.forEach((n) => console.log("AXE " + name + " " + x.id + " | " + n.html.slice(0, 160) + " | " + JSON.stringify((n.any[0] || n.all[0] || {}).data || {}).slice(0, 160))));
           coverage.push(name + ": ok" + (v.length ? " (" + v.length + " axe)" : ""));
-          if (SHOTDIR) { await hideFooter(page); await page.screenshot({ path: SHOTDIR + "/" + name + ".png", fullPage: true, animations: "disabled", caret: "hide" }); }
+          if (SHOTDIR) { await hideFooter(page); await page.screenshot({ path: SHOTDIR + "/" + name + ".png", fullPage: true, animations: "disabled", caret: "hide" }); } await dumpBoxes(page, name);
         }
       }
       if (theme === "classic" && !process.env.Z6_ONLY) {
@@ -74,7 +97,7 @@ for (const theme of ["slate", "classic"]) {
           const v = (await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations;
           v.forEach((x) => violations.push(name + " · " + x.id + " ×" + x.nodes.length + " e.g. " + x.nodes[0].html.slice(0, 110)));
           coverage.push(name + ": ok" + (v.length ? " (" + v.length + " axe)" : ""));
-          if (SHOTDIR) { await hideFooter(page); await page.screenshot({ path: SHOTDIR + "/" + name + ".png", fullPage: true, animations: "disabled", caret: "hide" }); }
+          if (SHOTDIR) { await hideFooter(page); await page.screenshot({ path: SHOTDIR + "/" + name + ".png", fullPage: true, animations: "disabled", caret: "hide" }); } await dumpBoxes(page, name);
         };
         // Becks's tab on Home: the person switch is unchanged
         await extra("classic--Home--second-person-tab", async () => { await goPage(page, "Home"); await page.getByTestId("person-tabs").getByRole("button").nth(1).click(); await page.waitForTimeout(600); });
@@ -97,7 +120,7 @@ test("Z6 axe + screens: the empty state (no data) of every page — 0 violations
     const v = (await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations;
     v.forEach((x) => violations.push(name + " · " + x.id + " ×" + x.nodes.length + " e.g. " + x.nodes[0].html.slice(0, 110)));
     coverage.push(name + ": ok" + (v.length ? " (" + v.length + " axe)" : ""));
-    if (SHOTDIR) { await hideFooter(page); await page.screenshot({ path: SHOTDIR + "/" + name + ".png", fullPage: true, animations: "disabled", caret: "hide" }); }
+    if (SHOTDIR) { await hideFooter(page); await page.screenshot({ path: SHOTDIR + "/" + name + ".png", fullPage: true, animations: "disabled", caret: "hide" }); } await dumpBoxes(page, name);
   };
   // empty states: the same synthetic account with its section emptied, then put back
         const KEY = DB("dashboard:data"), orig = await (await fetch(KEY, { headers: H })).json();

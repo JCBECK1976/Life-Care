@@ -65,7 +65,7 @@ test("every 'My Companion …' button has the shared 3-line box directly above i
     await expect(btn, b.id).toBeVisible();
     expect(await btn.evaluate((e) => e.previousElementSibling && e.previousElementSibling.getAttribute("data-testid")), b.id).toBe("my-comments-" + b.id);
     const box = page.getByTestId("my-comments-" + b.id);
-    await expect(box.getByText("My comments (optional)", { exact: true })).toBeVisible();
+    await expect(box.getByText("My Comments (optional)", { exact: true })).toBeVisible();
     await expect(box.getByLabel("My comments (optional)")).toHaveAttribute("rows", "3");
     await expect(box.getByLabel("My comments (optional)")).toHaveAttribute("placeholder", "e.g. work events this week, ate badly");
     if (b.id === "body") await box.locator("xpath=..").screenshot({ path: "test-results/v21070-shots/e4-body-360.png" });

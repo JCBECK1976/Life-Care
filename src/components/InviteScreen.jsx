@@ -12,7 +12,7 @@ import { loadPlan } from "../lib/myPlan.js";
 //  Pilot (?pilot=<code>): a test user set up by the admin, with the plan the admin chose (default Gold).
 var page = { position: "fixed", inset: 0, zIndex: 2150, background: "#f1f5f9", overflowY: "auto" };   // v2.27.2: above the chat button
 var box = { maxWidth: 480, margin: "0 auto", padding: 16 };
-var cardS = { background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "4px 12px", marginTop: 10 };
+var cardS = { background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: "4px 12px", marginTop: 10, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" };
 var row = { display: "flex", gap: 10, alignItems: "flex-start", padding: "10px 0", borderBottom: "1px solid #f1f5f9", fontSize: 13, color: "#0f172a", minHeight: 44 };
 var btnP = { width: "100%", marginTop: 12, padding: 12, minHeight: 48, borderRadius: 8, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" };
 var btn2 = Object.assign({}, btnP, { background: "#fff", color: "var(--lc-heading, #1e3a5f)", border: "1px solid var(--lc-outline, #1e3a5f)" });

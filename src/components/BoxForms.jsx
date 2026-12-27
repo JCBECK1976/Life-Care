@@ -66,7 +66,7 @@ export function FoodCheckForm(props) {
         {["breakfast", "lunch", "dinner", "snack", "drink", "dessert"].map(function(c) { return <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>; })}
       </select>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        <Button variant="primary" type="button" data-testid="wit-food-add" onClick={async function() { await props.addToList(res, cat); props.onDone("Added " + res.name + " to your " + cat + " list"); }} style={primary}>+ Add to {cat}</Button>
+        <Button variant="add" type="button" data-testid="wit-food-add" onClick={async function() { await props.addToList(res, cat); props.onDone("Added " + res.name + " to your " + cat + " list"); }} style={primary}>+ Add to {cat}</Button>
         <Button variant="secondary" type="button" data-testid="wit-food-shop" onClick={function() { props.addToShopping(res); props.onDone("Added " + res.name + " to your shopping list"); }} style={muted}>🛒 Shopping list</Button>
         <Button variant="cancel" type="button" onClick={props.onCancel} style={muted}>Cancel</Button>
       </div>
@@ -252,7 +252,7 @@ export function HelpEatForm(props) {
       {res.alternatives && <div style={{ fontSize: 11, color: "#475569", fontStyle: "italic", marginBottom: 6 }}>Also consider: {res.alternatives}</div>}
       <div style={{ marginBottom: 8 }}><NutriKey shown={["kcal", "prot", "s/fat", "Add."]} marginTop={0} /></div>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        <Button variant="primary" type="button" data-testid="wit-help-add" onClick={async function() { setBusy(true); try { var done = await props.addSnapToToday(props.who, slot, res, ""); props.onEat(done, slot); } catch (e) { setErr("Couldn't add it: " + String(e.message || e).slice(0, 80)); setBusy(false); } }} style={primary}>+ Add to today's {cat}</Button>
+        <Button variant="add" type="button" data-testid="wit-help-add" onClick={async function() { setBusy(true); try { var done = await props.addSnapToToday(props.who, slot, res, ""); props.onEat(done, slot); } catch (e) { setErr("Couldn't add it: " + String(e.message || e).slice(0, 80)); setBusy(false); } }} style={primary}>+ Add to today's {cat}</Button>
         <Button variant="close" type="button" onClick={props.onCancel} style={muted}>Close</Button>
       </div>
     </div>)}

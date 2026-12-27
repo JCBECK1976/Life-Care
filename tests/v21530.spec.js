@@ -5,7 +5,7 @@
 import { test, expect } from "@playwright/test";
 import { openApp, tab } from "./helpers.js";
 
-const GREY = "rgb(241, 245, 249)"; // #f1f5f9
+const GREY = "rgb(219, 234, 254)"; // UI_CHANGES_v2 #1 (Z8): the theme palette box, as My Journal (Classic blue light #dbeafe)
 
 // The page's comments box must sit in a shared card whose grey box holds, in order: comments → feedback button → Show Feedback.
 async function checkCard(page, commentsId, buttonRe, { show = true, testid, toggleRe = /^(▼ Show|▲ Hide) Feedback$/ } = {}) {
@@ -84,7 +84,7 @@ test.describe("v2.153.0 Z2 shared feedback card", () => {
     expect(errors).toEqual([]);
   });
 
-  test('"+ Add" buttons: Z6 A2 primary (the electric gradient, white text), same on every page; disabled still looks disabled', async ({ page }) => {
+  test('"+ Add" buttons: UI_CHANGES_v2 #6 solid navy #1e3a5f, white text, no gradient, same on every page; disabled still looks disabled', async ({ page }) => {
     const { errors } = await openApp(page, "jc");
     const look = async (loc) => loc.evaluate((el) => { const s = getComputedStyle(el); return { bg: s.backgroundColor, img: s.backgroundImage, color: s.color, op: s.opacity }; });
     await tab(page, "Home");
@@ -100,7 +100,8 @@ test.describe("v2.153.0 Z2 shared feedback card", () => {
     await page.getByRole("button", { name: "Measurements", exact: true }).click();
     const bm = await look(page.getByRole("button", { name: "+ Add Body Measurement" }));
     for (const [name, s] of Object.entries({ ex, wk, bm, j })) {   // Z6 A2 (reverses Z3): every "+ Add …" is primary
-      expect(s.img, name + ": the electric gradient").toContain("linear-gradient");
+      expect(s.img, name + ": no gradient").toBe("none");
+      expect(s.bg, name + ": solid navy").toBe("rgb(30, 58, 95)");
       expect(s.color, name + ": white text").toBe("rgb(255, 255, 255)");
     }
     expect(new Set([ex.img, wk.img, bm.img, j.img]).size, "same look across the app").toBe(1);

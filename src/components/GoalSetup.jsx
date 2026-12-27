@@ -65,7 +65,7 @@ export default function GoalSetup(props) {
         </label>); })}
       </fieldset>
 
-      {def && def.timescale && (<div data-testid="goal-timescale" style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 8, padding: 10, marginBottom: 12 }}>
+      {def && def.timescale && (<div data-testid="goal-timescale" style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 8, padding: 10, marginBottom: 12, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" }}>
         <label style={lab} htmlFor="goal-months">Timescale: <span data-testid="goal-months-value">{f.months} months</span></label>
         <input id="goal-months" type="range" min={MONTHS_MIN} max={MONTHS_MAX} step="1" value={f.months} onChange={function(e) { set("months", parseInt(e.target.value, 10)); }} style={{ width: "100%" }} />
         {rec && (<div data-testid="goal-recommend" style={{ marginTop: 8, padding: 8, borderRadius: 6, background: "#f8fafc", border: "1px solid #e2e8f0", fontSize: 12, color: "#0f172a" }}>
@@ -75,7 +75,7 @@ export default function GoalSetup(props) {
             <Button variant="edit" type="button" onClick={function() { set("changing", true); set("own", String(rec.kg)); }} style={{ padding: "4px 10px", borderRadius: 6, border: "1px solid #cbd5e1", background: "#fff", color: "#334155", fontSize: 11, fontWeight: 600, cursor: "pointer" }}>Change</Button></div>)
           : (<div style={{ marginTop: 6 }}><div style={{ display: "flex", gap: 6, alignItems: "flex-end" }}><div style={{ flex: 1 }}><WeightInput id="goal-target" label="My target weight" kg={parseFloat(f.own) || null} unit={f.unit} onUnit={function(u) { set("unit", u); }} onChange={function(k) { set("own", k ? String(Math.round(k * 10) / 10) : ""); }} /></div>
             <Button variant="primary" type="button" onClick={function() { set("changing", false); set("own", ""); }} style={{ padding: "4px 10px", borderRadius: 6, border: "1px solid #166534", background: "#fff", color: "#166534", fontSize: 11, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap" }}>Accept recommendation</Button></div>
-            {own && !blocked && <div data-testid="goal-own-note" style={{ marginTop: 4, padding: 6, borderRadius: 6, background: "#fef3c7", color: "#92400e", fontSize: 11 }}>This isn't your Companion's recommendation based on your profile.</div>}</div>)}
+            {own && !blocked && <div data-testid="goal-own-note" style={{ marginTop: 4, padding: 6, borderRadius: 6, background: "var(--lc-note-bg, #c9d6f8)", color: "#92400e", fontSize: 11 }}>This isn't your Companion's recommendation based on your profile.</div>}</div>)}
         </div>)}
         {blocked && <div data-testid="goal-bmi-block" role="alert" style={{ fontSize: 11, color: "#991b1b", marginTop: 4 }}>That's below a healthy weight for your height (BMI 18.5). Please choose {range.minKg} kg or more.</div>}
         {pace && (<div data-testid="goal-pace" data-level={pace.level} style={{ marginTop: 8, padding: 8, borderRadius: 6, background: COL[pace.level][0], color: COL[pace.level][1], fontSize: 11, lineHeight: 1.5 }}>

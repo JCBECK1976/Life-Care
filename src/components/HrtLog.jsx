@@ -5,7 +5,7 @@ import { HRT_TYPES, HRT_ROUTES, HRT_ACTIONS, ymd, niceDate, hrtCurrent, hrtLine 
 
 // v2.30.0 (Part 5b, flag usePilotFeatures): the HRT log — a RECORD ONLY. Never sent to the AI (the GP summary lists it
 // as recorded, without AI), and every AI request carries the rule that the Companion never advises about HRT.
-var card = { background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", padding: 12 };
+var card = { background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", padding: 12, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" };
 var inp = { display: "block", width: "100%", boxSizing: "border-box", marginTop: 4, padding: "8px 10px", minHeight: 44, border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, fontFamily: "inherit", background: "#fff" };
 var lab = { display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginTop: 8 };
 var btnMain = { width: "100%", padding: 12, minHeight: 48, marginTop: 12, borderRadius: 8, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" };
@@ -45,7 +45,7 @@ export default function HrtLog({ p, data, activeTab, saveData }) {
     <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginTop: 12 }}>Current HRT</div>
     {current.length === 0 ? <div style={{ fontSize: 12, color: "#475569", padding: "6px 0" }}>Nothing recorded as current.</div>
       : current.map(function(e) { return (<div key={e.id + e.d} data-testid="hrt-current" style={{ padding: "8px 0", borderBottom: "1px solid #f1f5f9", fontSize: 13, color: "#0f172a" }}><b>{hrtLine(e)}</b><div style={{ fontSize: 11, color: "#475569" }}>since {niceDate(e.d)}{e.notes ? " · " + e.notes : ""}</div></div>); })}
-    {!open && <Button variant="primary" type="button" data-testid="hrt-add" onClick={function() { setOpen(true); setMsg(""); }} style={btnMain}>+ Add to my HRT record</Button>}
+    {!open && <Button variant="add" type="button" data-testid="hrt-add" onClick={function() { setOpen(true); setMsg(""); }} style={btnMain}>+ Add to my HRT record</Button>}
     {open && <div style={{ marginTop: 10, background: "#f8fafc", borderRadius: 10, padding: 10, border: "1px solid #e2e8f0" }}>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 8 }}>
         <label style={lab}>Date<input type="date" data-testid="hrt-date" value={f.d} max={ymd()} onChange={function(e) { set("d", e.target.value); }} style={inp} /></label>

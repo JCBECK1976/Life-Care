@@ -12,7 +12,7 @@ import { callFunction, APP_ID } from "../lib/platform.js";
 // 1 current plan (+ renewal, Companion Energy %), 2 the four plans compared (monthly / yearly), 3 Upgrade / Change / Manage,
 // 4 the £5 top-up (Silver and up), 5 Platinum owner: My family. A Platinum member never sees this card (Settings shows
 // "You're on [owner]'s Platinum Family plan" instead).
-var card = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 0, marginBottom: 14 };
+var card = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 0, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" };
 var btn = { padding: "10px 14px", minHeight: 44, borderRadius: 8, border: "1px solid var(--lc-outline, #1e3a5f)", background: "#fff", color: "var(--lc-heading, #1e3a5f)", fontWeight: 700, fontSize: 13, cursor: "pointer" };
 var btnP = Object.assign({}, btn, { background: GRAD_PRIMARY, color: "#fff", border: "none" });
 var ROWS = [

@@ -14,7 +14,7 @@ export function SkeletonLines({ lines = 4, label = "Loading…", testId }) {
 }
 /** The whole app while the person's data loads (after sign-in). */
 export default function AppSkeleton() {
-  var card = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginBottom: 12 };
+  var card = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginBottom: 12, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" };
   return (<div role="status" aria-busy="true" data-testid="app-skeleton" style={{ minHeight: "100vh", background: "#f1f5f9" }}>
     <style>{CSS}</style><span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Loading your data…</span>
     <div style={{ background: "#0f172a", padding: "16px 16px 12px" }}>

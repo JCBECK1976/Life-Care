@@ -51,7 +51,7 @@ export function PreviewBar() {
   var plan = usePlan();
   if (!plan.preview) return null;
   var name = { bronze: "Bronze", silver: "Silver", gold: "Gold", platinum: "Platinum Family" }[plan.tier] + (plan.role === "member" ? " (member)" : "");
-  return (<div data-testid="preview-bar" role="status" style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 2500, display: "flex", justifyContent: "center", alignItems: "center", gap: 10, padding: "4px 10px", background: "#fef3c7", borderBottom: "1px solid #f59e0b", fontSize: 12, color: "#0f172a" }}>
+  return (<div data-testid="preview-bar" role="status" style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 2500, display: "flex", justifyContent: "center", alignItems: "center", gap: 10, padding: "4px 10px", background: "var(--lc-note-bg, #c9d6f8)", borderBottom: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 12, color: "#0f172a" }}>
     <span>Previewing <b>{name}</b> (testing only)</span>
     <Button variant="cancel" type="button" data-testid="preview-stop" onClick={function() { setPreview(null); }} style={{ padding: "4px 12px", minHeight: 32, borderRadius: 6, border: "1px solid #92400e", background: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Stop preview</Button>
   </div>);

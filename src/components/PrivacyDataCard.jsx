@@ -11,7 +11,7 @@ import { isProtectedForDeletion, PROTECTED_MSG } from "../lib/accountGuard.js";
 
 // v2.16.7 P2 / P8 / P9: Settings → Privacy & your data. Download my data is always available.
 // The pilot items (legal docs, consent choices, delete my data) appear only while the pilotConsent flag is on.
-var card = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14 };
+var card = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" };
 var btn = { padding: "8px 12px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", fontSize: 12, fontWeight: 600, cursor: "pointer", color: "#0f172a" };
 export default function PrivacyDataCard(props) {
   var who = props.person, pilot = consentActive();

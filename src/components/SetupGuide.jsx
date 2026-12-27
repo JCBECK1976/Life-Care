@@ -123,7 +123,7 @@ export function SetupGuideCard() {
   var [open, setOpen] = React.useState(false);
   var [msg, setMsg] = React.useState("");
   if (!buildFlag("useOnboarding")) return null;
-  return (<div data-testid="setup-guide-card" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14 }}>
+  return (<div data-testid="setup-guide-card" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" }}>
     <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>🧭 Set-up guide</div>
     <div style={small}>Go through setting up again: explore yourself, a quick set-up or a full guided tour.</div>
     {!open ? <Button variant="primary" type="button" data-testid="setup-guide-open" onClick={function() { setOpen(true); setMsg(""); }} style={Object.assign({}, btnMuted, { marginTop: 8 })}>Open the set-up guide</Button>
