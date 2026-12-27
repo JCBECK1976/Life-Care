@@ -9,7 +9,7 @@ import { HC_PLAY_URL, SOURCES, availability, withTimeout, deviceSettings, getHea
 import { WEIGH_TYPES, removeWeighIns, syncWeighIns } from "../lib/weighIns.js";
 import { isoDay } from "../lib/calories.js";
 import LegalViewer from "./LegalViewer.jsx";
-import { box, layer } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
+import { box, layer, TITLE } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // v2.95.0 (K4): ONE "Connections" section in Settings (phone app); the web shows one line.
 // v2.113.0 (Architect 9 Dec 13:05, JC): wording only — numbered headers ("Step 1 – …"); Step 1 says the other apps must WRITE into
@@ -29,7 +29,7 @@ var card = layer("section", { background: "#fff", borderRadius: 12, border: "1px
 var btn = { padding: "8px 12px", minHeight: 44, borderRadius: 8, border: "1px solid var(--lc-outline, #1e3a5f)", background: "#fff", color: "var(--lc-heading, #1e3a5f)", fontWeight: 700, fontSize: 13, cursor: "pointer", textDecoration: "none", display: "inline-flex", alignItems: "center" };
 var btnP = Object.assign({}, btn, { background: GRAD_PRIMARY, color: "#fff", border: "none" });
 var small = { fontSize: 12, color: "#475569", lineHeight: 1.45 };
-var title = { fontSize: 13, fontWeight: 700, color: "#0f172a", marginBottom: 4 };
+var title = Object.assign({}, TITLE.section, { marginBottom: 4 });   // T2 section title
 var stepBox = { borderTop: "1px solid #f1f5f9", padding: "8px 0" };
 var greyNote = { fontSize: 12, color: "#475569", background: "#f1f5f9", padding: "8px 10px", borderRadius: 6, marginTop: 4, lineHeight: 1.45 };   // v2.113.0: the grey note style of the exercise Log form
 

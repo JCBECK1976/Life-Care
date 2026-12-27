@@ -39,7 +39,7 @@ import PersonTabs, { peopleOf, personName } from "../components/PersonTabs.jsx";
 import { SheetSelect } from "../components/BottomSheet.jsx";
 import { StepsDay, StepsWeek, StepsReadAt, stepsShown } from "../components/StepsLine.jsx";
 import ExerciseGenerator from "../components/ExerciseGenerator.jsx";   // v2.143.0 (X1–X5)
-import { attachedSection, layer, box } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
+import { attachedSection, layer, box, TITLE } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // Moved verbatim from Dashboard in App.jsx. It receives the Dashboard values it uses
 // (state, setters, handlers) as one `ctx` prop; state management is unchanged.
@@ -292,27 +292,27 @@ export default function ExerciseSection({ ctx }) {
             var setDv = function(v) { setDayView(function(prev) { var n = Object.assign({}, prev); n[day] = v; return n; }); };
             return (<div key={day} style={{ marginBottom: 16 }}>
                                           <div data-layer="section" style={attachedSection({ background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", overflow: "hidden" })}>
-                <div role="heading" aria-level={3} style={{ padding: "8px 12px 0", fontSize: 13, fontWeight: 800, color: "#0f172a" }}>{label}</div>
+                <div role="heading" aria-level={3} style={{ ...TITLE.section, padding: "8px 12px 0" }}>{label}</div>
                 {(function() { var ws = new Date(); ws.setHours(12, 0, 0, 0); ws.setDate(ws.getDate() - ws.getDay() + exWkOff * 7); if (wkFuture) return null; var dt = new Date(ws); dt.setDate(ws.getDate() + ["sunday","monday","tuesday","wednesday","thursday","friday","saturday"].indexOf(day)); if (stepsShown()) return <StepsDay p={p} who={activeTab} date={dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0")} style={{ padding: "2px 12px 0" }} />;   /* v2.60.0: the steps line (— / connection hint) */ var key = dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0"); var a = p.dailyActivity && p.dailyActivity[key]; return a && a.steps != null ? <div data-testid="day-steps" style={{ padding: "2px 12px 0", fontSize: 11, color: "#334155" }}>👣 {Number(a.steps).toLocaleString("en-GB")} steps{a.source ? " (" + a.source + ")" : ""}<StepsReadAt who={activeTab} date={key} /></div> : null; })() /* v2.17.1: steps from Google/Apple Health on this day */}
                 {/* ACTIVITY TAB */}
                 {dv === "activity" && (<div>
-                <div data-layer="panel" style={layer("panel", { background: accentLight, borderRadius: 8, padding: "4px 12px 12px", margin: 8, border: "1px solid " + accentBorder })}>
+                <div data-layer="panel" style={layer("panel", { background: accentLight, borderRadius: 8, padding: 12, margin: 8, border: "1px solid " + accentBorder })}>
                   {/* Session Warm-Up */}
                   {p.sessionGuides && p.sessionGuides[day] && p.sessionGuides[day].warmup && (
-                    <div style={{ padding: "8px 6px 10px", borderBottom: "1px solid #e2e8f0", marginBottom: 2 }}>
+                    <div data-layer="card" style={layer("card", { padding: "10px 12px", marginBottom: 8 })}>
                       <div onClick={() => setWarmUpOpen(!warmUpOpen)} style={{ fontSize: 10, fontWeight: 700, color: "#9a3412", textTransform: "uppercase", letterSpacing: "0.5px", display: "flex", alignItems: "center", gap: 4, cursor: "pointer", userSelect: "none" }}>🔥 Warm-Up <span style={{ fontSize: 9, fontWeight: 400, color: "#475569", textTransform: "none", letterSpacing: 0 }}>~3 min</span> <span style={{ marginLeft: "auto", fontSize: 10, color: "#475569", transform: warmUpOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>▼</span></div>
                       {warmUpOpen && <div style={{ fontSize: 11, color: "#475569", lineHeight: 1.6, whiteSpace: "pre-wrap", marginTop: 6 }}>{p.sessionGuides[day].warmup}</div>}
                     </div>
                   )}
-                  {(function() { var _renderEx = function(ex, i) { return (<div key={i} id={"ex-" + day + "-" + i} style={{ padding: "10px 3px", borderBottom: i < exList.length - 1 ? "1px solid #cbd5e1" : "none", position: "relative" }}>
+                  {(function() { var _renderEx = function(ex, i) { return (<div key={i} id={"ex-" + day + "-" + i} style={{ position: "relative" }}>
                     {editExercise && editExercise.day === day && editExercise.idx === i ? (
-                      <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                      <div data-layer="card" style={layer("card", { display: "flex", gap: 6, alignItems: "center", padding: "10px 12px", marginBottom: 8 })}>
                         <SheetSelect label="Exercise" title="Choose an exercise" testId="ex-choice" value={ex.name} options={allExNames.map(function(n) { return { value: n, label: n }; })} onChange={function(v) { renameExercise(day, i, v); }} style={{ flex: 1 }} />
                         <Button variant="danger-soft" onClick={function() { removeExercise(day, i); }} style={btnDelete}>🗑 Remove</Button>
                         <Button variant="cancel" onClick={function() { setEditExercise(null); }} style={btnS}>Cancel</Button>
                       </div>
                     ) : (<>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                      <div data-layer="card" style={layer("card", { padding: "10px 12px", marginBottom: 8 })}><div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontWeight: 600, fontSize: 13, cursor: "pointer", marginBottom: 3, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }} onClick={function() { var curType=ex.exType||getExerciseType(ex.name);var tc=getExerciseTypeConfig(curType);var curM2=(ex.reps||tc.defaultM2).replace(/x\d+$/,"");setSelectedEx({day:day,idx:i});setAddExConfirm({name:ex.name,type:curType,sets:ex.sets||3,m1:ex.current||tc.defaultM1,m2:curM2,progression:ex.progressionNotes||"Double progression: build reps to target then increase weight.",notes:ex.notes||"",exerciseGuide:ex.exerciseGuide||"",prePostGuide:ex.prePostGuide||"",isCustom:false,_editMode:true,_editDay:day,_editIdx:i});setAddExOpen(false); }}>{ex.name} <span style={{ fontSize: 9, color: "#475569" }}>✎</span></div>
                           <div style={{ color: "#475569", fontSize: 11, fontWeight: 500 }}><span data-testid="ex-headline">{wkLine(ex, day)}</span>{ex.exType && ex.exType !== "weights" && <span style={{fontSize:9,color:"#475569",marginLeft:6}}>{EXERCISE_TYPES[ex.exType] ? EXERCISE_TYPES[ex.exType].label : ""}</span>}</div>
@@ -334,8 +334,9 @@ export default function ExerciseSection({ ctx }) {
                         {!ex.stopped && wkPast && <Button variant="edit" aria-label={"Edit week " + viewWk} onClick={function(){ editWeek(day, i); }} style={btnLog}>✏️ Edit</Button>}{/* v2.133.0 (L2) */}
                         </div>
                       </div>
-                      {notesForWeek(ex, viewWk, currentWeek) && <div data-testid="ex-notes" style={{ fontSize: 10, color: "var(--lc-note-text, #0f2970)", background: "var(--lc-note-bg, #c9d6f8)", padding: "3px 6px", borderRadius: 4, marginTop: 6 }}>📋 {showNotes(notesForWeek(ex, viewWk, currentWeek))}</div>}
-                      {measureProse(ex) && <div data-testid="ex-plan-note" style={{ fontSize: 10, color: "var(--lc-note-text, #0f2970)", background: "var(--lc-note-bg, #c9d6f8)", padding: "3px 6px", borderRadius: 4, marginTop: 4 }}>📋 Plan: {measureProse(ex)}</div>}   {/* v2.49.0 (P1c): words from an older plan, shown as a note */}
+                      {notesForWeek(ex, viewWk, currentWeek) && <div data-testid="ex-notes" data-box="note" style={Object.assign(box("note", { fontSize: 11, padding: "4px 8px", marginTop: 6 }), { fontSize: 12, lineHeight: 1.4 })}>📋 {showNotes(notesForWeek(ex, viewWk, currentWeek))}</div>}
+                      {measureProse(ex) && <div data-testid="ex-plan-note" data-box="note" style={Object.assign(box("note", { fontSize: 11, padding: "4px 8px", marginTop: 4 }), { fontSize: 12, lineHeight: 1.4 })}>📋 Plan: {measureProse(ex)}</div>}   {/* v2.49.0 (P1c): words from an older plan, shown as a note */}
+                      </div>
                     
                     {wkFuture && planOpen === ex.name && !ex.stopped && <PlanPanel ex={ex} wk={viewWk} init={planInit(ex, day)} onSave={function(m1, m2) { savePlan(function(q) { setPlanTarget(q, viewWk, day, ex.name, m1, m2); }); }} onRemove={function(after) { savePlan(function(q) { removeFromPlan(q, viewWk, day, ex.name, after); }); }} onClose={function() { setPlanOpen(null); }} />}
                     {selectedEx&&selectedEx.day===day&&selectedEx.idx===i&&(<div ref={scrollOnMount} data-testid="ex-progress-panel" data-layer="panel" style={layer("panel", {marginTop:10,padding:12,background:accentLight,borderRadius:8,border:"1px solid "+accentBorder,width:"100%"})}>
@@ -348,8 +349,8 @@ export default function ExerciseSection({ ctx }) {
               {/* v2.66.0 (A3): this week already logged → an unmistakable "editing" line. v2.108.0 (X3, Architect 7 Dec 21:35): at the very top, a small gap, then "Logging for" */}
               {editPrev && window._lcEditWk != null ? <div data-testid="log-editing" role="status" data-box="editing" style={box("editing", { fontSize: 12, fontWeight: 800, color: "#92400e", background: "#fef3c7", border: "2px solid #f59e0b", borderRadius: 6, padding: "6px 8px", marginBottom: 8 })}>{window._lcEditWk === currentWeek ? "✏️ Editing this week's log (week " + window._lcEditWk + ")" : "✏️ Editing the log for week " + window._lcEditWk}</div>
                 : null}
-              <div data-testid="log-for" style={{ fontSize: 11, fontWeight: 700, color: accent, marginBottom: 2 }}>Logging for {personName(data, activeTab)}</div>
-              <div data-testid="log-title" style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}>Log: {ex.name}</div>
+              <div data-testid="log-for" style={{ ...TITLE.group, marginBottom: 2 }}>Logging for {personName(data, activeTab)}</div>
+              <div data-testid="log-title" style={{ ...TITLE.panel, marginBottom: 12 }}>Log: {ex.name}</div>
               {/* v2.80.3 (F8): the two lines, always — what is set for this session (and by whom), and the last session.
                   v2.106.0 (E3): in a yellow box styled like "Notes from last session", a small gap between the lines */}
               <div data-testid="log-target-box" data-layer="card" style={layer("card", { padding: 10, marginBottom: 8 })}>
@@ -506,10 +507,10 @@ export default function ExerciseSection({ ctx }) {
                       <div style={{ padding: 12 }}>
                   {exList.filter(function(x,xi){return xi===i;}).map(function(ex) { var exIdx = i; return (<div key={exIdx} style={{ marginBottom: 14, paddingBottom: 10, borderBottom: "1px solid #e2e8f0" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                      <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>{ex.name}</div>
+                      <div style={{ ...TITLE.panel }}>{ex.name}</div>
                       {/* v2.140.0 (N5): no forward pill in the Progress panel */}
                     </div>
-                    {ex.notes && <div style={{ fontSize: 10, color: "var(--lc-note-text, #0f2970)", background: "var(--lc-note-bg, #c9d6f8)", padding: "4px 8px", borderRadius: 4, marginBottom: 6 }}>{showNotes(ex.notes)}</div>}
+                    {ex.notes && <div data-box="note" style={Object.assign(box("note", { fontSize: 11, padding: "4px 8px", marginBottom: 6 }), { fontSize: 12, lineHeight: 1.4 })}>📋 {showNotes(ex.notes)}</div>}
                     {(() => { var _etc = getExerciseTypeConfig(ex.exType || getExerciseType(ex.name)); var _h1 = _etc.metric1 !== "none" ? _etc.metric1Label.replace(/\s*\(.*\)/,"").toUpperCase() : ""; var _h2 = _etc.metric2 !== "none" ? _etc.metric2Label.replace(/\s*\(.*\)/,"").toUpperCase() : ""; return (<div style={{ display: "flex", gap: 6, padding: "3px 0", marginBottom: 2, fontSize: 9, color: "#475569", fontWeight: 600 }}>
                       <span style={{ width: 40 }}>WEEK</span>{_h1 && <span style={{ width: 55 }}>{_h1}</span>}{_h2 && <span style={{ width: 65 }}>{_h2}</span>}<span style={{ flex: 1 }}></span>
                     </div>); })()}
@@ -727,7 +728,7 @@ export default function ExerciseSection({ ctx }) {
                 
                 {/* Session Cool-Down */}
                   {p.sessionGuides && p.sessionGuides[day] && p.sessionGuides[day].cooldown && (
-                    <div style={{ padding: "10px 6px 8px", borderTop: "1px solid #e2e8f0", marginTop: 2 }}>
+                    <div data-layer="card" style={layer("card", { padding: "10px 12px", marginTop: 8 })}>
                       <div onClick={() => setCoolDownOpen(!coolDownOpen)} style={{ fontSize: 10, fontWeight: 700, color: "#334155" /* Z6 review 10: a plain header like Warm-Up, not link blue */, textTransform: "uppercase", letterSpacing: "0.5px", display: "flex", alignItems: "center", gap: 4, cursor: "pointer", userSelect: "none" }}>🧊 Cool-Down <span style={{ fontSize: 9, fontWeight: 400, color: "#475569", textTransform: "none", letterSpacing: 0 }}>~3 min</span> <span style={{ marginLeft: "auto", fontSize: 10, color: "#475569", transform: coolDownOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>▼</span></div>
                       {coolDownOpen && <div style={{ fontSize: 11, color: "#475569", lineHeight: 1.6, whiteSpace: "pre-wrap", marginTop: 6 }}>{p.sessionGuides[day].cooldown}</div>}
                     </div>
@@ -851,7 +852,7 @@ export default function ExerciseSection({ ctx }) {
                   ) : (
                     /* ---- SEARCH/SELECT LIST ---- */
                     <div data-layer="panel" style={layer("panel", {padding:8,background:accentLight,borderRadius:8,border:"1px solid "+accentBorder})}>
-                      <div style={{fontSize:11,fontWeight:700,marginBottom:6}}>Add Exercise</div>
+                      <div style={{ ...TITLE.panel, marginBottom:6 }}>Add Exercise</div>
                       <input value={addExSearch} onChange={function(e){setAddExSearch(e.target.value);}} placeholder="Search exercises or type new name..." style={{width:"100%",padding:"6px 8px",border: "1px solid #cbd5e1",borderRadius: 8,fontSize:11,marginBottom:6,boxSizing:"border-box"}} autoFocus />
                       {addExSearch && (() => {
                         var term = addExSearch.toLowerCase();

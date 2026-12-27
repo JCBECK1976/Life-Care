@@ -6,7 +6,7 @@ import { GatePrompt } from "./PlanGate.jsx";
 import { HC_PLAY_URL, availability, connect, deviceSettings, getHealth, nativeSource, peopleOf, readDays, saveDeviceSettings, syncSteps } from "../lib/steps.js";
 import { connectWeighIns, syncWeighIns, weighInsOn } from "../lib/weighIns.js";
 import { isoDay } from "../lib/calories.js";
-import { layer } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
+import { layer, TITLE } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // v2.32.0 (Architect, 18 Nov — GUIDED HEALTH SETUP + SCALES): onboarding (after consent, if health sync was chosen) and
 // Settings → 🔗 Connections (guided health setup). Silver and up. Skippable at every step.
@@ -84,12 +84,12 @@ export default function HealthSetup(props) {
   var maker = makerOf();
   /* v2.87.0 (G3, JC 2 Dec): on the WEB there is nothing to connect — say where it works, no Allow button */
   if (nativeSource() === "none") return (<div data-layer="section" style={box} data-testid="health-setup">
-    <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>🔗 Connections</div>
+    <div style={{ ...TITLE.section }}>🔗 Connections</div>
     <div data-testid="hs-web" style={Object.assign({}, note, { marginTop: 6 })}>📱 Available in the Lifecare phone app (Android). Health data comes from Health Connect on your phone, so connect it there.</div>
     <Button variant="primary" type="button" data-testid="hs-web-done" style={Object.assign({}, btn, { marginTop: 8 })} onClick={done}>OK</Button>
   </div>);
   return (<div data-layer="section" style={box} data-testid="health-setup">
-    <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>🔗 Connections</div>
+    <div style={{ ...TITLE.section }}>🔗 Connections</div>
     <div style={{ fontSize: 12, color: "#475569", margin: "2px 0 8px" }}>We read only steps{st.activeCalories ? ", active calories" : ""} and, if you choose, weight and body fat. Nothing is ever written to {ios ? "Apple Health" : "Health Connect"}.</div>
 
     {step === "whose" && <fieldset style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: "8px 10px" }}>

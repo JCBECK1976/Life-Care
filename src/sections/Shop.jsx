@@ -24,7 +24,7 @@ import { handleApiError } from "../lib/api.js";
 import { btnActionLg, btnClear, btnDelete, btnEdit, btnMuted, btnP } from "../constants/styles.js";
 import { BREAKFASTS, DAY_MAP, DEFAULT_BREAKFASTS, DEFAULT_DINNERS_GB, DEFAULT_LUNCHES, DINNERS, LUNCHES, MEAL_DAYS, POTATO_SIDES, SNACKS, VEG_SIDES } from "../constants/food.js";
 import { ratingsShown, ratingColor, ratingBg, ratingBorder, ratingDot, ratingLabel } from "../lib/rating.js";
-import { box, layer } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
+import { box, layer, TITLE } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // Moved verbatim from Dashboard in App.jsx. It receives the Dashboard values it uses
 // (state, setters, handlers) as one `ctx` prop; state management is unchanged.
@@ -70,11 +70,11 @@ export default function ShopSection({ ctx }) {
 
           {/* White container wrapping all Shop content */}
           <div data-layer="section" style={layer("section", { background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: 12 })}>
-          <div role="heading" aria-level={2} style={{ fontSize: 13, fontWeight: 800, marginBottom: 10, color: "#0f172a", display: "flex", justifyContent: "space-between", alignItems: "center" }}>My Shop</div>
+          <div role="heading" aria-level={2} style={{ ...TITLE.section, marginBottom: 10,  display: "flex", justifyContent: "space-between", alignItems: "center" }}>My Shop</div>
 
           {/* Choose my Supermarket */}
-            <div data-layer="theme" style={layer("theme", { background: accentLight, borderRadius: 8, padding: 10, border: "1px solid #cbd5e1", marginBottom: 14 })}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>🛒 Choose My Supermarket</div>
+            <div data-layer="panel" style={layer("panel", { padding: 10, marginBottom: 14 })}>
+              <div style={{ ...TITLE.panel, marginBottom: 6 }}>🛒 Choose My Supermarket</div>
               <select aria-label="Supermarket" value={supermarket} onChange={async (e) => { setSupermarket(e.target.value); await sSet("supermarket_pref", e.target.value); }} style={{ width: "100%", padding: "8px 10px", border: "1px solid #e2e8f0", borderRadius: 8, fontSize: 12, background: "#fff" }}>
                 {["Aldi", "Tesco", "Asda", "Sainsbury's", "Morrisons", "Lidl", "Waitrose", "M&S", "Co-op", "Iceland", "Any"].map(s => <option key={s} value={s}>{s}</option>)}
               </select>
@@ -82,8 +82,8 @@ export default function ShopSection({ ctx }) {
             </div>
 
           {/* Food Checker */}
-          <div data-layer="theme" style={layer("theme", { background: accentLight, borderRadius: 8, padding: 10, border: "1px solid #cbd5e1", marginBottom: 14 })}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>📷 Food Checker</div>
+          <div data-layer="panel" style={layer("panel", { padding: 10, marginBottom: 14 })}>
+              <div style={{ ...TITLE.panel, marginBottom: 6 }}>📷 Food Checker</div>
               {!foodCheckerPreview ? (<div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 6 }}>
                   <input value={foodCheckerText} onChange={function(e) { setFoodCheckerText(e.target.value); }} aria-label="Food description" placeholder="Optional: add detail, e.g. '28g bar', 'small bowl', 'half eaten', 'brand'" style={{ flex: "1 1 10em", minWidth: 0, padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11 }} />
@@ -217,8 +217,8 @@ export default function ShopSection({ ctx }) {
           }} disabled={shopLoading} style={{ ...btnP(!shopLoading), marginBottom: 6, background: shopLoading ? "linear-gradient(135deg, #1e3a5f 0%, #1e40af 100%)" : GRAD_PRIMARY, opacity: shopLoading ? 0.85 : 1 }}>{shopLoading ? <span>Generating<LoadingDots /></span> : "My Companion Shopping Generator"}</Button>
           <div style={{ textAlign: "center", fontSize: 10, color: "#475569", marginBottom: 14, lineHeight: 1.4 }}>Plan your week food choices in <b>'My Eating'</b> to get your shopping list suggestions</div>
           {/* Shopping List — grey sub-container */}
-          <div data-layer="theme" style={layer("theme", { background: accentLight, borderRadius: 8, padding: 12, border: "1px solid " + accentBorder, marginBottom: 14 })}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 8 }}>My Shopping List</div>
+          <div data-layer="panel" style={layer("panel", { padding: 12, marginBottom: 14 })}>
+            <div style={{ ...TITLE.panel, marginBottom: 8 }}>My Shopping List</div>
             <div style={{ fontSize: 10, color: "#475569", marginBottom: 10 }}>Select 'Default' to automatically apply to each week.</div>
           {generatedShop && Array.isArray(generatedShop) && (() => {
             /* Render zone-grouped format: [{zone, items}] or flat strings */
@@ -271,8 +271,8 @@ export default function ShopSection({ ctx }) {
             {generatedShop && <Button variant="danger" onClick={function() { setGeneratedShop(null); setFormMsg("Shopping list cleared"); setTimeout(function(){setFormMsg("");}, 2000); }} style={{...btnClear, padding: "8px 16px", fontSize: 11, borderRadius: 8}}>Clear List</Button>}
           </div>)}
           {/* Add item input */}
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
-            <input id="shopAddInput" placeholder="Add item to shopping list..." style={{ flex: "1 1 10em", minWidth: 0, padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, background: "#fff" }} onKeyDown={function(e) { if (e.key === "Enter") { document.getElementById("shopAddBtn").click(); } }} />
+          <div data-layer="panel" style={layer("panel", { display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8, padding: 10 })}>
+            <input id="shopAddInput" aria-label="Add item to shopping list" placeholder="Add item to shopping list..." style={{ flex: "1 1 10em", minWidth: 0, padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, background: "#fff" }} onKeyDown={function(e) { if (e.key === "Enter") { document.getElementById("shopAddBtn").click(); } }} />
             <Button variant="primary" id="shopAddBtn" onClick={function() { var input = document.getElementById("shopAddInput"); var item = input.value.trim(); if (!item) return; if (generatedShop && Array.isArray(generatedShop)) { var isZoned = generatedShop.length > 0 && typeof generatedShop[0] === "object" && generatedShop[0].zone; if (isZoned) { var bestZone = "Added Items"; setGeneratedShop(function(prev) { var found = false; var nz = prev.map(function(z) { if (z.zone === bestZone) { found = true; return { zone: z.zone, items: [].concat(z.items, [item]) }; } return z; }); if (!found) nz.push({ zone: bestZone, items: [item] }); return nz; }); } else { setGeneratedShop(function(prev) { return [].concat(prev, [item]); }); } } else { var baseItems = shopList.map(function(pair) { return pair[0] + (pair[1] > 1 ? " ×" + pair[1] : ""); }); setGeneratedShop([{ zone: "From Meal Plan", items: baseItems }, { zone: "Added Items", items: [item] }]); } input.value = ""; setFormMsg("Added ✓"); setTimeout(function(){setFormMsg("");}, 2000); }} style={{...btnMuted, fontSize: 11}}>+ Add</Button>
           </div>
           </div>{/* end Shopping List grey sub-container */}

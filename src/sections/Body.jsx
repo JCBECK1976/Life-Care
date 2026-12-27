@@ -27,7 +27,7 @@ import WeightFix from "../components/WeightFix.jsx";
 import MeasureSnap from "../components/MeasureSnap.jsx";
 import { bodyPhotosOn } from "../lib/platform.js";
 import WeighInsPanel from "../components/WeighInsPanel.jsx";
-import { box, attachedSection, layer } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
+import { box, attachedSection, layer, TITLE } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // Moved verbatim from Dashboard in App.jsx. It receives the Dashboard values it uses
 // (state, setters, handlers) as one `ctx` prop; state management is unchanged.
@@ -67,7 +67,7 @@ export default function BodySection({ ctx }) {
               {bodyView === "data" && (<div>
               <WeighInsPanel p={p} data={data} activeTab={activeTab} saveData={saveData} />   {/* v2.32.0: scales + imported weigh-ins (flag useWeighIns) */}
           {showBodyForm && (<div data-formcard="true" style={formCard({ marginBottom: 14 })}>
-            <div role="heading" aria-level={3} style={{ fontSize: 14, fontWeight: 700, marginBottom: 10 }}>Body Composition</div>
+            <div role="heading" aria-level={3} style={{ ...TITLE.panel, marginBottom: 10 }}>Body Composition</div>
             <div style={{ marginBottom: 10 }}><label style={labelStyle}>Week</label><input type="number" value={bodyInputs.week} onChange={e => setBodyInputs(q => ({ ...q, week: e.target.value }))} style={{ ...inputStyle, width: 80 }} /></div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }}>
               <div style={{ gridColumn: "1 / -1" }}><WeightInput id="bw" label="Weight" kg={bodyInputs.weightKg || null} unit={unitOf(p)} onUnit={saveUnit} onChange={function(k) { setBodyInputs(function(q) { return Object.assign({}, q, { weightKg: k, weight: "" }); }); }} /></div>   {/* v2.32.3: st/lb or kg */}
@@ -76,7 +76,7 @@ export default function BodySection({ ctx }) {
             <div style={{ marginTop: 10 }}><label style={labelStyle}>My Notes</label><input type="text" aria-label="My Notes" placeholder="e.g. birthday week, after a long flight" value={bodyInputs.note || ""} onChange={e => setBodyInputs(q => ({ ...q, note: e.target.value }))} style={inputStyle} /></div>
             <div style={{ display: "flex", gap: 8, marginTop: 12 }}><Button variant="primary" onClick={saveBodyComp} style={{ ...btnP(!!bodyInputs.week), flex: 1 }}>Save</Button><Button variant="cancel" onClick={() => setShowBodyForm(false)} style={btnS}>Cancel</Button></div>
           </div>)}
-          <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 10, color: "#0f172a", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6 }}><span role="heading" aria-level={2}>My Body Stats</span><div style={{ display: "flex", gap: 4, alignItems: "center" }}><PicButtons testPrefix="body-pic" snapLabel="Snap your scale or scales app" uploadLabel="Upload a scales app screenshot" onFile={function(f) { window.dispatchEvent(new CustomEvent("lc-whatisthis", { detail: { files: [f], source: "page", dest: "body" } })); }} style={{ flexWrap: "nowrap" }} />{/* v2.79.0 (E4) */}<Button variant="tile" onClick={() => { setShowBodyForm(true); setBodyInputs({ weight: "", bodyFat: "", muscleMass: "", muscleRate: "", skeletalMuscle: "", visceralFat: "", subcutFat: "", bmr: "", bodyWater: "", boneMass: "", bodyAge: "", bmi: "", week: String(calcWeek(data.config.trainingStart)) }); }} aria-label="📋 Log" style={tileStyle}><span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>📋</span><span style={{ fontSize: 10, fontWeight: 700, lineHeight: 1.1 }}>Log</span></Button></div></div>{/* v2.80.5 (F4): the same height as Snap · Upload */}
+          <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 10, color: "#0f172a", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6 }}><span role="heading" aria-level={2} style={TITLE.section}>My Body Stats</span><div style={{ display: "flex", gap: 4, alignItems: "center" }}><PicButtons testPrefix="body-pic" snapLabel="Snap your scale or scales app" uploadLabel="Upload a scales app screenshot" onFile={function(f) { window.dispatchEvent(new CustomEvent("lc-whatisthis", { detail: { files: [f], source: "page", dest: "body" } })); }} style={{ flexWrap: "nowrap" }} />{/* v2.79.0 (E4) */}<Button variant="tile" onClick={() => { setShowBodyForm(true); setBodyInputs({ weight: "", bodyFat: "", muscleMass: "", muscleRate: "", skeletalMuscle: "", visceralFat: "", subcutFat: "", bmr: "", bodyWater: "", boneMass: "", bodyAge: "", bmi: "", week: String(calcWeek(data.config.trainingStart)) }); }} aria-label="📋 Log" style={tileStyle}><span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>📋</span><span style={{ fontSize: 10, fontWeight: 700, lineHeight: 1.1 }}>Log</span></Button></div></div>{/* v2.80.5 (F4): the same height as Snap · Upload */}
           <div data-layer="theme" style={layer("theme", { background: accentLight, borderRadius: 8, padding: 12, border: "1px solid " + accentBorder })}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10, marginBottom: 10 }}>
             <BodyCard label="Weight" value={wtStr} rating="High" trend={wtDelta ? (wtSign === "-" ? "-" : "+") + wtDelta.replace(/ from baseline$/, "") : ""} onEye={() => { setBodyMetricShowAll(false); setBodyMetricOpen(bodyMetricOpen === "weight" ? null : "weight"); }} eyeOpen={bodyMetricOpen === "weight"} />{wtCheck && <div data-testid="weight-check" role="note" data-box="info" style={box("info", { gridColumn: "1 / -1", fontSize: 12, color: "#92400e", background: "#fffbeb", border: "1px solid #fcd34d", borderRadius: 8, padding: "6px 10px" })}>⚠ <b>Check this weigh-in:</b> the stored number could mean two weights (for example 1.1 lb or 11 lb over the stone). <Button variant="primary" type="button" data-testid="weight-check-fix" onClick={function() { setFix({ i: wt.length - 1, entry: wt[wt.length - 1] }); }} style={{ marginLeft: 6, minHeight: 32, padding: "2px 10px", borderRadius: 6, border: "1px solid #92400e", background: "#fff", color: "#92400e", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>Fix it</Button></div>}
@@ -93,7 +93,7 @@ export default function BodySection({ ctx }) {
           </div>{/* end stat grid theme box (C2) */}
           {bodyMetricOpen && (function() { var metricLabels = { weight: "Weight (st)", bodyFat: "Body Fat %", muscleMass: "Muscle Mass", muscleRate: "Muscle Rate %", visceralFat: "Visceral Fat", subcutFat: "Subcut Fat %", bodyWater: "Body Water %", boneMass: "Bone Mass", bmr: "BMR (kcal)", bodyAge: "Body Age", skeletalMuscle: "Skeletal Muscle %" }; var mArr = p.body[bodyMetricOpen] || []; return (<div ref={scrollOnMount} data-testid="body-metric-panel" data-layer="panel" style={layer("panel", { padding: 14, marginTop: 10, marginBottom: 10 })}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>👁 {metricLabels[bodyMetricOpen] || bodyMetricOpen} Progress</div>
+              <div style={{ ...TITLE.panel }}>👁 {metricLabels[bodyMetricOpen] || bodyMetricOpen} Progress</div>
               <Button variant="close" aria-label="Close history" onClick={() => setBodyMetricOpen(null)} style={{...btnClose, fontSize: 14, padding: "4px 8px"}}>✕</Button>
             </div>
             {mArr.length === 0 && <div style={{ fontSize: 11, color: "#475569", textAlign: "center", padding: 16 }}>No progress data yet</div>}
@@ -182,10 +182,10 @@ export default function BodySection({ ctx }) {
           </FeedbackCard>
               </div>)}
               {bodyView === "measurements" && (<div>
-                <div role="heading" aria-level={2} style={{ fontSize: 13, fontWeight: 800, marginBottom: 10, color: "#0f172a" }}>My Body Measurements</div>
-          <div data-layer="panel" style={layer("panel", { background: accentLight, borderRadius: 8, padding: "4px 12px 12px", border: "1px solid " + accentBorder })}>
-            {Object.entries(p.measurements).filter(function(pair) { return pair[0] !== "fullBody" || bodyPhotosOn(); }).map(function(pair, mi) { var k = pair[0]; var d = pair[1]; var latest = d.length > 0 ? d[d.length - 1] : null; var prev = d.length > 1 ? d[d.length - 2] : null; var delta = (latest && prev && typeof latest.v === "number" && typeof prev.v === "number") ? (latest.v - prev.v).toFixed(1) : null; var measColors = ["#2563eb","#7c3aed","#059669","#d97706","#dc2626","#0891b2","#ec4899"]; return (<div key={k} style={{ padding: "10px 3px", borderBottom: mi < Object.entries(p.measurements).length - 1 ? "1px solid #e2e8f0" : "none", position: "relative" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                <div role="heading" aria-level={2} style={{ ...TITLE.section, marginBottom: 10 }}>My Body Measurements</div>
+          <div data-layer="panel" style={layer("panel", { background: accentLight, borderRadius: 8, padding: 12, border: "1px solid " + accentBorder })}>
+            {Object.entries(p.measurements).filter(function(pair) { return pair[0] !== "fullBody" || bodyPhotosOn(); }).map(function(pair, mi) { var k = pair[0]; var d = pair[1]; var latest = d.length > 0 ? d[d.length - 1] : null; var prev = d.length > 1 ? d[d.length - 2] : null; var delta = (latest && prev && typeof latest.v === "number" && typeof prev.v === "number") ? (latest.v - prev.v).toFixed(1) : null; var measColors = ["#2563eb","#7c3aed","#059669","#d97706","#dc2626","#0891b2","#ec4899"]; return (<div key={k} style={{ position: "relative" }}>
+              <div data-layer="card" style={layer("card", { padding: "10px 12px", marginBottom: 8 })}><div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 3, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>{k.replace(/([A-Z])/g, " $1").replace(/^./, function(s){return s.toUpperCase();})} <span onClick={function(e) { e.stopPropagation(); setMeasMetricOpen(k); setEditMeasKey(k); setEditMeasName(k.replace(/([A-Z])/g, " $1").replace(/^./, function(s){return s.toUpperCase();})); }} style={{ fontSize: 9, color: "#475569", cursor: "pointer" }}>✎</span></div>
                   <div style={{ color: "#0f172a", fontSize: 12, fontWeight: 500 }}>
@@ -196,12 +196,12 @@ export default function BodySection({ ctx }) {
                   <Button variant={(measMetricOpen === k) ? "close" : "view-progress"} onClick={function(){ if (measMetricOpen === k) { setMeasMetricOpen(null); setMeasLogKey(null); } else { setMeasMetricOpen(k); setMeasMetricShowAll(false); setMeasLogKey(null); } }} aria-label={(measMetricOpen === k ? "Close " : "") + k.replace(/([A-Z])/g, " $1").toLowerCase() + " progress"} aria-expanded={measMetricOpen === k} style={measMetricOpen === k ? btnFilledOn : btnProgress}>{measMetricOpen === k ? "✕ Progress" : "👁 Progress"}</Button>
                   <Button variant={(measLogKey === k) ? "close" : "view-log"} onClick={function(){ if (measLogKey === k) { setMeasLogKey(null); } else { setMeasMetricOpen(k); setMeasLogKey(k); setMeasLogInputs({ week: calcWeek(data.config.trainingStart), value: "", note: "", image: null }); } }} style={measLogKey === k ? btnFilledOn : btnLog}>{measLogKey === k ? "✕ Log" : "📋 Log"}</Button>
                 </div>
-              </div>
+              </div></div>
               {measMetricOpen === k && (<div ref={scrollOnMount} data-testid="meas-panel" data-layer="panel" style={layer("panel", { marginTop: 10, padding: 12, background: accentLight, borderRadius: 8, border: "1px solid " + accentBorder, width: "100%" })}>
                 <Button variant="primary" onClick={function(){ if (measLogKey === k) { setMeasLogKey(null); } else { setMeasLogKey(k); setMeasLogInputs({ week: calcWeek(data.config.trainingStart), value: "", note: "", image: null }); } }} style={btnActionLg}>📋 Log {k.replace(/([A-Z])/g, " $1").replace(/^./, function(s){return s.toUpperCase();})}</Button>
                 {measLogKey === k && (<div data-formcard="true" style={formCard({ marginTop: 10, marginBottom: 14 })}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: accent, marginBottom: 2 }}>{(p.profile && p.profile.name) || activeTab}</div>
-                  <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 2 }}>Log: {k.replace(/([A-Z])/g, " $1").replace(/^./, function(s){return s.toUpperCase();})}</div>
+                  <div style={{ ...TITLE.group, marginBottom: 2 }}>{(p.profile && p.profile.name) || activeTab}</div>
+                  <div style={{ ...TITLE.panel, marginBottom: 2 }}>Log: {k.replace(/([A-Z])/g, " $1").replace(/^./, function(s){return s.toUpperCase();})}</div>
                   <div style={{ fontSize: 11, color: "#475569", marginBottom: 6 }}>Previous: {latest ? latest.v + "cm (Wk " + latest.wk + ")" : "No data"}</div>
                   <div style={{ display: "flex", gap: 8, alignItems: "flex-end", flexWrap: "wrap" }}>
                     <div><label style={labelStyle}>Week</label><input type="number" value={measLogInputs.week} onChange={function(e){ setMeasLogInputs(Object.assign({}, measLogInputs, { week: e.target.value })); }} style={{ width: 50, padding: "4px 6px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 12 }} /></div>
@@ -219,7 +219,7 @@ export default function BodySection({ ctx }) {
                 </div>)}
                 <div style={{ marginTop: 16, padding: 12 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>{k.replace(/([A-Z])/g, " $1").replace(/^./, function(s){return s.toUpperCase();})}</div>
+                    <div style={{ ...TITLE.panel }}>{k.replace(/([A-Z])/g, " $1").replace(/^./, function(s){return s.toUpperCase();})}</div>
                   </div>
                   {d.length === 0 && <div style={{ fontSize: 10, color: "#475569" }}>No progression data yet</div>}
                   {d.length > 0 && (<div>
@@ -253,7 +253,7 @@ export default function BodySection({ ctx }) {
                 <div style={{ marginTop: 12 }}>
                   {!addMeasOpen ? (<Button variant="primary" onClick={function() { setAddMeasOpen(true); setAddMeasName(""); }} style={{...btnActionLg, ...btnAdd, padding: btnActionLg.padding, fontSize: btnActionLg.fontSize, width: "100%", justifyContent: "center"}}>+ Add Body Measurement</Button>)
                   : (<div data-formcard="true" style={formCard({})}>
-                    <div role="heading" aria-level={3} style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>Add Body Measurement</div>
+                    <div role="heading" aria-level={3} style={{ ...TITLE.panel, marginBottom: 8 }}>Add Body Measurement</div>
                     <div><label style={labelStyle}>Measurement name</label><input type="text" value={addMeasName} onChange={function(e) { setAddMeasName(e.target.value); }} placeholder="e.g. Hips, Neck, Thigh" style={{ width: "100%", padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 12, boxSizing: "border-box" }} /></div>
                     <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
                       <Button variant="primary" onClick={async function() { var name = addMeasName.trim().toLowerCase().replace(/\s+(.)/g, function(m, c) { return c.toUpperCase(); }); if (!name) return; var nd = JSON.parse(JSON.stringify(data)); if (!nd[activeTab].measurements) nd[activeTab].measurements = {}; if (nd[activeTab].measurements[name]) { setFormMsg("⚠️ " + addMeasName + " already exists"); setTimeout(function() { setFormMsg(""); }, 3000); return; } nd[activeTab].measurements[name] = []; await saveData(nd); setAddMeasOpen(false); setAddMeasName(""); setFormMsg("✓ " + addMeasName + " added"); setTimeout(function() { setFormMsg(""); }, 3000); }} style={{ ...btnP(!!addMeasName.trim()), flex: 1 }}>Add</Button>

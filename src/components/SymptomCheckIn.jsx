@@ -2,12 +2,11 @@ import { GRAD_PRIMARY } from "../constants/tokens.js";
 import Button from "./Button.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { SYMPTOMS, SCALE, ymd, addDays, niceDate, upsertCheckIn, trendStats, trendText } from "../lib/pilot.js";
-import { attachedSection } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
+import { attachedSection, layer, LABEL } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // v2.30.0 (Part 5a, flag usePilotFeatures): the daily symptom check-in (0–3 + notes) and its trends. All plans; no AI.
 var card = attachedSection({ background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", padding: 12 });
 var btnMain = { width: "100%", padding: 12, minHeight: 48, marginTop: 10, borderRadius: 8, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" };
-var COLORS = ["#e2e8f0", "#fde68a", "#fb923c", "#dc2626"];
 
 export default function SymptomCheckIn({ p, data, activeTab, saveData, setFormMsg }) {
   var [d, setD] = useState(ymd());
@@ -43,34 +42,37 @@ export default function SymptomCheckIn({ p, data, activeTab, saveData, setFormMs
   var bw = 300 / days.length;
 
   return (<div data-layer="section" style={card} data-testid="symptoms">
+    <div style={{ fontSize: 18, fontWeight: 800, color: "#0f172a", marginBottom: 8 }}>Daily Check-In</div>
+    <div data-layer="panel" style={layer("panel", { padding: 12 })}>
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-      <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>Daily check-in</div>
-      <label style={{ fontSize: 12, color: "#475569", display: "flex", alignItems: "center", gap: 6 }}>Day
+      <label style={Object.assign({}, LABEL, { display: "flex", alignItems: "center", gap: 6 })}>Day
         <input type="date" data-testid="sym-date" value={d} max={today} onChange={function(e) { if (e.target.value) setD(e.target.value); }} style={{ padding: "6px 8px", minHeight: 44, border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13 }} /></label>
     </div>
     <div style={{ fontSize: 12, color: "#475569", margin: "4px 0 8px" }}>How much has each one bothered you today? {existing ? "You can change today's answers." : ""}</div>
-    {SYMPTOMS.map(function(sym) { var v = s[sym.k]; return (<div key={sym.k} style={{ padding: "6px 0", borderTop: "1px solid #f1f5f9" }}>
+    {SYMPTOMS.map(function(sym) { var v = s[sym.k]; return (<div key={sym.k} data-layer="card" style={layer("card", { padding: "8px 10px", marginBottom: 8 })}>
       <div id={"sym-l-" + sym.k} style={{ fontSize: 13, fontWeight: 600, color: "#0f172a", marginBottom: 4 }}>{sym.l}</div>
       <div role="radiogroup" aria-labelledby={"sym-l-" + sym.k} style={{ display: "flex", gap: 6 }}>
-        {SCALE.map(function(lab, val) { var on = v === val; return (<Button variant="keep" keep="rating-scale" key={val} type="button" role="radio" aria-checked={on} data-testid={"sym-" + sym.k + "-" + val}
+        {SCALE.map(function(lab, val) { var on = v === val; return (<Button variant="select" on={on} key={val} type="button" role="radio" aria-checked={on} data-testid={"sym-" + sym.k + "-" + val}
           onClick={function() { var ns = Object.assign({}, s); if (on) delete ns[sym.k]; else ns[sym.k] = val; setS(ns); }}
-          style={{ flex: 1, minHeight: 44, padding: "4px 2px", borderRadius: 8, fontSize: 12, fontWeight: on ? 700 : 500, cursor: "pointer", border: on ? "2px solid #1e3a5f" : "1px solid #cbd5e1", background: on ? COLORS[val] : "#fff", color: "#0f172a" }}>{lab}</Button>); })}
+          style={{ flex: 1, minHeight: 44, padding: "4px 2px", fontSize: 12 }}>{lab}</Button>); })}
       </div></div>); })}
-    <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginTop: 10 }}>Notes (optional)
+    <label style={Object.assign({}, LABEL, { display: "block", marginTop: 10 })}>Notes (optional)
       <textarea data-testid="sym-notes" value={n} onChange={function(e) { setN(e.target.value); }} rows={2} maxLength={1000} placeholder="Anything else about today" style={{ display: "block", width: "100%", boxSizing: "border-box", marginTop: 4, padding: 8, border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, fontFamily: "inherit" }} /></label>
     <Button variant="primary" type="button" data-testid="sym-save" disabled={busy} aria-busy={busy} onClick={save} style={Object.assign({}, btnMain, { opacity: busy ? 0.6 : 1 })}>{busy ? "Saving…" : existing ? "Update check-in" : "Save check-in"}</Button>
     {msg && <div role="status" aria-live="polite" data-testid="sym-msg" style={{ fontSize: 12, marginTop: 6, color: "#0f172a" }}>{msg}</div>}
+    </div>
 
-    <div style={{ marginTop: 16, paddingTop: 10, borderTop: "1px solid #e2e8f0" }}>
+    <div data-layer="panel" style={layer("panel", { padding: 12, marginTop: 12 })}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-        <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>Trends</div>
+        <div style={{ fontSize: 16, fontWeight: 700, color: "#0f172a" }}>Trends</div>
         <div role="group" aria-label="Period" style={{ display: "flex", gap: 6 }}>
           {[14, 30, 90].map(function(r) { return (<Button variant="select" on={range === r} key={r} type="button" aria-pressed={range === r} data-testid={"sym-range-" + r} onClick={function() { setRange(r); }} style={{ minHeight: 44, minWidth: 48, padding: "4px 10px", borderRadius: 8, fontSize: 12, cursor: "pointer", border: "1px solid #94a3b8", background: range === r ? "#1e3a5f" : "#fff", color: range === r ? "#fff" : "#0f172a", fontWeight: 600 }}>{r} days</Button>); })}
         </div>
       </div>
       <p data-testid="sym-trend-text" style={{ fontSize: 12, color: "#334155", margin: "6px 0" }}>{text}</p>
-      <figure style={{ margin: 0 }}>
-        <svg viewBox="0 0 300 90" width="100%" role="img" aria-label={"Daily total symptom score, last " + range + " days. " + text} data-testid="sym-chart" style={{ display: "block", background: "#f8fafc", borderRadius: 8 }}>
+      <figure data-layer="card" style={layer("card", { margin: 0, padding: 10 })}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: "#475569", marginBottom: 4 }}>Daily Total Score</div>
+        <svg viewBox="0 0 300 90" width="100%" role="img" aria-label={"Daily total symptom score, last " + range + " days. " + text} data-testid="sym-chart" style={{ display: "block" }}>
           {days.map(function(day, i) { var t = byDay[day]; if (t == null) return null; var h = Math.max(2, t / maxT * 78); return (<rect key={day} x={i * bw + 0.5} y={84 - h} width={Math.max(1, bw - 1)} height={h} rx={1} fill={avgDay[day] >= 2 ? "#dc2626" : avgDay[day] >= 1 ? "#fb923c" : "#2563eb"}><title>{niceDate(day) + ": total " + t + ", average " + Math.round(avgDay[day] * 10) / 10}</title></rect>); })}
           <line x1="0" y1="84.5" x2="300" y2="84.5" stroke="#94a3b8" strokeWidth="1" />
         </svg>

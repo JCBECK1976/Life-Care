@@ -35,18 +35,15 @@ test("Home Today: nothing eaten today shows a neutral line, no RAG figure", asyn
 });
 
 // Z6 (Architect 26 Dec 14:55): value labels must not overlap when the value changes every week (Leg Press Volume).
-test("pure: labelPoints keeps labels ≥ 28 px apart; first, last, highest and lowest always show", () => {
+test("pure: labelPoints keeps EVERY label ≥ 28 px apart (UI_BASELINE C9); the latest value always shows, then highest, lowest, first", () => {
   const vals = [1920, 2100, 2108, 1984, 2442, 2376, 2316, 2584, 2450, 2450, 2380, 2400];
   const xy = vals.map((v, i) => [10 + i * 12, 120 - (v - 1900) / 10]);   // 12 px per week, like a 20-week chart at 412 px
   const show = labelPoints(vals, xy, 28);
+  expect(show[vals.length - 1], "latest value").toBe(true);
+  const shown = show.map((s, i) => (s ? i : -1)).filter((i) => i >= 0);
+  for (const a of shown) for (const b of shown) if (a < b) expect(Math.hypot(xy[a][0] - xy[b][0], xy[a][1] - xy[b][1]), "labels " + a + "↔" + b).toBeGreaterThanOrEqual(28);
   const hi = vals.indexOf(Math.max(...vals)), lo = vals.indexOf(Math.min(...vals));
-  [0, vals.length - 1, hi, lo].forEach((i) => expect(show[i], "must-show " + i).toBe(true));
-  const shown = show.map((s, i) => (s ? i : -1)).filter((i) => i >= 0), must = new Set([0, vals.length - 1, hi, lo]);
-  for (let k = 1; k < shown.length; k++) {
-    const a = shown[k - 1], b = shown[k];
-    if (must.has(a) && must.has(b)) continue;   // two must-show labels may be close; everything else is spaced
-    expect(Math.hypot(xy[a][0] - xy[b][0], xy[a][1] - xy[b][1]), "labels " + a + "→" + b).toBeGreaterThanOrEqual(28);
-  }
+  [hi, lo, 0].forEach((i) => { if (!show[i]) expect(shown.some((k) => Math.hypot(xy[i][0] - xy[k][0], xy[i][1] - xy[k][1]) < 28), "must-show " + i + " dropped only when too close").toBe(true); });
   expect(shown.length).toBeLessThan(vals.length);   // some labels were dropped (they stay available on tap)
   expect(labelPoints([5, 5, 5], [[0, 0], [100, 0], [200, 0]], 28)).toEqual([true, false, true]);   // flat: ends only
 });

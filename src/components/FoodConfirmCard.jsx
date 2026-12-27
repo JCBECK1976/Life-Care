@@ -8,7 +8,7 @@ import { NO_FOOD_MSG, basisLine, gramsLine, noFood, recheckLine, recheckQuestion
 import { rateByPortion } from "../lib/rag.js";
 import { ratingColor, ratingLabel } from "../lib/rating.js";
 import { CHECKING } from "../lib/checking.js";
-import { box, layer } from "../constants/ui.js";   // Z7 UI_BASELINE
+import { box, layer, TITLE } from "../constants/ui.js";   // Z7 UI_BASELINE
 
 // v2.89.0 (H1, JC 2 Dec, Architect 16:15): ONE confirm card for every way of choosing food — a list pick (Favourites /
 // list / Add New), My Eating's Snap and Upload, and the Home overlay (Snap / share-in). It shows the same things everywhere:
@@ -35,7 +35,7 @@ export default function FoodConfirmCard(props) {
   var rr = !none ? rateByPortion(info, props.limits) : null;
   return (<div data-testid={ids.card} data-layer="panel" style={layer("panel", { padding: 14 })}>   {/* Z7 C6: the meal selection form is a grey Panel */}
     <div data-testid={ids.result}>
-      <b style={{ display: "block", fontSize: 13, color: "#0f172a", marginBottom: 4 }}>{none ? "📷 No food found" : props.title || ((info._deep ? "🔎 " : props.icon || "📷 ") + (info.name || "Food"))}</b>
+      <b style={{ ...TITLE.panel, display: "block",   marginBottom: 4 }}>{none ? "📷 No food found" : props.title || ((info._deep ? "🔎 " : props.icon || "📷 ") + (info.name || "Food"))}</b>
       {basisLine(info) && <div data-testid="snap-basis" style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 4 }}>{basisLine(info)}</div>}
       {recheckLine(info) && <div data-testid="snap-change" style={{ fontSize: 11, fontWeight: 600, color: "#334155", marginBottom: 4 }}>{recheckLine(info)}</div>}
       {recheckQuestion(info) && <div role="status" data-box="info" style={box("info", { display: "flex", fontWeight: 700, padding: "4px 8px", marginBottom: 6 })}><span aria-hidden="true" style={{ marginRight: 4 }}>💬</span><span data-testid="recheck-question">{recheckQuestion(info)}</span></div>}{/* v2.99.0 (K5): the AI's one question */}
