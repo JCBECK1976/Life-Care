@@ -1,3 +1,5 @@
+> **WITHDRAWN 27 Dec 2026 by JC.** Do not use. See docs/design/UI_CHANGES_v2.md.
+
 # Lifecare Companion: UI Baseline (the single source of truth for how the app looks)
 
 Owner: Lifecare Companion Architect. Approved by JC. Version 1.1, 27 Dec 2026 (1.1: Z7.1 decisions folded in).
