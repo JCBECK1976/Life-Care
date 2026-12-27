@@ -15,8 +15,8 @@ test("Z1: session comments + feedback sit in their own card below the session ca
   await expect(card.getByTestId("my-comments-session")).toBeVisible();
   await expect(card.getByRole("button", { name: /My Companion Session Feedback/ })).toBeVisible();
   await expect(card.getByRole("button", { name: /Show Feedback|Hide Feedback/ })).toBeVisible();
-  // Z7 N1 (UI_BASELINE.md): the grey Panel sits in a white Section: the page's own, or the card's when it has none
-  expect(await card.evaluate((e) => { const sec = e.closest('[data-layer="section"]'); return sec ? getComputedStyle(sec).backgroundColor : "no section"; })).toBe("rgb(255, 255, 255)");
+  await expect(card).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(card).toHaveCSS("border-radius", "12px");
   // the session card keeps the generator and the warm-up button, and the feedback card is not inside it
   const warm = page.getByRole("button", { name: /Warm-Up & Cool-Down/ });
   await expect(warm).toBeVisible();
@@ -25,7 +25,7 @@ test("Z1: session comments + feedback sit in their own card below the session ca
   const gap = await page.evaluate(() => {
     const c = document.querySelector('[data-testid="ex-session-feedback-card"]');
     const w = [...document.querySelectorAll("button")].find((b) => /Warm-Up & Cool-Down/.test(b.textContent));
-    let s = w; while (s && !(s.getAttribute && s.getAttribute("data-layer") === "panel" && s.style.margin === "8px")) s = s.parentElement;   // the session card (Z7: the day Panel)
+    let s = w; while (s && !(s.style && s.style.borderRadius === "8px" && s.style.margin === "8px")) s = s.parentElement;   // the session card
     return { inside: !!(s && s.contains(c)), gap: s ? c.getBoundingClientRect().top - s.getBoundingClientRect().bottom : -1 };
   });
   expect(gap.inside).toBe(false);

@@ -57,7 +57,7 @@ export default function MeasureSnap(props) {
       {descInput}
       <div data-testid="meas-snap-actions" style={{ display: "flex", gap: 6 }}>
         <Button variant="primary" type="button" disabled={st.result.value == null} onClick={function() { props.onConfirm(st.result.value); cancel(); }} style={Object.assign({}, blue, { opacity: st.result.value == null ? 0.5 : 1 })}>Confirm</Button>
-        <Button variant="soft" type="button" onClick={function() { if (fileRef.current) analyse(fileRef.current, st.desc, true); }} style={grey}>Re-check</Button>
+        <Button variant="recheck" type="button" onClick={function() { if (fileRef.current) analyse(fileRef.current, st.desc, true); }} style={grey}>Re-check</Button>
         <Button variant="cancel" type="button" onClick={cancel} style={grey}>Cancel</Button>
       </div>
     </div>)}

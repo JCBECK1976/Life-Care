@@ -1,41 +1,52 @@
-// Z7 UI BASELINE (docs/design/UI_BASELINE.md v1.0, Architect 26 Dec 18:20; supersedes the Z6 values): the ONE source of
-// button colours, sizes and shadows. Every button is a <Button variant="…"> (src/components/Button.jsx), which sets
-// data-variant / data-size and takes its colours ONLY from here. tests/ui-audit.js checks the screens against the document.
-// Fixed in every theme except `select` (THEMED: CSS variables set by themes.applyThemeVars).
+// Z6 DESIGN SYSTEM (Architect 25 Dec 22:30 + JC 22:58 / 23:02): the ONE source of button colours. Every button in the
+// app is a <Button variant="…"> (src/components/Button.jsx), which sets data-variant and takes its colours ONLY from here.
+// docs/design/DESIGN_SYSTEM.md is the human-readable copy of this table; tests/z6-*.spec.js enforce it.
+// Fixed in every theme unless marked THEMED (those read CSS variables set by themes.applyThemeVars, Classic-blue fallback).
 import { GRAD_PRIMARY } from "./tokens.js";
-import { SHADOWS } from "./ui.js";
 
-export const ELECTRIC = GRAD_PRIMARY;                         // B1/B2 electric-blue gradient #1e3a5f → #2563eb
-// §5 table: [fill, text, border]
-export const BUTTONS = {
-  close:           ["#1e293b", "#ffffff", "none"],                 // B3 darkest
-  edit:            ["#475569", "#ffffff", "none"],                 // B4 dark
-  secondary:       ["#cbd5e1", "#0f172a", "none"],                 // B5 mid, dark text
-  cancel:          ["#f1f5f9", "#334155", "1px solid #cbd5e1"],    // B6 palest, outlined
-  danger:          ["#dc2626", "#ffffff", "none"],                 // B7
-  "danger-soft":   ["#fee2e2", "#b91c1c", "1px solid #fecaca"],    // B8
-  "view-open":     ["#eff6ff", "#1d4ed8", "1px solid #93c5fd"],    // B9
-  "view-log":      ["#f1f5ff", "#1e3a8a", "1px solid #a5b4fc"],    // B10
-  "view-progress": ["#eef2ff", "#4338ca", "1px solid #c7d2fe"],    // B11
-  outline:         ["transparent", "#334155", "1px solid #cbd5e1"],// B13
-  tile:            ["#ffffff", "#0f172a", "1px solid #e2e8f0"],    // B14
-  soft:            ["#f1f5f9", "#334155", "1px solid #e2e8f0"],    // B15
+export const ELECTRIC = GRAD_PRIMARY;                         // the electric-blue gradient (ai + primary)
+export const GREYS = {                                       // A3: four fixed neutral greys (zinc scale), every theme
+  close:     { bg: "#3f3f46", text: "#ffffff", border: "#3f3f46" },   // darkest: every Close / ✕ …
+  edit:      { bg: "#52525b", text: "#ffffff", border: "#52525b" },   // dark: Edit, Update Eating Lists
+  secondary: { bg: "#d4d4d8", text: "#27272a", border: "#a1a1aa" },   // mid: Update, Back, Edit Previous Entry
+  cancel:    { bg: "#f4f4f5", text: "#52525b", border: "#e4e4e7" },   // light: Cancel
 };
-export const SELECT = {   // B12, THEMED: off = white + accent text + 1px accent border; on = solid dark accent + white text
+export const VIEW = {                                        // A5: three DIFFERENT blues, light fill + coloured border/text
+  open:     { bg: "#eff6ff", text: "#1d4ed8", border: "#93c5fd" },    // Open (blue)
+  log:      { bg: "#f1f5fb", text: "#1e3a8a", border: "#8da2c8" },    // Log (deeper navy-blue)
+  progress: { bg: "#e0e7ff", text: "#4338ca", border: "#a5b4fc" },    // Progress, Full Breakdown (indigo-blue)
+};
+export const DANGER = {                                      // A6 (unchanged look) + Stop → pink
+  solid: { bg: "#dc2626", text: "#ffffff", border: "#dc2626" },       // Delete, Clear Week
+  soft:  { bg: "#fee2e2", text: "#b91c1c", border: "#fca5a5" },       // Remove, Del, Stop
+};
+export const OUTLINE = { bg: "transparent", text: "#475569", border: "#e2e8f0" };   // A7: Show Feedback (+ history)
+export const RECHECK = { bg: "#f1f5f9", text: "#475569", border: "#e2e8f0" };       // A8: Re-rate all lists, Re-check… (kept)
+export const TILE = { bg: "#ffffff", text: "#334155", border: "#e2e8f0" };          // JC 22:58: icon tiles (icon above label)
+export const SELECT = {   // A4, THEMED. One rule in every theme (Architect 26 Dec 11:30, Q3/Q4): selected = solid dark accent + white text;
+                          // unselected = white + accent border + dark-accent text. So a select never looks like a grey or electric-blue button.
   on:  { bg: "var(--lc-select-on, #1e3a8a)", text: "#ffffff", border: "var(--lc-select-on, #1e3a8a)" },
   off: { bg: "#ffffff", text: "var(--lc-select-on, #1e3a8a)", border: "var(--lc-select-off-border, #1d4ed8)" },
 };
-export const SIZES = { md: { minHeight: 44, borderRadius: 10 }, sm: { minHeight: 32, borderRadius: 8 } };   // §5
-export const SHADOW = { sm: SHADOWS.btnSm, md: SHADOWS.btn, lg: SHADOWS.lift };
-// Old Z6 names still accepted (they render as the UI_BASELINE name)
-export const ALIASES = { open: "view-open", log: "view-log", progress: "view-progress", recheck: "soft" };
+export const SHADOW = {                                      // A9: subtle, scaled to size (the chat bubble / Save = lg)
+  sm: "0 1px 2px rgba(15,23,42,0.12)",
+  md: "0 2px 6px rgba(15,23,42,0.16)",
+  lg: "0 4px 14px rgba(30,58,95,0.4)",
+};
 
 /** Colour set for a variant name (+ "on" for select). `keep` = a documented exception: the caller's own style is used. */
 export function variantColours(variant, on) {
-  variant = ALIASES[variant] || variant;
-  if (variant === "ai" || variant === "primary") return { background: ELECTRIC, color: "#ffffff", border: "none" };
-  if (variant === "select") { const s = on ? SELECT.on : SELECT.off; return { background: s.bg, color: s.text, border: "1px solid " + s.border }; }
-  const b = BUTTONS[variant]; if (!b) return null;   // keep (documented exceptions) or unknown
-  return { background: b[0], color: b[1], border: b[2] };
+  switch (variant) {
+    case "ai": case "primary": return { background: ELECTRIC, color: "#ffffff", border: "none" };
+    case "close": case "edit": case "secondary": case "cancel": { const g = GREYS[variant]; return { background: g.bg, color: g.text, border: "1px solid " + g.border }; }
+    case "open": case "log": case "progress": { const v = VIEW[variant]; return { background: v.bg, color: v.text, border: "1px solid " + v.border }; }
+    case "danger": return { background: DANGER.solid.bg, color: DANGER.solid.text, border: "1px solid " + DANGER.solid.border };
+    case "danger-soft": return { background: DANGER.soft.bg, color: DANGER.soft.text, border: "1px solid " + DANGER.soft.border };
+    case "outline": return { background: OUTLINE.bg, color: OUTLINE.text, border: "1px solid " + OUTLINE.border };
+    case "recheck": return { background: RECHECK.bg, color: RECHECK.text, border: "1px solid " + RECHECK.border };
+    case "tile": return { background: TILE.bg, color: TILE.text, border: "1px solid " + TILE.border };
+    case "select": { const s = on ? SELECT.on : SELECT.off; return { background: s.bg, color: s.text, border: "1px solid " + s.border }; }
+    default: return null;   // keep (documented exceptions) or unknown
+  }
 }
-export const VARIANTS = ["ai", "primary", "close", "edit", "secondary", "cancel", "danger", "danger-soft", "view-open", "view-log", "view-progress", "select", "outline", "tile", "soft", "keep"];
+export const VARIANTS = ["ai", "primary", "close", "edit", "secondary", "cancel", "select", "open", "log", "progress", "danger", "danger-soft", "outline", "recheck", "tile", "keep"];

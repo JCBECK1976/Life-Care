@@ -4,8 +4,7 @@ import { btnP, btnS } from "../constants/styles.js";
 import { currentEmail, feedbackEntry, saveEntry } from "../lib/tracker.js";
 import { SHOT_NOTE, describeShot, deviceInfo } from "../lib/feedbackInfo.js";
 import { consentBlocks, NOTE } from "../lib/accountConsent.js";
-import { formCard } from "./FormCard.jsx";
-import { layer } from "../constants/ui.js";   // Z7   // Z6 review 9: every form panel = FormCard
+import { formCard } from "./FormCard.jsx";   // Z6 review 9: every form panel = FormCard
 
 // Moved verbatim from Dashboard in App.jsx. It receives the Dashboard values it uses
 // (state, setters, handlers) as one `ctx` prop; state management is unchanged.
@@ -22,7 +21,7 @@ export default function FeedbackForm({ ctx }) {
   React.useEffect(function() { if (!feedbackOpen) setShot(null); }, [feedbackOpen, setShot]);
 
   return (<>
-<div {...(feedbackOpen ? { "data-layer": "section" } : {})} style={feedbackOpen ? layer("section", { margin: "8px 16px", padding: 12, textAlign: "center" }) : { padding: "8px 16px", textAlign: "center" }}>   {/* Z7 N1: the open form sits in a Section */}
+<div style={{ padding: "8px 16px", textAlign: "center" }}>
         {!feedbackOpen && !feedbackSent && <Button variant="outline" onClick={function(){ setFeedbackOpen(true); setFeedbackType("bug"); setFeedbackText(""); }} style={{ padding: "6px 16px", background: "none", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 10, fontWeight: 600, color: "#475569", cursor: "pointer" }}>💬 Send Feedback</Button>}
         {feedbackSent && <div data-testid="feedback-done" role="status" style={{ fontSize: 11, color: "#15803d", fontWeight: 600, padding: 8, lineHeight: 1.5 }}>{doneMsg || "✓ Saved to the Tracker for the app owner — thank you!"}</div>}
         {feedbackOpen && (<div data-formcard="true" style={formCard({ textAlign: "left", marginTop: 6 })}>
@@ -35,7 +34,7 @@ export default function FeedbackForm({ ctx }) {
           {/* v2.118.4 (G3): a screenshot is photo analysis (the consent names it), so it needs AI + photo consent */}
           {consentBlocks("snap") ? <div data-testid="feedback-shot-off" style={{ fontSize: 10, color: "#475569", marginTop: 8 }}>{NOTE[consentBlocks("snap")]}</div> : <>
           <div style={{ marginTop: 8 }}>
-            <label data-testid="feedback-shot-btn" data-variant="outline" data-size="sm" style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 32, padding: "6px 12px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, fontWeight: 600, color: "#334155", background: "transparent", boxShadow: "0 1px 2px rgba(15,23,42,.10)", cursor: "pointer" }}>
+            <label data-testid="feedback-shot-btn" style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 36, padding: "6px 12px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, fontWeight: 600, color: "#334155", background: "#f8fafc", cursor: "pointer" }}>
               📎 {shot ? "Change screenshot" : "Attach a screenshot"}
               <input data-testid="feedback-shot" type="file" accept="image/*" onChange={function(e) { var f = e.target.files && e.target.files[0]; setShot(f || null); e.target.value = ""; }} style={{ display: "none" }} />
             </label>

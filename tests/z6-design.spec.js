@@ -2,7 +2,6 @@ import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 import { openApp, tab } from "./helpers.js";
-import { DOC as UI_DOC } from "./ui-audit.js";   // Z7: the literal UI_BASELINE.md values, not the app's own tokens
 
 // Z6 D (Architect 25 Dec 22:30): enforcement of docs/design/DESIGN_SYSTEM.md.
 // Static: no raw <button> outside Button.jsx; every <Button> names a variant; variant="keep" only for the exceptions
@@ -19,7 +18,7 @@ test("Z6 static: buttons only through <Button variant>, keep only for documented
   const raw = [], noVariant = [], badKeep = [], panels = [];
   for (const f of SRC) {
     const s = fs.readFileSync(f, "utf8");
-    if (!f.endsWith("Button.jsx")) for (const m of s.matchAll(/<button[\s>]|createElement\("button"/g)) { const pre = s.slice(s.lastIndexOf("\n", m.index) + 1, m.index); if (!/\/\/|^\s*\*/.test(pre)) raw.push(f + ":" + (s.slice(0, m.index).split("\n").length)); }
+    if (!f.endsWith("Button.jsx")) for (const m of s.matchAll(/<button[\s>]/g)) { const pre = s.slice(s.lastIndexOf("\n", m.index) + 1, m.index); if (!/\/\/|^\s*\*/.test(pre)) raw.push(f + ":" + (s.slice(0, m.index).split("\n").length)); }
     for (const m of s.matchAll(/<Button\b([^>]{0,200})/g)) {
       if (!/\bvariant=/.test(m[1])) noVariant.push(f + ":" + s.slice(0, m.index).split("\n").length);
       const k = /variant="keep" keep="([a-z-]+)"/.exec(m[1]); if (k && !KEEP_DOC.includes(k[1])) badKeep.push(f + ": keep=" + k[1]);
@@ -59,11 +58,8 @@ for (const theme of ["slate", "classic"]) {
       const bad = []; let checked = 0;
       for (const p of PAGES) {
         await tab(page, p); await page.waitForTimeout(300);
-        const r = await page.evaluate(async (B) => {
-          // Z7: expected colours come from UI_BASELINE.md §5 (tests/ui-audit.js DOC), so a token drift fails here.
-          // select (B12) is themed: on = --lc-select-on fill + white text; off = white + --lc-select-on text.
-          const rootCs = getComputedStyle(document.documentElement), selOn = rootCs.getPropertyValue("--lc-select-on").trim() || "#1e3a8a";
-          const V = { variantColours: (v, on) => v === "select" ? (on ? { background: selOn, color: "#ffffff" } : { background: "#ffffff", color: selOn }) : B[v] ? { background: B[v][0] === "grad" ? "linear-gradient" : B[v][0], color: B[v][1] } : { background: "?", color: "?" } };
+        const r = await page.evaluate(async () => {
+          const V = await import("/Life-Care/src/constants/variants.js");
           const probe = document.createElement("div"); document.body.appendChild(probe);
           const norm = (c) => { probe.style.color = ""; probe.style.color = c; return getComputedStyle(probe).color; };
           const out = []; let n = 0;
@@ -72,12 +68,12 @@ for (const theme of ["slate", "classic"]) {
             if (!v || v === "missing") { out.push("no variant: " + name); return; }
             if (v === "keep") return; n++;
             const want = V.variantColours(v, b.getAttribute("data-on") === "true"), cs = getComputedStyle(b);
-            const bg = /gradient/.test(want.background) ? (/gradient/.test(cs.backgroundImage) ? "ok" : "no gradient") : want.background === "transparent" ? (cs.backgroundColor === "rgba(0, 0, 0, 0)" ? "ok" : "bg " + cs.backgroundColor + " ≠ transparent") : (norm(want.background) === cs.backgroundColor ? "ok" : "bg " + cs.backgroundColor + " ≠ " + norm(want.background));
+            const bg = /gradient/.test(want.background) ? (/gradient/.test(cs.backgroundImage) ? "ok" : "no gradient") : (norm(want.background) === cs.backgroundColor ? "ok" : "bg " + cs.backgroundColor + " ≠ " + norm(want.background));
             const fg = norm(want.color) === cs.color ? "ok" : "text " + cs.color + " ≠ " + norm(want.color);
             if (bg !== "ok" || fg !== "ok") out.push(v + " '" + name + "': " + [bg, fg].filter((x) => x !== "ok").join(", "));
           });
           probe.remove(); return { out, n };
-        }, UI_DOC.buttons);
+        });
         checked += r.n; r.out.forEach((x) => bad.push(p + " · " + x));
       }
       expect(bad).toEqual([]);

@@ -1,14 +1,5 @@
 # Lifecare Companion™ design system (Z6)
 
-> **Superseded where they differ by [`UI_BASELINE.md`](UI_BASELINE.md) v1.0 (Architect, 26 Dec 18:20; Z7, v2.157.0).**
-> UI_BASELINE.md holds the exact values (layers, shadows, fields, message boxes, button table, text, components) and its
-> rule IDs. Code: `src/constants/ui.js` (layers, boxes, shadows), `src/constants/variants.js` (button table B1–B15),
-> `src/constants/themes.js` (`--lc-note-bg` L88, `--lc-info-bg` L93, `--lc-info-border` L80, `--lc-accent`).
-> Enforced by `tests/ui-audit.js` (run on every harness state in `tests/z6-pages.spec.js`, Slate and Classic) and by
-> `tests/z6-design.spec.js`, both against the document's literal values. Variant renames: open → view-open, log → view-log,
-> progress → view-progress, recheck → soft (the old names still render as the new ones). What follows stays for the
-> documented exceptions (keep:…, panel:…, exception:…) that the tests read.
-
 Source: the Architect's 25 Dec 22:30 entry, with JC's answers at 22:58 and 23:02. Code: `src/constants/variants.js` (tokens),
 `src/components/Button.jsx`, `src/components/FormCard.jsx`. Enforced by `tests/z6-design.spec.js`. Contrast report:
 `node scripts/variant-contrast.mjs --md`.

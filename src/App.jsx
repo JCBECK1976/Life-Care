@@ -80,7 +80,7 @@ import { childItems, currentWeekStart, dateOf, emptyDoc, loadParentLookup, loadW
 import { gramsLine as snapGrams } from "./lib/snap.js";
 import { stepsCtx } from "./lib/stepsView.js";
 import { stepsShown } from "./components/StepsLine.jsx";
-import { box } from "./constants/ui.js";   // Z7 UI_BASELINE §4 message boxes
+import { INFO_BOX } from "./components/FormCard.jsx";   // Z6 review 7
 import { startBubbleLift } from "./lib/bubbleLift.js";   // Z6 review 8
 
 const { useState, useEffect, useCallback, useRef } = React;
@@ -1778,7 +1778,7 @@ function Dashboard() {
     return React.createElement("div", { "data-testid": "thread-" + fbType + "-box", style: { marginTop: 10, width: "100%", minWidth: 0 } },
       React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 8, alignItems: "flex-end" } },
         React.createElement("textarea", { id: "thread-input-" + fbType + "-" + fbKey, placeholder: thread.length > 0 ? "Continue the conversation..." : "Respond to this feedback...", disabled: isLoading, style: { flex: "1 1 220px", minWidth: 0, width: "100%", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 12, resize: "vertical", minHeight: 40, boxSizing: "border-box", fontFamily: "inherit", opacity: isLoading ? 0.6 : 1 } }),
-        React.createElement(Button, { variant: "ai", "data-testid": "thread-send", onClick: function() { threadReply(fbObj, fbType, fbKey, updateFn, saveKey); }, disabled: isLoading, style: { flex: "0 0 auto", padding: "8px 14px", background: isLoading ? "#94a3b8" : GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: isLoading ? "not-allowed" : "pointer", whiteSpace: "nowrap", alignSelf: "flex-end", minWidth: 50 } }, isLoading ? React.createElement("span", null, React.createElement(LoadingDots)) : "Send")),
+        React.createElement("button", { onClick: function() { threadReply(fbObj, fbType, fbKey, updateFn, saveKey); }, disabled: isLoading, style: { flex: "0 0 auto", padding: "8px 14px", background: isLoading ? "#94a3b8" : GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: isLoading ? "not-allowed" : "pointer", whiteSpace: "nowrap", alignSelf: "flex-end", minWidth: 50 } }, isLoading ? React.createElement("span", null, React.createElement(LoadingDots)) : "Send")),
       threadErr[loadKey] && React.createElement("div", { role: "alert", "data-testid": "thread-error", style: { marginBottom: 8, padding: 8, borderRadius: 6, background: "#fee2e2", color: "#991b1b", fontSize: 11, fontWeight: 600 } }, threadErr[loadKey]),
       thread.length > 0 && React.createElement("div", { style: { marginBottom: 8 } },
         React.createElement("div", { style: { fontSize: 10, fontWeight: 700, color: "#475569", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.5px" } }, "Conversation"),
@@ -1979,7 +1979,7 @@ function Dashboard() {
           </div>
         </div>
         <div style={{ fontSize: 12, color: "#cbd5e1", marginTop: 2 }}>Week {calcWeek(data.config.trainingStart)} · Updated {data.config.lastUpdate}{saving ? " · Saving..." : ""}</div>
-        <div data-ui-exempt="true" style={{ display: "flex", gap: 4, marginTop: 14, background: "rgba(255,255,255,0.06)", borderRadius: 12, padding: 4, border: "1px solid rgba(255,255,255,0.08)" }}>
+        <div style={{ display: "flex", gap: 4, marginTop: 14, background: "rgba(255,255,255,0.06)", borderRadius: 12, padding: 4, border: "1px solid rgba(255,255,255,0.08)" }}>
           <PersonTabs testId="person-tabs" people={peopleOf(data).concat(hiddenTabs())} activeKey={activeTab}
             tabStyle={{ padding: "10px 12px", border: "none", borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: "pointer", transition: "all 0.2s ease" }}
             activeStyle={{ background: "rgba(255,255,255,0.95)", color: "#0f172a", letterSpacing: "0.02em" }} inactiveStyle={{ background: "transparent", color: "rgba(255,255,255,0.45)", letterSpacing: "0" }}
@@ -2002,7 +2002,7 @@ function Dashboard() {
       <div style={{ display: "flex", gap: 0, padding: "0 4px", background: "#fff", borderBottom: "1px solid #e2e8f0", overflowX: "auto" }}>
         {SECS.map(s => (<Button variant="keep" keep="tabs" key={s.id} onClick={() => { setSection(s.id); setShowOnboarding(false); setSetupTab("profile"); setFbExpanded(false); setEatFbExpanded(false); setHomeFbExpanded(false); setHealthFbExpanded(false); [["home", setHomeFbExpanded], ["session", setFbExpanded], ["eat-day", setEatFbExpanded], ["eat-week", setEatFbExpanded], ["health", setHealthFbExpanded]].forEach(function(f) { if (freshFeedback(f[0])) { f[1](true); revealFeedback(f[0]); } });   /* v2.137.0 (N2): unseen new feedback stays open */ setLogEx(null); setSelectedEx(null); setBodyView("data"); setShowBodyForm(false); setBodyMetricOpen(null); setMeasMetricOpen(null); setMeasLogKey(null); setEditMeasKey(null); setAddMeasOpen(false); setWarmUpOpen(false); setCoolDownOpen(false); setShowRecentJournal(false); setShowFullJournal(false); setHealthView("general"); }} style={{ padding: "10px 8px", border: "none", borderBottom: section === s.id ? "2.5px solid " + accent : "2.5px solid transparent", background: "none", fontSize: 11, fontWeight: section === s.id ? 700 : 500, color: section === s.id ? accent : "#475569", cursor: "pointer", whiteSpace: "nowrap" }}>{s.l}</Button>))}
       </div>
-      {formMsg && <div role="status" aria-live="polite" data-kind={formMsg.startsWith("ℹ") ? "info" : formMsg.startsWith("✓") ? "ok" : "error"} data-box={formMsg.startsWith("ℹ") || formMsg.startsWith("✓") ? "info" : "error"} style={box(formMsg.startsWith("ℹ") || formMsg.startsWith("✓") ? "info" : "error", { margin: "8px 16px 0", padding: 10, fontSize: 13, fontWeight: 600 })}>{formMsg}</div>}   {/* Z7 I1 (info + done) / I6 (errors only) */}
+      {formMsg && <div role="status" aria-live="polite" data-kind={formMsg.startsWith("ℹ") ? "info" : formMsg.startsWith("✓") ? "ok" : "error"} style={formMsg.startsWith("ℹ") ? Object.assign({}, INFO_BOX, { margin: "8px 16px 0", fontSize: 12, fontWeight: 600 }) : { margin: "8px 16px 0", padding: 10, borderRadius: 8, background: formMsg.startsWith("✓") ? "#e0f2fe" : "#fee2e2", color: formMsg.startsWith("✓") ? "#0c4a6e" : "#991b1b", fontSize: 12, fontWeight: 600 }}>{formMsg}</div>}   {/* Z6 review 7: "ℹ …" = info (My Profile style), not red */}
 
       <div style={{ padding: 16 }}>
         {/* HOME */}

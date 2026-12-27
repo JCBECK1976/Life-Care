@@ -26,7 +26,7 @@ var BLUE = GRAD_PRIMARY;
 var genBtn = { width: "100%", minHeight: 44, padding: "10px 12px", border: "none", borderRadius: 10, background: BLUE, color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer", display: "flex", justifyContent: "center", alignItems: "center", gap: 6 };
 var outBtn = { minHeight: 40, padding: "8px 12px", background: "#fff", color: "var(--lc-heading, #1e3a5f)", border: "1px solid var(--lc-outline, #1e3a5f)", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer" };
 var input = { width: "100%", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, boxSizing: "border-box", minHeight: 40 };
-var lab = { display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 3 };
+var lab = { display: "block", fontSize: 11, fontWeight: 600, color: "#475569", marginBottom: 3 };
 var card = { background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 10, padding: 10, marginBottom: 8 };
 
 async function askCompanion(feature, system, messages, maxTokens) {

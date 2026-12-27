@@ -57,10 +57,9 @@ test("E3: Log header order — Logging for, Log: <exercise>, then the yellow box
   const box = page.getByTestId("log-target-box");
   await expect(box.getByTestId("log-set-line")).toBeVisible();
   await expect(box.getByTestId("log-last-line")).toHaveText(`Last session (week ${wk - 1}): 25kg × 8 × 3`);
-  // Z7 C5 (UI_BASELINE.md): "Set for this session" is a content card (L4): white, r12, 1px #e2e8f0, shadow-card
-  await expect(box).toHaveAttribute("data-layer", "card");
-  const st = await box.evaluate((e) => { const s = getComputedStyle(e); return [s.backgroundColor, s.borderTopColor, s.borderTopLeftRadius, s.boxShadow !== "none"]; });
-  expect(st).toEqual(["rgb(255, 255, 255)", "rgb(226, 232, 240)", "12px", true]);
+  // Z6 review 13/B3 (Architect 26 Dec 11:30): the My Profile info style (theme banner tokens), rounded — no longer amber
+  const st = await box.evaluate((e) => { const s = getComputedStyle(e), p = document.createElement("div"); p.style.background = "var(--lc-banner-bg, #eff6ff)"; p.style.border = "1px solid var(--lc-banner-border, #bfdbfe)"; document.body.appendChild(p); const w = getComputedStyle(p); const r = [s.backgroundColor === w.backgroundColor, s.borderTopColor === w.borderTopColor, s.borderTopLeftRadius]; p.remove(); return r; });
+  expect(st).toEqual([true, true, "8px"]);
   // a normal line space above the box, a small gap between its two lines
   const r = await rects(page);
   expect(r["log-for"].y).toBeLessThan(r["log-title"].y);

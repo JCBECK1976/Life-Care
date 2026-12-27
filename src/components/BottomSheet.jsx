@@ -10,7 +10,7 @@ export function BottomSheet({ open, title, onClose, children, testId }) {
   if (!open) return null;
   return (<div style={{ position: "fixed", inset: 0, zIndex: 3100, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
     <div onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(15,23,42,0.35)" }} />
-    <div ref={ref} role="dialog" aria-modal="true" aria-label={title} data-testid={testId || "sheet"} style={{ position: "relative", width: "100%", maxWidth: 520, maxHeight: "75vh", display: "flex", flexDirection: "column", background: "#f1f5f9", borderRadius: "16px 16px 0 0", boxShadow: "0 -6px 24px rgba(15,23,42,0.25)", paddingBottom: "env(safe-area-inset-bottom)" }}>   {/* Z7 N2: a sheet holds forms, so it uses the Panel grey, never white */}
+    <div ref={ref} role="dialog" aria-modal="true" aria-label={title} data-testid={testId || "sheet"} style={{ position: "relative", width: "100%", maxWidth: 520, maxHeight: "75vh", display: "flex", flexDirection: "column", background: "#fff", borderRadius: "16px 16px 0 0", boxShadow: "0 -6px 24px rgba(15,23,42,0.25)", paddingBottom: "env(safe-area-inset-bottom)" }}>
       <div aria-hidden="true" style={{ width: 40, height: 4, borderRadius: 2, background: "#cbd5e1", margin: "8px auto 4px" }} />
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 12px 8px 16px" }}>
         <div style={{ fontSize: 16, fontWeight: 700, color: "#0f172a" }}>{title}</div>

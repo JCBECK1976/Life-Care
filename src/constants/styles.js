@@ -1,10 +1,10 @@
 import { GRAD_PRIMARY, LOG, OPEN, PROGRESS } from "./tokens.js";
 // v2.20.0: the one field border/radius (also --field-border in index.html)
 export const FIELD_BORDER = "1px solid #cbd5e1";
-export const FIELD_RADIUS = 10;   // Z7 F1
+export const FIELD_RADIUS = 8;
 export const inputStyle = { width: "100%", padding: "10px 12px", border: FIELD_BORDER, borderRadius: FIELD_RADIUS, fontSize: 13, boxSizing: "border-box", background: "#fff" };
 
-export const labelStyle = { fontSize: 13, fontWeight: 600, color: "#334155",   /* Z7 F2 */ marginBottom: 4, display: "block" };
+export const labelStyle = { fontSize: 11, fontWeight: 600, color: "#475569", marginBottom: 4, display: "block" };
 
 export const btnP = (on = true) => ({ width: "100%", padding: 12, background: on ? GRAD_PRIMARY : "#e2e8f0", color: on ? "#fff" : "#475569", border: "none", borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: on ? "pointer" : "default", letterSpacing: 0.3 });
 

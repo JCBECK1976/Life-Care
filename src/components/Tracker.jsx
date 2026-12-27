@@ -4,7 +4,6 @@ import React from "react";
 import OpenForm, { Field, inputStyle } from "./OpenForm.jsx";
 import { btnOpen } from "../constants/styles.js";
 import { CATEGORIES, CLOSED, PRIORITIES, STATUSES, adminEntry, currentEmail, isOutstanding, loadEntries, phaseTotals, removeEntry, saveEntry, syncPlan } from "../lib/tracker.js";
-import { layer } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // v2.14.0 item 10 (admin only): 📝 Tracker — feedback from "Send Feedback" plus defects and features the admin adds.
 // The standard Open form: read-only → Edit (category, status, priority, admin note, link/ref) → Save, or Remove.
@@ -88,7 +87,7 @@ export default function Tracker(props) {
   var th = { textAlign: "left", fontSize: 9, color: "#475569", fontWeight: 700, padding: "3px 4px", borderBottom: "1px solid #e2e8f0" };
   var td = { fontSize: 10, color: "#0f172a", padding: "4px", borderBottom: "1px solid #f1f5f9", verticalAlign: "top" };
   var setF = function(k) { return function(v) { var n = Object.assign({}, filt); n[k] = v; setFilt(n); }; };
-  return (<div data-testid="tracker" data-layer="section" style={layer("section", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14 })}>
+  return (<div data-testid="tracker" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14 }}>
     <Button variant="keep" keep="accordion" onClick={expand} style={{ background: "none", border: "none", padding: 0, fontSize: 12, fontWeight: 700, color: "#0f172a", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>{expanded ? "▲" : "▼"} 📝 Tracker {newCount > 0 && <span data-testid="tracker-new-badge" style={{ background: "#dc2626", color: "#fff", borderRadius: 10, padding: "1px 7px", fontSize: 10, fontWeight: 700 }}>{newCount} new</span>}</Button>
     <div style={{ fontSize: 10, color: "#475569", lineHeight: 1.5, margin: "4px 0 6px" }}>Send Feedback entries land here as Feedback / New: re-categorise, set status, priority, a note and a ref. The plan (docs/plan.json) is loaded each time you open this: its items are "managed by plan" and only their admin note can be edited here. Token % = estimated share of a weekly allowance. Text only, no images.</div>
     {expanded && (<div>
@@ -115,7 +114,7 @@ export default function Tracker(props) {
                 <div style={{ fontSize: 9, color: "#475569", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><span style={{ color: CAT_COLOUR[e.category], fontWeight: 700 }}>{e.category}</span>{" · " + (plan ? (e.phase || "—") + (e.version ? " · " + e.version : "") + " · plan" : day(e.created))}</div>
               </td>
               <td style={td}>{e.status}</td><td style={td}>{e.priority ? e.priority.charAt(0) === "M" ? "Med" : e.priority : "—"}</td><td style={td}>{plan ? pct(e.tokenPct) : "—"}</td>
-              <td style={td}><Button variant="view-open" aria-label={"Open " + (plan ? e.planId : e.category + " " + e.id)} onClick={function() { setOpen(open && open.id === e.id ? null : { id: e.id, editing: false, draft: draftOf(e), msg: "" }); }} style={btnOpen}>Open</Button></td></tr>
+              <td style={td}><Button variant="open" aria-label={"Open " + (plan ? e.planId : e.category + " " + e.id)} onClick={function() { setOpen(open && open.id === e.id ? null : { id: e.id, editing: false, draft: draftOf(e), msg: "" }); }} style={btnOpen}>Open</Button></td></tr>
             {open && open.id === e.id && <tr><td colSpan={5} style={{ padding: 0 }}>{renderOpen(e)}</td></tr>}
           </React.Fragment>); })}</tbody>
         </table>)}

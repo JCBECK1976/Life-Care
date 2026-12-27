@@ -24,7 +24,6 @@ import { handleApiError } from "../lib/api.js";
 import { btnActionLg, btnClear, btnDelete, btnEdit, btnMuted, btnP } from "../constants/styles.js";
 import { BREAKFASTS, DAY_MAP, DEFAULT_BREAKFASTS, DEFAULT_DINNERS_GB, DEFAULT_LUNCHES, DINNERS, LUNCHES, MEAL_DAYS, POTATO_SIDES, SNACKS, VEG_SIDES } from "../constants/food.js";
 import { ratingsShown, ratingColor, ratingBg, ratingBorder, ratingDot, ratingLabel } from "../lib/rating.js";
-import { box, layer } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // Moved verbatim from Dashboard in App.jsx. It receives the Dashboard values it uses
 // (state, setters, handlers) as one `ctx` prop; state management is unchanged.
@@ -69,11 +68,11 @@ export default function ShopSection({ ctx }) {
           </div>
 
           {/* White container wrapping all Shop content */}
-          <div data-layer="section" style={layer("section", { background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: 12 })}>
+          <div style={{ background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", padding: 12 }}>
           <div role="heading" aria-level={2} style={{ fontSize: 13, fontWeight: 800, marginBottom: 10, color: "#0f172a", display: "flex", justifyContent: "space-between", alignItems: "center" }}>My Shop</div>
 
           {/* Choose my Supermarket */}
-            <div data-layer="theme" style={layer("theme", { background: accentLight, borderRadius: 8, padding: 10, border: "1px solid #cbd5e1", marginBottom: 14 })}>
+            <div style={{ background: accentLight, borderRadius: 8, padding: 10, border: "1px solid #cbd5e1", marginBottom: 14 }}>
               <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>🛒 Choose My Supermarket</div>
               <select aria-label="Supermarket" value={supermarket} onChange={async (e) => { setSupermarket(e.target.value); await sSet("supermarket_pref", e.target.value); }} style={{ width: "100%", padding: "8px 10px", border: "1px solid #e2e8f0", borderRadius: 8, fontSize: 12, background: "#fff" }}>
                 {["Aldi", "Tesco", "Asda", "Sainsbury's", "Morrisons", "Lidl", "Waitrose", "M&S", "Co-op", "Iceland", "Any"].map(s => <option key={s} value={s}>{s}</option>)}
@@ -82,7 +81,7 @@ export default function ShopSection({ ctx }) {
             </div>
 
           {/* Food Checker */}
-          <div data-layer="theme" style={layer("theme", { background: accentLight, borderRadius: 8, padding: 10, border: "1px solid #cbd5e1", marginBottom: 14 })}>
+          <div style={{ background: accentLight, borderRadius: 8, padding: 10, border: "1px solid #cbd5e1", marginBottom: 14 }}>
               <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>📷 Food Checker</div>
               {!foodCheckerPreview ? (<div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 6 }}>
@@ -110,11 +109,11 @@ export default function ShopSection({ ctx }) {
                   }} disabled={foodCheckerLoading || !foodCheckerText.trim()} style={{ width: "100%", padding: "8px 12px", background: foodCheckerLoading ? "#94a3b8" : GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>{foodCheckerLoading ? <span>Checking <LoadingDots /></span> : "Check"}</Button>
                 <div style={{ fontSize: 10, color: "#475569", marginTop: 4 }}>Type a food name or scan a product, with or without a short description, to check nutritional information</div>
               </div>) : foodCheckerPreview.noFood ? (<div data-testid="checker-no-food">
-                <div role="alert" data-box="info" style={box("info", { fontSize: 11, fontWeight: 600, color: "#92400e", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 6, padding: 8, marginBottom: 6 })}>{NO_FOOD_MSG}</div>
+                <div role="alert" style={{ fontSize: 11, fontWeight: 600, color: "#92400e", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 6, padding: 8, marginBottom: 6 }}>{NO_FOOD_MSG}</div>
                 <input aria-label="Food description" value={foodCheckerText} onChange={function(e) { setFoodCheckerText(e.target.value); }} placeholder="Optional: add detail, e.g. '28g bar', 'brand'" style={{ width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, marginBottom: 6 }} />
                 <div style={{ display: "flex", gap: 6 }}>
                   <Button variant="primary" disabled style={{ flex: 1, padding: 8, background: GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 600, opacity: 0.45, cursor: "not-allowed" }}>Confirm</Button>
-                  <Button variant="soft" disabled={foodCheckerLoading} onClick={function() { if (window._lcFoodPhoto) runFoodPhoto(window._lcFoodPhoto); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>{foodCheckerLoading ? CHECKING : "Re-check"}</Button>
+                  <Button variant="recheck" disabled={foodCheckerLoading} onClick={function() { if (window._lcFoodPhoto) runFoodPhoto(window._lcFoodPhoto); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>{foodCheckerLoading ? CHECKING : "Re-check"}</Button>
                   <Button variant="cancel" onClick={function() { setFoodCheckerPreview(null); setFoodCheckerText(""); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Cancel</Button>
                 </div>
               </div>) : (<div>
@@ -140,7 +139,7 @@ export default function ShopSection({ ctx }) {
                   <div style={{ fontSize: 10, fontWeight: 600, color: "#475569", marginBottom: 4 }}>Add to which list?</div>
                   <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginBottom: 6 }}>
                     {["breakfast","lunch","dinner","snack","drink","dessert"].map(function(cat) { return (<Button variant="select" on={false} key={cat} onClick={function(){setFoodCheckerCategory(cat);}} style={{ padding: "6px 12px", background: accentBtnLight, border: "1px solid " + accentBtnBorder, borderRadius: 6, fontSize: 11, cursor: "pointer", textTransform: "capitalize" }}>{cat}</Button>); })}
-                    <Button variant="view-open" onClick={async function() {
+                    <Button variant="open" onClick={async function() {
                       var cp = foodCheckerPreview;
                       var itemText = cp.name + " (" + cp.kcal + " kcal)";
                       if (generatedShop && Array.isArray(generatedShop)) {
@@ -217,7 +216,7 @@ export default function ShopSection({ ctx }) {
           }} disabled={shopLoading} style={{ ...btnP(!shopLoading), marginBottom: 6, background: shopLoading ? "linear-gradient(135deg, #1e3a5f 0%, #1e40af 100%)" : GRAD_PRIMARY, opacity: shopLoading ? 0.85 : 1 }}>{shopLoading ? <span>Generating<LoadingDots /></span> : "My Companion Shopping Generator"}</Button>
           <div style={{ textAlign: "center", fontSize: 10, color: "#475569", marginBottom: 14, lineHeight: 1.4 }}>Plan your week food choices in <b>'My Eating'</b> to get your shopping list suggestions</div>
           {/* Shopping List — grey sub-container */}
-          <div data-layer="theme" style={layer("theme", { background: accentLight, borderRadius: 8, padding: 12, border: "1px solid " + accentBorder, marginBottom: 14 })}>
+          <div style={{ background: accentLight, borderRadius: 8, padding: 12, border: "1px solid " + accentBorder, marginBottom: 14 }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 8 }}>My Shopping List</div>
             <div style={{ fontSize: 10, color: "#475569", marginBottom: 10 }}>Select 'Default' to automatically apply to each week.</div>
           {generatedShop && Array.isArray(generatedShop) && (() => {
@@ -228,7 +227,7 @@ export default function ShopSection({ ctx }) {
             var removeItem = function(zi, ii) { if (!confirm("Remove this item from the shopping list?")) return; setGeneratedShop(function(prev) { if (!isZoned) return prev.filter(function(_, idx) { return idx !== ii; }); var nz = prev.map(function(z, zIdx) { if (zIdx !== zi) return z; return { zone: z.zone, items: z.items.filter(function(_, idx) { return idx !== ii; }) }; }).filter(function(z) { return z.items.length > 0; }); return nz; }); };
             var editItem = function(zi, ii, newText) { setGeneratedShop(function(prev) { if (!isZoned) return prev.map(function(x, idx) { return idx === ii ? newText : x; }); return prev.map(function(z, zIdx) { if (zIdx !== zi) return z; return { zone: z.zone, items: z.items.map(function(x, idx) { return idx === ii ? newText : x; }) }; }); }); };
             return (<div style={{ marginBottom: 10 }}>
-              {zones.map(function(zone, zi) { return (<div key={zi} data-layer="card" style={layer("card", { background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", marginBottom: 8, overflow: "hidden" })}>
+              {zones.map(function(zone, zi) { return (<div key={zi} style={{ background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", marginBottom: 8, overflow: "hidden" }}>
                 <div style={{ padding: "8px 12px", background: "#f1f5f9", borderBottom: "1px solid #e2e8f0", fontSize: 11, fontWeight: 700, color: "#475569" }}>{zone.zone}</div>
                 {(zone.items || []).map(function(item, ii) { var itemText = typeof item === "string" ? item : (item.item || item.name || JSON.stringify(item)); var isDef = shopDefaults.indexOf(itemText) >= 0; var editKey2 = "shop_" + zi + "_" + ii; var isEditing2 = editingHealthLog === editKey2; return (<div key={ii} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", borderBottom: ii < zone.items.length - 1 ? "1px solid #f1f5f9" : "none" }}>
                   {isEditing2 ? (<div style={{ flex: 1, display: "flex", gap: 4, marginRight: 4 }}><input value={editHealthText} onChange={function(e) { setEditHealthText(e.target.value); }} style={{ flex: 1, padding: "4px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11 }} onKeyDown={function(e) { if (e.key === "Enter") { editItem(zi, ii, editHealthText.trim()); setEditingHealthLog(null); setFormMsg("Updated ✓"); setTimeout(function(){setFormMsg("");}, 2000); } }} /><Button variant="primary" onClick={function() { editItem(zi, ii, editHealthText.trim()); setEditingHealthLog(null); setFormMsg("Updated ✓"); setTimeout(function(){setFormMsg("");}, 2000); }} style={{ padding: "4px 10px", background: GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer" }}>Save</Button><Button variant="cancel" onClick={function() { setEditingHealthLog(null); }} style={{ padding: "4px 10px", background: accentBtnLight, border: "1px solid " + accentBtnBorder, borderRadius: 6, fontSize: 10, color: "#475569", cursor: "pointer" }}>Cancel</Button></div>) : (<span style={{ fontSize: 12, flex: 1 }}>{itemText}</span>)}

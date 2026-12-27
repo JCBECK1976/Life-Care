@@ -24,7 +24,7 @@ test("shared outlined buttons: same shape, own colours, filled when open, not tr
   await expect(page.getByRole("button", { name: CLOSE_PROGRESS })).toHaveCSS("background-color", NAVY);
   // Z6 (DESIGN_SYSTEM.md, supersedes Z5's btnAdd look): the history Open is the `open` variant (Open, View)
   { const ow = page.getByRole("button", { name: /^Open week/ }).first();
-    await expect(ow).toBeVisible(); expect(await ow.getAttribute("data-variant")).toBe("view-open"); await notTruncated(ow); }
+    await expect(ow).toBeVisible(); expect(await ow.getAttribute("data-variant")).toBe("open"); await notTruncated(ow); }
   // My Eating: 📷 Snap (= Open) + Open + 👁 Progress
   await tab(page, "My Eating");
   // v2.50.0: the rows' Snap / Open buttons moved into the picker's action bar
@@ -42,7 +42,7 @@ test("shared outlined buttons: same shape, own colours, filled when open, not tr
   await check(page.getByRole("button", { name: "📋 Log", exact: true }).first(), GREEN);
   await page.getByRole("button", { name: "📋 Log", exact: true }).first().click();
   await expect(page.getByRole("button", { name: "✕ Log" })).toHaveCSS("background-color", NAVY);
-  { const t = page.getByTestId("meas-snap"); await expect(t).toHaveCSS("color", Z6.tile.text); await notTruncated(t); }   // Z6 (JC 22:58): Snap is a tile; Z7 §5 B14: tiles have their own shape (r12, shadow-card)
+  await check(page.getByTestId("meas-snap"), Z6.tile.text);   // Z6 (JC 22:58): Snap is a tile
   expect([...shapes]).toHaveLength(1);                                                  // one shared shape
   expect(errors).toEqual([]);
 });

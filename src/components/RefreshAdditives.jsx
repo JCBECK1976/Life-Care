@@ -70,7 +70,7 @@ export default function RefreshAdditives(props) {
   };
   var tick = function(i) { setRows(rows.map(function(r, j) { return j === i ? Object.assign({}, r, { p: Object.assign({}, r.p, { tick: !r.p.tick }) }) : r; })); };
   return (<div data-testid="refresh-additives-box" style={{ marginTop: 6 }}>
-    {st !== "review" && <Button variant="soft" type="button" data-testid="refresh-additives" disabled={st === "busy"} onClick={start} style={small}>{st === "busy" ? CHECKING : "🧪 Refresh additives"}</Button>}
+    {st !== "review" && <Button variant="recheck" type="button" data-testid="refresh-additives" disabled={st === "busy"} onClick={start} style={small}>{st === "busy" ? CHECKING : "🧪 Refresh additives"}</Button>}
     {msg && <div role="status" data-testid="refresh-additives-msg" style={{ fontSize: 11, color: "#334155", marginTop: 6 }}>{msg}</div>}
     {st === "review" && (<div data-testid="refresh-additives-review" style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: 8, marginTop: 6 }}>
       <div data-testid="refresh-additives-explain" style={{ fontSize: 11, color: "#334155", marginBottom: 6 }}>For each item whose additives aren't known yet: home-made and whole foods get <b>–</b>; packaged products get their E-numbers (from Open Food Facts when it matches, otherwise your Companion's estimate). Untick anything you don't want. Ratings don't change.</div>

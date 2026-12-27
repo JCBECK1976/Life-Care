@@ -2,10 +2,9 @@ import { GRAD_PRIMARY } from "../constants/tokens.js";
 import Button from "./Button.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { SYMPTOMS, SCALE, ymd, addDays, niceDate, upsertCheckIn, trendStats, trendText } from "../lib/pilot.js";
-import { attachedSection } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // v2.30.0 (Part 5a, flag usePilotFeatures): the daily symptom check-in (0–3 + notes) and its trends. All plans; no AI.
-var card = attachedSection({ background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", padding: 12 });
+var card = { background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", padding: 12 };
 var btnMain = { width: "100%", padding: 12, minHeight: 48, marginTop: 10, borderRadius: 8, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" };
 var COLORS = ["#e2e8f0", "#fde68a", "#fb923c", "#dc2626"];
 
@@ -42,7 +41,7 @@ export default function SymptomCheckIn({ p, data, activeTab, saveData, setFormMs
   var maxT = Math.max(6, Math.max.apply(null, st.totals.map(function(t) { return t.t; }).concat([0])));
   var bw = 300 / days.length;
 
-  return (<div data-layer="section" style={card} data-testid="symptoms">
+  return (<div style={card} data-testid="symptoms">
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
       <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>Daily check-in</div>
       <label style={{ fontSize: 12, color: "#475569", display: "flex", alignItems: "center", gap: 6 }}>Day

@@ -5,7 +5,6 @@ import { auth } from "../lib/firebase.js";
 import { callFunction, APP_ID } from "../lib/platform.js";
 import { isConsentExempt } from "../lib/accountGuard.js";
 import { accountsOn } from "../lib/accounts.js";
-import { layer } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // v2.31.2 (Architect, 18 Nov): admin — the store-review demo account. Its own account, made-up data (one synthetic
 // person), Gold, no family. The server refuses the joint account, admins, family members and any account with its own
@@ -26,7 +25,7 @@ export default function ReviewDemoCard() {
     } catch (e) { setMsg("Couldn't create it: " + ((e && e.message) || e) + (/fetch|network|404|HTTP/i.test(String(e && e.message)) ? " (the server functions aren't deployed yet: GO_LIVE_CHECKLIST)" : "")); }
     setBusy(false);
   };
-  return (<div data-testid="review-demo" data-layer="section" style={layer("section", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginBottom: 14 })}>
+  return (<div data-testid="review-demo" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginBottom: 14 }}>
     <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>🧾 Store review demo account</div>
     <div style={{ fontSize: 12, color: "#475569", margin: "4px 0 8px" }}>For Google Play and App Store reviewers: its own account with made-up data (never yours), Gold, no family. Use a Google account made only for review, before it first signs in.</div>
     <label htmlFor="demo-email" style={{ fontSize: 12, fontWeight: 600 }}>Review account's email</label>

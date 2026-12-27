@@ -2,11 +2,10 @@ import { GRAD_PRIMARY } from "../constants/tokens.js";
 import Button from "./Button.jsx";
 import React, { useState } from "react";
 import { HRT_TYPES, HRT_ROUTES, HRT_ACTIONS, ymd, niceDate, hrtCurrent, hrtLine } from "../lib/pilot.js";
-import { attachedSection } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // v2.30.0 (Part 5b, flag usePilotFeatures): the HRT log — a RECORD ONLY. Never sent to the AI (the GP summary lists it
 // as recorded, without AI), and every AI request carries the rule that the Companion never advises about HRT.
-var card = attachedSection({ background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", padding: 12 });
+var card = { background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", padding: 12 };
 var inp = { display: "block", width: "100%", boxSizing: "border-box", marginTop: 4, padding: "8px 10px", minHeight: 44, border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, fontFamily: "inherit", background: "#fff" };
 var lab = { display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginTop: 8 };
 var btnMain = { width: "100%", padding: 12, minHeight: 48, marginTop: 12, borderRadius: 8, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" };
@@ -40,7 +39,7 @@ export default function HrtLog({ p, data, activeTab, saveData }) {
     setMsg("Entry deleted.");
   };
 
-  return (<div data-layer="section" style={card} data-testid="hrt">
+  return (<div style={card} data-testid="hrt">
     <div role="note" data-testid="hrt-record-only" style={{ background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 8, padding: 10, fontSize: 12, color: "#0f172a", lineHeight: 1.45 }}>
       <b>Your record only.</b> Keep track of what you use and when it changed, to share with your GP or nurse. The Companion never gives advice about HRT — please ask your GP, nurse or pharmacist.</div>
     <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a", marginTop: 12 }}>Current HRT</div>

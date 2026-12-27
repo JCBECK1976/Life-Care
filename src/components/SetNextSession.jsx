@@ -3,7 +3,6 @@ import { latestEntry, measureOf, getExerciseType, getExerciseTypeConfig, resolve
 import { nextTarget, prefillFrom, userTargetPending } from "../lib/nextTarget.js";
 import { setAdvice, styleForEx } from "../lib/trainingStyle.js";
 import { suggestBoxes } from "../lib/fbTarget.js";
-import { box as box_ } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // v2.43.0 (night batch P5e): "Set my next session" under each recommendation in the session feedback, above its note box.
 // Two boxes for the exercise's measures + Set. On Set: instant rules-based advice (a jump outside 2.5–10%, reps outside the
@@ -93,7 +92,7 @@ export default function SetNextSession(props) {
           </div>); })}
       </div>
       {/* v2.130.0 (K6, Architect 13 Dec 22:00): "Use alternative" removed — the alternative stays as text above; the boxes are what Accept saves */}
-      {advice && <div data-testid="set-next-advice" role="status" data-box="info" style={box_("info", { marginTop: 6, padding: 8, background: "#fff7ed", border: "1px solid #fdba74", borderRadius: 8, fontSize: 11, color: "#7c2d12" })}>
+      {advice && <div data-testid="set-next-advice" role="status" style={{ marginTop: 6, padding: 8, background: "#fff7ed", border: "1px solid #fdba74", borderRadius: 8, fontSize: 11, color: "#7c2d12" }}>
         {advice.map(function(a, k) { return <div key={k} style={{ marginBottom: k < advice.length - 1 ? 4 : 0 }}>{a}</div>; })}
       </div>}
     </div>

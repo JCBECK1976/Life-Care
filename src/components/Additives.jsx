@@ -89,7 +89,7 @@ export function AdditivesBox(props) {
   var _l = React.useState(v0), v = _l[0], setV = _l[1];
   React.useEffect(function() { setV(v0); }, [v0, setV]);   // follows the item when it changes elsewhere
   return (<span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-    <label htmlFor={id} style={{ fontSize: 13, fontWeight: 600, color: "#334155" }}>Additives</label>
+    <label htmlFor={id} style={{ fontWeight: 700, color: "#334155" }}>Additives</label>
     <input id={id} data-testid="add-box" type="number" inputMode="numeric" min="0" step="1" value={v} readOnly={!edit} aria-readonly={!edit}
       placeholder={edit ? "?" : undefined} title={edit ? "Your own count (optional)" : "Known count"}
       onChange={function(e) { if (!edit) return; setV(e.target.value); if (props.onChange) props.onChange(e.target.value); }}

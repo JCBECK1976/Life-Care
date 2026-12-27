@@ -1,6 +1,4 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
-import { box, layer, attachedSection, TAB_BAR_RADIUS } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
-import EnsureSection from "../components/EnsureSection.jsx";   // Z7 N1
 import { formCard } from "../components/FormCard.jsx";
 import Button from "../components/Button.jsx";
 import MyComments from "../components/MyComments.jsx";
@@ -215,7 +213,7 @@ export default function EatingSection({ ctx }) {
             var v = getMeal(eatDay, slotKey); var filled = !!v && v !== "__empty__";
             var first = idx === 1 && /^[bld]$/.test(slotKey);
             return (<>
-              <Button variant="view-open" aria-label={filled ? "Open this meal" : "Add to this meal"} onClick={function() {
+              <Button variant="open" aria-label={filled ? "Open this meal" : "Add to this meal"} onClick={function() {
                 if (filled) { setSlotOpen(slotOpen && slotOpen.slot === slotKey && slotOpen.day === eatDay ? null : { day: eatDay, slot: slotKey, first: first, editing: false, msg: "" }); }
                 else { setSlotOpen(null); notInList(slotCategory(slotKey), "defaults", "", slotKey, eatDay); }
               }} style={btnOpen}>Open</Button>
@@ -907,7 +905,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                 {snapPre === portionSlot && !portionLoading && !portionResult && (<div data-testid="snap-pre">
                   <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>📷 Snap a photo of your food</div>
                   {/* v2.56.2: the "Additional Information" tip sits on the FIRST step, above the details box (yellow, as for re-check) */}
-                  <div data-testid="snap-pre-hint" data-box="info" style={box("info", { marginBottom: 6, padding: 6, border: "2px solid #f59e0b", background: "#fffbeb", borderRadius: 8 })}><div style={{ fontSize: 10, color: "#78350f", fontWeight: 600, marginBottom: 4 }}>💡 Additional Information – for improved accuracy, you may provide any known weight, calories or portion sizes to help your companion analysis</div>
+                  <div data-testid="snap-pre-hint" style={{ marginBottom: 6, padding: 6, border: "2px solid #f59e0b", background: "#fffbeb", borderRadius: 8 }}><div style={{ fontSize: 10, color: "#78350f", fontWeight: 600, marginBottom: 4 }}>💡 Additional Information – for improved accuracy, you may provide any known weight, calories or portion sizes to help your companion analysis</div>
                   <input aria-label="Photo description" value={portionDesc} onChange={function(e){ setPortionDesc(e.target.value); }} placeholder="Optional: size and detail, e.g. 'large plate', '2 sausages', '28g bar', 'half eaten'" style={{ width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #f59e0b", borderRadius: 8, fontSize: 11 }} /></div>
                   <div style={{ display: "flex", gap: 6 }}>
                     <PhotoPick onFile={function(f) { portionAnalyze(portionSlot, f, listForSlot(portionSlot), portionDesc); }} />{/* v2.63.0 B4 / v2.65.0: shared with the "What is this?" overlay */}
@@ -1183,8 +1181,8 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             }
             /* D16 + v2.50.0: a sheet sized to the VISIBLE viewport (the keyboard never covers the list), on every screen size */
             return (<div ref={pickerDlgRef} role="dialog" aria-modal="true" aria-label={row ? "Choose a " + catName : "Choose an item"} data-testid="picker-sheet" style={{position:"fixed",left:0,right:0,top:vv.top,height:vv.height,zIndex:95,background:"rgba(15,23,42,0.35)",display:"flex",justifyContent:"center"}}>
-              <div style={{ width: "100%", maxWidth: 560, background: "#f1f5f9", display: "flex", flexDirection: "column", boxShadow: "0 -4px 24px rgba(0,0,0,0.2)" }}>
-                <div style={{position:"sticky",top:0,zIndex:1,background:"#f1f5f9"}}>
+              <div style={{ width: "100%", maxWidth: 560, background: "#fff", display: "flex", flexDirection: "column", boxShadow: "0 -4px 24px rgba(0,0,0,0.2)" }}>
+                <div style={{position:"sticky",top:0,zIndex:1,background:"#fff"}}>
                   <div style={{display:"flex",gap:6,padding:"10px 12px 6px",alignItems:"center"}}>
                     <b style={{ flex: 1, fontSize: 14, color: "#0f172a" }}>{row ? (filled ? "Change " : "Add ") + catName : "Choose an item"}</b>
                     <Button variant="close" aria-label="Close the list" onClick={close} style={{minWidth:44,minHeight:40,padding:"8px 12px",background:"#fff",border:"1px solid var(--lc-open-text, #2563eb)",borderRadius:8,fontSize:13,fontWeight:700,color: "var(--lc-banner-text2, #1e3a8a)",cursor:"pointer"}}>✕ Close</Button>
@@ -1211,23 +1209,23 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
           {/* Update My List + Recalculate RAG + Clear Week */}
           <div style={{ display: "flex", gap: 8, marginBottom: 0, alignItems: "center", flexWrap: "wrap" }}>
             <Button variant={(manageListsOpen) ? "close" : "edit"} onClick={function(){ setManageListsOpen(!manageListsOpen); }} style={Object.assign({}, manageListsOpen ? btnClose : btnAction)}>{manageListsOpen ? "✕ Close" : "Update Eating Lists"}</Button>
-            <Button variant="soft" onClick={reRateAll} disabled={!!listJob} style={Object.assign({}, btnMuted, { fontSize: 10, padding: "4px 10px", opacity: listJob ? 0.6 : 1 })}>{listJob === "rerate" ? "⏳ Re-rating…" : "🔄 Re-rate all lists"}</Button>
-            <Button variant="soft" onClick={recheckNutrition} disabled={!!listJob} style={Object.assign({}, btnMuted, { fontSize: 10, padding: "4px 10px", opacity: listJob ? 0.6 : 1 })}>{listJob === "recheck" ? "⏳ Re-checking…" : "🔎 Re-check nutrition"}</Button>
+            <Button variant="recheck" onClick={reRateAll} disabled={!!listJob} style={Object.assign({}, btnMuted, { fontSize: 10, padding: "4px 10px", opacity: listJob ? 0.6 : 1 })}>{listJob === "rerate" ? "⏳ Re-rating…" : "🔄 Re-rate all lists"}</Button>
+            <Button variant="recheck" onClick={recheckNutrition} disabled={!!listJob} style={Object.assign({}, btnMuted, { fontSize: 10, padding: "4px 10px", opacity: listJob ? 0.6 : 1 })}>{listJob === "recheck" ? "⏳ Re-checking…" : "🔎 Re-check nutrition"}</Button>
             <Button variant="danger" onClick={clearWeek} style={Object.assign({}, btnClear, { marginLeft: "auto" })}>Clear Week</Button>
           </div>
 
           {/* RAG recalculation notification banner */}
-          {ragRecalcMsg && (<div role="status" aria-live="polite" data-box={ragRecalcMsg.startsWith("Error") ? "error" : "dismiss"} style={box(ragRecalcMsg.startsWith("Error") ? "error" : "dismiss", { padding: "8px 12px", marginTop: 8, display: "flex", alignItems: "center", gap: 8 })}>   {/* Z7 I7 dismissable banner (I6 when it failed) */}
+          {ragRecalcMsg && (<div role="status" aria-live="polite" style={{ background: ragRecalcMsg.startsWith("✅") ? "#f0fdf4" : ragRecalcMsg.startsWith("Error") ? "#fef2f2" : "var(--lc-banner-bg, #eff6ff)", border: "1px solid " + (ragRecalcMsg.startsWith("✅") ? "#86efac" : ragRecalcMsg.startsWith("Error") ? "#fecaca" : "var(--lc-open-border, #93c5fd)"), borderRadius: 8, padding: "8px 12px", marginTop: 8, fontSize: 11, color: ragRecalcMsg.startsWith("✅") ? "#166534" : ragRecalcMsg.startsWith("Error") ? "#b91c1c" : "var(--lc-banner-text, #1e40af)", display: "flex", alignItems: "center", gap: 8 }}>
             {ragRecalcLoading && <span style={{ display: "inline-block", width: 14, height: 14, border: "2px solid var(--lc-open-border, #93c5fd)", borderTopColor: "transparent", borderRadius: "50%", animation: "spin 1s linear infinite" }} />}
             <span>{ragRecalcMsg}</span>
-            {!ragRecalcLoading && <Button variant="close" size="sm" aria-label="Dismiss" onClick={function(){ setRagRecalcMsg(""); }} style={{ fontSize: 13, marginLeft: "auto", padding: "0 10px", minWidth: 32 }}>✕</Button>}
+            {!ragRecalcLoading && <Button variant="close" aria-label="Dismiss" onClick={function(){ setRagRecalcMsg(""); }} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 14, color: "#475569", marginLeft: "auto", padding: 0 }}>✕</Button>}
           </div>)}
 
           {/* My Eating Lists — collapsible */}
-          {manageListsOpen && (<EnsureSection style={{ marginTop: 8, marginBottom: 10 }}><div data-formcard="true" style={formCard({})}>   {/* Z6 B7: light-grey card → theme box (UpdateLists) → white lifted content */}
+          {manageListsOpen && (<div data-formcard="true" style={formCard({ marginTop: 8, marginBottom: 10 })}>   {/* Z6 B7: light-grey card → theme box (UpdateLists) → white lifted content */}
             <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>🍽️ My Eating Lists<RatingsHint /></div>
             <UpdateLists key={ownSeed ? ownSeed.k : 0} seed={ownSeed ? ownSeed.text : ""} initialTurns={ownSeed ? ownSeed.turns : null} tab={ulTab} setTab={setUlTab} cats={CATS} catalogue={CATALOGUE} available={CATALOGUE} ownItems={OWN_ITEMS} lookup={_listLookup} isJC={isJC} returnTo={returnTo} onAddNow={addNowToSlot} onBackToSlot={backToSlot} slotFor={slotFor} accentLight={accentLight} accentBorder={accentBorder} />
-            {bulkHelp.length > 0 && (<div data-testid="bulk-help" data-box="info" style={box("info", { background: "#fffbeb", border: "1px solid #fcd34d", borderRadius: 8, padding: 8, marginBottom: 8, fontSize: 12, color: "#0f172a" })}>
+            {bulkHelp.length > 0 && (<div data-testid="bulk-help" style={{ background: "#fffbeb", border: "1px solid #fcd34d", borderRadius: 8, padding: 8, marginBottom: 8, fontSize: 12, color: "#0f172a" }}>
               <b>{bulkHelp.length} {bulkHelp.length === 1 ? "line needs" : "lines need"} a little more from you</b> — your Companion couldn't tell what or how much:
               {bulkHelp.map(function(h, i) { return (<div key={i} style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 4, flexWrap: "wrap" }}><span style={{ flex: 1 }}>“{h.line}”</span>
                 <Button variant="ai" type="button" style={btnOpen} onClick={function() { setBulkHelp(bulkHelp.filter(function(x, j) { return j !== i; })); toOwnItem("", [{ role: "user", text: h.line }, { role: "assistant", text: h.question }]); }}>Finish with my Companion</Button></div>); })}
@@ -1247,7 +1245,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                     var hasRagChange = item._ragChanged && !item._ragChangedSeen && ratingsShown();
                     return (<div key={item.id}><div data-testid="list-row" data-item-id={item.id} style={{ display: "flex", alignItems: "center", gap: 6, padding: "4px 0", borderBottom: "1px solid #f1f5f9", fontSize: 11 }}>
                       <span style={{ flex: 1, color: color }}>{hasRagChange && <span onClick={function(){alert("Rating changed from " + (item.prevRating || "?") + " to " + item.rating + (item.ragReason ? ".\n\nReason: " + item.ragReason : "") + "\n\nBased on your current health profile and dietary guidelines.");var u=cat.customs.map(function(x){return x.id===item.id?Object.assign({},x,{_ragChangedSeen:true}):x;});cat.setCustoms(u);sSet(cat.storageKey,JSON.stringify(u));}} style={{cursor:"pointer"}} title={"Changed from " + (item.prevRating || "?")}>🔄 </span>}{item.name} ({kcal} kcal){item.checkMe && <span data-testid="check-me" title={item.checkReason || "Added by bulk upload: open and save it once you have checked it"} style={{ marginLeft: 4, fontSize: 9, fontWeight: 600, color: "#475569", border: "1px solid #cbd5e1", borderRadius: 4, padding: "0 4px", whiteSpace: "nowrap" }}>Check me</span>}</span>
-                      <Button variant="view-open" aria-label={"Open " + item.name} onClick={function() { setEditingItem(null); setEditDraft(null); setItemOpen(itemOpen === item.id ? null : item.id); setFormMsg(""); }} style={btnOpen}>Open</Button>
+                      <Button variant="open" aria-label={"Open " + item.name} onClick={function() { setEditingItem(null); setEditDraft(null); setItemOpen(itemOpen === item.id ? null : item.id); setFormMsg(""); }} style={btnOpen}>Open</Button>
                     </div>
                     {itemOpen === item.id && renderItemView(item, cat)}
                     {mealEdit === item.id && (<MealBuilder initial={item} available={CATALOGUE} ownItems={OWN_ITEMS.filter(function(x) { return x.id !== item.id; })} lookup={_listLookup} isJC={isJC} cats={CATS}
@@ -1397,12 +1395,12 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
               </div>)}
 
               {/* Bulk paste add */}
-              {bulkReviewItems === "paste" && (<div data-box="info" style={box("info", { background: "#fffbeb", borderRadius: 8, padding: 12, marginTop: 10, border: "1px solid #fcd34d" })}>
+              {bulkReviewItems === "paste" && (<div style={{ background: "#fffbeb", borderRadius: 8, padding: 12, marginTop: 10, border: "1px solid #fcd34d" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
                   <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>📋 Bulk Add Items</div>
                   <Button variant="close" aria-label="Close bulk add" onClick={cancelBulk} style={{...btnClose, fontSize: 14, padding: "4px 8px"}}>✕</Button>
                 </div>
-                <div data-box="info" style={box("info", { fontSize: 10, color: "#92400e", background: "#fef3c7", padding: 8, borderRadius: 6, marginBottom: 8, lineHeight: 1.4 })}>Paste your list of items below (one per line or comma-separated). Items will be added automatically with nutrition worked out by your Companion. You can edit any item afterwards for accuracy.</div>
+                <div style={{ fontSize: 10, color: "#92400e", background: "#fef3c7", padding: 8, borderRadius: 6, marginBottom: 8, lineHeight: 1.4 }}>Paste your list of items below (one per line or comma-separated). Items will be added automatically with nutrition worked out by your Companion. You can edit any item afterwards for accuracy.</div>
                 <div style={{ fontSize: 10, color: "#92400e", marginBottom: 6 }}>Long lists are rated {BULK_BATCH} at a time; each finished batch is saved straight away.</div>
                 {bulkRun && newItemLoading && <div role="progressbar" aria-valuemin={0} aria-valuemax={bulkRun.total} aria-valuenow={bulkRun.done} data-testid="bulk-progress" style={{ height: 6, background: "#fde68a", borderRadius: 3, marginBottom: 8, overflow: "hidden" }}><div style={{ width: Math.round(100 * bulkRun.done / Math.max(1, bulkRun.total)) + "%", height: "100%", background: "#d97706" }} /></div>}
                 <textarea id="bulk-paste-textarea" placeholder={"e.g.\nOvernight oats\nGreek yogurt\nChicken wrap\nProtein shake"} style={{ width: "100%", padding: "8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, minHeight: 80, resize: "vertical", boxSizing: "border-box", lineHeight: 1.5, marginBottom: 8 }} />
@@ -1421,7 +1419,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                   <Button variant="cancel" onClick={cancelBulk} style={{ padding: "8px 16px", background: accentBtnLight, color: "#475569", border: "1px solid " + accentBtnBorder, borderRadius: 6, fontSize: 12, cursor: "pointer" }}>Cancel</Button>
                 </div>
               </div>)}
-          </div></EnsureSection>)}
+          </div>)}
 
           {!manageListsOpen && <div style={{ height: 10 }} />}
 
@@ -1429,7 +1427,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
           
 
           {/* Day tabs */}
-          <div style={{ display: "flex", gap: 0, background: accentMid, borderRadius: TAB_BAR_RADIUS, padding: 2, marginBottom: 0 }}>
+          <div style={{ display: "flex", gap: 0, background: accentMid, borderRadius: "8px 8px 0 0", padding: 2, marginBottom: 0 }}>
             <Button variant="keep" keep="tabs" key="week" onClick={function(){setEatDay("week"); setEatDayEyeOpen(false); setEatDayChartOpen(false); setEatWeekEyeOpen(false); setCopyDayOpen(false); setCopyWeekOpen(false);}} style={{flex:1,padding:"6px 2px",border:"none",borderRadius:6,fontSize:10,fontWeight:600,cursor:"pointer",background:eatDay==="week"?"#fff":"transparent",color:eatDay==="week"?"#0f172a":"rgba(255,255,255,0.9)",lineHeight:1.2}}>Week</Button>
             {DAYS.map(function(d) {
               var dk = getDayKcal(d);
@@ -1441,8 +1439,8 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
           
 
           <style>{".lc-head-title{flex:1 1 auto;min-width:0}@media (max-width:480px){.lc-head-title{flex-basis:100%}}"}</style>   {/* v2.51.0 (P3b): on a phone the buttons get their own line */}
-          {eatDay === "week" && (<div data-layer="section" style={attachedSection({ padding: 12 })}>
-            <div data-testid="week-head" className="lc-head" style={{ fontSize: 13, fontWeight: 800, marginBottom: 10, color: "#0f172a", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6 }}><span role="heading" aria-level={2} className="lc-head-title" style={{ display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", minWidth: 0, flexShrink: 1 }}>My Week</span><div style={{ display: "flex", gap: 4, flexShrink: 0 }}><Button variant={copyWeekOpen ? "close" : "edit"} onClick={function(){ setCopyWeekOpen(!copyWeekOpen); setCopyWeekTargets({}); }} style={Object.assign({}, copyWeekOpen ? btnClose : btnAction)}>{copyWeekOpen ? "✕" : <span>📋 Copy Week</span>}</Button><Button variant={(eatWeekEyeOpen) ? "close" : "view-progress"} onClick={function(){ if (!eatWeekEyeOpen) setWeekSumOpen(true); setEatWeekEyeOpen(!eatWeekEyeOpen); }} aria-label={(eatWeekEyeOpen ? "Close " : "") + "Week full breakdown"} aria-expanded={!!eatWeekEyeOpen} style={eatWeekEyeOpen ? btnFilledOn : btnProgress}>{eatWeekEyeOpen ? "✕ Full Breakdown" : "👁 Full Breakdown"}</Button></div></div>
+          {eatDay === "week" && (<div style={{ background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", padding: 12 }}>
+            <div data-testid="week-head" className="lc-head" style={{ fontSize: 13, fontWeight: 800, marginBottom: 10, color: "#0f172a", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6 }}><span role="heading" aria-level={2} className="lc-head-title" style={{ display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", minWidth: 0, flexShrink: 1 }}>My Week</span><div style={{ display: "flex", gap: 4, flexShrink: 0 }}><Button variant={copyWeekOpen ? "close" : "edit"} onClick={function(){ setCopyWeekOpen(!copyWeekOpen); setCopyWeekTargets({}); }} style={Object.assign({}, copyWeekOpen ? btnClose : btnAction)}>{copyWeekOpen ? "✕" : <span>📋 Copy Week</span>}</Button><Button variant={(eatWeekEyeOpen) ? "close" : "progress"} onClick={function(){ if (!eatWeekEyeOpen) setWeekSumOpen(true); setEatWeekEyeOpen(!eatWeekEyeOpen); }} aria-label={(eatWeekEyeOpen ? "Close " : "") + "Week full breakdown"} aria-expanded={!!eatWeekEyeOpen} style={eatWeekEyeOpen ? btnFilledOn : btnProgress}>{eatWeekEyeOpen ? "✕ Full Breakdown" : "👁 Full Breakdown"}</Button></div></div>
 
             {/* v2.18.0: the same Planned | Actual figures for the week, one row per day */}
             <WeekSummary data={data} who={activeTab} dates={DAYS.map(function(d) { return dateOf(weekStart, d); })} doc={weekChildren} open={weekSumOpen} setOpen={setWeekSumOpen} />   {/* v2.53.0 (night batch 25 Nov P2) */}
@@ -1490,7 +1488,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
               </div>
             </div>)}
 
-            {eatWeekEyeOpen && (<div data-layer="panel" style={layer("panel", { background: accentLight, borderRadius: 8, padding: 12, marginBottom: 10, border: "1px solid " + accentBorder })}>
+            {eatWeekEyeOpen && (<div style={{ background: accentLight, borderRadius: 8, padding: 12, marginBottom: 10, border: "1px solid " + accentBorder }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
                 <span style={{ fontSize: 11, fontWeight: 700, color: "#0f172a" }}>Week — Nutrition Overview (g)</span>
                 <Button variant="close" aria-label="Close week view" onClick={function(){setEatWeekEyeOpen(false);}} style={{ padding: "2px 8px", background: GRAD_PRIMARY, border: "none", borderRadius: 4, fontSize: 12, color: "#fff", cursor: "pointer", lineHeight: 1 }}>✕</Button>
@@ -1713,7 +1711,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
               })()}
             </div>)}
 
-            <div data-layer="theme" style={layer("theme", { marginBottom: 10, padding: 10, background: accentVariant(accent, 88), borderRadius: 8, border: "1px solid " + accentBorder })}>
+            <div style={{ marginBottom: 10, padding: 10, background: accentVariant(accent, 88), borderRadius: 8, border: "1px solid " + accentBorder }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>⏱ Quick Prep Days</span>
                 <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
@@ -1732,7 +1730,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
               <div style={{ fontSize: 9, color: "#475569" }}>Ticked days will only get dinners within the {quickPrepMins} min prep limit when generating</div>
             </div>
 
-            <div data-layer="panel" style={layer("panel", { background: accentLight, borderRadius: 8, padding: 12, marginBottom: 10, border: "1px solid " + accentBorder })}>
+            <div style={{ background: accentLight, borderRadius: 8, padding: 12, marginBottom: 10, border: "1px solid " + accentBorder }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>Set Defaults</div>
             <div style={{ fontSize: 10, color: "#475569", marginBottom: 8 }}>Set default meals. Use "All" to apply to all people or "Individual" for just {personName(data, activeTab)}.</div>
 
@@ -1930,8 +1928,8 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
               <div style={{ fontSize: 10, color: "#475569", marginBottom: 6 }}>Reviews all planned and consumed meals across the week for patterns colour coded recommendations and nutritional trends.</div>
               {(eatFbResults[activeTab] || {})["week"] && <Button variant="outline" onClick={function(){ setEatFbExpanded(!eatFbExpanded); }} style={{ width: "100%", padding: 6, background: "none", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 11, color: "#475569", cursor: "pointer", marginBottom: 6 }}>{eatFbExpanded ? "▲ Hide Feedback" : "▼ Show Feedback"}</Button>}
               {eatFbExpanded && (eatFbResults[activeTab] || {})["week"] && (function() { var efb = eatFbResults[activeTab]["week"]; return React.createElement("div", { "data-fb-new": "eat-week", style: { marginBottom: 10 } },
-                React.createElement("div", { "data-box": "companion", style: box("companion", { overflow: "hidden" }) },   /* Z7 I3 */
-                  efb._when && React.createElement("div", { style: { padding: "6px 14px", fontSize: 11, color: "#475569", borderBottom: "1px solid var(--lc-info-border, #a5baf3)" } }, "💬 Generated ", efb._when, " for ", isJC ? "JC" : "Becks", efb._phase ? React.createElement("span", { "data-testid": "eat-fb-phase", style: { marginLeft: 6, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)" } }, "· " + (PHASE_LABEL[efb._phase] || efb._phase)) : null),
+                React.createElement("div", { style: { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", overflow: "hidden" } },
+                  efb._when && React.createElement("div", { style: { padding: "6px 14px", background: "#f8fafc", fontSize: 10, color: "#475569", borderBottom: "1px solid #e2e8f0" } }, "Generated ", efb._when, " for ", isJC ? "JC" : "Becks", efb._phase ? React.createElement("span", { "data-testid": "eat-fb-phase", style: { marginLeft: 6, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)" } }, "· " + (PHASE_LABEL[efb._phase] || efb._phase)) : null),
                   React.createElement("div", { style: { padding: "8px 14px", borderBottom: "1px solid #e2e8f0" } }, React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } }, React.createElement("span", { style: { fontSize: 14 } }, "🍽️"), React.createElement("span", { style: { fontSize: 11, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)" } }, "Eating Companion Check-in — Weekly"))),
                   React.createElement("div", { style: { padding: "12px 14px", borderBottom: "1px solid #e2e8f0" } },
                     React.createElement("div", { style: { fontSize: 12, fontWeight: 700, color: "#0c4a6e" } }, "What went well this week"),
@@ -1957,8 +1955,8 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
           </div>)}
 
           {/* Day content */}
-          {eatDay !== "week" && <div data-layer="section" style={attachedSection({ padding: 12 })}>
-            <div data-testid="day-head" className="lc-head" style={{ fontSize: 13, fontWeight: 800, color: "#0f172a", marginBottom: 8, display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 6 }}><span role="heading" aria-level={3} className="lc-head-title">{eatDay.charAt(0).toUpperCase() + eatDay.slice(1)}</span><div style={{ display: "flex", gap: 4 }}><Button variant={copyDayOpen ? "close" : "edit"} onClick={function(){ setCopyDayOpen(!copyDayOpen); setCopyDayTargets({}); }} style={Object.assign({},copyDayOpen?btnClose:btnAction)}>{copyDayOpen ? "✕ Close" : "📋 Copy Day"}</Button><Button variant={(eatDayEyeOpen) ? "close" : "view-progress"} onClick={function(){setEatDayEyeOpen(!eatDayEyeOpen);}} aria-label={(eatDayEyeOpen ? "Close " : "") + "Day full breakdown"} aria-expanded={!!eatDayEyeOpen} style={eatDayEyeOpen ? btnFilledOn : btnProgress}>{eatDayEyeOpen ? "✕ Full Breakdown" : "👁 Full Breakdown"}</Button></div></div>
+          {eatDay !== "week" && <div style={{ background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", padding: 12 }}>
+            <div data-testid="day-head" className="lc-head" style={{ fontSize: 13, fontWeight: 800, color: "#0f172a", marginBottom: 8, display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 6 }}><span role="heading" aria-level={3} className="lc-head-title">{eatDay.charAt(0).toUpperCase() + eatDay.slice(1)}</span><div style={{ display: "flex", gap: 4 }}><Button variant={copyDayOpen ? "close" : "edit"} onClick={function(){ setCopyDayOpen(!copyDayOpen); setCopyDayTargets({}); }} style={Object.assign({},copyDayOpen?btnClose:btnAction)}>{copyDayOpen ? "✕ Close" : "📋 Copy Day"}</Button><Button variant={(eatDayEyeOpen) ? "close" : "progress"} onClick={function(){setEatDayEyeOpen(!eatDayEyeOpen);}} aria-label={(eatDayEyeOpen ? "Close " : "") + "Day full breakdown"} aria-expanded={!!eatDayEyeOpen} style={eatDayEyeOpen ? btnFilledOn : btnProgress}>{eatDayEyeOpen ? "✕ Full Breakdown" : "👁 Full Breakdown"}</Button></div></div>
             <DaySummary data={data} who={activeTab} date={dateOf(weekStart, eatDay)} dates={DAYS.map(function(d) { return dateOf(weekStart, d); })} doc={weekChildren} dayKcal={getDayKcal(eatDay)} />   {/* v2.54.0 (night batch 25 Nov P3) */}
 
             {copyDayOpen && (<div data-formcard="true" style={formCard({ marginBottom: 10 })}>
@@ -1991,7 +1989,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             </div>)}
 
             
-            {eatDayEyeOpen && (<div data-layer="panel" style={layer("panel", { background: accentLight, borderRadius: 8, padding: 12, marginBottom: 10, border: "1px solid " + accentBorder })}>
+            {eatDayEyeOpen && (<div style={{ background: accentLight, borderRadius: 8, padding: 12, marginBottom: 10, border: "1px solid " + accentBorder }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
                 <span style={{ fontSize: 11, fontWeight: 700, color: "#0f172a" }}>{eatDay.charAt(0).toUpperCase() + eatDay.slice(1)} — Nutrition Overview (g)</span>
                 <Button variant="close" aria-label="Close day view" onClick={function(){setEatDayEyeOpen(false);}} style={{ padding: "2px 8px", background: GRAD_PRIMARY, border: "none", borderRadius: 4, fontSize: 12, color: "#fff", cursor: "pointer", lineHeight: 1 }}>✕</Button>
@@ -2188,7 +2186,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
               })()}
             </div>)}
 
-            <div data-layer="panel" style={layer("panel", { background: accentLight, borderRadius: 8, padding: 12, marginBottom: 10, border: "1px solid " + accentBorder })}>
+            <div style={{ background: accentLight, borderRadius: 8, padding: 12, marginBottom: 10, border: "1px solid " + accentBorder }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 10 }}>Daily Eating Tracker</div>
 
             {/* Breakfast */}
@@ -2427,13 +2425,8 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             
             <p style={{ fontSize: 9, color: "#475569", textAlign: "center", margin: "8px 0 0", fontStyle: "italic", lineHeight: 1.3 }}>It's important to track accurate and honest information for your companion to give you the most appropriate feedback. Use 'Update Eating Lists' to update eating selection list items.</p>
 
-
-            {/* v2.17.1: the day's calorie line (goal · food · activity · left) */}
-            {/* v2.54.0: the day's Summary (top) replaces the Planned vs Actual table that was here */}
-
-            </div>
             {/* Help Me with What to Eat */}
-            <div data-layer="theme" style={Object.assign({}, WHAT_TO_EAT_BOX, { padding: 10, marginTop: 10, marginBottom: 10 })}>   {/* Z6 B6: one shared style with the Summary */}
+            <div style={Object.assign({}, WHAT_TO_EAT_BOX, { padding: 10, marginTop: 10, marginBottom: 10 })}>   {/* Z6 B6: one shared style with the Summary */}
               <div style={{ fontSize: 12, fontWeight: 700, color: "#334155", marginBottom: 4 }}>🍽 Help Me with What to Eat</div>
               <div style={{ fontSize: 9, color: "#334155", marginBottom: 8, lineHeight: 1.4 }}>State or describe where you are including brand named place if available and if possible, provide an image upload of your options (i.e menu, buffet, supermarket shelves)<div style={{ marginTop: 3 }}>Otherwise, just describe what you fancy eating.</div></div>
               {!helpEatResult ? (<div>
@@ -2475,11 +2468,11 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                     }} disabled={helpEatLoading || !helpEatText.trim()} style={{ width: "100%", padding: "8px 12px", background: helpEatLoading ? "#94a3b8" : GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>{helpEatLoading ? <span>Finding best options <LoadingDots /></span> : "Find Best Option"}</Button>
                 </div>)}
               </div>) : helpEatResult.noFood ? (<div data-testid="help-eat-no-food">
-                <div role="alert" data-box="info" style={box("info", { fontSize: 11, fontWeight: 600, color: "#92400e", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 6, padding: 8, marginBottom: 6 })}>{NO_FOOD_MSG}</div>
+                <div role="alert" style={{ fontSize: 11, fontWeight: 600, color: "#92400e", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 6, padding: 8, marginBottom: 6 }}>{NO_FOOD_MSG}</div>
                 <input aria-label="Help me eat description" value={helpEatText} onChange={function(e) { setHelpEatText(e.target.value); }} placeholder="e.g. M&S services, hotel buffet, Pizza Express..." style={{ width: "100%", boxSizing: "border-box", padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, marginBottom: 6 }} />
                 <div style={{ display: "flex", gap: 6 }}>
                   <Button variant="primary" disabled style={{ flex: 1, padding: 8, background: GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 600, opacity: 0.45, cursor: "not-allowed" }}>Confirm</Button>
-                  <Button variant="soft" disabled={helpEatLoading} onClick={function() { if (window._lcHelpEatFile) window._lcHelpEatPhoto(window._lcHelpEatFile); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>{helpEatLoading ? CHECKING : "Re-check"}</Button>
+                  <Button variant="recheck" disabled={helpEatLoading} onClick={function() { if (window._lcHelpEatFile) window._lcHelpEatPhoto(window._lcHelpEatFile); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>{helpEatLoading ? CHECKING : "Re-check"}</Button>
                   <Button variant="cancel" onClick={function() { setHelpEatResult(null); setHelpEatCat(""); setHelpEatText(""); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Cancel</Button>
                 </div>
               </div>) : (<div>
@@ -2543,19 +2536,24 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
               </div>)}
             </div>
 
+            {/* v2.17.1: the day's calorie line (goal · food · activity · left) */}
+            {/* v2.54.0: the day's Summary (top) replaces the Planned vs Actual table that was here */}
+
+            </div>
+
             {/* Eating Day Feedback — v2.150.0 (Y12, Architect 20 Dec): its own card below the meals, laid out like My Exercise:
                 "My comments (optional)" (the day's note, saved and used by eating feedback — 7 Dec decision) right above the button */}
             <FeedbackCard id="eat-day" testid="eat-day-feedback-card">
               <div data-testid="eat-day-comments" style={{ marginBottom: 8 }}>
-                <label htmlFor="eat-day-comments-box" style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 4 }}>My Comments (optional)</label>
+                <label htmlFor="eat-day-comments-box" style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 3 }}>My comments (optional)</label>
                 <textarea id="eat-day-comments-box" key={activeTab + "-" + eatDay} rows={3} defaultValue={dayMeals._note || ""} onBlur={function(e) { setMeal(eatDay, "_note", e.target.value); }} placeholder="e.g. Ate out, exam stress, birthday..."
                   style={{ width: "100%", boxSizing: "border-box", padding: 8, fontSize: 12, lineHeight: 1.4, border: "1px solid #cbd5e1", borderRadius: 8, resize: "vertical", fontFamily: "inherit" }} />
               </div>
               <Button variant="ai" onClick={function(){ generateEatFeedback(eatDay); }} disabled={eatFbLoading} style={{ width: "100%", padding: 12, color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: eatFbLoading ? "not-allowed" : "pointer", opacity: eatFbLoading ? 0.7 : 1, background: eatFbLoading ? "#94a3b8" : GRAD_PRIMARY, marginBottom: 6 }}>{eatFbLoading ? React.createElement("span", null, "Generating, please wait ", React.createElement(LoadingDots)) : "My Companion Eating Feedback"}</Button>
               {(eatFbResults[activeTab] || {})[eatDay] && <Button variant="outline" onClick={function(){ setEatFbExpanded(!eatFbExpanded); }} style={{ width: "100%", padding: 6, background: "none", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 11, color: "#475569", cursor: "pointer", marginBottom: 6 }}>{eatFbExpanded ? "▲ Hide Feedback" : "▼ Show Feedback"}</Button>}
               {eatFbExpanded && (eatFbResults[activeTab] || {})[eatDay] && (function() { var efb = eatFbResults[activeTab][eatDay]; return React.createElement("div", { "data-fb-new": "eat-day", style: { marginBottom: 10 } },
-                React.createElement("div", { "data-box": "companion", style: box("companion", { overflow: "hidden" }) },   /* Z7 I3 */
-                  efb._when && React.createElement("div", { style: { padding: "6px 14px", fontSize: 11, color: "#475569", borderBottom: "1px solid var(--lc-info-border, #a5baf3)" } }, "💬 Generated ", efb._when, " for ", isJC ? "JC" : "Becks", efb._phase ? React.createElement("span", { "data-testid": "eat-fb-phase", style: { marginLeft: 6, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)" } }, "· " + (PHASE_LABEL[efb._phase] || efb._phase)) : null),
+                React.createElement("div", { style: { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", overflow: "hidden" } },
+                  efb._when && React.createElement("div", { style: { padding: "6px 14px", background: "#f8fafc", fontSize: 10, color: "#475569", borderBottom: "1px solid #e2e8f0" } }, "Generated ", efb._when, " for ", isJC ? "JC" : "Becks", efb._phase ? React.createElement("span", { "data-testid": "eat-fb-phase", style: { marginLeft: 6, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)" } }, "· " + (PHASE_LABEL[efb._phase] || efb._phase)) : null),
                   React.createElement("div", { style: { padding: "8px 14px", borderBottom: "1px solid #e2e8f0" } }, React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } }, React.createElement("span", { style: { fontSize: 14 } }, "🍽️"), React.createElement("span", { style: { fontSize: 11, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)" } }, "Eating Companion Check-in — Daily"))),
                   React.createElement("div", { style: { padding: "12px 14px", borderBottom: "1px solid #e2e8f0" } },
                     React.createElement("div", { style: { fontSize: 12, fontWeight: 700, color: "#0c4a6e" } }, "What went well"),

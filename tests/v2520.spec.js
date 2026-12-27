@@ -17,10 +17,8 @@ async function snapInPicker(page) {
   await expect(box.getByTestId("snap-pre")).toBeVisible();                                            // still in the picker
   const hint = box.getByTestId("snap-pre-hint"), take = box.getByTestId("snap-take");
   await expect(hint).toContainText(ADD);                                                              // v2.56.2: the tip on the first step
-  // Z7 I1/I2 (UI_BASELINE.md): the tip is an info box (accent L93 / L80), never amber; the field inside is a standard F1 field
-  await expect(hint).toHaveAttribute("data-box", "info");
-  await expect(hint).not.toHaveCSS("border-top-color", "rgb(245, 158, 11)");
-  await expect(hint.getByRole("textbox", { name: "Photo description" })).toHaveCSS("border-top-color", "rgb(203, 213, 225)");
+  await expect(hint).toHaveCSS("border-top-color", "rgb(245, 158, 11)");
+  await expect(hint.getByRole("textbox", { name: "Photo description" })).toHaveCSS("border-top-color", "rgb(245, 158, 11)");   // the details box, yellow
   const [hb, tb] = [await hint.boundingBox(), await take.boundingBox()]; expect(hb.y + hb.height).toBeLessThanOrEqual(tb.y + 1);   // above Take photo
   await box.getByTestId("snap-pre").screenshot({ path: "test-results/v2562-shots/snap-first-step-360.png" });
   await box.getByTestId("snap-take").locator("input[type=file]").setInputFiles({ name: "p.png", mimeType: "image/png", buffer: PNG });

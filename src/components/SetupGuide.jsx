@@ -9,7 +9,6 @@ import { planAllows, usePlan } from "../lib/myPlan.js";
 import { setupComplete } from "../lib/goals.js";
 import { buildFlag } from "../lib/platform.js";
 import { loadSetup, saveSetup, stepsFor, emptySetup, checklist, SECTIONS, SECTION_NAME, VISITS, TIPS, PATHS } from "../lib/setupGuide.js";
-import { layer } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 // v2.38.0 (Architect brief 23 Nov, PART 5c): the set-up that follows the choice in onboarding (and Settings → Set-up
 // guide): the guide once, colour, health (quick); + a guided first visit to each section (full); the "Finish setting up"
@@ -124,7 +123,7 @@ export function SetupGuideCard() {
   var [open, setOpen] = React.useState(false);
   var [msg, setMsg] = React.useState("");
   if (!buildFlag("useOnboarding")) return null;
-  return (<div data-testid="setup-guide-card" data-layer="section" style={layer("section", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14 })}>
+  return (<div data-testid="setup-guide-card" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14 }}>
     <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>🧭 Set-up guide</div>
     <div style={small}>Go through setting up again: explore yourself, a quick set-up or a full guided tour.</div>
     {!open ? <Button variant="primary" type="button" data-testid="setup-guide-open" onClick={function() { setOpen(true); setMsg(""); }} style={Object.assign({}, btnMuted, { marginTop: 8 })}>Open the set-up guide</Button>

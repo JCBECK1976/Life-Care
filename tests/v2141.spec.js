@@ -80,12 +80,12 @@ test("v2.14.1: no food in a 📷 Snap photo (empty and filled slots) — message
     await expect(page.getByTestId("snap-rating")).toHaveCount(0);
     await expect(page.getByTestId("snap-values")).toHaveCount(0);
     await expect(page.getByTestId("portion-assumed")).toHaveCount(0);
-    const actions = page.getByTestId("snap-actions"), actions2 = page.getByTestId("snap-actions-2");   // Z7 C6: two rows
+    const actions = page.getByTestId("snap-actions");
     await expect(actions.getByRole("button", { name: "Confirm" })).toBeDisabled();
-    await expect(actions2.getByRole("button", { name: "↻ Re-check" })).toBeEnabled();
-    await actions2.getByRole("button", { name: "↻ Re-check" }).click();                            // Re-check still available
+    await expect(actions.getByRole("button", { name: "↻ Re-check" })).toBeEnabled();
+    await actions.getByRole("button", { name: "↻ Re-check" }).click();                            // Re-check still available
     await expect(page.getByTestId("snap-no-food")).toBeVisible();
-    await actions2.getByRole("button", { name: "Cancel" }).click();
+    await actions.getByRole("button", { name: "Cancel" }).click();
   }
   expect(bodies.length).toBe(4);
   expect(bodies[0]).toContain("isFood");

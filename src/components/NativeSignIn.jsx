@@ -4,7 +4,6 @@ import { APP_VERSION } from "../constants/version.js";
 import { appInfo, listenAppLinks } from "../lib/native.js";
 import { appLinkFor } from "../lib/appLink.js";
 import { sendNativeEmailLink, completePastedLink, savedLinkEmail, linkSent, linkFacts, accountsOn, HOUSEHOLD_EMAIL_HINT } from "../lib/accounts.js";
-import { box } from "../constants/ui.js";   // Z7 UI_BASELINE layers/boxes
 
 /* v2.109.0 (Architect 8 Dec 09:40, SIGN-IN REDESIGN — pilot standard): the phone app's sign-in screen.
    A1 no Google here (Play's quantum-ready signing key isn't accepted by Google Sign-In; the website keeps Google).
@@ -111,7 +110,7 @@ export default function NativeSignIn({ onLookAround }) {
       </div>}
 
       {view === "other" && <form data-testid="native-other-device" onSubmit={(e) => { e.preventDefault(); finish(other.trim(), pending, "the email link (another phone)"); }} style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
-        <p role="status" data-box="info" style={box("info", { margin: 0, padding: 14, borderRadius: 12, background: "#fff7ed", border: "1px solid #fdba74", color: "#7c2d12", fontSize: 15, lineHeight: 1.45 })}>Open this link on the phone where you asked for it. Or, to sign in here, type the email address you used:</p>
+        <p role="status" style={{ margin: 0, padding: 14, borderRadius: 12, background: "#fff7ed", border: "1px solid #fdba74", color: "#7c2d12", fontSize: 15, lineHeight: 1.45 }}>Open this link on the phone where you asked for it. Or, to sign in here, type the email address you used:</p>
         <label htmlFor="native-other-email" style={{ fontSize: 15, fontWeight: 600, color: "#334155" }}>The email address you used</label>
         <input id="native-other-email" type="email" inputMode="email" autoCapitalize="none" value={other} onChange={(e) => setOther(e.target.value)} style={field} />
         <Button variant="primary" type="submit" disabled={busy === "signin"} style={primary}>{busy === "signin" ? "Signing in…" : "Sign in"}</Button>
