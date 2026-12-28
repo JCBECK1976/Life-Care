@@ -7278,3 +7278,9 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - Log form outer = L3 card (it was the form layer), so the new inner entry card is the only form card and there's no form inside a form. Alternative rejected: keeping the outer as the form layer (grey on grey).
 - Log form and progress panel use the -6 px margins / calc(100% + 12px), the same as meas-panel, so nothing is cut off at 360 px inside the L3 row cards.
 - Resume point: local branch `z9` at **b2345b3** in the Coder worktree (not pushed; origin/wip/z9 = a20e74e). Next step: once JC OKs, re-stage `tests/visual-baseline/my-exercise-session.png` and `my-shop.png` with an approval note here, re-run `scripts/ship.sh` to build, then check the "Smoke test after deploy" log shows v2.156.3-build. Nothing to beta.
+
+### (Coder) 28 Dec 2026 — Visual baseline approval note (v2.156.3)
+- **JC approved temporary re-stage 28 Dec so v2.156.3 can reach /build/; JC's final OK pending his /build/ check.**
+- Scope: only `tests/visual-baseline/my-exercise-session.png` and `tests/visual-baseline/my-shop.png`, taken from the v2.156.3 gate run (code b2345b3). The other 6 baselines are unchanged.
+- Passed on by the Architect, who has reviewed docs/screens/z9.1 and found it matches the Z9.1 spec, including the white (L3) outer log container.
+- The final re-stage of all 8 baselines waits for JC's "build OK".
