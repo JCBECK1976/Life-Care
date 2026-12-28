@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.154.7 in prod** (PR #88, main `5520ff6`, 26 Dec; Play versionCode 1023); beta = **v2.154.7**; build = **v2.156.0** (`fb268b8`, Z6 design system, awaiting JC's /build/ OK; smoke run 51977760579: prod/beta v2.154.7, build v2.156.0).
+- **Version**: **v2.154.7 in prod** (PR #88, main `5520ff6`, 26 Dec; Play versionCode 1023); beta = **v2.154.7**; build = **v2.156.3** (`558ebee`, Z9 + Z9.1, awaiting JC's /build/ OK; smoke run 52318200341: prod/beta v2.154.7, build v2.156.3).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -7284,3 +7284,18 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - Scope: only `tests/visual-baseline/my-exercise-session.png` and `tests/visual-baseline/my-shop.png`, taken from the v2.156.3 gate run (code b2345b3). The other 6 baselines are unchanged.
 - Passed on by the Architect, who has reviewed docs/screens/z9.1 and found it matches the Z9.1 spec, including the white (L3) outer log container.
 - The final re-stage of all 8 baselines waits for JC's "build OK".
+
+### (Coder) 28 Dec 2026 — v2.156.3 (Z9 + Z9.1) shipped to build
+- Re-staged only `my-exercise-session.png` and `my-shop.png`, as in the approval note above. Both come from the v2.156.3 gate run. The other 6 baselines are unchanged.
+- Pushed b2345b3 to `wip/z9`. Then ran `scripts/ship.sh` to build: lint, Playwright (app + visual) and functions all green. It committed **558ebee** and pushed it to build (verified on origin).
+- Deploy run 52318186559 succeeded. Smoke run 52318200341 passed: `/build/` serves **v2.156.3**, so the footer shows v2.156.3-build.558ebee. Prod and beta are still v2.154.7. Nothing went to beta.
+- **JC to test on /build/** (close the tab, reopen it, and check the footer):
+  - Favourites "Added ♥";
+  - Slate theme-colour boxes;
+  - exercise rows as white cards;
+  - the log form's grey entry card;
+  - Log looks like Progress;
+  - "= 450 kcal" on one line;
+  - the chat icon stays still at the bottom right while scrolling.
+- High-risk areas touched: none (UI and test baselines only).
+- Resume point: branch `z9` = `origin/build` = **558ebee** (origin/wip/z9 = b2345b3). Next step: when JC says "build OK", re-stage all 8 `tests/visual-baseline/` shots with an approval note here and ship that through `scripts/ship.sh`. After that comes the build → beta PR, which needs JC's go-ahead.
