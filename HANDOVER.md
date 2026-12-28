@@ -7333,3 +7333,16 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - Z9.2-9: the Build a meal card and its Form box have 4 px side padding, so the ingredient rows still fit at 360 px (v2192). This follows Z9.1's 5 px pick forms.
 - Resume point: branch `z9` = origin/build = **fe0f951** (v2.156.4). Next step: when JC says "build OK", lock all 8 `tests/visual-baseline/` shots with an approval note here and ship that through `scripts/ship.sh`. Then the build → beta PR (needs JC's go-ahead).
 
+
+
+### (Architect) 28 Dec 2026 21:10 — Z9.2 (v2.156.4) evidence reviewed
+- Reviewed docs/screens/z9.2 (Classic and Slate shots, README, BOXDIFF). Z9.2-1 to Z9.2-10 are applied as specified.
+- Gaps for the next round, once JC has looked at /build/:
+  - (a) the Home "My Journal" entry doesn't follow the edit rule yet: the field sits straight on the theme box, with no white card or grey Form box;
+  - (b) in Update Eating Lists, only the mode selector area is in the theme box, and the item lists below sit outside it;
+  - (c) the day "Summary" pill "Week to date: —" is still inline. Z9.2-5 covered only the Week Summary. JC to say whether the day view should match.
+- Coder's extra changes accepted:
+  - the harness fix for the My Profile tabs;
+  - the contrast fix on "✓ Baseline body composition recorded" (an accessibility failure that was already there);
+  - the white section drawn round the comments card on My Health, Home and the profile plan card (needed by Z9.2-4).
+- Next: JC reviews /build/ v2.156.4. Nothing to beta.
