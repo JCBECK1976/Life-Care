@@ -7346,3 +7346,11 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
   - the contrast fix on "✓ Baseline body composition recorded" (an accessibility failure that was already there);
   - the white section drawn round the comments card on My Health, Home and the profile plan card (needed by Z9.2-4).
 - Next: JC reviews /build/ v2.156.4. Nothing to beta.
+
+### (Coder) 28 Dec 2026 — Z9.3 spec recorded (JC's /build/ v2.156.4 review, 21:58)
+- JC gave the Z9.3 decisions on 28 Dec 21:58 ("more issues, but they are reducing"). They are recorded in full as the "Z9.3" section at the end of `docs/design/UI_CHANGES_v2.md`: the Journal format rule, Z9.3-1 to Z9.3-8, tests and evidence. Version **v2.156.5**. R1–R4 still apply.
+- **JC approved temporary re-stage 28 Dec so v2.156.5 can reach /build/; JC's final OK pending.** Scope: only the visual-freeze baselines these changes affect. The final lock of all 8 waits for JC's "build OK". Nothing to beta.
+#### Decisions
+- The Journal format replaces the Z9.2 edit rule: one theme box with white fields directly in it, and no L3 card or Form box around fields. Approved open forms and the white list-row cards stay.
+- Home "My Day" stays as in v2.156.4. This answers the Architect's 21:10 gaps (a) (no Journal change apart from the Add button) and (c) (the day Summary's Week to date stays inline). Gap (b) is Z9.3-3.
+- Resume point: branch `z9` = origin/build = fe0f951 (v2.156.4). Next step: implement Z9.3 on `z9` as v2.156.5.

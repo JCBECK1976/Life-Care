@@ -137,3 +137,25 @@ JC: "much better, but more to do". R1–R4 still apply.
 **Evidence (Architect first):** full-screen Slate and Classic shots of Home (Today), My Body Measurements (Log open, Rename open), a My Exercise day (log form open, edit open), My Eating (Week with days shown; Lists in all three modes), My Shop, every My Health tab, every My Profile tab, and one My Comments box. Plus a box diff against v2.156.3, listing every element that moved.
 
 **Baselines:** JC approved a temporary re-stage of only the visual-freeze baselines these changes affect, so v2.156.4 can reach /build/. The final lock of all 8 waits for JC's "build OK". Nothing to beta.
+
+## Z9.3 — JC's review of /build/ v2.156.4, 28 Dec 2026 21:58 → v2.156.5
+
+JC: "more issues, but they are reducing". R1–R4 still apply.
+
+**Journal format (replaces the Z9.2 edit rule):** L1 white section (with its heading) → ONE L2 theme box → labels, help text and WHITE fields directly inside it, plus the existing buttons and links. No L3 white card and no grey Form box around fields. Reference: Home "My Journal" and My Eating "Daily Eating Tracker".
+Unchanged: opened log/edit forms JC has already approved (measurement Log form, exercise log/edit form, item edit panels, meal selection form) stay grey Form boxes. List rows that are white cards (measurements, exercises, Week Summary days) stay as they are.
+
+- Z9.3-1 My Comments, every page: Journal format. L1 white → L2 theme → "My Comments (optional)" label → white field → the Companion Feedback button → Show Feedback / Show Feedback History links. The L3 white card and grey Form box from Z9.2-4 go. Content, text and button design unchanged.
+- Z9.3-2 My Eating Lists (Update Eating Lists): Journal format. L1 white section "My Eating Lists" → ONE L2 theme box holding the Single item / Build a meal / My own buttons and the chosen mode's fields, white fields directly in the box. Build a meal = ONE area in that box (Available items search, Meal name, portions, Per portion line, Next), not two cards. The L3 cards and Form boxes from Z9.2-9 go.
+- Z9.3-3 The item lists (Breakfasts … Drinks, with their headings and the Photo/bulk paste and Refresh additives buttons) sit in ONE big white container inside the same theme box, below the mode area. Items are separated by the faint grey divider used between the body weight Progress week rows. The same divider goes on every exercise Progress week-rows table that doesn't use it yet.
+- Z9.3-4 Placeholder (example) text: one shared style everywhere, the one in "e.g. fusilli, porridge, Aldi pasta bake" (same size, same grey). Includes the meal form "e.g. '28g bar', 'small bowl'…" field (larger and darker today). List the fields changed.
+- Z9.3-5 The meal form label "Enter any differences in weight or information": orange → the dark grey of other field labels.
+- Z9.3-6 My Health, all 7 tabs: Journal format, like the Daily Eating Tracker. Headings and help text in the L2 theme box with white text boxes directly in it. The L3 cards and Form boxes from Z9.2-8 go. HRT and GP prep get a theme box. Saved-entry lists (medications, bloods results, history) look as in v2.156.3.
+- Z9.3-7 Home "My Day": NO changes (the agreed Home exception), including the Journal (apart from Z9.3-8) and the Today card. The day Summary pill "Week to date" stays as it is.
+- Z9.3-8 Journal "+ Add Journal Entry": JC reports it doesn't work. Find the cause (disabled until text is typed, or broken?) and fix it, so typing an entry and tapping Add saves it and it appears under Recent Entries. Style it exactly like "+ Add Exercise" (navy solid Add style, change 6). Confirm the navy Add style reads well in every theme (Classic, Purple, Green, Teal, Rose, Amber, Indigo, Slate) and that every "+ Add …" button uses it; report any that don't.
+
+**Tests:** update the tests asserting the Z9.2 card/Form structure for My Comments, Eating Lists and Health. New: a Journal entry saves through Add; the placeholder styles match.
+
+**Evidence (Architect first):** full-screen Slate and Classic shots of a My Comments box on My Body, My Exercise, My Eating and My Health; My Eating Lists in all three modes including the item lists; every My Health tab; the meal form; an exercise Progress view; a Home Journal entry before and after Add. One strip of the navy "+ Add" button in all 8 themes. A box diff against v2.156.4.
+
+**Baselines:** JC approved a temporary re-stage of only the visual-freeze baselines these changes affect, so v2.156.5 can reach /build/. The final lock of all 8 waits for JC's "build OK". Nothing to beta.
