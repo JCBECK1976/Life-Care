@@ -30,6 +30,7 @@ const PLAN = {
     /* Z8 crops: viewed entry (Edit/Close, change 20) and Show Feedback (change 7) */
     ["viewed-entry", [(p) => byName(p, /^Sun$/).click(), /Progress$/, (p) => p.locator('[data-variant="open"]:visible').first().click()]],
     /* Z8 change 20 crop: the log form's Save / Cancel without the floating Save bar over them (hidden for the shot only) */
+    ["log-form-edit", [(p) => byName(p, /^Sun$/).click(), (p) => p.getByRole("button", { name: "📋 Log", exact: true }).first().click(), (p) => p.getByRole("button", { name: "Edit Previous Entry" }).first().click()]],   // Z9.1-4: editing a logged week
     ["log-form-nofloat", [(p) => byName(p, /^Sun$/).click(), (p) => p.getByRole("button", { name: "📋 Log", exact: true }).first().click(), (p) => p.addStyleTag({ content: '[data-testid="floating-save"] { display: none !important; }' })]],
     ["show-feedback", [(p) => byName(p, /^Sun$/).click(), /Show Feedback$/]], ...["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => ["day-" + d.toLowerCase(), [(p) => byName(p, new RegExp("^" + d + "$")).click()]]),   /* Z9: every day */
     ["viewed-entry-edit", [(p) => byName(p, /^Sun$/).click(), /Progress$/, (p) => p.locator('[data-variant="open"]:visible').first().click(), (p) => p.getByTestId("prog-open-form").getByRole("button", { name: "Edit", exact: true }).click()]]   /* Z9-15 */],
@@ -38,6 +39,7 @@ const PLAN = {
     ["week", [(p) => p.getByRole("button", { name: "Week", exact: true }).first().click()]], ["day-breakdown", [/Full Breakdown/]],
     /* Z8 crops: meal selection form (changes 8/9/22), Copy Week, Show Feedback, "Adding for …" (change 23) */
     ["meal-form", [(p) => p.getByTestId("picker-trigger").filter({ hasText: /Add dinner/ }).first().click(), (p) => p.getByTestId("picker-results").locator("[role=option]").first().click()]],
+    ["meal-form-fav", [(p) => p.getByTestId("picker-trigger").filter({ hasText: /Add dinner/ }).first().click(), (p) => p.getByTestId("picker-results").locator("[role=option]").first().click(), (p) => p.getByTestId("card-fav").first().click(), (p) => p.waitForTimeout(600)]],   // Z9.1-1: already in Favourites
     ["copy-week", [(p) => p.getByRole("button", { name: "Week", exact: true }).first().click(), /Copy Week/]],
     ["show-feedback", [(p) => p.getByRole("button", { name: "Week", exact: true }).first().click(), /Show Feedback$/]],
     ["adding-for", [(p) => p.getByTestId("picker-trigger").filter({ hasText: /Add dinner/ }).first().click(), /Not in my list/]],

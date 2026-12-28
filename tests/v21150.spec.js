@@ -49,7 +49,7 @@ test("Add: the card's ♡ Add to Favourites saves the list item at once; tapping
   const h = f.getByTestId("card-fav");
   await expect(h).toHaveText("Add♡"); await expect(h).toHaveAttribute("aria-pressed", "false");
   await h.click();
-  await expect(h).toHaveText("Add♥"); await expect(h).toHaveAttribute("aria-pressed", "true");
+  await expect(h).toHaveText("Added♥"); await expect(h).toHaveAttribute("aria-pressed", "true");
   await expect.poll(favs).toContain(ITEM.id);
   await h.scrollIntoViewIfNeeded(); await f.screenshot({ path: "test-results/v21150-shots/add-card-fav-360.png" });
   await page.waitForTimeout(350);   // Z9-6: the button text now starts "Add", so the double-tap guard (tapGuard.js, 300 ms) applies; a second, separate tap
@@ -71,6 +71,6 @@ test("Edit: the same heart on Edit Item shows the item's state and toggles it", 
   const f = page.getByTestId("pick-edit-form");
   await expect(f.getByTestId("card-fav")).toHaveText("Add♡"); await expect(f.getByTestId("card-fav")).toHaveAttribute("aria-label", "Add to Favourites");   // Z9-6
   await f.getByTestId("card-fav").click();
-  await expect(f.getByTestId("card-fav")).toHaveText("Add♥"); await expect(f.getByTestId("card-fav")).toHaveAttribute("aria-label", "In Favourites");
+  await expect(f.getByTestId("card-fav")).toHaveText("Added♥"); await expect(f.getByTestId("card-fav")).toHaveAttribute("aria-label", "Added to Favourites");
   await expect.poll(favs).toContain(ITEM.id);
 });

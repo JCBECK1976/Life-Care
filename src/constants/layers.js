@@ -9,7 +9,7 @@
 //   info              --lc-note-bg (the Help Me with What to Eat colour), no shadow
 export const SHADOW_CARD = "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)";   // change 3
 export const SHADOW_FORM = "0 2px 4px rgba(15,23,42,.06), 0 8px 20px rgba(15,23,42,.08)";  // change 8
-export const L2_BG = "var(--lc-light, #dbeafe)", L2_BORDER = "var(--lc-light-border, #9cb3f2)";
+export const L2_BG = "var(--lc-l2-bg, var(--lc-light, #dbeafe))", L2_BORDER = "var(--lc-l2-border, var(--lc-light-border, #9cb3f2))";
 export const FORM_BG = "#f1f5f9", FORM_BORDER = "#e2e8f0";
 export const INFO_BG = "var(--lc-note-bg, #c9d6f8)";
 var LOOK = {

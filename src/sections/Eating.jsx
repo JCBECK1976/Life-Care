@@ -1142,7 +1142,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                favourite is the LIST item (its 1-portion values), saved at once; nothing to do in Update Eating Lists. */
             var favOf = function(id, parent) { return id && isListItem(id) ? id : parent && isListItem(parent) ? parent : null; };
             var favCtl = function(id) { return id ? { on: isFav(id), toggle: function() { setFav(id, !isFav(id)); } } : null; };
-            var confirmEl = pending ? (<div data-testid="pick-confirm-form" style={{ padding: "12px 14px" }}>
+            var confirmEl = pending ? (<div data-testid="pick-confirm-form" style={{ padding: "12px 5px" }}>
               <FoodConfirmCard info={pinfo} onAddCount={function(v) { upd({ pickRes: setUserAdditives(pinfo, v) }); }} title={(pinfo._deep ? "🔎 " : "") + pinfo.name} qty={qty} setQty={setQty}
                 drink={/^dr/.test(row.slot)} limits={personalLimits(data && data[activeTab])} desc={(ps && ps.pickDesc) || ""} setDesc={function(v) { upd({ pickDesc: v }); }} busy={!!(ps && ps.pickBusy)}
                 onConfirm={confirm} onRecheck={recheckPick} onCancel={function() { upd({ pending: null, pickRes: null, pickDesc: "", saveList: false }); }} cancelLabel="Back to the list"
@@ -1172,7 +1172,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                 catch (e) { setFormMsg(window.aiErrorMsg ? window.aiErrorMsg(e) : "Couldn't re-check just now."); setTimeout(function() { setFormMsg(""); }, 8000); updEdit({ busy: false }); }
               };
               var removeEdit = function() { if (!window.confirm("Remove " + ((ec.snapshot && ec.snapshot.name) || "this item") + " from this meal? Your list is not changed.")) return; upd({ edit: null }); setMeal(row.day, row.slot, "__empty__"); };
-              editEl = (<div data-testid="pick-edit-form" style={{ padding: "12px 14px" }}>
+              editEl = (<div data-testid="pick-edit-form" style={{ padding: "12px 5px" }}>
                 <FoodConfirmCard info={einfo} onAddCount={function(v) { updEdit({ res: setUserAdditives(einfo, v) }); }} title={(einfo._deep ? "🔎 " : "✎ ") + einfo.name} qty={ed.qty} setQty={function(v) { updEdit({ qty: v }); }}
                   drink={/^dr/.test(row.slot)} limits={personalLimits(data && data[activeTab])} desc={ed.desc || ""} setDesc={function(v) { updEdit({ desc: v }); }} busy={!!ed.busy}
                   onConfirm={saveEdit} confirmLabel="Save" onRecheck={recheckEdit} onCancel={function() { upd({ edit: null }); }} cancelLabel="Cancel" onDanger={removeEdit}

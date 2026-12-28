@@ -24,14 +24,14 @@ import { accentVariant } from "../lib/colour.js";
 export const THEME_VAR_NAMES = ["--lc-outline", "--lc-link", "--lc-open-text", "--lc-open-border", "--lc-open-bg",
   "--lc-banner-bg", "--lc-banner-border", "--lc-banner-text", "--lc-banner-text2", "--lc-heading", "--lc-focus",
   "--lc-select-on", "--lc-select-off-border",
-  "--lc-note-bg", "--lc-note-text", "--lc-light", "--lc-light-border", "--lc-pill-bg"];   // UI_CHANGES_v2 #1: the theme palette box (My Journal)   // Z6 B5: exercise note pills = a darker tint of the theme background   // Z6 A4: option pickers (on = dark accent; off = white with an accent border)
+  "--lc-note-bg", "--lc-note-text", "--lc-light", "--lc-light-border", "--lc-pill-bg", "--lc-l2-bg", "--lc-l2-border"];   // Z9.1-2: the L2 theme container has its own pair, so Slate can differ from the form grey   // UI_CHANGES_v2 #1: the theme palette box (My Journal)   // Z6 B5: exercise note pills = a darker tint of the theme background   // Z6 A4: option pickers (on = dark accent; off = white with an accent border)
 const SLATE_VARS = {
   "--lc-outline": "#334155",
   "--lc-link": "#334155", "--lc-open-text": "#334155", "--lc-open-border": "#94a3b8", "--lc-open-bg": "#f8fafc",
   "--lc-banner-bg": "#f1f5f9", "--lc-banner-border": "#cbd5e1", "--lc-banner-text": "#334155", "--lc-banner-text2": "#1e293b",
   "--lc-heading": "#1e293b", "--lc-focus": "#475569",
   "--lc-select-on": "#1e293b", "--lc-select-off-border": "#334155",
-  "--lc-note-bg": "#d9dfe8", "--lc-note-text": "#1e293b", "--lc-light": "#f1f5f9", "--lc-light-border": "#b9c5d5", "--lc-pill-bg": "#f2f4f7",
+  "--lc-note-bg": "#d9dfe8", "--lc-note-text": "#1e293b", "--lc-light": "#f1f5f9", "--lc-light-border": "#b9c5d5", "--lc-pill-bg": "#f2f4f7", "--lc-l2-bg": "#e2e8f0", "--lc-l2-border": "#cbd5e1",   /* Z9.1-2 (JC 27 Dec 23:46): Slate L2 ≠ form #f1f5f9 */
 };
 /** The CSS variables for a theme key ({} for Classic blue = today's colours). */
 export function themeVars(key) {
@@ -44,7 +44,7 @@ export function themeVars(key) {
     "--lc-banner-bg": accentVariant(a, 96), "--lc-banner-border": accentVariant(a, 85), "--lc-banner-text": dark, "--lc-banner-text2": accentVariant(a, 20),
     "--lc-heading": accentVariant(a, 18), "--lc-focus": a,
     "--lc-select-on": accentVariant(a, 26), "--lc-select-off-border": a,
-    "--lc-note-bg": accentVariant(a, 88), "--lc-note-text": dark, "--lc-light": t.light, "--lc-light-border": accentVariant(a, 78), "--lc-pill-bg": accentVariant(a, 96),
+    "--lc-note-bg": accentVariant(a, 88), "--lc-note-text": dark, "--lc-light": t.light, "--lc-light-border": accentVariant(a, 78), "--lc-pill-bg": accentVariant(a, 96), "--lc-l2-bg": t.light, "--lc-l2-border": accentVariant(a, 78),
   };
 }
 /** Puts a theme's variables on the page root (so dialogs and overlays get them too). Safe to call on every render. */
