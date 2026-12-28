@@ -2320,6 +2320,12 @@
       "notes": "28 Dec: shipped 558ebee to build (v2.156.3), smoke ok. Evidence docs/screens/z9.1. Final 8-baseline re-stage waits for JC build OK."
     },
     {
+      "id": "Z9.2",
+      "title": "Z9.2 JC's /build/ v2.156.3 review (edit rule + Z9.2-1..10) as v2.156.4",
+      "status": "On build (awaiting JC build OK)",
+      "notes": "28 Dec: shipped fe0f951 to build (v2.156.4), smoke ok. Evidence docs/screens/z9.2. 6 baselines re-staged (temporary approval); final 8-baseline lock waits for JC build OK."
+    },
+    {
       "category": "Feature",
       "phase": "Before pilot users",
       "priority": "Medium",

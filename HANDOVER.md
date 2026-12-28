@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.154.7 in prod** (PR #88, main `5520ff6`, 26 Dec; Play versionCode 1023); beta = **v2.154.7**; build = **v2.156.3** (`558ebee`, Z9 + Z9.1, awaiting JC's /build/ OK; smoke run 52318200341: prod/beta v2.154.7, build v2.156.3).
+- **Version**: **v2.154.7 in prod** (PR #88, main `5520ff6`, 26 Dec; Play versionCode 1023); beta = **v2.154.7**; build = **v2.156.4** (`fe0f951`, Z9 + Z9.1 + Z9.2, awaiting JC's /build/ OK; smoke run 52375833512: prod/beta v2.154.7, build v2.156.4).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -7307,3 +7307,29 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - Z9.2-9 replaces the Z9 Q2 answer: the Update Eating Lists root is no longer a form layer. It follows the edit rule instead.
 - My Profile is the one exception to the edit rule: white fields sit directly in an L3 card, as in the My training style card.
 - Resume point: branch `z9` = origin/build = 558ebee (v2.156.3). Next step: implement Z9.2 on `z9` as v2.156.4.
+
+### (Coder) 28 Dec 2026 — v2.156.4 (Z9.2) shipped to build
+- Done: all of Z9.2 (edit rule + Z9.2-1..10) on branch `z9`. The item-by-item list, the Z9.2-3 list of edit panels and the box diff against v2.156.3 are in `docs/screens/z9.2/README.md` and `BOXDIFF.md`. That folder also has 54 full-page shots (27 states, Slate + Classic) and the visual-freeze before/after sheets.
+- Gate: the first run was red on the visual freeze only (1029 passed). As the approval note above allows, I re-staged the 6 affected baselines from that run: home, my-body, my-exercise-session, my-eating-day, my-eating-update-lists, my-health. my-shop and settings were unchanged. The re-run went green, and `scripts/ship.sh` committed **fe0f951** and pushed it to build. Deploy run 52375756868 ok. Smoke run 52375833512: build **v2.156.4**, prod and beta v2.154.7. Nothing went to beta.
+- Tests: new `tests/z92.spec.js` (9 tests). It checks that Cancel closes the measurement and exercise log forms and that the row Log reopens them. It also checks To plan/To log, the Week-to-date line, the day-row cards, the Shop header, the comments structure, Health, Update Lists and the Profile cards. Updated tests: v2132, tester-journey, v21512 (the big Log toggles are gone); v2200, v21570 (To plan/To log); v21530, v21520, v21500, v21470 (comments layers); v21390 (the Weekly Defaults header now uses accentMid, radius 8, which replaces Q11).
+- Found on the way (flag for the Architect):
+  - Harness bug: the old `setup-tab-1..4` states clicked the main nav, not the My Profile tabs. The harness now clicks all 8 profile tabs by name.
+  - Once My Details was reached, axe failed on the "Baseline body composition recorded" box (opacity 0.6, already like that in v2.156.3). I removed the opacity, and axe now shows 0 violations in both themes.
+  - The exercise ✎ rename row cannot be opened from anywhere in the app.
+  - The "Next session" line is gone above the open log form only. It stays in the closed row and in Progress (tests v21361/v21293).
+- **JC to test on /build/** (close the tab, reopen it, check the footer shows v2.156.4):
+  - Home Today: To plan / To log.
+  - Measurements and exercises: Log opens the form, Cancel closes it, Log opens it again.
+  - Rename measurement is a grey box.
+  - My Comments on every page: white → theme → white card → grey box → white field.
+  - Week Summary: Week to date on its own line; day rows are white cards.
+  - The Shop Weekly Defaults header.
+  - Every My Health tab.
+  - Update Eating Lists, all 3 modes.
+  - Every My Profile tab.
+- High-risk areas touched: none. UI layout, tests and visual baselines only; no data, rules or AI prompts.
+#### Decisions
+- Z9.2-4: where a page has no white section round the comments/feedback card (My Health, Home, My Profile's box), the card draws one itself (`FeedbackCard section="L1"`, or `"L3"` inside a theme box). On the other pages the page's own white section is the L1. Rejected: removing the white everywhere, which left My Health and Home with no L1.
+- Z9.2-9: the Build a meal card and its Form box have 4 px side padding, so the ingredient rows still fit at 360 px (v2192). This follows Z9.1's 5 px pick forms.
+- Resume point: branch `z9` = origin/build = **fe0f951** (v2.156.4). Next step: when JC says "build OK", lock all 8 `tests/visual-baseline/` shots with an approval note here and ship that through `scripts/ship.sh`. Then the build → beta PR (needs JC's go-ahead).
+
