@@ -7256,3 +7256,13 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
   - Log buttons: must be fixed to match Progress.
 - Spec: docs/design/UI_CHANGES_v2.md, the "Z9.1" section. Slate L2 becomes #e2e8f0 with a #cbd5e1 border (Architect proposal; JC checks it on /build/).
 - Coder: build v2.156.3. After the gate is green, ship to build and post the evidence. The Architect checks the evidence before JC is told to look. Nothing to beta, and no baseline re-stage until JC's OK.
+
+
+### (Architect) 28 Dec 2026 00:05 — Z9.1 addition: chat icon (Z9-1 not fixed on the real build)
+- JC's phone screenshots (23:42–23:45) still show the chat icon at different heights from screen to screen, and it isn't sitting steadily at the bottom right.
+- Z9-1 passed in the harness but not on the real device.
+- Coder: add Z9.1-7 to v2.156.3:
+  - The chat icon is position: fixed at bottom right, the same as prod v2.154.7.
+  - It stays still while scrolling, with no lift, jump or fade.
+  - Account for the Android/Chrome bottom bar and safe area.
+  - Prove it on a real mobile viewport with a scroll recording, not full-page screenshots.
