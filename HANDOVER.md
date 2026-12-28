@@ -7266,3 +7266,15 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
   - It stays still while scrolling, with no lift, jump or fade.
   - Account for the Android/Chrome bottom bar and safe area.
   - Prove it on a real mobile viewport with a scroll recording, not full-page screenshots.
+
+### (Coder) 28 Dec 2026 — Z9.1 (v2.156.3) built; gate red on visual freeze only, not shipped
+- Done: Z9.1-1 to Z9.1-7, Z9-5 and Q2. Evidence and cause notes in `docs/screens/z9.1/README.md`, with 20 full-page shots (Slate + Classic), the box diff against v2.156.2, and frame strips for the chat icon.
+- Z9.1-6 and Z9.1-7 have one root cause: /build/ is still **v2.156.1 (865bf80)**, because Z9 was never shipped. v2.156.1 still has `bubbleLift.js` (it moves the icon up, −256 px on My Eating) and the old white Log button with no row cards. In v2.156.3 the icon is identical to prod v2.154.7. `tests/z91-bubble` checks it at 412 px with touch, scrolling up and down, with the viewport shrinking 915→859 px, on My Body, My Exercise (log form open) and My Eating. No ancestor transform was found.
+- New tests: `tests/z91-layers` (Log = Progress computed styles, row cards in Slate, Slate L2 colours, log entry form card, kcal no-wrap at 360/412 px in both themes) and `tests/z91-bubble`.
+- Box diff (both sets captured 28 Dec): only My Exercise (Z9.1-3/4) and the meal form (Z9-5) move.
+- Gate: lint 0 errors · functions 60/60 · Playwright 1020 passed, 1 failed. The failure is visual-freeze: `my-exercise-session` (intended, Z9.1-3/4) and `my-shop` (only the fixed chat icon's spot in a full-page shot). ship.sh committed and pushed nothing. **The gate can only go green after JC OKs re-staging those 2 baselines.**
+- High-risk areas touched: none (UI only: Exercise.jsx log form and rows, theme tokens, FoodConfirmCard, Eating form padding, UpdateLists root). No data, rules or auth.
+#### Decisions
+- Log form outer = L3 card (it was the form layer), so the new inner entry card is the only form card and there's no form inside a form. Alternative rejected: keeping the outer as the form layer (grey on grey).
+- Log form and progress panel use the -6 px margins / calc(100% + 12px), the same as meas-panel, so nothing is cut off at 360 px inside the L3 row cards.
+- Resume point: local branch `z9` at **b2345b3** in the Coder worktree (not pushed; origin/wip/z9 = a20e74e). Next step: once JC OKs, re-stage `tests/visual-baseline/my-exercise-session.png` and `my-shop.png` with an approval note here, re-run `scripts/ship.sh` to build, then check the "Smoke test after deploy" log shows v2.156.3-build. Nothing to beta.

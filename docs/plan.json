@@ -2310,8 +2310,14 @@
       "version": "v2.156.2",
       "id": "Z9",
       "title": "Z9 consistency pass: five shared layers on every container + items Z9-1..22, as v2.156.2",
-      "status": "In review (Architect)",
+      "status": "Approved (Architect 23:50); ships with Z9.1",
       "notes": "27 Dec: built on local branch z9 from 865bf80; evidence in docs/screens/z9 (CONTAINERS.md, 58 Slate shots, 27 crops, BOXDIFF.md, 7 questions). Not on build; nothing to beta."
+    },
+    {
+      "id": "Z9.1",
+      "title": "Z9.1 JC's /build/ decisions (Z9.1-1..7 + Z9-5) as v2.156.3",
+      "status": "Blocked: gate red on visual freeze only; needs JC OK to re-stage 2 baselines",
+      "notes": "28 Dec: local commit b2345b3 on z9 (not pushed). Evidence docs/screens/z9.1. /build/ still v2.156.1."
     },
     {
       "category": "Feature",
