@@ -7299,3 +7299,11 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
   - the chat icon stays still at the bottom right while scrolling.
 - High-risk areas touched: none (UI and test baselines only).
 - Resume point: branch `z9` = `origin/build` = **558ebee** (origin/wip/z9 = b2345b3). Next step: when JC says "build OK", re-stage all 8 `tests/visual-baseline/` shots with an approval note here and ship that through `scripts/ship.sh`. After that comes the build → beta PR, which needs JC's go-ahead.
+
+### (Coder) 28 Dec 2026 — Z9.2 spec recorded (JC's /build/ v2.156.3 review, 17:46–18:00)
+- JC gave the Z9.2 decisions on 28 Dec 17:46–18:00 ("much better, but more to do"). They are recorded in full as the "Z9.2" section at the end of `docs/design/UI_CHANGES_v2.md`: the edit rule, Z9.2-1 to Z9.2-10, tests and evidence. Version **v2.156.4**. R1–R4 still apply.
+- **JC approved temporary re-stage 28 Dec so v2.156.4 can reach /build/; JC's final OK pending.** Scope: only the visual-freeze baselines these changes affect. The final lock of all 8 baselines waits for JC's "build OK". Nothing to beta.
+#### Decisions
+- Z9.2-9 replaces the Z9 Q2 answer: the Update Eating Lists root is no longer a form layer. It follows the edit rule instead.
+- My Profile is the one exception to the edit rule: white fields sit directly in an L3 card, as in the My training style card.
+- Resume point: branch `z9` = origin/build = 558ebee (v2.156.3). Next step: implement Z9.2 on `z9` as v2.156.4.

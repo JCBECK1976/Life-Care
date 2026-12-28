@@ -113,3 +113,27 @@ Shadow strengths stay as agreed (changes 3, 5, 8). The fault is that they're mis
 - Z9.1-5 **Log buttons (closed state)** are identical to the Progress button beside them: same fill, border, text colour and shadow, on Measurements, My Body Stats and Exercises. The open state stays the dark "✕ Log", matching "✕ Progress".
 - Z9.1-6 **Check Z9-12 on the real build in Slate:** JC's phone shows measurement rows as plain rows with dividers on the container, not white cards.
 - Plus the Z9-5 fix: "= 450 kcal" must not wrap.
+
+## Z9.2 — JC's review of /build/ v2.156.3, 28 Dec 2026 17:46–18:00 → v2.156.4
+JC: "much better, but more to do". R1–R4 still apply.
+
+**Edit rule** (everywhere except My Profile): L1 white section → L2 theme container → L3 white content card → every place the user types or edits sits in a light grey Form box (#f1f5f9, form shadow), with white fields inside. Reference: the measurement "Log Calf" form.
+
+- Z9.2-1 Home "Today" table: "Nothing planned yet" → **"To plan"**, "Nothing logged yet" → **"To log"** (JC-approved wording), one line each.
+- Z9.2-2a Measurements: remove the big "Log <measurement>" toggle button (e.g. "Log Bicep"). The small row "Log" button opens the log form directly. No Close button is added: the form's existing Cancel closes it ("we don't need 2 cancel buttons"). To log again, tap the small row Log button again. Every measurement.
+- Z9.2-2b Exercises: remove the big "Log <exercise>" toggle button and the "Next session: …" line above it (the grey "Set for this session" box already shows it). The small row Log button shows the form directly; Cancel is the way out. Every exercise.
+- Z9.2-3 "Rename measurement" and every other edit-the-item panel (exercise rename/edit, list item edit, etc.) = Form (light grey), not white. The Coder lists each one changed.
+- Z9.2-4 My Comments, every page: today white → white → theme → white field. Becomes L1 white section → L2 theme → L3 white card → grey Form box holding the white comment field. The extra white wrapper goes. The Companion Feedback button and Show Feedback link stay where they are.
+- Z9.2-5 Week Summary pills: "Week to date:" puts its value on the next line, the same as "Average daily calories:".
+- Z9.2-6 Week Summary day rows (Sun–Sat): each day is an L3 white card with the card shadow, like the exercise rows.
+- Z9.2-7 My Shop "Weekly Defaults" header: the same look as the day-of-week tab bar heading (same background colour, white text, same radius).
+- Z9.2-8 My Health, all tabs (General, Vitals, Medications, Bloods, Symptoms, HRT, GP prep) follow the edit rule. For example, My conditions, Personal Health Profile, My Notes and Health Log are each an L3 white card with their field in a grey Form box.
+- Z9.2-9 My Eating Lists follow the edit rule: L1 → L2 theme (the Single item / Build a meal / My own area) → L3 white card → grey Form box around the search, meal-builder and "My own" fields. **Replaces the Z9 Q2 answer** (root = form).
+- Z9.2-10 My Profile is the **exception**: every entry section in My Profile (all tabs) follows the "My training style" card: L3 white card with heading, help text and divider lines, and white fields directly in the card (no grey Form box). Read-only boxes (the Name/Age summary, Recommendations, the privacy box) stay as they are.
+- No change to the Snap / Upload / Log header tiles.
+
+**Tests:** tests that tap the big Log buttons open the form through the small row Log button instead. New test: Cancel closes the measurement and exercise log forms, and the small Log button reopens them.
+
+**Evidence (Architect first):** full-screen Slate and Classic shots of Home (Today), My Body Measurements (Log open, Rename open), a My Exercise day (log form open, edit open), My Eating (Week with days shown; Lists in all three modes), My Shop, every My Health tab, every My Profile tab, and one My Comments box. Plus a box diff against v2.156.3, listing every element that moved.
+
+**Baselines:** JC approved a temporary re-stage of only the visual-freeze baselines these changes affect, so v2.156.4 can reach /build/. The final lock of all 8 waits for JC's "build OK". Nothing to beta.
