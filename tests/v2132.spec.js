@@ -42,7 +42,7 @@ test("My Body: Weigh In panel, Measurements panel and history Open forms scroll 
   await page.getByRole("button", { name: "Measurements", exact: true }).click();
   await opensIntoView(page, page.getByRole("button", { name: PROGRESS }).last(), page.getByTestId("meas-panel"));
   await opensIntoView(page, page.getByTestId("meas-panel").getByRole("button", { name: "Open week 1" }), page.getByTestId("meas-hist-open-form"));
-  await page.getByTestId("meas-panel").getByRole("button", { name: /^📋 Log / }).click();
+  await page.getByTestId("meas-row").filter({ has: page.getByTestId("meas-panel") }).locator("button", { hasText: "📋 Log" }).first().click();   // Z9.2-2a: the row Log button opens the form
   await expect(page.getByTestId("privacy-note").first()).toHaveText("Images are analysed and then discarded — they're never stored.");
   await expect(page.getByTestId("body-balance").getByTestId("privacy-note")).toHaveText("Images are analysed and then discarded — they're never stored.");
   expect(errors).toEqual([]);

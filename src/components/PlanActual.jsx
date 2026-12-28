@@ -26,8 +26,8 @@ export function aimLabel(a) { return a && a.kcal > 0 ? "Your goal surplus" : "Yo
 export function emptyDayText(date, now) { return date && date < isoDay(now || new Date()) ? "Not logged" : "Nothing logged yet"; }
 export function DayRows(props) {
   var t = props.t, a = t.aim;
-  var empty = t.hasActual ? null : emptyDayText(t.date, props.now);
-  var noPlan = t.hasPlanned === false ? "Nothing planned yet" : null;   // Z6 (26 Dec 14:55): an empty plan is neutral, like Actual
+  var empty = t.hasActual ? null : emptyDayText(t.date, props.now); if (empty === "Nothing logged yet") empty = "To log";   // Z9.2-1 (JC 28 Dec): the Today table says "To log" / "To plan"
+  var noPlan = t.hasPlanned === false ? "To plan" : null;   // Z6 (26 Dec 14:55): an empty plan is neutral, like Actual
   var muted = { color: "#475569", fontWeight: 400, fontStyle: "italic", whiteSpace: "nowrap" };
   return (<div style={{ overflowX: "auto", maxWidth: "100%" }}><table data-testid={props.testid || "pa-table"} style={{ width: "100%", fontSize: 12, borderCollapse: "collapse", color: "#0f172a" }}>
     <thead><tr><td style={Object.assign({}, th, { borderTop: "none" })}></td><th style={Object.assign({}, td, { borderTop: "none", color: "#475569", fontSize: 11 })}>Planned</th><th style={Object.assign({}, td, { borderTop: "none", color: "#475569", fontSize: 11 })}>Actual</th></tr></thead>

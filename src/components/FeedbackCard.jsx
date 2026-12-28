@@ -9,11 +9,17 @@ export const FEEDBACK_BOX = { margin: 12, background: "var(--lc-light, #dbeafe)"
 /* One even gap between the box's items on every page: the pages' own blocks still carry their old margins, so they are zeroed here. */
 const BOX_CSS = "[data-fb-box] > * { margin-top: 0 !important; margin-bottom: 0 !important; }";
 
-export default function FeedbackCard({ id, testid, margin, children }) {
-  return (
-    <div data-testid={testid || "fb-card-" + id} data-fb-card={id} data-layer="L3" style={layer("L3", Object.assign({}, FEEDBACK_CARD, { margin: margin || "20px 0 14px" }))}>
+export default function FeedbackCard({ id, testid, margin, section, children }) {
+  /* Z9.2-4 (JC 28 Dec): L1 section → L2 theme box (this card) → the page's items. The extra white wrapper is gone;
+     My Comments is an L3 white card holding a grey Form box (MyComments.jsx). */
+  var card = (
+    <div data-testid={testid || "fb-card-" + id} data-fb-card={id} data-layer="L2" style={layer("L2", Object.assign({}, FEEDBACK_BOX, { margin: section ? 0 : (margin || "20px 0 14px") }))}>
       <style>{BOX_CSS}</style>
-      <div data-testid={"fb-box-" + id} data-fb-box="" data-layer="L2" style={layer("L2", FEEDBACK_BOX)}>{children}</div>
+      <div data-testid={"fb-box-" + id} data-fb-box="" style={{ display: "flex", flexDirection: "column", gap: 8 }}>{children}</div>
     </div>
   );
+  /* Z9.2-4: where no white section surrounds the card (My Health, Home, My Profile's box), `section` draws it:
+     "L1" on the page, "L3" inside a theme box. Elsewhere the page's own white section is the L1. */
+  if (!section) return card;
+  return (<div data-testid={"fb-section-" + id} data-layer={section} style={layer(section, Object.assign({}, FEEDBACK_CARD, { padding: 12, margin: margin || "20px 0 14px" }))}>{card}</div>);
 }

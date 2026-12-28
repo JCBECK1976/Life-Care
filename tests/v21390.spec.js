@@ -22,11 +22,18 @@ test("N4: Weekly Defaults is one rounded box whose header and border stand out f
   const s = await box.evaluate((n) => { const c = getComputedStyle(n), p = getComputedStyle(n.parentElement), h = getComputedStyle(n.firstElementChild);
     return { radius: c.borderTopLeftRadius + " " + c.borderTopRightRadius + " " + c.borderBottomLeftRadius + " " + c.borderBottomRightRadius,
       overflow: c.overflow, border: c.borderTopColor, headBg: h.backgroundColor, panelBg: p.backgroundColor, headRadius: h.borderTopLeftRadius }; });
-  expect(s.radius).toBe("10px 10px 10px 10px");                                                    // the same radius as the other cards
+  expect(s.radius).toBe("8px 8px 8px 8px");                                                        // Z9.2-7: radius 8, like the day tab bar
   expect(s.overflow).toBe("hidden");                                                               // the header follows the rounded top
   expect(s.headBg).not.toBe(s.panelBg);                                                            // the header is visible against the panel
-  // UI_CHANGES_v2 #13 + Q11 (Architect 27 Dec 19:40): the header strip is the Help Me with What to Eat colour (--lc-note-bg)
-  expect(s.headBg).toBe(await page.evaluate(() => { const p = document.createElement("div"); p.style.background = "var(--lc-note-bg, #c9d6f8)"; document.body.appendChild(p); const c = getComputedStyle(p).backgroundColor; p.remove(); return c; }));
+  // Z9.2-7 (JC 28 Dec, replaces Q11): the header looks like the day tab bar — accentMid background, white text.
+  // accentMid is read from the My Profile tab bar on Home, which uses it directly.
+  expect(await head.evaluate((h) => getComputedStyle(h).color)).toBe("rgb(255, 255, 255)");
+  const headBg = s.headBg;
+  await tab(page, "Home");
+  await page.getByRole("button", { name: /My Profile/ }).first().click();
+  const bar = page.locator("[data-keep=tabs]", { hasText: "Food & Drink" }).first().locator("xpath=..");
+  expect(headBg).toBe(await bar.evaluate((n) => getComputedStyle(n).backgroundColor));
+  await tab(page, "My Shop"); await box.scrollIntoViewIfNeeded();
   expect(s.border).not.toBe(s.panelBg);
   expect(s.border).not.toBe("rgb(226, 232, 240)");                                                 // the near-white border made the top corners vanish
   await box.screenshot({ path: "test-results/v21390-shots/weekly-defaults-360.png" });

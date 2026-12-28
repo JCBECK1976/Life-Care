@@ -56,7 +56,7 @@ test("tester journey: a new account from sign-in to Send Feedback", async ({ pag
   await page.getByRole("button", { name: "Add Exercise", exact: true }).click();
   await expect(page.getByText("Dumbbell Bench Press", { exact: true }).first()).toBeVisible();
   // 4 log a session
-  await page.getByRole("button", { name: /📋 Log Dumbbell Bench Press|Log Dumbbell Bench Press/ }).first().click();
+  await page.getByTestId("ex-row").filter({ hasText: "Dumbbell Bench Press" }).getByRole("button", { name: "📋 Log", exact: true }).first().click();   // Z9.2-2b: the row Log button
   for (let i = 0; i < 3; i++) { await page.getByPlaceholder("Weight", { exact: true }).nth(i).fill("12"); await page.getByPlaceholder("Reps", { exact: true }).nth(i).fill(String(10 - i)); }
   await page.getByRole("button", { name: "Good", exact: true }).nth(0).click();
   await page.getByRole("button", { name: "Good", exact: true }).nth(1).click();

@@ -20,7 +20,7 @@ test("Y12: the day's comments box is its own card, right above My Companion Eati
   const btn = card.getByRole("button", { name: "My Companion Eating Feedback" });
   const b = await box.boundingBox(), f = await btn.boundingBox(), h = await helpMe(page).boundingBox(), c = await card.boundingBox();
   expect(f.y).toBeGreaterThan(b.y + b.height - 1);                               // box directly above the button
-  expect(f.y - (b.y + b.height)).toBeLessThan(24);
+  expect(f.y - (b.y + b.height)).toBeLessThan(40);   // Z9.2-4: the field sits in a grey Form box inside a white card
   expect(c.y - (h.y + h.height)).toBeGreaterThanOrEqual(16);                     // a clear gap from Help Me
   await card.scrollIntoViewIfNeeded();
   await page.screenshot({ path: "test-results/v21500-shots/eating-comments-card-360.png", clip: { x: 0, y: Math.max(0, (await helpMe(page).boundingBox()).y - 10), width: 360, height: Math.min(700, (c.y + c.height) - h.y + 20) } });

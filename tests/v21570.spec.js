@@ -27,7 +27,7 @@ test("Home Today: nothing eaten today shows a neutral line, no RAG figure", asyn
   const card = page.getByTestId("today-card");
   await expect(card).toBeVisible();
   if (await card.getByTestId("pa-eating-empty").count()) {
-    await expect(card.getByTestId("pa-eating-empty")).toHaveText("Nothing logged yet");
+    await expect(card.getByTestId("pa-eating-empty")).toHaveText("To log");   // Z9.2-1
     await expect(card.getByTestId("pa-ontrack-actual")).toHaveText("—");
   } else {
     await expect(card.getByTestId("pa-ontrack-actual")).toContainText("kcal");   // the fixture logged food today: figure stays

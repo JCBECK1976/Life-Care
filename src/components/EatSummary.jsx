@@ -47,10 +47,12 @@ export function benefitParts(t) {
   if (e.mode === "total") return "Measured burn +" + n(e.actual);
   return "Steps +" + n(e.steps || 0) + " · Workouts +" + n(e.logged || 0);
 }
+/* Z9.2-6 (JC 28 Dec): each day row (Sun–Sat) is an L3 white card with the card shadow, like the exercise rows */
+var SUM_ROW_CSS = "[data-testid=sum-row] > * { border-top: none !important; } [data-testid=sum-row] > :first-child { border-radius: 8px 0 0 8px; } [data-testid=sum-row] > :last-child { border-radius: 0 8px 8px 0; }";
 function SummaryTable(props) {
   var rows = props.rows, today = props.today, surplus = rows[0] && rows[0].t.aim.kcal > 0;
   var _o = React.useState(null), openBen = _o[0], setOpenBen = _o[1];
-  return (<div style={{ overflowX: "auto" }}><table data-testid={props.testid} style={{ width: "100%", fontSize: 11, borderCollapse: "collapse", color: "#0f172a" }}>
+  return (<div style={{ overflowX: "auto" }}><style>{SUM_ROW_CSS}</style><table data-testid={props.testid} style={{ width: "100%", fontSize: 11, borderCollapse: "separate", borderSpacing: "0 6px", color: "#0f172a" }}>
     <thead><tr>
       <th scope="col" style={Object.assign({}, thc, { textAlign: "left" })}>Day</th>
       <th scope="col" style={thc}>Body<br />Burn</th>
@@ -62,7 +64,7 @@ function SummaryTable(props) {
     </tr></thead>
     <tbody>{rows.map(function(r) {
       var t = r.t, future = r.d > today;
-      return (<React.Fragment key={r.d}><tr data-testid="sum-row" data-date={r.d}>
+      return (<React.Fragment key={r.d}><tr data-testid="sum-row" data-date={r.d} data-layer="L3" style={layer("L3", {})}>
         <th scope="row" style={Object.assign({}, td, { textAlign: "left", fontWeight: 700 })}>{DAYNAME[new Date(r.d + "T12:00:00").getDay()].slice(0, 3)}{r.d === today && <span data-testid="sum-today" style={{ display: "block", fontSize: 8, fontWeight: 500, lineHeight: 1.1, whiteSpace: "normal", color: "#475569" }}>(today, so far)</span>}</th>
         <td style={td} data-col="burn">{n(t.burn)}</td>
         <td style={td} data-col="target">{n(Math.abs(t.aim.kcal))}</td>
@@ -89,8 +91,8 @@ export function WeekSummary(props) {
     <div style={{ fontSize: 12, fontWeight: 800, color: "#0f172a" }}>Week Summary</div>
     <div style={{ height: 8 }} />
     <div style={{ display: "flex", gap: 8 }}>
-      <Pill testid="sum-avg" ok={avg ? avg.ok : null}>Average daily calories: {avg ? n(avg.kcal) : "—"}</Pill>
-      <Pill testid="sum-wtd" ok={wtd ? wtd.ok : null}>{wtdText(wtd)}</Pill>
+      <Pill testid="sum-avg" ok={avg ? avg.ok : null}>Average daily calories: <span style={{ display: "block" }}>{avg ? n(avg.kcal) : "—"}</span></Pill>
+      <Pill testid="sum-wtd" ok={wtd ? wtd.ok : null}>Week to date: <span style={{ display: "block" }}>{wtdText(wtd).replace("Week to date: ", "")}</span></Pill>{/* Z9.2-5 (JC 28 Dec): the value on the next line, like Average daily calories */}
     </div>
     <Button variant="link" type="button" data-testid="sum-toggle" aria-expanded={!!props.open} onClick={function() { props.setOpen(!props.open); }} style={{ marginTop: 8, padding: 0, border: "none", background: "none", color: "var(--lc-link, #1d4ed8)", fontSize: 12, fontWeight: 600, cursor: "pointer", minHeight: 24 }}>{props.open ? "▾ Hide days" : "▸ Show days"}</Button>
     {props.open && <SummaryTable rows={rows} today={today} testid="week-sum-table" />}

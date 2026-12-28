@@ -13,10 +13,15 @@ async function checkCard(page, commentsId, buttonRe, { show = true, testid, togg
   await expect(comments).toBeVisible();
   const box = page.locator("[data-fb-box]").filter({ has: comments });
   await expect(box, "comments box sits in the shared grey box").toHaveCount(1);
-  await expect(box).toHaveCSS("background-color", GREY);
   const card = page.locator("[data-fb-card]").filter({ has: comments });
-  await expect(card).toHaveCSS("background-color", "rgb(255, 255, 255)");
-  await expect(card, "same gap above the card on every page").toHaveCSS("margin-top", /^(20px)$/);
+  await expect(card, "Z9.2-4: the card is the L2 theme box (no white wrapper)").toHaveCSS("background-color", GREY);
+  await expect(comments, "Z9.2-4: My Comments is an L3 white card").toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(comments.locator("[data-layer=form]"), "Z9.2-4: holding a grey Form box").toHaveCSS("background-color", "rgb(241, 245, 249)");
+  // Z9.2-4: the card sits in an L1 white section — the page's own, or (My Health) one of its own that carries the gap
+  const own = await card.evaluate((e) => /^fb-section-/.test(e.parentElement.getAttribute("data-testid") || ""));
+  await expect(own ? card.locator("xpath=..") : card, "same gap above the card on every page").toHaveCSS("margin-top", /^(20px)$/);
+  // the nearest ancestor with a background of its own is white (the L1 section)
+  expect(await card.evaluate((e) => { let n = e.parentElement; while (n && getComputedStyle(n).backgroundColor === "rgba(0, 0, 0, 0)") n = n.parentElement; return n ? getComputedStyle(n).backgroundColor : null; }), "Z9.2-4: inside a white L1 section").toBe("rgb(255, 255, 255)");
   const button = box.getByRole("button", { name: buttonRe });
   await expect(button, "feedback button inside the grey box").toBeVisible();
   const ys = [(await comments.boundingBox()).y, (await button.boundingBox()).y];

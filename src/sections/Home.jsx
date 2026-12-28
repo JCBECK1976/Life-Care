@@ -144,12 +144,16 @@ export default function HomeSection({ ctx }) {
               ];
 
               /* field renderer: [key, label, type, placeholder, ...selectOptions] */
+              /* Z9.2-10 (JC 28 Dec): My Profile follows the "My training style" card — each entry tab is an L3 white card with
+                 heading, help text and divider lines, and white fields straight in the card (no grey Form box) */
+              var PF_FIELD = { marginTop: 8, paddingTop: 8, borderTop: "1px solid #e2e8f0" };
+              var PF_CARD = layer("L3", { borderRadius: 12, border: "1px solid #e2e8f0", padding: 12 });
               var rf = function(fields) {
                 return fields.map(function(f) {
                   var key = f[0], label = f[1], type = f[2] || "text", ph = f[3] || "";
                   if (type === "select") {
                     var opts = f.slice(4);
-                    return (<div key={key} style={{ marginTop: 6 }}>
+                    return (<div key={key} style={PF_FIELD}>
                       <label htmlFor={"pf-ob-" + key} style={labelStyle}>{label}</label>
                       <select id={"pf-ob-" + key} value={ob[key] || ""} onChange={function(e) { setOB(key, e.target.value); }} style={{ ...inputStyle, appearance: "auto" }}>
                         <option value="">Select...</option>
@@ -158,19 +162,19 @@ export default function HomeSection({ ctx }) {
                     </div>);
                   }
                   if (type === "ta") {
-                    return (<div key={key} style={{ marginTop: 6 }}>
+                    return (<div key={key} style={PF_FIELD}>
                       <label htmlFor={"pf-ob-" + key} style={labelStyle}>{label}</label>
                       <textarea id={"pf-ob-" + key} value={ob[key] || ""} onChange={function(e) { setOB(key, e.target.value); }} style={{ ...inputStyle, minHeight: 40, resize: "vertical" }} placeholder={ph} />
                     </div>);
                   }
                   if (type === "date") {
-                    return (<div key={key} style={{ marginTop: 6 }}>
+                    return (<div key={key} style={PF_FIELD}>
                       <label htmlFor={"pf-ob-" + key} style={labelStyle}>{label}</label>
                       <input id={"pf-ob-" + key} type="date" value={ob[key] || ""} onChange={function(e) { setOB(key, e.target.value); }} style={inputStyle} />
                       {key === "dob" && ob.dob && calcAge(ob.dob) !== null && <div style={{ fontSize: 10, color: "#475569", marginTop: 2 }}>Age: {calcAge(ob.dob)}</div>}
                     </div>);
                   }
-                  return (<div key={key} style={{ marginTop: 6 }}>
+                  return (<div key={key} style={PF_FIELD}>
                     <label htmlFor={"pf-ob-" + key} style={labelStyle}>{label}</label>
                     <input id={"pf-ob-" + key} value={ob[key] || ""} onChange={function(e) { setOB(key, e.target.value); }} style={inputStyle} placeholder={ph} />
                   </div>);
@@ -239,7 +243,7 @@ export default function HomeSection({ ctx }) {
                   </div>
 
                   {/* My Companion Recommendations button */}
-                  <FeedbackCard id="plan">   {/* v2.153.0 (Z2, JC 23 Dec): My Profile's comments + Recommendations in the shared card */}
+                  <FeedbackCard id="plan" section="L3">   {/* v2.153.0 (Z2, JC 23 Dec): My Profile's comments + Recommendations in the shared card */}
                   <MyComments id="plan" />
                   <Button variant="ai" onClick={async function() {
                     setGenPlanLoading(true); setFormMsg("Generating recommendations...");
@@ -348,7 +352,7 @@ export default function HomeSection({ ctx }) {
                 </div>)}
 
                 {/* ═══ MY DETAILS ═══ */}
-                {setupTab === "details" && (<div>
+                {setupTab === "details" && (<div data-testid="pf-card-details" data-layer="L3" style={PF_CARD}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>My Details</div>
                   <div style={{ fontSize: 10, color: "#475569", marginBottom: 10 }}>Your basic personal information.</div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
@@ -414,7 +418,7 @@ export default function HomeSection({ ctx }) {
 
                   {/* Baseline Body Comp Upload */}
                   {(() => { var hasBaseline = p.body && p.body.weight && p.body.weight.length > 0; return (
-                    <div style={{ marginTop: 10, padding: 10, background: hasBaseline ? "#f1f5f9" : "var(--lc-note-bg, #c9d6f8)", borderRadius: 8, border: "1px solid " + (hasBaseline ? "#e2e8f0" : "var(--lc-banner-border, #bfdbfe)"), opacity: hasBaseline ? 0.6 : 1 }}>
+                    <div style={{ marginTop: 10, padding: 10, background: hasBaseline ? "#f1f5f9" : "var(--lc-note-bg, #c9d6f8)", borderRadius: 8, border: "1px solid " + (hasBaseline ? "#e2e8f0" : "var(--lc-banner-border, #bfdbfe)"), opacity: 1 /* Z9.2: was 0.6 when recorded — the grey text failed contrast (axe, first reached by the fixed profile-tab states) */ }}>
                       <div style={{ fontSize: 11, fontWeight: 600, color: hasBaseline ? "#475569" : "#92400e" }}>{hasBaseline ? "✓ Baseline body composition recorded" : "📊 Upload baseline body composition from your scales app (weight, body fat %, muscle mass etc)"}</div>
                     </div>
                   ); })()}
@@ -427,7 +431,7 @@ export default function HomeSection({ ctx }) {
                 </div>)}
 
                 {/* ═══ MY FAMILY ═══ */}
-                {setupTab === "family" && (<div>
+                {setupTab === "family" && (<div data-testid="pf-card-family" data-layer="L3" style={PF_CARD}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>My Family</div>
                   <div style={{ fontSize: 10, color: "#475569", marginBottom: 10 }}>Who you live with and relevant family health history.</div>
                   {rf([
@@ -437,7 +441,7 @@ export default function HomeSection({ ctx }) {
                 </div>)}
 
                 {/* ═══ MY PERSONALITY ═══ */}
-                {setupTab === "personality" && (<div>
+                {setupTab === "personality" && (<div data-testid="pf-card-personality" data-layer="L3" style={PF_CARD}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>My Personality</div>
                   <div style={{ fontSize: 10, color: "#475569", marginBottom: 10 }}>Understanding your personality helps tailor motivation strategies and habit formation approaches.</div>
                   {rf([
@@ -449,7 +453,7 @@ export default function HomeSection({ ctx }) {
                 </div>)}
 
                 {/* ═══ MY LIFESTYLE ═══ */}
-                {setupTab === "lifestyle" && (<div>
+                {setupTab === "lifestyle" && (<div data-testid="pf-card-lifestyle" data-layer="L3" style={PF_CARD}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>My Lifestyle</div>
                   <div style={{ fontSize: 10, color: "#475569", marginBottom: 10 }}>Your daily routines, work pattern, and current activity level.</div>
                   {rf([
@@ -467,7 +471,7 @@ export default function HomeSection({ ctx }) {
 
 
                 {/* ═══ MY EATING & DRINKING ═══ */}
-                {setupTab === "eating" && (<div>
+                {setupTab === "eating" && (<div data-testid="pf-card-eating" data-layer="L3" style={PF_CARD}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>My Eating & Drinking</div>
                   <div style={{ fontSize: 10, color: "#475569", marginBottom: 10 }}>Your current eating habits and relationship with food help us build a sustainable plan.</div>
                   {rf([
@@ -484,7 +488,7 @@ export default function HomeSection({ ctx }) {
                 </div>)}
 
                 {/* ═══ MY WELLBEING ═══ */}
-                {setupTab === "wellbeing" && (<div>
+                {setupTab === "wellbeing" && (<div data-testid="pf-card-wellbeing" data-layer="L3" style={PF_CARD}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>My Wellbeing</div>
                   <div style={{ fontSize: 10, color: "#475569", marginBottom: 10 }}>Sleep, mental health and neurodiversity inform how we approach habit formation and support.</div>
                   <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 4, marginTop: 8 }}>Sleep</div>
@@ -507,7 +511,7 @@ export default function HomeSection({ ctx }) {
                 </div>)}
 
                 {/* ═══ MY HEALTH ═══ */}
-                {setupTab === "health" && (<div>
+                {setupTab === "health" && (<div data-testid="pf-card-health" data-layer="L3" style={PF_CARD}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>My Health</div>
                   <div style={{ fontSize: 10, color: "#475569", marginBottom: 10 }}>Medical history and current health status. This helps your Companion understand your starting point.</div>
                   {rf([
@@ -751,7 +755,7 @@ export default function HomeSection({ ctx }) {
             </div>
           </div>
 
-          <FeedbackCard id="home">   {/* v2.153.0 (Z2): shared card, feedback + history inside the grey box */}
+          <FeedbackCard id="home" section="L1">   {/* v2.153.0 (Z2): shared card, feedback + history inside the grey box */}
           <MyComments id="home" />
           <Button variant="ai" onClick={generateFeedback} disabled={feedbackLoading} style={{ width: "100%", padding: 12, color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: feedbackLoading ? "not-allowed" : "pointer", opacity: feedbackLoading ? 0.7 : 1, background: feedbackLoading ? "#94a3b8" : GRAD_PRIMARY, marginBottom: 14 }}>{feedbackLoading ? <span>Generating, please wait <LoadingDots /></span> : "My Companion Feedback"}</Button>
           <Button variant="link" onClick={function(){setHomeFbExpanded(!homeFbExpanded);}} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:11,color:"#475569",cursor:"pointer",marginTop:4}}>{homeFbExpanded ? "▲ Hide Feedback" : "▼ Show Feedback"}</Button>

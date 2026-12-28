@@ -276,10 +276,10 @@ test("6 Today table at 360 px: 'Your goal deficit' on one line; Body burn bold; 
   const p = await card.getByTestId("pa-ontrack-planned").innerText(), a = await card.getByTestId("pa-ontrack-actual").innerText();
   // Z6 (Architect 26 Dec 14:55): nothing planned → the Planned column is neutral too ("Nothing planned yet", "—"), never green
   const noPlan = (await card.getByTestId("pa-eating-planned-empty").count()) > 0;
-  if (noPlan) { await expect(card.getByTestId("pa-eating-planned-empty")).toHaveText("Nothing planned yet"); expect(p).toBe("—"); expect(await card.getByTestId("pa-ontrack-planned").evaluate((e) => getComputedStyle(e).color)).toBe("rgb(71, 85, 105)"); }
+  if (noPlan) { await expect(card.getByTestId("pa-eating-planned-empty")).toHaveText("To plan"); expect(p).toBe("—"); expect(await card.getByTestId("pa-ontrack-planned").evaluate((e) => getComputedStyle(e).color)).toBe("rgb(71, 85, 105)"); }
   else { expect(num(p)).toBe(eP - gP); expect(p).toMatch(/%/); }
   // v2.157.0 (Z5): nothing eaten logged today → the Actual column is neutral ("Nothing logged yet", "—"), no RAG, no %
-  if (await card.getByTestId("pa-eating-empty").count()) { await expect(card.getByTestId("pa-eating-empty")).toHaveText("Nothing logged yet"); expect(a).toBe("—"); void gA; void eA; }
+  if (await card.getByTestId("pa-eating-empty").count()) { await expect(card.getByTestId("pa-eating-empty")).toHaveText("To log"); expect(a).toBe("—"); void gA; void eA; }
   else { expect(num(a)).toBe(eA - gA); expect(a).toMatch(/%/); }
   const color = async (id) => card.getByTestId(id).evaluate((e) => getComputedStyle(e).color);
   if (!noPlan) expect(await color("pa-ontrack-planned")).toBe(eP - gP <= 0 ? "rgb(21, 128, 61)" : "rgb(185, 28, 28)");

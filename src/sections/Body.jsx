@@ -32,6 +32,7 @@ import { btnCloseX } from "../constants/styles.js";   // Z9-22: one size for ico
 
 // Moved verbatim from Dashboard in App.jsx. It receives the Dashboard values it uses
 // (state, setters, handlers) as one `ctx` prop; state management is unchanged.
+var _measLogOwnsPanel = null;   // Z9.2-2a: the measurement whose panel was opened by its row Log button (closing the form closes the panel too)
 export default function BodySection({ ctx }) {
   const {
     accent, accentBorder, accentLight, accentMid, activeTab, addMeasName, addMeasOpen, bodyFbAll,
@@ -43,6 +44,8 @@ export default function BodySection({ ctx }) {
     setMeasFbLoading, setMeasFeedback, setMeasLogInputs, setMeasLogKey, setMeasMetricOpen, setMeasMetricShowAll, setShowBodyForm, showBodyForm,
     updateBodyFb, updateMeasFb, userMood, weekLabel, wt, wtCheck, wtDelta, wtSign, wtStr
   } = ctx;
+  /* Z9.2-2a (JC 28 Dec): Cancel / ✕ Log close the log form; if the row Log button opened the panel, it closes as well */
+  var closeMeasLog = function(k) { setMeasLogKey(null); if (_measLogOwnsPanel === k) { setMeasMetricOpen(null); } _measLogOwnsPanel = null; };
 
   /* v2.32.3: the person's weight unit (st/lb or kg), saved with their profile */
   var saveUnit = async function(u) { var nd = JSON.parse(JSON.stringify(window._lcData || data)); nd[activeTab].profile = Object.assign({}, nd[activeTab].profile, { weightUnit: u }); await saveData(nd); };
@@ -194,12 +197,12 @@ export default function BodySection({ ctx }) {
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 4, flexShrink: 0, alignItems: "flex-end" }}>
                   <Button variant={(measMetricOpen === k) ? "close" : "progress"} onClick={function(){ if (measMetricOpen === k) { setMeasMetricOpen(null); setMeasLogKey(null); } else { setMeasMetricOpen(k); setMeasMetricShowAll(false); setMeasLogKey(null); } }} aria-label={(measMetricOpen === k ? "Close " : "") + k.replace(/([A-Z])/g, " $1").toLowerCase() + " progress"} aria-expanded={measMetricOpen === k} style={measMetricOpen === k ? btnFilledOn : btnProgress}>{measMetricOpen === k ? "✕ Progress" : "👁 Progress"}</Button>
-                  <Button variant={(measLogKey === k) ? "close" : "log"} onClick={function(){ if (measLogKey === k) { setMeasLogKey(null); } else { setMeasMetricOpen(k); setMeasLogKey(k); setMeasLogInputs({ week: calcWeek(data.config.trainingStart), value: "", note: "", image: null }); } }} style={measLogKey === k ? btnFilledOn : btnLog}>{measLogKey === k ? "✕ Log" : "📋 Log"}</Button>
+                  <Button variant={(measLogKey === k) ? "close" : "log"} onClick={function(){ if (measLogKey === k) { closeMeasLog(k); } else { _measLogOwnsPanel = measMetricOpen === k ? null : k; setMeasMetricOpen(k); setMeasLogKey(k); setMeasLogInputs({ week: calcWeek(data.config.trainingStart), value: "", note: "", image: null }); } }} style={measLogKey === k ? btnFilledOn : btnLog}>{measLogKey === k ? "✕ Log" : "📋 Log"}</Button>
                 </div>
               </div>
               {measMetricOpen === k && (<div ref={scrollOnMount} data-testid="meas-panel" data-layer="L3" style={layer("L3", { marginTop: 10, marginLeft: -6, marginRight: -6, padding: 12, borderRadius: 8, border: "1px solid #e2e8f0", width: "calc(100% + 12px)", boxSizing: "border-box" })}>
-                <Button variant="primary" onClick={function(){ if (measLogKey === k) { setMeasLogKey(null); } else { setMeasLogKey(k); setMeasLogInputs({ week: calcWeek(data.config.trainingStart), value: "", note: "", image: null }); } }} style={btnActionLg}>📋 Log {k.replace(/([A-Z])/g, " $1").replace(/^./, function(s){return s.toUpperCase();})}</Button>
-                {measLogKey === k && (<div data-formcard="true" data-layer="form" style={formCard({ marginTop: 10, marginBottom: 14 })}>
+                {/* Z9.2-2a (JC 28 Dec): the big "Log <measurement>" toggle is gone — the row Log button opens the form, its Cancel closes it */}
+                {measLogKey === k && (<div data-testid="meas-log-form" data-formcard="true" data-layer="form" style={formCard({ marginTop: 10, marginBottom: 14 })}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: accent, marginBottom: 2 }}>{(p.profile && p.profile.name) || activeTab}</div>
                   <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 2 }}>Log: {k.replace(/([A-Z])/g, " $1").replace(/^./, function(s){return s.toUpperCase();})}</div>
                   <div style={{ fontSize: 11, color: "#475569", marginBottom: 6 }}>Previous: {latest ? latest.v + "cm (Wk " + latest.wk + ")" : "No data"}</div>
@@ -212,7 +215,7 @@ export default function BodySection({ ctx }) {
                   <div style={{ marginTop: 8 }}><label style={{ fontSize: 10, color: "#475569", display: "block", marginBottom: 2 }}>My Notes</label><input type="text" value={measLogInputs.note} onChange={function(e){ setMeasLogInputs(Object.assign({}, measLogInputs, { note: e.target.value })); }} style={{ width: "100%", padding: "4px 6px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 11, boxSizing: "border-box" }} placeholder="optional" /></div>
                   <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
                     <Button variant="primary" onClick={async function(){ var wk = parseInt(measLogInputs.week); var v = parseFloat(measLogInputs.value); if (!wk || isNaN(v)) return; var nd = JSON.parse(JSON.stringify(data)); if (!nd[activeTab].measurements[k]) nd[activeTab].measurements[k] = []; var ei = nd[activeTab].measurements[k].findIndex(function(e){ return e.wk === wk; }); if (ei >= 0) { nd[activeTab].measurements[k][ei].v = v; if (measLogInputs.note) nd[activeTab].measurements[k][ei].note = measLogInputs.note; } else { var newEntry = { wk: wk, v: v, note: measLogInputs.note || "" }; nd[activeTab].measurements[k].push(newEntry); } nd[activeTab].measurements[k].sort(function(a,b){ return a.wk - b.wk; }); nd.config.week = calcWeek(nd.config.trainingStart); nd.config.lastUpdate = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); await saveData(nd); setMeasLogKey(null); setFormMsg("✓ " + k.replace(/([A-Z])/g, " $1").replace(/^./, function(s){return s.toUpperCase();}) + " saved"); setTimeout(function(){ setFormMsg(""); }, 3000); }} style={{ ...btnP(!!measLogInputs.value), flex: 1 }}>Save</Button>
-                    <Button variant="cancel" onClick={function(){ setMeasLogKey(null); }} style={btnS}>Cancel</Button>
+                    <Button variant="cancel" onClick={function(){ closeMeasLog(k); }} style={btnS}>Cancel</Button>
                   </div>
                   <p style={{ fontSize: 9, color: "#475569", textAlign: "center", margin: "8px 0 0", fontStyle: "italic", lineHeight: 1.3 }}>Track accurate measurements for your companion to give you the most appropriate feedback</p>
                   <PrivacyNote />
@@ -233,7 +236,7 @@ export default function BodySection({ ctx }) {
                 </div>
                 <div style={{marginTop:12,paddingTop:8,borderTop:"1px solid #e2e8f0"}}>
                   <div style={{fontSize:11,fontWeight:700,color:"#0f172a",marginBottom:6}}>Measurement Settings</div>
-                  {editMeasKey === k ? (<div data-layer="L3" style={layer("L3", { background: "#fff", borderRadius: 8, border: "1px solid #e2e8f0", padding: 10, marginBottom: 6, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>
+                  {editMeasKey === k ? (<div data-testid="meas-rename-form" data-formcard="true" data-layer="form" style={formCard({ padding: 10, marginBottom: 6 })}>{/* Z9.2-3: edit panels are Form (grey) */}
                     <label style={{ fontSize: 10, color: "#475569", display: "block", marginBottom: 2 }}>Rename measurement</label>
                     <input type="text" value={editMeasName} onChange={function(e) { setEditMeasName(e.target.value); }} style={{ width: "100%", padding: "4px 6px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 12, boxSizing: "border-box", marginBottom: 6 }} />
                     <div style={{ display: "flex", gap: 6 }}>

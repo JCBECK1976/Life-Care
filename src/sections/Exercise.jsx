@@ -43,6 +43,7 @@ import { layer } from "../constants/layers.js";   // Z9: the shared container la
 
 // Moved verbatim from Dashboard in App.jsx. It receives the Dashboard values it uses
 // (state, setters, handlers) as one `ctx` prop; state management is unchanged.
+var _exLogOwnsPanel = null;   // Z9.2-2b: the exercise whose progress panel was opened by its row Log button (Cancel closes both)
 export default function ExerciseSection({ ctx }) {
   const {
     accent, accentBorder, accentLight, accentMid, activeTab, addExConfirm, addExLoading, addExOpen,
@@ -306,7 +307,7 @@ export default function ExerciseSection({ ctx }) {
                   )}
                   {(function() { var _renderEx = function(ex, i) { return (<div key={i} id={"ex-" + day + "-" + i} data-testid="ex-row" data-layer="L3" style={layer("L3", { padding: "10px 10px", marginTop: 8, border: "1px solid #e2e8f0", position: "relative" })}>
                     {editExercise && editExercise.day === day && editExercise.idx === i ? (
-                      <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                      <div data-testid="ex-rename-form" data-formcard="true" data-layer="form" style={formCard({ display: "flex", gap: 6, alignItems: "center", padding: 10 })}>{/* Z9.2-3: edit panels are Form (grey) */}
                         <SheetSelect label="Exercise" title="Choose an exercise" testId="ex-choice" value={ex.name} options={allExNames.map(function(n) { return { value: n, label: n }; })} onChange={function(v) { renameExercise(day, i, v); }} style={{ flex: 1 }} />
                         <Button variant="danger-soft" onClick={function() { removeExercise(day, i); }} style={btnDelete}>🗑 Remove</Button>
                         <Button variant="cancel" onClick={function() { setEditExercise(null); }} style={btnS}>Cancel</Button>
@@ -327,7 +328,7 @@ export default function ExerciseSection({ ctx }) {
                         </div>
                         <div style={{display:"flex",flexDirection:"column",gap:4,flexShrink:0,alignItems:"flex-end"}}>
                         <Button variant={(selectedEx&&selectedEx.day===day&&selectedEx.idx===i) ? "close" : "progress"} onClick={function(){if(selectedEx&&selectedEx.day===day&&selectedEx.idx===i){setSelectedEx(null);setLogEx(null);}else{setSelectedEx({day:day,idx:i});setLogEx(null);}}} aria-label={(selectedEx&&selectedEx.day===day&&selectedEx.idx===i?"Close ":"")+(ex.name||"exercise")+" progress"} aria-expanded={!!(selectedEx&&selectedEx.day===day&&selectedEx.idx===i)} style={selectedEx&&selectedEx.day===day&&selectedEx.idx===i?btnFilledOn:btnProgress}>{selectedEx&&selectedEx.day===day&&selectedEx.idx===i?"✕ Progress":"👁 Progress"}</Button>
-                        {!ex.stopped && !wkPast && !wkFuture && !(ex.planOutWk != null && Number(ex.planOutWk) === currentWeek) && <Button variant="log" onClick={function(){setSelectedEx({day:day,idx:i});openLogForm(day,i);}} style={btnLog}>📋 Log</Button>}
+                        {!ex.stopped && !wkPast && !wkFuture && !(ex.planOutWk != null && Number(ex.planOutWk) === currentWeek) && <Button variant="log" onClick={function(){_exLogOwnsPanel = (selectedEx&&selectedEx.day===day&&selectedEx.idx===i) ? null : day + "|" + i; setSelectedEx({day:day,idx:i});openLogForm(day,i);}} style={btnLog}>📋 Log</Button>}
                         {!ex.stopped && wkFuture && (function() { var ps = planState(p, viewWk, day, ex.name); return ps.removed   /* v2.134.0 (L3) */
                           ? <Button variant="secondary" aria-label={"Undo removing " + ex.name} onClick={function() { savePlan(function(q) { undoPlan(q, ps.from, day, ex.name); }); }} style={btnLog}>↩ Undo</Button>
                           : <Button variant="edit" aria-label={"Plan " + ex.name} aria-expanded={planOpen === ex.name} onClick={function() { setPlanOpen(planOpen === ex.name ? null : ex.name); }} style={btnLog}>✏️ Plan</Button>; })()}
@@ -339,8 +340,8 @@ export default function ExerciseSection({ ctx }) {
                     
                     {wkFuture && planOpen === ex.name && !ex.stopped && <PlanPanel ex={ex} wk={viewWk} init={planInit(ex, day)} onSave={function(m1, m2) { savePlan(function(q) { setPlanTarget(q, viewWk, day, ex.name, m1, m2); }); }} onRemove={function(after) { savePlan(function(q) { removeFromPlan(q, viewWk, day, ex.name, after); }); }} onClose={function() { setPlanOpen(null); }} />}
                     {selectedEx&&selectedEx.day===day&&selectedEx.idx===i&&(<div ref={scrollOnMount} data-testid="ex-progress-panel" data-layer="L3" style={layer("L3", { marginTop: 10, marginLeft: -6, marginRight: -6, padding: 12, borderRadius: 8, border: "1px solid #e2e8f0", width: "calc(100% + 12px)", boxSizing: "border-box" })}>
-                      {(function() { var _nx = prefillFrom(ex, latestEntry(ex.prog)); var _mu = measureOf(ex).unit; return _nx ? <div data-testid="progress-next" style={{ fontSize: 11, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 8 }}>Next session: {targetHeadline(ex) || (_mu === "kg" ? _nx.w + " kg × " + _nx.r : _nx.r + " " + _mu)}</div> : null; })()}
-                      {ex.stopped ? <div style={{fontSize:11,color:"#475569",background:"#f1f5f9",padding:"8px 10px",borderRadius:6,textAlign:"center"}}>⏸ Stopped — view only. Restart in Exercise Settings to log again.</div> : wkPast || wkFuture ? null : <Button variant="primary" onClick={function() { openLogForm(day, i); }} style={btnActionLg}>📋 Log {ex.name}</Button>}
+                      {(function() { var _nx = prefillFrom(ex, latestEntry(ex.prog)); var _mu = measureOf(ex).unit; return _nx && !(logEx && logEx.day === day && logEx.idx === i) ? <div data-testid="progress-next" style={{ fontSize: 11, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 8 }}>Next session: {targetHeadline(ex) || (_mu === "kg" ? _nx.w + " kg × " + _nx.r : _nx.r + " " + _mu)}</div> : null; })()}
+                      {ex.stopped ? <div style={{fontSize:11,color:"#475569",background:"#f1f5f9",padding:"8px 10px",borderRadius:6,textAlign:"center"}}>⏸ Stopped — view only. Restart in Exercise Settings to log again.</div> : null}   {/* Z9.2-2b (JC 28 Dec): the big "Log <exercise>" toggle is gone — the row Log button opens the form, Cancel closes it */}
                       {logEx && logEx.day === day && logEx.idx === i && (() => {
             const ex = p.exercises[logEx.day] && p.exercises[logEx.day][logEx.idx]; if (!ex) return null;
             const prev = previousEntry(ex.prog, currentWeek); // D23: latest logged week before the current week
@@ -498,7 +499,7 @@ export default function ExerciseSection({ ctx }) {
                 </div>
               </div>
               <FloatingSave targetId="log-actions" onClick={saveLog} disabled={!logSkipped && !logSets[0].r} label={editPrev ? "Update" : "Save"} />{/* v2.20.0: Save stays reachable on the long log form */}
-              <div id="log-actions" data-testid="log-actions" style={{ display: "flex", gap: 8, marginTop: 10 }}><Button variant="primary" onClick={saveLog} disabled={!logSkipped && !logSets[0].r} style={{ ...btnP(logSkipped || !!logSets[0].r), flex: 1 }}>{editPrev ? "Update" : "Save"}</Button><Button variant="cancel" onClick={() => setLogEx(null)} style={btnS}>Cancel</Button></div>
+              <div id="log-actions" data-testid="log-actions" style={{ display: "flex", gap: 8, marginTop: 10 }}><Button variant="primary" onClick={saveLog} disabled={!logSkipped && !logSets[0].r} style={{ ...btnP(logSkipped || !!logSets[0].r), flex: 1 }}>{editPrev ? "Update" : "Save"}</Button><Button variant="cancel" onClick={() => { setLogEx(null); if (_exLogOwnsPanel === day + "|" + i) setSelectedEx(null); _exLogOwnsPanel = null; }} style={btnS}>Cancel</Button></div>
               </div>{/* Z9.1-4: end of the entry form card */}
               <p style={{ fontSize: 9, color: "#475569", textAlign: "center", margin: "8px 0 0", fontStyle: "italic", lineHeight: 1.3 }}>It's important to track accurate and honest information for your companion to give you the most appropriate feedback</p>
             </div>);
