@@ -7366,3 +7366,9 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - **High-risk areas touched:** none (UI layout/styles and tests only; no data, auth, rules or AI prompts).
 - **Decisions:** placeholder style set once globally in `index.html` rather than per field (one rule, can't drift); Journal Add never disabled — an empty tap explains instead (JC read the faded button as broken). Rejected: keeping the disabled state with higher opacity.
 - **Resume point:** branch `z9` = origin/build = `ca9c553` (v2.156.5). Next step: wait for the Architect's evidence check, then JC's /build/ review; on "build OK", lock all 8 baselines.
+
+### (Coder) 29 Dec 2026 — Z9.4 spec recorded (JC's decisions 29 Dec 06:46 → v2.156.6)
+- JC reviewed /build/ v2.156.5 on 29 Dec 06:46 and gave the Z9.4 final tweaks, relayed by the Architect; recorded in `docs/design/UI_CHANGES_v2.md` § Z9.4. R1–R4 still apply.
+- **JC approved temporary re-stage 29 Dec so v2.156.6 can reach /build/; JC's final OK pending.** Nothing to beta.
+- **Decisions (JC, via the Architect):** keep the Home My Comments box in Journal format (the Home exception covers My Day only); My Health Medications/Bloods "+ Add" stay header tiles (Z6); Help → How it works samples change to the navy Add. Z9.4-3: if the Progress/Log buttons can't be equalised without the exercise card growing, stop and report — the card must not get bigger.
+- **Resume point:** branch `z9` = origin/build = `ca9c553` (v2.156.5). Next step: implement Z9.4-1..4 + Help samples on `z9` as v2.156.6.

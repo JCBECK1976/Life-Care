@@ -159,3 +159,23 @@ Unchanged: opened log/edit forms JC has already approved (measurement Log form, 
 **Evidence (Architect first):** full-screen Slate and Classic shots of a My Comments box on My Body, My Exercise, My Eating and My Health; My Eating Lists in all three modes including the item lists; every My Health tab; the meal form; an exercise Progress view; a Home Journal entry before and after Add. One strip of the navy "+ Add" button in all 8 themes. A box diff against v2.156.4.
 
 **Baselines:** JC approved a temporary re-stage of only the visual-freeze baselines these changes affect, so v2.156.5 can reach /build/. The final lock of all 8 waits for JC's "build OK". Nothing to beta.
+
+## Z9.4 — JC's review of /build/ v2.156.5, 29 Dec 2026 06:46 → v2.156.6 (final tweaks)
+
+JC: "Finally we are getting there… looking really good now. Just a couple of tweaks, then good to push through." R1–R4 still apply.
+
+**Answers to the Coder's two Z9.3 points (Architect, from JC's decisions):**
+- A. Home My Comments, 40 px shorter: **keep**. JC asked for "all My Comments sections" in Journal format; the Home exception covers My Day only.
+- B. My Health Medications and Bloods "+ Add" stay as header tiles (approved in Z6). **Update** the Help → How it works sample buttons to the current navy Add style.
+
+**Items:**
+- **Z9.4-1** Home Journal entry box: no scroll bar unless the text is longer than the box (shown only when needed). No other change to the box.
+- **Z9.4-2** My Eating "👁 Full Breakdown" buttons (Week view and every day): the same style as "Re-rate all lists" / "Re-check nutrition" above them (fill, border, text colour, shadow, height, radius). Keep the icon and text; no layout change.
+- **Z9.4-3** Exercise rows, Progress and Log buttons: the SAME width (the wider of the two now) and DOUBLE the vertical gap between them. **Hard rule:** the exercise card must not get taller, and nothing else on it may move or resize (title, text lines, pills, notes). Find the space inside the button column (e.g. slightly less vertical padding on the buttons), keeping the text size and tap targets ≥ 40 px tall. Prove it with a box diff of several exercise cards against v2.156.5: card heights identical, only the two buttons change. If it can't fit, STOP and report to the Architect. Exercise rows only; measurement rows unchanged.
+- **Z9.4-4** My Profile "My Comments" box (with "My Companion Recommendations" and "Show Recommendations"): the My Profile exception, like "My training style": an L3 white card with the label, the white field straight in it, the button and the link. Remove the light-grey inner container. Content, button and link design unchanged.
+
+**Tests:** the Journal box has no scroll bar when empty; Z9.4-3 card-height equality on at least 3 exercise cards (one with a note, one with a pill).
+
+**Evidence (Architect first):** Slate and Classic crops of the Journal box (empty and long text), Full Breakdown next to Re-rate (week and a day), 3 exercise cards before/after with heights, My Profile My Comments before/after, the Help samples, and a box diff against v2.156.5.
+
+**Baselines:** JC approved a temporary re-stage of only the affected visual-freeze baselines so v2.156.6 can reach /build/. The final lock of all 8 waits for JC's "build OK". Nothing to beta.
