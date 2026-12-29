@@ -2326,6 +2326,12 @@
       "notes": "28 Dec: shipped fe0f951 to build (v2.156.4), smoke ok. Evidence docs/screens/z9.2. 6 baselines re-staged (temporary approval); final 8-baseline lock waits for JC build OK."
     },
     {
+      "id": "Z9.3",
+      "title": "Z9.3 JC's /build/ v2.156.4 review (Journal format + Z9.3-1..8) as v2.156.5",
+      "status": "On build (awaiting Architect evidence check, then JC build OK)",
+      "notes": "29 Dec: shipped ca9c553 to build (v2.156.5), smoke ok. Evidence docs/screens/z9.3. 6 baselines re-staged (temporary approval); final 8-baseline lock waits for JC build OK."
+    },
+    {
       "category": "Feature",
       "phase": "Before pilot users",
       "priority": "Medium",

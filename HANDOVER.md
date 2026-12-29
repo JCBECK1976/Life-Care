@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.154.7 in prod** (PR #88, main `5520ff6`, 26 Dec; Play versionCode 1023); beta = **v2.154.7**; build = **v2.156.4** (`fe0f951`, Z9 + Z9.1 + Z9.2, awaiting JC's /build/ OK; smoke run 52375833512: prod/beta v2.154.7, build v2.156.4).
+- **Version**: **v2.154.7 in prod** (PR #88, main `5520ff6`, 26 Dec; Play versionCode 1023); beta = **v2.154.7**; build = **v2.156.5** (`ca9c553`, Z9 + Z9.1 + Z9.2 + Z9.3, awaiting the Architect's evidence check then JC's /build/ OK; smoke run 52414656267: prod/beta v2.154.7, build v2.156.5).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -7354,3 +7354,15 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - The Journal format replaces the Z9.2 edit rule: one theme box with white fields directly in it, and no L3 card or Form box around fields. Approved open forms and the white list-row cards stay.
 - Home "My Day" stays as in v2.156.4. This answers the Architect's 21:10 gaps (a) (no Journal change apart from the Add button) and (c) (the day Summary's Week to date stays inline). Gap (b) is Z9.3-3.
 - Resume point: branch `z9` = origin/build = fe0f951 (v2.156.4). Next step: implement Z9.3 on `z9` as v2.156.5.
+
+### (Coder) 29 Dec 2026 — v2.156.5 Z9.3 on build (Journal format + Z9.3-1..8)
+- **Shipped** `ca9c553` to build via ship.sh (lint, Playwright app + visual, functions all green). Smoke run 52414656267: build footer **v2.156.5**; prod/beta v2.154.7. Nothing to beta.
+- **Done:** Journal format (L1 white → ONE L2 theme box → labels + white fields straight in it) on My Comments (every page incl. My Eating day comments), Update Eating Lists (one box; Build a meal one area; FormBox + 4 px hack removed), My Health (all 7 tabs back to the v2.156.3 layout; HRT + GP prep get a theme box; Symptoms Day field moved into its box). Item lists in ONE white container inside the Lists theme box; exercise Progress week rows use the weight-row divider `#f1f5f9`. One placeholder style in `index.html` (13 px, #757575). "Enter any differences…" label dark grey. Home My Day unchanged.
+- **Z9.3-8 cause:** Journal entries were always saved, but Recent Entries stayed collapsed and the "added" note showed off screen; empty, the button was half-faded and did nothing. Now: always navy Add; empty → hint under it; saved → Recent Entries opens with the entry + "✓ Journal entry added" under the button.
+- **Tests:** z92.spec.js (Z9.3-1/2/3/6 replace Z9.2-4/8/9), v21530 (comments structure; Journal Add enabled), v2192 (waits for the one-column meal layout to settle before measuring; checks unchanged), new z93-journal.spec.js + z93-placeholder.spec.js, z6-pages Journal states.
+- **Visual freeze:** re-staged ONLY home, my-body, my-eating-day, my-eating-update-lists, my-exercise-session, my-health. **JC approved temporary re-stage 28 Dec so v2.156.5 can reach /build/; JC's final OK pending.**
+- **Evidence:** `docs/screens/z9.3` (main 140f018): Slate + Classic shots, before/after pairs, BOXDIFF (149 states), 8-theme navy Add strip (text 11.5:1, edge 9.3–10.7:1), placeholder field list.
+- **For the Architect / JC:** (1) Home My Comments box also went to Journal format (Z9.3-1 "every page" vs Z9.3-7); (2) "+ Add" not using navy: My Health Medications/Bloods "+ Add" (icon tile) and Help → How it works samples (old muted) — left unchanged.
+- **High-risk areas touched:** none (UI layout/styles and tests only; no data, auth, rules or AI prompts).
+- **Decisions:** placeholder style set once globally in `index.html` rather than per field (one rule, can't drift); Journal Add never disabled — an empty tap explains instead (JC read the faded button as broken). Rejected: keeping the disabled state with higher opacity.
+- **Resume point:** branch `z9` = origin/build = `ca9c553` (v2.156.5). Next step: wait for the Architect's evidence check, then JC's /build/ review; on "build OK", lock all 8 baselines.
