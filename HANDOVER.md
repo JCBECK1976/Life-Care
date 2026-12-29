@@ -7378,3 +7378,8 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - **What does fit (measured in the browser, not committed):** equal width 78.1 px, gap 8 px, button padding 4 → 3 px, so each button is **19 px** tall; card heights identical (46 / 59 / 46 px), nothing else moves. Needs an OK because it makes the buttons 2 px shorter, below the 40 px the spec assumed. (Spacing still meets AA 2.5.8: centres 27 px apart.)
 - **Done on `z9`, not shipped:** Z9.4-1 (Journal box: no scrolling while empty — the 13 px placeholder wrapped to 2 lines and overflowed the box by 1 px), Z9.4-2 (Full Breakdown = recheck variant, Re-rate size), Z9.4-4 (My Profile comments = one L3 white card), Help samples in navy Add.
 - **Resume point:** branch `z9` = origin/build = `ca9c553` (v2.156.5) + uncommitted Z9.4-1/2/4/Help. Next step: the Architect's answer on Z9.4-3, then tests, evidence, ship v2.156.6.
+
+### (Coder) 29 Dec 2026 — Z9.4-3 approved by JC
+- **JC approved (29 Dec, via the Architect):** exercise-row Progress and Log buttons at **19 px** tall (from 21), the same width (78 px), gap 4 → 8 px; card height identical and nothing else on the card moves. The spec's "≥ 40 px" was an Architect error; UI_CHANGES_v2 § Z9.4 now reads "19 px tall; centres at least 24 px apart (they will be 27 px)".
+- **Decision:** space found by button padding 4 → 3 px (text size unchanged), not by changing the card.
+- **Resume point:** branch `z9` = origin/build = `ca9c553` + uncommitted Z9.4-1/2/4/Help. Next step: Z9.4-3, tests, evidence, gate, ship v2.156.6.
