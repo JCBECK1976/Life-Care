@@ -14,9 +14,11 @@ async function checkCard(page, commentsId, buttonRe, { show = true, testid, togg
   const box = page.locator("[data-fb-box]").filter({ has: comments });
   await expect(box, "comments box sits in the shared grey box").toHaveCount(1);
   const card = page.locator("[data-fb-card]").filter({ has: comments });
-  await expect(card, "Z9.2-4: the card is the L2 theme box (no white wrapper)").toHaveCSS("background-color", GREY);
-  await expect(comments, "Z9.2-4: My Comments is an L3 white card").toHaveCSS("background-color", "rgb(255, 255, 255)");
-  await expect(comments.locator("[data-layer=form]"), "Z9.2-4: holding a grey Form box").toHaveCSS("background-color", "rgb(241, 245, 249)");
+  await expect(card, "the card is the L2 theme box (no white wrapper)").toHaveCSS("background-color", GREY);
+  // Z9.3-1 (JC 28 Dec 21:58, Journal format): the label and a WHITE field sit straight in the theme box — no L3 card, no Form box
+  await expect(comments, "Z9.3-1: no white card around My Comments").toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(comments.locator("[data-layer]"), "Z9.3-1: no Form box / card inside").toHaveCount(0);
+  await expect(comments.locator("textarea"), "Z9.3-1: the field is white").toHaveCSS("background-color", "rgb(255, 255, 255)");
   // Z9.2-4: the card sits in an L1 white section — the page's own, or (My Health) one of its own that carries the gap
   const own = await card.evaluate((e) => /^fb-section-/.test(e.parentElement.getAttribute("data-testid") || ""));
   await expect(own ? card.locator("xpath=..") : card, "same gap above the card on every page").toHaveCSS("margin-top", /^(20px)$/);
@@ -89,13 +91,13 @@ test.describe("v2.153.0 Z2 shared feedback card", () => {
     expect(errors).toEqual([]);
   });
 
-  test('"+ Add" buttons: UI_CHANGES_v2 #6 solid navy #1e3a5f, white text, no gradient, same on every page; disabled still looks disabled', async ({ page }) => {
+  test('"+ Add" buttons: UI_CHANGES_v2 #6 solid navy #1e3a5f, white text, no gradient, same on every page; Journal Add as + Add Exercise (Z9.3-8)', async ({ page }) => {
     const { errors } = await openApp(page, "jc");
     const look = async (loc) => loc.evaluate((el) => { const s = getComputedStyle(el); return { bg: s.backgroundColor, img: s.backgroundImage, color: s.color, op: s.opacity }; });
     await tab(page, "Home");
     const journal = page.getByRole("button", { name: "+ Add Journal Entry" });
     const j = await look(journal);
-    await expect(journal, "empty journal: the button is disabled").toBeDisabled();
+    await expect(journal, "Z9.3-8: never half-faded or disabled — an empty tap shows a hint (z93-journal.spec.js)").toBeEnabled();
     await tab(page, "My Exercise");
     await page.getByRole("button", { name: "Sun", exact: true }).click();
     const ex = await look(page.getByRole("button", { name: "+ Add Exercise", exact: true }));
@@ -110,7 +112,7 @@ test.describe("v2.153.0 Z2 shared feedback card", () => {
       expect(s.color, name + ": white text").toBe("rgb(255, 255, 255)");
     }
     expect(new Set([ex.img, wk.img, bm.img, j.img]).size, "same look across the app").toBe(1);
-    expect(Number(j.op), "empty journal: still visibly disabled").toBeLessThan(1);
+    expect(Number(j.op), "Z9.3-8: the Journal Add looks exactly like '+ Add Exercise'").toBe(1);
     expect(errors).toEqual([]);
   });
 });

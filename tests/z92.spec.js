@@ -59,18 +59,24 @@ test("Z9.2-3: Rename measurement is a form box", async ({ page }) => {
   expect(await bg(f)).toBe(FORM);
 });
 
-// Z9.2-4: My Comments — L2 theme card → L3 white → grey form box → white field.
-test("Z9.2-4: My Comments box structure", async ({ page }) => {
+// Z9.3-1 (replaces Z9.2-4; JC 28 Dec 21:58, Journal format): L1 white → L2 theme → label + WHITE field straight in it.
+// The first ancestor with a background of its own, for a field: must be the L2 theme box (no L3 card, no grey Form box).
+const holder = (loc) => loc.evaluate((e) => { let n = e.parentElement; while (n && getComputedStyle(n).backgroundColor === "rgba(0, 0, 0, 0)") n = n.parentElement; return n ? (n.getAttribute("data-layer") || n.getAttribute("data-testid") || n.tagName) : null; });
+test("Z9.3-1: My Comments in Journal format on every page", async ({ page }) => {
   await page.setViewportSize({ width: 412, height: 915 });
   await openApp(page); await slate(page);
-  await tab(page, "My Health");
-  const c = page.getByTestId("my-comments-health");
-  await expect(c).toHaveAttribute("data-layer", "L3");
-  expect(await bg(c)).toBe(WHITE);
-  const f = c.locator("[data-layer=form]");
-  expect(await bg(f)).toBe(FORM);
-  expect(await bg(f.locator("textarea"))).toBe(WHITE);
-  expect(await c.evaluate((e) => e.closest("[data-fb-card]").getAttribute("data-layer"))).toBe("L2");
+  for (const [t, id] of [["My Body", "body"], ["My Exercise", "exercise"], ["My Health", "health"], ["Home", "home"]]) {
+    await tab(page, t);
+    const c = page.getByTestId("my-comments-" + id);
+    if (!(await c.count())) continue;
+    await c.scrollIntoViewIfNeeded();
+    expect(await bg(c.locator("textarea")), t).toBe(WHITE);
+    expect(await holder(c.locator("textarea")), t + ": field straight in the theme box").toBe("L2");
+    expect(await c.evaluate((e) => e.closest("[data-fb-card]").getAttribute("data-layer")), t).toBe("L2");
+  }
+  await tab(page, "My Eating");
+  const ed = page.locator("#eat-day-comments-box");
+  if (await ed.count()) { expect(await bg(ed)).toBe(WHITE); expect(await holder(ed), "My Eating day comments").toBe("L2"); }
 });
 
 // Z9.2-5 / 6: Week Summary — "Week to date" value on its own line; day rows are L3 white cards.
@@ -89,44 +95,54 @@ test("Z9.2-5/6: Week Summary pill and day rows", async ({ page }) => {
   expect(await bg(r)).toBe(WHITE);
 });
 
-// Z9.2-8: My Health General — each item an L3 card with its field in a grey form box.
-test("Z9.2-8: My Health fields sit in form boxes inside white cards", async ({ page }) => {
+// Z9.3-6 (replaces Z9.2-8): every My Health tab in Journal format — white fields straight in ONE L2 theme box
+// (HRT and GP prep get one too). Open edit panels (med form, log edit) stay grey Form boxes: not checked here.
+test("Z9.3-6: My Health fields sit straight in the theme box on every tab", async ({ page }) => {
   await page.setViewportSize({ width: 412, height: 915 });
   await page.addInitScript(() => localStorage.setItem("lc_flags", JSON.stringify({ usePilotFeatures: true })));   // the pilot tabs (on for build)
   await openApp(page); await slate(page);
   await tab(page, "My Health");
-  const tas = page.locator('[data-testid^="health-tab-"]').first();
-  await expect(tas).toBeVisible();
-  const n = await page.locator("main textarea:visible, [role=main] textarea:visible, textarea:visible").count();
-  expect(n).toBeGreaterThan(0);
+  const tabs = page.locator('[data-testid^="health-tab-"]');
+  await expect(tabs.first()).toBeVisible();
+  const n = await tabs.count();
+  expect(n).toBe(7);
+  let fields = 0;
   for (let i = 0; i < n; i++) {
-    const t = page.locator("textarea:visible").nth(i);
-    const chain = await t.evaluate((e) => { const f = e.closest("[data-layer=form]"); const c = f && f.parentElement.closest("[data-layer]"); return [f ? getComputedStyle(f).backgroundColor : null, c ? c.getAttribute("data-layer") : null]; });
-    expect(chain, "textarea " + i).toEqual([FORM, "L3"]);
+    await tabs.nth(i).click();
+    const f = page.locator("textarea:visible, input:visible:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file])").filter({ hasNot: page.locator("xpath=ancestor::*[@data-fb-card]") });
+    for (let k = 0; k < await f.count(); k++) {
+      const el = f.nth(k);
+      if (await el.evaluate((e) => !!e.closest("[data-fb-card],[data-layer=form]"))) continue;   // comments card checked above; open edit panels stay forms
+      fields++;
+      expect(await holder(el), "tab " + i + " field " + k).toBe("L2");
+    }
   }
-  for (const k of ["symptoms", "hrt", "gp"]) {
-    await page.getByTestId("health-tab-" + k).click();
-    await expect(page.getByTestId(k === "gp" ? "gp" : k)).toBeVisible();
-    const f = page.getByTestId(k === "gp" ? "gp" : k).locator("[data-layer=form]").first();
-    if (k === "hrt") await page.getByTestId("hrt-add").click();
-    await expect(page.getByTestId(k === "gp" ? "gp" : k).locator("[data-layer=form]").first()).toBeVisible();
-    expect(await bg(f), k).toBe(FORM);
-  }
+  expect(fields).toBeGreaterThan(5);
+  for (const k of ["hrt-box", "gp-box"]) { await page.getByTestId("health-tab-" + (k === "hrt-box" ? "hrt" : "gp")).click(); await expect(page.getByTestId(k)).toHaveAttribute("data-layer", "L2"); }
 });
 
-// Z9.2-9: Update Eating Lists — the root is the L2 theme, fields in form boxes inside L3 cards.
-test("Z9.2-9: Update Eating Lists follows the edit rule", async ({ page }) => {
+// Z9.3-2/3 (replaces Z9.2-9): Update Eating Lists — L1 white section → ONE L2 box with the modes' white fields straight in
+// it; the item lists sit in ONE white container inside the same box, rows split by the body-weight Progress divider.
+test("Z9.3-2/3: Update Eating Lists in Journal format, item lists inside", async ({ page }) => {
   await page.setViewportSize({ width: 412, height: 915 });
   await openApp(page); await slate(page);
   await tab(page, "My Eating");
   await page.getByRole("button", { name: /Update Eating Lists/ }).first().click();
+  await expect(page.getByTestId("eating-lists-section")).toHaveAttribute("data-layer", "L1");
   const ul = page.getByTestId("update-lists");
   await expect(ul).toHaveAttribute("data-layer", "L2");
-  const s = ul.locator("#single-search");
-  expect(await s.evaluate((e) => [e.closest("[data-layer=form]") && getComputedStyle(e.closest("[data-layer=form]")).backgroundColor, e.closest("[data-layer=form]").parentElement.closest("[data-layer]").getAttribute("data-layer")])).toEqual([FORM, "L3"]);
+  expect(await holder(ul.locator("#single-search"))).toBe("L2");
+  const lists = ul.getByTestId("eat-lists-box");
+  await expect(lists).toHaveCount(1);
+  expect(await bg(lists)).toBe(WHITE);
+  for (const h of ["Breakfasts", "Lunches", "Dinners", "Snacks", "Desserts", "Drinks"]) await expect(lists.getByText(new RegExp("^" + h + " \\(")), h).toBeVisible();
+  await expect(lists.getByRole("button", { name: /Photo or bulk paste/ })).toBeVisible();
+  expect(await lists.getByTestId("list-row").first().evaluate((e) => getComputedStyle(e).borderBottom)).toBe("1px solid rgb(241, 245, 249)");
   await ul.getByRole("tab", { name: "Build a meal" }).click();
-  expect(await ul.locator("#meal-name").evaluate((e) => !!e.closest("[data-layer=form]"))).toBe(true);
-  expect(await ul.locator("#meal-search").evaluate((e) => !!e.closest("[data-layer=form]"))).toBe(true);
+  for (const id of ["#meal-name", "#meal-search"]) expect(await holder(ul.locator(id)), id).toBe("L2");
+  expect(await ul.locator("[data-layer=form], [data-layer=L3]:not([data-testid=eat-lists-box])").count(), "no cards or Form boxes in the mode area").toBe(0);
+  await ul.getByRole("tab", { name: "My own" }).click();
+  expect(await ul.locator("[data-layer=form]").count()).toBe(0);
 });
 
 // Z9.2-10: My Profile entry tabs are L3 white cards with fields straight in them (no form box).

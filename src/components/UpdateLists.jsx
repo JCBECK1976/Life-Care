@@ -1,4 +1,3 @@
-import { formCard } from "./FormCard.jsx";
 import { GRAD_PRIMARY } from "../constants/tokens.js";
 import Button from "./Button.jsx";
 import { setFav } from "../lib/favourites.js";
@@ -23,6 +22,9 @@ import { layer } from "../constants/layers.js";   // Z9: the shared container la
 // products; the earlier light-blue panel and deep-blue buttons (JC).
 var BLUE = GRAD_PRIMARY;
 var box = layer("L3", { background: "#fff", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 8, padding: 10, marginBottom: 8, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" });   // Z6 B7: white content box, lifted like FormCard
+/* Z9.3-2 (JC 28 Dec 21:58): Journal format — the mode areas sit straight in the ONE theme box (white fields, no white card,
+   no grey Form box). `box` stays for the two status boxes (saved, nothing found). */
+var area = { marginBottom: 8 };
 var inp = { width: "100%", boxSizing: "border-box", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, background: "#fff" };
 var btn = { padding: "8px 16px", borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: "pointer", border: "1px solid var(--lc-open-text, #2563eb)", background: "#fff", color: "var(--lc-banner-text2, #1e3a8a)", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 4 };
 var btnP = Object.assign({}, btn, { background: BLUE, color: "#fff", border: "1px solid var(--lc-outline, #1e3a5f)" });
@@ -69,9 +71,6 @@ function useSearch(props, catalogue, initial) {
 }
 
 /** The search box and grouped results. onPick(kind, item, o) with kind own | catalogue | generic | off | described. */
-/* Z9.2-9 (JC 28 Dec): L1 section → L2 theme (the tabs area) → L3 white card → this grey Form box around the fields */
-function FormBox(props) { return <div data-formcard="true" data-layer="form" style={formCard(Object.assign({ padding: 10 }, props.style || {}))}>{props.children}</div>; }
-
 function FoodSearch(props) {
   var s = props.s, isJC = props.isJC, ids = props.testids || {};
   var [describe, setDescribe] = React.useState(false);
@@ -101,7 +100,7 @@ function FoodSearch(props) {
         <span style={{ display: "block", marginTop: 2 }}>{type && <span data-testid="off-type" style={tag}>{type}</span>}
           <span style={small}>{check ? "per 100 g: " + n0(o.per100.kcal) + " kcal" + (pack ? " · pack " + pack : "") + " · check the portion" : n0(it.kcal) + " kcal per portion of " + it.portion.grams + " g"}</span></span></Button>; })}
     {s.term.length >= 2 && (nothing
-      ? <div data-testid="no-match" data-layer="L3" style={Object.assign({}, box, { marginTop: 8, background: "var(--lc-note-bg, #c9d6f8)" })}><div style={{ fontSize: 12, marginBottom: 6 }}>Nothing matches “{s.term}”.</div>
+      ? <div data-testid="no-match" data-layer="info" style={Object.assign({}, box, { marginTop: 8, background: "var(--lc-note-bg, #c9d6f8)" })}><div style={{ fontSize: 12, marginBottom: 6 }}>Nothing matches “{s.term}”.</div>
           <Button variant="secondary" type="button" data-testid="describe-instead" style={btnP} onClick={function() { setDescribe(true); }}>Describe it instead</Button></div>
       : <div style={{ marginTop: 8 }}><Button variant="secondary" type="button" data-testid="describe-instead" style={Object.assign({}, btn, { padding: "4px 10px", fontSize: 11 })} onClick={function() { setDescribe(true); }}>Can't see it? Describe it instead</Button></div>)}
   </div>);
@@ -123,7 +122,7 @@ function DescribeIt(props) {
   };
   React.useEffect(function() { if (props.auto && !started.current) { started.current = true; find(); } });   // v2.58.0: opened automatically → check straight away
   if (question) return <ClarifyChat initialTurns={[{ role: "user", text: text }, { role: "assistant", text: question }]} onResult={props.onPick} />;
-  return (<div data-testid="describe-it" data-layer="L3" style={box}><FormBox>
+  return (<div data-testid="describe-it" style={area}>
     <label style={small} htmlFor="describe-text">Describe it in your own words (e.g. “bag of dried pasta spirals”)</label>
     <textarea id="describe-text" style={Object.assign({}, inp, { minHeight: 44 })} value={text} onChange={function(e) { setText(e.target.value); setChoices(null); }} />
     {choices && <div style={head}>Is it one of these? Tap to choose</div>}
@@ -134,7 +133,7 @@ function DescribeIt(props) {
       <Button variant="secondary" type="button" style={btnP} onClick={find} disabled={busy}>{choices ? "Look again" : "Find it"}</Button>
       <Button variant="secondary" type="button" style={btn} onClick={props.onCancel}>Back to search</Button>
     </div>
-  </FormBox></div>);
+  </div>);
 }
 
 /** Save step shared by the three tabs: categories + optional "Add to <slot> now". */
@@ -177,7 +176,7 @@ function SaveStep(props) {
     if (props.onSaved) props.onSaved();
   };
   if (saved) return <SavedCard saved={saved} slotFor={props.slotFor} onAddNow={props.onAddNow} onDone={props.onDone} />;
-  return (<div data-testid="save-step" data-layer="L3" style={box}><FormBox>
+  return (<div data-testid="save-step" style={area}>
     <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>{item.name}</div>
     <div data-testid="portion-label" style={small}>{portionLabel(item)}</div>
     <PortionValues n={itemNutrition(item)} />
@@ -196,7 +195,7 @@ function SaveStep(props) {
       <Button variant="primary" type="button" style={btnP} onClick={function() { save(); }}>Save</Button>
       {props.onBack && <Button variant="secondary" type="button" style={btn} onClick={props.onBack}>Back</Button>}
     </div>
-  </FormBox></div>);
+  </div>);
 }
 
 /** v2.20.1 (JC): after Save the person stays here — a confirmation in place of the form, with the next actions:
@@ -258,7 +257,7 @@ function SingleItem(props) {
   };
   if (pick) {
     var blocked = guard && !guard.ok;
-    return (<div data-testid="single-confirm" data-layer="L3" style={box}><FormBox>
+    return (<div data-testid="single-confirm" style={area}>
       <label style={small} htmlFor="single-name">Name</label>
       <input id="single-name" style={inp} value={pick.name} onChange={function(e) { setPick(Object.assign({}, pick, { name: e.target.value })); }} />
       {pick.sourceLabel && <div style={Object.assign({}, small, { marginTop: 4 })}>Source: {pick.sourceLabel}</div>}
@@ -277,11 +276,11 @@ function SingleItem(props) {
         <Button variant="primary" type="button" style={Object.assign({}, btnP, blocked ? { opacity: 0.45, cursor: "not-allowed" } : {})} disabled={blocked} onClick={function() { setReady(true); }}>Confirm</Button>
         <Button variant="secondary" type="button" style={btn} onClick={function() { setPick(null); setGuard(null); }}>Back</Button>
       </div>
-    </FormBox></div>);
+    </div>);
   }
-  return (<div data-layer="L3" style={box}><FormBox>
+  return (<div data-testid="single-search-area" style={area}>
     <FoodSearch s={s} isJC={props.isJC} autoDescribe inputId="single-search" label="Search your lists, common foods and UK products" placeholder="e.g. fusilli, porridge, Aldi pasta bake" onPick={choose} />
-  </FormBox></div>);
+  </div>);
 }
 
 /* ---------- b) Build a meal ---------- */
@@ -346,13 +345,13 @@ export function MealBuilder(props) {
     if (init && props.onSaveEdit) { await props.onSaveEdit(build()); return; }
     setReady(true);
   };
-  return (<div data-testid="meal-builder" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-    <div data-testid="meal-avail" data-layer="L3" style={Object.assign({}, box, { flex: "1 1 240px", minWidth: 0 })}>
+  return (<div data-testid="meal-builder" style={{ display: "flex", flexDirection: "column", gap: 10 }}>{/* Z9.3-2: ONE area, not two cards */}
+    <div data-testid="meal-avail" style={{ minWidth: 0 }}>
       <div style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 4 }}>Available items</div>
-      <FormBox><FoodSearch s={s} isJC={props.isJC} inputId="meal-search" ariaLabel="Search available items" label="" placeholder="Search my lists, common foods, UK products" prefix="+ " onPick={pickComp}
-        testids={{ own: "avail-own", cat: "avail-catalogue", gen: "avail-generic", off: "avail-off" }} /></FormBox>
+      <FoodSearch s={s} isJC={props.isJC} inputId="meal-search" ariaLabel="Search available items" label="" placeholder="Search my lists, common foods, UK products" prefix="+ " onPick={pickComp}
+        testids={{ own: "avail-own", cat: "avail-catalogue", gen: "avail-generic", off: "avail-off" }} />
     </div>
-    <div data-layer="L3" style={Object.assign({}, box, { flex: "1 1 260px", minWidth: 0, padding: "10px 4px" })}><FormBox style={{ padding: "10px 4px" }}>{/* Z9.2-9: narrow sides so the ingredient rows fit at 360 px (as Z9.1 did for the pick forms) */}
+    <div data-testid="meal-fields" style={{ minWidth: 0 }}>
       <label style={small} htmlFor="meal-name">Meal name</label>
       <input id="meal-name" style={inp} value={name} onChange={function(e) { setName(e.target.value); }} placeholder="e.g. Chicken pasta bake" />
       {comps.length === 0 && <div style={Object.assign({}, small, { marginTop: 6 })}>Tap items on the left to add them.</div>}
@@ -384,7 +383,7 @@ export function MealBuilder(props) {
         <Button variant="primary" type="button" style={btnP} onClick={next}>{init ? "Save meal" : "Next"}</Button>
         {props.onCancel && <Button variant="cancel" type="button" style={btn} onClick={props.onCancel}>Cancel</Button>}
       </div>
-    </FormBox></div>
+    </div>
   </div>);
 }
 
@@ -405,7 +404,7 @@ export function ClarifyChat(props) {
     } catch (e) { setTurns(turns); setText(t); setErr(window.isEnergyEmpty && window.isEnergyEmpty(e) ? window.energyEmptyMsg : "The Companion isn't reachable right now (" + String(e.message || e).slice(0, 60) + "). Your text is kept — try Send again."); }
     setBusy(false);
   };
-  return (<div data-testid="clarify-chat" data-layer="L3" style={box}><FormBox>
+  return (<div data-testid="clarify-chat" style={area}>
     {turns.length === 0 && <div style={small}>Describe it: the ingredients and amounts, brand, and how many portions it makes if you know. Your Companion will ask about anything it needs.</div>}
     {turns.map(function(t, i) { return <div key={i} data-testid={t.role === "assistant" ? "clarify-question" : "clarify-answer"} style={{ margin: "6px 0", padding: 8, borderRadius: 8, fontSize: 12, background: t.role === "assistant" ? "#f1f5f9" : "var(--lc-open-bg, #eff6ff)", textAlign: t.role === "assistant" ? "left" : "right" }}>{t.text}</div>; })}
     {!result && (<div style={{ display: "flex", gap: 12, marginTop: 8, alignItems: "flex-end" }}>
@@ -414,7 +413,7 @@ export function ClarifyChat(props) {
     </div>)}
     {busy && <div style={small}>Your Companion is working it out…</div>}
     {err && <div role="alert" style={{ fontSize: 12, color: "#991b1b", marginTop: 4 }}>{err}</div>}
-  </FormBox></div>);
+  </div>);
 }
 function OwnItem(props) {
   var [item, setItem] = React.useState(null);
@@ -422,7 +421,7 @@ function OwnItem(props) {
   if (ready && item) return <SaveStep {...props} item={item} onBack={function() { setReady(false); }} onSaved={props.onSaved} />;
   return (<div>
     {!item && <ClarifyChat seed={props.seed} initialTurns={props.initialTurns} onResult={setItem} />}
-    {item && (<div data-testid="own-confirm" data-layer="L3" style={box}><FormBox>
+    {item && (<div data-testid="own-confirm" style={area}>
       <label style={small} htmlFor="own-name">Name</label>
       <input id="own-name" style={inp} value={item.name} onChange={function(e) { setItem(Object.assign({}, item, { name: e.target.value })); }} />
       <div data-testid="portion-label" style={Object.assign({}, small, { marginTop: 6 })}>{portionLabel(item)}{item.servings > 1 ? " · the recipe makes " + item.servings : ""}</div>
@@ -432,7 +431,7 @@ function OwnItem(props) {
         <Button variant="primary" type="button" style={btnP} onClick={function() { setReady(true); }}>Confirm</Button>
         <Button variant="secondary" type="button" style={btn} onClick={function() { setItem(null); }}>Start again</Button>
       </div>
-    </FormBox></div>)}
+    </div>)}
   </div>);
 }
 
@@ -454,6 +453,7 @@ export default function UpdateLists(props) {
     {tab === "single" && <SingleItem key={"s" + k} {...common} />}
     {tab === "meal" && <MealBuilder key={"m" + k} {...common} />}
     {tab === "own" && (planAllows("myOwnItem") ? <OwnItem key={"o" + k} {...common} /> : <GatePrompt feature="myOwnItem" />)}   {/* v2.22.0: My own is part of Silver */}
+    {props.children}{/* Z9.3-3: My Eating passes the item lists (one white container) and the add form, inside this same theme box */}
   </div>);
 }
 export { withPortionValues };

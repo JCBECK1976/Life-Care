@@ -28,6 +28,8 @@
        sizes are back to beta v2.20.2. AA 2.5.8 is met by ≥ 24 px targets or spacing (styles.js gives small buttons 2 px each side). */
     /* v2.17.0 P6 (WCAG 2.4.7): a clearly visible keyboard focus on every control */
     :focus-visible { outline: 3px solid var(--lc-focus, #2563eb); outline-offset: 2px; border-radius: 4px; }
+    /* Z9.3-4 (JC 28 Dec 21:58): ONE placeholder style everywhere, as "e.g. fusilli, porridge, Aldi pasta bake" (13 px, grey #757575 = 4.6:1 on white) */
+    input::placeholder, textarea::placeholder { font-size: 13px; color: #757575; opacity: 1; }
     input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--lc-focus, #2563eb); outline-offset: 0; }   /* UI_CHANGES_v2 #19 (Architect 27 Dec 18:05) */
     @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
     .loading-dots span { animation: dotPulse 1.4s infinite; font-size: 18px; }

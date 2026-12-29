@@ -1,5 +1,4 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
-import { formCard } from "./FormCard.jsx";
 import Button from "./Button.jsx";
 import React, { useState } from "react";
 import { GatePrompt } from "./PlanGate.jsx";
@@ -85,9 +84,8 @@ export default function GpSummary({ p, data, activeTab, saveData }) {
   return (<div data-layer="L1" style={card} data-testid="gp">
     <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>GP prep summary</div>
     <div style={{ fontSize: 12, color: "#475569", margin: "2px 0 8px" }}>A clear, factual summary of your own records to take to a GP appointment. You check it before saving or sharing. Uses about 5 Companion Energy.</div>
-    <div data-testid="gp-box" data-layer="L2" style={layer("L2", { padding: 12, borderRadius: 8, border: "1px solid" })}>{/* Z9.2-8 (JC 28 Dec): L1 → L2 theme → L3 cards → grey Form box */}
+    <div data-testid="gp-box" data-layer="L2" style={layer("L2", { marginTop: 10, padding: 12, borderRadius: 8, border: "1px solid" })}>{/* Z9.3-6 (JC 28 Dec 21:58): Journal format — one theme box, white fields straight in it */}
     {!draft && <>
-      <div data-layer="L3" style={layer("L3", { padding: 12, borderRadius: 10, border: "1px solid #e2e8f0", marginBottom: 10 })}><div data-formcard="true" data-layer="form" style={formCard({ padding: 10 })}>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 8 }}>
         <label style={{ fontSize: 12, fontWeight: 600, color: "#334155" }}>From<input type="date" data-testid="gp-from" value={from} max={today} onChange={function(e) { setFrom(e.target.value); }} style={inp} /></label>
         <label style={{ fontSize: 12, fontWeight: 600, color: "#334155" }}>To<input type="date" data-testid="gp-to" value={to} max={today} onChange={function(e) { setTo(e.target.value); }} style={inp} /></label>
@@ -101,14 +99,13 @@ export default function GpSummary({ p, data, activeTab, saveData }) {
           <input type="checkbox" data-testid={"gp-area-" + a.k} checked={areas.indexOf(a.k) >= 0} onChange={function(e) { setAreas(e.target.checked ? areas.concat([a.k]) : areas.filter(function(x) { return x !== a.k; })); }} style={{ width: 20, height: 20 }} />{a.l}</label>); })}
       </fieldset>
       <Button variant="primary" type="button" data-testid="gp-prepare" disabled={busy} aria-busy={busy} onClick={prepare} style={Object.assign({}, btnMain, { opacity: busy ? 0.6 : 1 })}>{busy ? "Preparing…" : "Prepare summary"}</Button>
-    </div></div></>}
+    </>}
     {busy && !draft && <SkeletonLines lines={6} label="Preparing your summary…" testId="gp-skeleton" />}
-    {draft && <div data-testid="gp-review" data-layer="L3" style={layer("L3", { padding: 12, borderRadius: 10, border: "1px solid #e2e8f0", marginBottom: 10 })}>
+    {draft && <div data-testid="gp-review">
       <div role="status" style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", marginTop: 4 }}>Check your summary</div>
       <div style={{ fontSize: 12, color: "#475569" }}>Change anything that isn't right before you save or share it. Nothing is saved yet.</div>
-      <div data-formcard="true" data-layer="form" style={formCard({ padding: 10 })}>
-      <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155" }}>Summary of my records
-        <textarea data-testid="gp-text" value={draft.text} onChange={function(e) { setDraft({ facts: draft.facts, text: e.target.value }); }} rows={10} style={Object.assign({}, inp, { minHeight: 180, lineHeight: 1.45 })} /></label></div>
+      <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginTop: 8 }}>Summary of my records
+        <textarea data-testid="gp-text" value={draft.text} onChange={function(e) { setDraft({ facts: draft.facts, text: e.target.value }); }} rows={10} style={Object.assign({}, inp, { minHeight: 180, lineHeight: 1.45 })} /></label>
       <DocView doc={doc} testid="gp-doc" />
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
         <Button variant="primary" type="button" data-testid="gp-save" disabled={busy} onClick={save} style={Object.assign({}, btnMain, { marginTop: 0, flex: 2, minWidth: 160 })}>Save summary</Button>
@@ -118,7 +115,7 @@ export default function GpSummary({ p, data, activeTab, saveData }) {
     </div>}
     {err && <div role="alert" data-testid="gp-err" style={{ fontSize: 12, marginTop: 8, color: "#b91c1c" }}>{err}</div>}
     {msg && <div role="status" aria-live="polite" data-testid="gp-msg" style={{ fontSize: 12, marginTop: 8, color: "#0f172a" }}>{msg}</div>}
-    {!draft && saved.length > 0 && <div data-testid="gp-saved-card" data-layer="L3" style={layer("L3", { padding: 12, borderRadius: 10, border: "1px solid #e2e8f0" })}>
+    {!draft && saved.length > 0 && <div style={{ marginTop: 16, paddingTop: 10, borderTop: "1px solid #e2e8f0" }}>
       <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>Saved summaries</div>
       {saved.map(function(s, i) { return (<div key={s.at} data-testid="gp-saved" style={{ padding: "8px 0", borderBottom: "1px solid #f1f5f9" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -131,7 +128,7 @@ export default function GpSummary({ p, data, activeTab, saveData }) {
         {openSaved === i && <><div style={{ fontSize: 12, color: "#334155", whiteSpace: "pre-wrap", marginTop: 6 }}>{(s.doc.sections[0] || { lines: [] }).lines.join("\n")}</div><DocView doc={s.doc} testid="gp-saved-doc" /></>}
       </div>); })}
     </div>}
-    </div>{/* Z9.2-8: end of the theme box */}
+    </div>
     <div style={{ fontSize: 11, color: "#475569", marginTop: 10 }}>{GP_NOTE}</div>
   </div>);
 }

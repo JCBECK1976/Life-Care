@@ -18,7 +18,8 @@ const byName = (page, rx) => page.getByRole("button", { name: rx }).first();
 
 // page → list of [shot name, steps]; a step is a regex (click the first visible button whose text or name matches) or a function
 const PLAN = {
-  "Home": [["page", []], ["my-day", [/^My Day/]], ["recent-entries", [/^Recent Entries/]],
+  "Home": [["page", []], ["my-day", [/^My Day/]], ["recent-entries", [/^Recent Entries/]], ["journal-typed", [(p) => p.getByPlaceholder(/How are you feeling/).fill("Synthetic journal entry for the evidence")]],
+    ["journal-added", [(p) => p.getByPlaceholder(/How are you feeling/).fill("Synthetic journal entry for the evidence"), (p) => p.getByRole("button", { name: "+ Add Journal Entry" }).click(), (p) => p.waitForTimeout(600)]],   /* Z9.3-8: before and after Add */
     ["profile", [/My Profile/]], ...["My Profile", "My Details", "My Family", "Personality", "Lifestyle", "Food & Drink", "Wellbeing", "My Health"].map((t, n) => ["setup-tab-" + (n + 1), [/My Profile/, (p) => p.locator("[data-layer=L2]").filter({ has: p.locator("[data-keep=tabs]", { hasText: "Food & Drink" }) }).last().locator("[data-keep=tabs]", { hasText: new RegExp("^" + t.replace("&", "\\&") + "$") }).click()]]),   /* Z9.2-10: all 8 profile tabs, by name inside the profile box (the old nth() picked the main nav) */   /* Z9: every sub-tab */ ["feedback-history", [/Feedback History/]],
     ["send-feedback", [(p) => p.locator("button:visible").filter({ hasText: /Send Feedback/ }).last().click()]]],   /* Z8 crops: the Send Feedback form (change 8) */
   "My Body": [["page", []], ["weigh-in-form", [(p) => p.locator('[data-variant="tile"][aria-label="📋 Log"]').first().click()]], ["weight-progress", [/Progress$/]],

@@ -3,7 +3,6 @@ import Button from "./Button.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { SYMPTOMS, SCALE, ymd, addDays, niceDate, upsertCheckIn, trendStats, trendText } from "../lib/pilot.js";
 import { layer } from "../constants/layers.js";   // Z9: the shared container layers
-import { formCard } from "./FormCard.jsx";
 
 // v2.30.0 (Part 5a, flag usePilotFeatures): the daily symptom check-in (0–3 + notes) and its trends. All plans; no AI.
 var card = { background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", padding: 12, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" };
@@ -46,11 +45,11 @@ export default function SymptomCheckIn({ p, data, activeTab, saveData, setFormMs
   return (<div data-layer="L1" style={layer("L1", card)} data-testid="symptoms">
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
       <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>Daily check-in</div>
-      <label style={{ fontSize: 12, color: "#475569", display: "flex", alignItems: "center", gap: 6 }}>Day
-        <input type="date" data-testid="sym-date" value={d} max={today} onChange={function(e) { if (e.target.value) setD(e.target.value); }} style={{ padding: "6px 8px", minHeight: 44, border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13 }} /></label>
     </div>
     <div data-testid="symptoms-box" data-layer="L2" style={layer("L2", { marginTop: 10, padding: 12, borderRadius: 8, border: "1px solid" })}>   {/* Z9-17: inside a theme container, like the other Health tabs */}
-    <div data-layer="L3" style={layer("L3", { padding: 12, borderRadius: 10, border: "1px solid #e2e8f0", marginBottom: 10 })}><div data-formcard="true" data-layer="form" style={formCard({ padding: 10 })}>{/* Z9.2-8 (JC 28 Dec): the check-in is an L3 card with its answers in a grey Form box */}
+    {/* Z9.3-6 (JC 28 Dec 21:58): Journal format — the Day field sits in the theme box with the others */}
+      <label style={{ fontSize: 12, color: "#475569", display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>Day
+        <input type="date" data-testid="sym-date" value={d} max={today} onChange={function(e) { if (e.target.value) setD(e.target.value); }} style={{ padding: "6px 8px", minHeight: 44, border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13 }} /></label>
     <div style={{ fontSize: 12, color: "#475569", margin: "4px 0 8px" }}>How much has each one bothered you today? {existing ? "You can change today's answers." : ""}</div>
     {SYMPTOMS.map(function(sym) { var v = s[sym.k]; return (<div key={sym.k} style={{ padding: "6px 0", borderTop: "1px solid #f1f5f9" }}>
       <div id={"sym-l-" + sym.k} style={{ fontSize: 13, fontWeight: 600, color: "#0f172a", marginBottom: 4 }}>{sym.l}</div>
@@ -63,9 +62,8 @@ export default function SymptomCheckIn({ p, data, activeTab, saveData, setFormMs
       <textarea data-testid="sym-notes" value={n} onChange={function(e) { setN(e.target.value); }} rows={2} maxLength={1000} placeholder="Anything else about today" style={{ display: "block", width: "100%", boxSizing: "border-box", marginTop: 4, padding: 8, border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, fontFamily: "inherit" }} /></label>
     <Button variant="primary" type="button" data-testid="sym-save" disabled={busy} aria-busy={busy} onClick={save} style={Object.assign({}, btnMain, { opacity: busy ? 0.6 : 1 })}>{busy ? "Saving…" : existing ? "Update check-in" : "Save check-in"}</Button>
     {msg && <div role="status" aria-live="polite" data-testid="sym-msg" style={{ fontSize: 12, marginTop: 6, color: "#0f172a" }}>{msg}</div>}
-    </div></div>
 
-    <div data-testid="sym-trends-card" data-layer="L3" style={layer("L3", { padding: 12, borderRadius: 10, border: "1px solid #e2e8f0" })}>{/* Z9.2-8: Trends on its own L3 card */}
+    <div style={{ marginTop: 16, paddingTop: 10, borderTop: "1px solid #e2e8f0" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>Trends</div>
         <div role="group" aria-label="Period" style={{ display: "flex", gap: 6 }}>

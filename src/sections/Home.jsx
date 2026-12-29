@@ -47,6 +47,7 @@ export default function HomeSection({ ctx }) {
   /* v2.14.2: Body Type Photos — every photo is checked first (a person, one of the requested poses). If any photo is not
      recognised: a message per photo, no analysis, Save disabled (Retake / Cancel only) and NOTHING is saved. */
   var _bt = React.useState(null); var bodyTypeIssues = _bt[0]; var setBodyTypeIssues = _bt[1];
+  var _jn = React.useState(""); var journalNote = _jn[0]; var setJournalNote = _jn[1];   // Z9.3-8: the note under "+ Add Journal Entry"
   var runBodyTypePhotos = async function(files) {
     if (!files || files.length === 0) return;
     setBodyTypeIssues(null); setFormMsg("Generating from photos...");
@@ -687,9 +688,13 @@ export default function HomeSection({ ctx }) {
             </div>
             <div data-layer="L2" style={layer("L2", { margin: "0 12px 12px", background: accentLight, borderRadius: 8, border: "1px solid " + accentBorder, padding: 12 })}>
               <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>Journal Entry</div>
-              <textarea value={journalText} onChange={function(e) { setJournalText(e.target.value); }} placeholder="How are you feeling? What's on your mind today..." style={{ width: "100%", minHeight: 60, padding: "10px 12px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 12, lineHeight: 1.5, color: "#334155", resize: "vertical", fontFamily: "inherit", boxSizing: "border-box", background: "#fff" }} />
-              <Button variant="add" onClick={async function() {
-                if (!journalText.trim()) return;
+              <textarea id="journal-text" aria-label="Journal entry" value={journalText} onChange={function(e) { setJournalText(e.target.value); if (journalNote && journalNote.indexOf("✓") !== 0) setJournalNote(""); }} placeholder="How are you feeling? What's on your mind today..." style={{ width: "100%", minHeight: 60, padding: "10px 12px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 12, lineHeight: 1.5, color: "#334155", resize: "vertical", fontFamily: "inherit", boxSizing: "border-box", background: "#fff" }} />
+              {/* Z9.3-8 (JC 28 Dec 21:58): "Add doesn't work". Cause: the entry WAS saved, but Recent Entries stayed collapsed, so
+                  nothing changed on screen, and the "✓ added" note shows at the top of the page, out of sight; with no text the
+                  button was half-faded and did nothing. Now: always the solid navy Add (as "+ Add Exercise"); empty → a hint and
+                  the field is focused; saved → Recent Entries opens with the new entry first and a note under the button. */}
+              <Button variant="add" data-testid="journal-add" onClick={async function() {
+                if (!journalText.trim()) { setJournalNote("Type your entry above first"); var _ta = document.getElementById("journal-text"); if (_ta) _ta.focus(); return; }
                 var todayStr = new Date().toISOString().split("T")[0];
                 var newEntry = { id: Date.now().toString(), date: todayStr, text: journalText.trim(), mood: dailyMood ? dailyMood.mood : null, ts: new Date().toISOString() };
                 var updated = [newEntry].concat(journalEntries);
@@ -697,9 +702,11 @@ export default function HomeSection({ ctx }) {
                 setJournalText("");
                 await sSet("journal_" + activeTab, JSON.stringify(updated));
                 /* Mood face persists — NOT consumed on journal add. Resets only on new day or user tap. */
-                setFormMsg("✓ Journal entry added");
-                setTimeout(function() { setFormMsg(""); }, 3000);
-              }} disabled={!journalText.trim()} style={{ ...btnAdd, width: "100%", justifyContent: "center", marginTop: 8, padding: "6px 8px", cursor: journalText.trim() ? "pointer" : "not-allowed", opacity: journalText.trim() ? 1 : 0.5 }}>+ Add Journal Entry</Button>
+                setShowRecentJournal(true);
+                setJournalNote("✓ Journal entry added");
+                setTimeout(function() { setJournalNote(""); }, 3000);
+              }} style={{ ...btnAdd, width: "100%", justifyContent: "center", marginTop: 8, padding: "6px 0" }}>+ Add Journal Entry</Button>
+              {journalNote && <div role="status" aria-live="polite" data-testid="journal-note" style={{ fontSize: 11, fontWeight: 600, color: journalNote.indexOf("✓") === 0 ? "#166534" : "#334155", marginTop: 6 }}>{journalNote}</div>}
 
             {/* Recent entries (last 4) */}
             {journalEntries.length > 0 && (<div style={{ borderTop: "1px solid #e2e8f0", marginTop: 10 }}>

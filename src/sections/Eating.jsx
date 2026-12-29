@@ -1224,14 +1224,15 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
           </div>)}
 
           {/* My Eating Lists — collapsible */}
-          {manageListsOpen && (<div data-formcard="true" data-layer="form" style={formCard({ marginTop: 8, marginBottom: 10 })}>   {/* Z6 B7: light-grey card → theme box (UpdateLists) → white lifted content */}
+          {manageListsOpen && (<div data-testid="eating-lists-section" data-layer="L1" style={layer("L1", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 12, marginTop: 8, marginBottom: 10, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>   {/* Z9.3-2/3 (JC 28 Dec 21:58): L1 white section → ONE theme box (UpdateLists) holding the modes, then the item lists in one white container */}
             <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>🍽️ My Eating Lists<RatingsHint /></div>
-            <UpdateLists key={ownSeed ? ownSeed.k : 0} seed={ownSeed ? ownSeed.text : ""} initialTurns={ownSeed ? ownSeed.turns : null} tab={ulTab} setTab={setUlTab} cats={CATS} catalogue={CATALOGUE} available={CATALOGUE} ownItems={OWN_ITEMS} lookup={_listLookup} isJC={isJC} returnTo={returnTo} onAddNow={addNowToSlot} onBackToSlot={backToSlot} slotFor={slotFor} accentLight={accentLight} accentBorder={accentBorder} />
+            <UpdateLists key={ownSeed ? ownSeed.k : 0} seed={ownSeed ? ownSeed.text : ""} initialTurns={ownSeed ? ownSeed.turns : null} tab={ulTab} setTab={setUlTab} cats={CATS} catalogue={CATALOGUE} available={CATALOGUE} ownItems={OWN_ITEMS} lookup={_listLookup} isJC={isJC} returnTo={returnTo} onAddNow={addNowToSlot} onBackToSlot={backToSlot} slotFor={slotFor} accentLight={accentLight} accentBorder={accentBorder} >
             {bulkHelp.length > 0 && (<div data-testid="bulk-help" data-layer="info" style={layer("info", { background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 8, padding: 8, marginBottom: 8, fontSize: 12, color: "#0f172a" })}>
               <b>{bulkHelp.length} {bulkHelp.length === 1 ? "line needs" : "lines need"} a little more from you</b> — your Companion couldn't tell what or how much:
               {bulkHelp.map(function(h, i) { return (<div key={i} style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 4, flexWrap: "wrap" }}><span style={{ flex: 1 }}>“{h.line}”</span>
                 <Button variant="ai" type="button" style={btnOpen} onClick={function() { setBulkHelp(bulkHelp.filter(function(x, j) { return j !== i; })); toOwnItem("", [{ role: "user", text: h.line }, { role: "assistant", text: h.question }]); }}>Finish with my Companion</Button></div>); })}
             </div>)}
+              <div data-testid="eat-lists-box" data-layer="L3" style={layer("L3", { background: "#fff", borderRadius: 8, border: "1px solid #e2e8f0", padding: "4px 10px 10px", marginTop: 10 })}>{/* Z9.3-3: ONE white container for the item lists */}
               {[{k:"breakfast",label:"Breakfasts",items:allBfast,customs:customBreakfasts,setCustoms:setCustomBreakfasts,storageKey:"custom_breakfasts"},
                 {k:"lunch",label:"Lunches",items:allLunch,customs:customLunches,setCustoms:setCustomLunches,storageKey:"custom_lunches"},
                 {k:"dinner",label:"Dinners",items:allDinners,customs:customMeals,setCustoms:setCustomMeals,storageKey:"custom_meals"},
@@ -1297,6 +1298,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
               {/* Single add item section for manage lists */}
               <Button variant="secondary" onClick={function(){ openAddForm("", "manage"); }} style={{...btnMuted, marginTop: 4}}>📷 Photo or bulk paste</Button>
               <RefreshAdditives cats={CATS} save={async function(c, list) { c.setCustoms(list); await sSet(c.storageKey, JSON.stringify(list)); }} />{/* v2.82.0 (F7) */}
+              </div>
               {addingNew && (addingSource === "top" || addingSource === "manage") && (<div id="add-item-form-manage" style={{ background: "var(--lc-banner-bg, #eff6ff)", borderRadius: 8, padding: 10, marginTop: 6, marginBottom: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)", overflow: "hidden" }}>
                 <div style={{ marginBottom: 4 }}><span style={{ fontSize: 11, fontWeight: 600, color: "var(--lc-heading, #1e3a5f)" }}>Add New Item</span></div>
                 <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
@@ -1421,6 +1423,7 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
                   <Button variant="cancel" onClick={cancelBulk} style={{ padding: "8px 16px", background: accentBtnLight, color: "#475569", border: "1px solid " + accentBtnBorder, borderRadius: 6, fontSize: 12, cursor: "pointer" }}>Cancel</Button>
                 </div>
               </div>)}
+            </UpdateLists>
           </div>)}
 
           {!manageListsOpen && <div style={{ height: 10 }} />}
@@ -2546,11 +2549,11 @@ var getOtherCount = function(dayKey) { var m = meals[dayKey]; if (!m) return 0; 
             {/* Eating Day Feedback — v2.150.0 (Y12, Architect 20 Dec): its own card below the meals, laid out like My Exercise:
                 "My comments (optional)" (the day's note, saved and used by eating feedback — 7 Dec decision) right above the button */}
             <FeedbackCard id="eat-day" testid="eat-day-feedback-card">
-              <div data-testid="eat-day-comments" data-layer="L3" style={layer("L3", { marginBottom: 8, padding: 10, borderRadius: 10, border: "1px solid #e2e8f0" })}><div data-formcard="true" data-layer="form" style={formCard({ padding: 10 })}>{/* Z9.2-4: L3 card → grey Form box → white field, as MyComments */}
+              <div data-testid="eat-day-comments" style={{ marginBottom: 8 }}>
                 <label htmlFor="eat-day-comments-box" style={{ display: "block", fontSize: 11, fontWeight: 700, color: "#334155", marginBottom: 3 }}>My Comments (optional)</label>
                 <textarea id="eat-day-comments-box" key={activeTab + "-" + eatDay} rows={3} defaultValue={dayMeals._note || ""} onBlur={function(e) { setMeal(eatDay, "_note", e.target.value); }} placeholder="e.g. Ate out, exam stress, birthday..."
-                  style={{ width: "100%", boxSizing: "border-box", padding: 8, fontSize: 12, lineHeight: 1.4, border: "1px solid #cbd5e1", borderRadius: 8, resize: "vertical", fontFamily: "inherit", background: "#fff", display: "block" }} />
-              </div></div>
+                  style={{ width: "100%", boxSizing: "border-box", padding: 8, fontSize: 12, lineHeight: 1.4, border: "1px solid #cbd5e1", borderRadius: 8, resize: "vertical", fontFamily: "inherit", background: "#fff" }} />
+              </div>
               <Button variant="ai" onClick={function(){ generateEatFeedback(eatDay); }} disabled={eatFbLoading} style={{ width: "100%", padding: 12, color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: eatFbLoading ? "not-allowed" : "pointer", opacity: eatFbLoading ? 0.7 : 1, background: eatFbLoading ? "#94a3b8" : GRAD_PRIMARY, marginBottom: 6 }}>{eatFbLoading ? React.createElement("span", null, "Generating, please wait ", React.createElement(LoadingDots)) : "My Companion Eating Feedback"}</Button>
               {(eatFbResults[activeTab] || {})[eatDay] && <Button variant="link" onClick={function(){ setEatFbExpanded(!eatFbExpanded); }} style={{ width: "100%", padding: 6, background: "none", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 11, color: "#475569", cursor: "pointer", marginBottom: 6 }}>{eatFbExpanded ? "▲ Hide Feedback" : "▼ Show Feedback"}</Button>}
               {eatFbExpanded && (eatFbResults[activeTab] || {})[eatDay] && (function() { var efb = eatFbResults[activeTab][eatDay]; return React.createElement("div", { "data-fb-new": "eat-day", style: { marginBottom: 10 } },
