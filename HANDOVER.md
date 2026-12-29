@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.154.7 in prod** (PR #88, main `5520ff6`, 26 Dec; Play versionCode 1023); beta = **v2.154.7**; build = **v2.156.5** (`ca9c553`, Z9 + Z9.1 + Z9.2 + Z9.3, awaiting the Architect's evidence check then JC's /build/ OK; smoke run 52414656267: prod/beta v2.154.7, build v2.156.5).
+- **Version**: **v2.154.7 in prod** (PR #88, main `5520ff6`, 26 Dec; Play versionCode 1023); beta = **v2.154.7**; build = **v2.156.6** (`736685d`, Z9 + Z9.1 + Z9.2 + Z9.3 + Z9.4, awaiting the Architect's evidence check then JC's /build/ OK; smoke run 52501899050: prod/beta v2.154.7, build v2.156.6).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -7383,3 +7383,19 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - **JC approved (29 Dec, via the Architect):** exercise-row Progress and Log buttons at **19 px** tall (from 21), the same width (78 px), gap 4 → 8 px; card height identical and nothing else on the card moves. The spec's "≥ 40 px" was an Architect error; UI_CHANGES_v2 § Z9.4 now reads "19 px tall; centres at least 24 px apart (they will be 27 px)".
 - **Decision:** space found by button padding 4 → 3 px (text size unchanged), not by changing the card.
 - **Resume point:** branch `z9` = origin/build = `ca9c553` + uncommitted Z9.4-1/2/4/Help. Next step: Z9.4-3, tests, evidence, gate, ship v2.156.6.
+
+### (Coder) 29 Dec 2026 — Z9.4 v2.156.6 shipped to build
+- **Shipped:** `736685d` to build via ship.sh (gate run 2 green: lint, Playwright app + visual, functions). Smoke run 52501899050: prod/beta **v2.154.7**, build **v2.156.6**. Nothing to beta.
+- **Z9.4-1** Journal box: no scroll bar unless the text is longer than the box. Cause: the 13 px placeholder wrapped to 2 lines, 1 px taller than the box. Fix: `overflowY` hidden when empty, auto with text. No other change.
+- **Z9.4-2** Full Breakdown (week and day): the Re-rate all lists look (recheck variant, same size). When open, it shows the close look at the same size. No layout change.
+- **Z9.4-3** Exercise rows: Progress and Log 78.1 × 19 px, gap 8 px. Cards 92 / 81 / 68 px before and after (Slate and Classic). Box diff: only those two buttons change on every My Exercise state. Measurement rows are unchanged.
+- **Z9.4-4** My Profile My Comments: one L3 white card (`FeedbackCard flat`), no grey inner box. **The card is 26 px shorter (183 → 157 px)**, so the Profile content below it moves up 26 px. This is the only layout change in the box diff.
+- **Help → How it works:** the Add / + Add New, Bloods + Add and + Add Journal Entry samples are navy Add.
+- **Tests:** new `tests/z94.spec.js` (Journal no bar when empty; 3 exercise cards: plain, with a note, and a logged "Moved up" pill card, each keeping its exact height while only the buttons change; Full Breakdown = Re-rate look; Profile one white card). Updated `v2133` (Full Breakdown look; row buttons' 3 px padding), `v21530` (Profile flat card) and `v21080` (Cancel Edit keeps 4 px padding, matching the Log button's font size and side padding).
+- **Visual freeze:** passed with no re-stage (the changes fall within its 1% pixel tolerance, and Profile is collapsed in the Home baseline). The 29 Dec temporary re-stage approval was **not used**. The final lock of all 8 baselines still waits for JC's "build OK".
+- **Evidence:** `docs/screens/z9.4` (Slate + Classic before/after: Journal empty and long, Full Breakdown next to Re-rate on a day and the week, 3 exercise cards with heights, Profile My Comments, Help samples; full box diff; README).
+- **High-risk areas touched:** none.
+- **Decisions:** (1) Cancel Edit in the Log form keeps 4 px padding: it wasn't part of Z9.4-3, so its test now pins its own value. (2) Re-staging baselines wasn't needed, so none was done.
+- **For JC to test on /build/ (close the tab and reopen it, footer v2.156.6):** Home Journal box (empty: no bar); My Eating Full Breakdown on a day and the week; My Exercise Progress/Log; Home → My Profile My Comments; Help → How Lifecare works → Add samples.
+- **Resume point:** branch `z9` = origin/build = `736685d` (v2.156.6). Done: Z9.4 shipped, footer confirmed, evidence posted. Next step: the Architect's evidence check, then JC's /build/ OK, then lock the 8 baselines.
+
