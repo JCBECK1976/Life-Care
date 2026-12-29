@@ -7399,3 +7399,7 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - **For JC to test on /build/ (close the tab and reopen it, footer v2.156.6):** Home Journal box (empty: no bar); My Eating Full Breakdown on a day and the week; My Exercise Progress/Log; Home → My Profile My Comments; Help → How Lifecare works → Add samples.
 - **Resume point:** branch `z9` = origin/build = `736685d` (v2.156.6). Done: Z9.4 shipped, footer confirmed, evidence posted. Next step: the Architect's evidence check, then JC's /build/ OK, then lock the 8 baselines.
 
+
+### (Coder) 29 Dec 2026 — JC build OK for v2.156.6: baseline lock approval
+- **Approval note:** "JC build OK 29 Dec for v2.156.6 — final lock of all 8 baselines". The Architect reviewed `docs/screens/z9.4` and accepts the My Profile card being 26 px shorter (a result of Z9.4-4).
+- **Plan:** re-take all 8 visual-freeze baselines from v2.156.6 (no code change, no version bump: ship.sh has no version check). Backup run 52553845969 started. Then PR build → beta for the Z9 series (Architect reviews and merges).
