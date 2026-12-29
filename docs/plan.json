@@ -2334,7 +2334,7 @@
     {
       "id": "Z9.4",
       "title": "Z9.4 final tweaks (JC's /build/ v2.156.5 review, Z9.4-1..4 + Help samples) as v2.156.6",
-      "status": "On build (awaiting Architect evidence check, then JC build OK)",
+      "status": "JC build OK 29 Dec; baselines locked (407e46e); release PR #92 build -> beta awaiting the Architect",
       "notes": "29 Dec: shipped 736685d to build (v2.156.6), smoke ok. Evidence docs/screens/z9.4. No baseline re-stage needed; final 8-baseline lock waits for JC build OK."
     },
     {

@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.154.7 in prod** (PR #88, main `5520ff6`, 26 Dec; Play versionCode 1023); beta = **v2.154.7**; build = **v2.156.6** (`736685d`, Z9 + Z9.1 + Z9.2 + Z9.3 + Z9.4, awaiting the Architect's evidence check then JC's /build/ OK; smoke run 52501899050: prod/beta v2.154.7, build v2.156.6).
+- **Version**: **v2.154.7 in prod** (PR #88, main `5520ff6`, 26 Dec; Play versionCode 1023); beta = **v2.154.7**; build = **v2.156.6** (`407e46e`, Z9 → Z9.4 + final baseline lock; JC build OK 29 Dec; release PR #92 build → beta open, awaiting the Architect; smoke run 52560217736: prod/beta v2.154.7, build v2.156.6).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -7403,3 +7403,23 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 ### (Coder) 29 Dec 2026 — JC build OK for v2.156.6: baseline lock approval
 - **Approval note:** "JC build OK 29 Dec for v2.156.6 — final lock of all 8 baselines". The Architect reviewed `docs/screens/z9.4` and accepts the My Profile card being 26 px shorter (a result of Z9.4-4).
 - **Plan:** re-take all 8 visual-freeze baselines from v2.156.6 (no code change, no version bump: ship.sh has no version check). Backup run 52553845969 started. Then PR build → beta for the Z9 series (Architect reviews and merges).
+
+### (Coder) 29 Dec 2026 — Baseline lock, backup, release PR #92 (build → beta)
+- **Baseline lock:** "JC build OK 29 Dec for v2.156.6 — final lock of all 8 baselines" (approval note `354563a`). 7 baselines re-taken from v2.156.6 (home, my-eating-day, my-eating-update-lists, my-exercise-session, my-health, my-shop, settings). my-body.png was already pixel-identical, so the file is unchanged. Shipped `407e46e` to build via ship.sh, green on the first run. No code change, **no version bump** (ship.sh has no version check, so it stays v2.156.6). Smoke run 52560217736: prod/beta v2.154.7, build v2.156.6.
+- **Backup:** manual run of "Backup data (encrypted, to the vault)", run **52553845969**, succeeded (snapshot, encrypt, push to the vault). Nothing printed or committed.
+- **Release PR #92** (build → beta, `407e46e`): opened, **not merged**. The description lists every Z9 → Z9.4 item, the evidence folders `docs/screens/z8`, `z9`, `z9.1` … `z9.4`, and the gate results. A local dry-run merge is clean.
+- **Scope warning (in the PR):** beta is at v2.154.7, so #92 also carries v2.155.0–.2, **P1b (#87)**, v2.156.0 (Z4/Z5/Z6), the Z7/Z7.1 revert and Z8.
+- **Sign-in, payments, rules, data access:** Z9 itself has none (styling only). **P1b in #92 does change the database rules and data-access code.** The files are listed in the PR: `database.rules*.json`, `functions/src/core|config|demo.js`, `src/lib/accountGuard|accounts|accountConsent|myData.js`, mark-protected / make-admin / rules-preflight scripts and workflows.
+  - The rules are **not** deployed by the PR; rollout stays: release → Mark protected (dry, then real) → Deploy functions + rules, each with JC's approval.
+  - Sign-in, plan and sharing components changed in styling only. No Stripe or payment changes, and the app's AI model is unchanged.
+- **CodeQL on #92:** 2 new alerts, both test-only:
+  - *high*, `tests/z6-pages.spec.js:23`: `.replace("&")` escapes only the first `&`. Harmless for the fixed tab labels.
+  - *medium*, `functions/test/rules-p1b.test.mjs:12`: loads local rules into the emulator.
+  - Not fixed, to keep the reviewed PR unchanged. Noted in the PR, and the check shows "unstable".
+- **High-risk areas touched:** none by this step. The P1b rules and data-access changes already on build ride in #92 and are flagged there.
+- **Decisions:**
+  1. No version bump for a baseline-only commit.
+  2. The CodeQL test-code alerts are left for the Architect rather than changing the PR under review.
+  3. #92 is opened as one PR with the full build history, not a Z9-only PR. Z9 depends on Z6/v2.156.0, so it can't be separated cleanly.
+- **Resume point:** branch `z9` = origin/build = `407e46e` (v2.156.6, baselines locked). PR #92 build → beta open. Next step: the Architect reviews and merges #92. Then JC tests /beta/ (close the tab and reopen it, footer v2.156.6). After that, the P1b rollout (Mark protected, then Deploy functions + rules) and a beta → main release PR, each with JC's approval.
+
