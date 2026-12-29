@@ -244,7 +244,7 @@ export default function HomeSection({ ctx }) {
                   </div>
 
                   {/* My Companion Recommendations button */}
-                  <FeedbackCard id="plan" section="L3">   {/* v2.153.0 (Z2, JC 23 Dec): My Profile's comments + Recommendations in the shared card */}
+                  <FeedbackCard id="plan" flat>   {/* v2.153.0 (Z2, JC 23 Dec): My Profile's comments + Recommendations in the shared card */}
                   <MyComments id="plan" />
                   <Button variant="ai" onClick={async function() {
                     setGenPlanLoading(true); setFormMsg("Generating recommendations...");
@@ -688,7 +688,7 @@ export default function HomeSection({ ctx }) {
             </div>
             <div data-layer="L2" style={layer("L2", { margin: "0 12px 12px", background: accentLight, borderRadius: 8, border: "1px solid " + accentBorder, padding: 12 })}>
               <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>Journal Entry</div>
-              <textarea id="journal-text" aria-label="Journal entry" value={journalText} onChange={function(e) { setJournalText(e.target.value); if (journalNote && journalNote.indexOf("✓") !== 0) setJournalNote(""); }} placeholder="How are you feeling? What's on your mind today..." style={{ width: "100%", minHeight: 60, padding: "10px 12px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 12, lineHeight: 1.5, color: "#334155", resize: "vertical", fontFamily: "inherit", boxSizing: "border-box", background: "#fff" }} />
+              <textarea id="journal-text" aria-label="Journal entry" value={journalText} onChange={function(e) { setJournalText(e.target.value); if (journalNote && journalNote.indexOf("✓") !== 0) setJournalNote(""); }} placeholder="How are you feeling? What's on your mind today..." style={{ width: "100%", minHeight: 60, padding: "10px 12px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 12, lineHeight: 1.5, color: "#334155", resize: "vertical", fontFamily: "inherit", boxSizing: "border-box", background: "#fff", overflowY: journalText ? "auto" : "hidden" }} />
               {/* Z9.3-8 (JC 28 Dec 21:58): "Add doesn't work". Cause: the entry WAS saved, but Recent Entries stayed collapsed, so
                   nothing changed on screen, and the "✓ added" note shows at the top of the page, out of sight; with no text the
                   button was half-faded and did nothing. Now: always the solid navy Add (as "+ Add Exercise"); empty → a hint and

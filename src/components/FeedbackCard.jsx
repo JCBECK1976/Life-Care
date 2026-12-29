@@ -9,7 +9,15 @@ export const FEEDBACK_BOX = { margin: 12, background: "var(--lc-light, #dbeafe)"
 /* One even gap between the box's items on every page: the pages' own blocks still carry their old margins, so they are zeroed here. */
 const BOX_CSS = "[data-fb-box] > * { margin-top: 0 !important; margin-bottom: 0 !important; }";
 
-export default function FeedbackCard({ id, testid, margin, section, children }) {
+export default function FeedbackCard({ id, testid, margin, section, flat, children }) {
+  /* Z9.4-4 (JC 29 Dec 06:46): `flat` = the My Profile exception, like "My training style": ONE L3 white card with the label,
+     the white field, the button and the link straight in it (no theme box inside). */
+  if (flat) return (
+    <div data-testid={testid || "fb-card-" + id} data-fb-card={id} data-layer="L3" style={layer("L3", { borderRadius: 12, border: "1px solid #e2e8f0", padding: 12, margin: margin || "20px 0 14px" })}>
+      <style>{BOX_CSS}</style>
+      <div data-testid={"fb-box-" + id} data-fb-box="" style={{ display: "flex", flexDirection: "column", gap: 8 }}>{children}</div>
+    </div>
+  );
   /* Z9.2-4 (JC 28 Dec): L1 section → L2 theme box (this card) → the page's items. The extra white wrapper is gone;
      My Comments is an L3 white card holding a grey Form box (MyComments.jsx). */
   var card = (

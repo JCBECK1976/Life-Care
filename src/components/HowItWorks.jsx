@@ -5,6 +5,9 @@ import { btnP, btnS, btnAction, btnEdit, btnOpen, btnSnap, btnProgress, btnLog, 
 import { PAST_PILLS, SKIPPED_PILL } from "../lib/pills.js";
 import { MOOD_EMOJIS } from "../constants/mood.js";
 import { btnCloseX } from "../constants/styles.js";   // Z9-22: one size for icon-only close buttons
+import { ADD } from "../constants/variants.js";
+// Z9.4 B (JC 29 Dec 06:46): the "Add" samples drawn in the real navy Add (UI_CHANGES_v2 #6), not the old muted/light-blue looks
+var btnNavyAdd = Object.assign({}, btnMuted, { background: ADD.bg, color: ADD.text, border: "none" });
 
 // v2.45.0 (night batch P7): sections, a 3-column table, a filtering search. v2.38.0 (Architect brief 23 Nov, PART 5a): "How Lifecare works" — the app's REAL controls (the same shared styles the
 // screens use), grouped, one plain line each, generic meanings. No AI, all plans. Shown once in onboarding (after the
@@ -25,7 +28,7 @@ export var GUIDE = [
     [sample(btnMuted, "Remove"), "Remove", "Take it out of this selection only; your lists keep it.", "Day plans and selections"],
     [sample(btnDelete, "🗑 Delete"), "Delete", "Permanently, after asking you first.", "Your lists and records"],
     [sample(btnMuted, "Undo"), "Undo", "Shown for a few seconds after a change: puts it back.", "A few seconds after a change"],
-    [<>{sample(btnAction, "Add")} {sample(btnAdd, "+ Add New")}</>, "Add / + Add New / + Add Exercise / + Add Week", "Add something new to that list or week.", "Under each list or day"],
+    [<>{sample(btnNavyAdd, "Add")} {sample(btnNavyAdd, "+ Add New")}</>, "Add / + Add New / + Add Exercise / + Add Week", "Add something new to that list or week.", "Under each list or day"],
     [sample(btnLog, "📋 Log"), "Log", "Record an entry (a weigh-in, a session, a measurement).", "My Exercise, My Body"],
     [sample(btnSnap, "📷 Snap"), "Snap", "A photo of an item, analysed and never stored.", "The eating picker's action bar, Food Checker"],
     [sample(btnMuted, "📷 Upload"), "Upload", "Information or images for analysis, never stored.", "My Body, My Health"],
@@ -63,7 +66,7 @@ export var GUIDE = [
   ]],
   ["Body & Health", [
     [sample(btnLog, "📋 Log"), "Log a weigh-in or measurement", "Record your weight, body stats or measurements; the Progress button shows the trend.", "My Body"],
-    [sample(btnMuted, "+ Add"), "Bloods, medicines and appointments", "Keep your test results, medicines and appointments in one place.", "My Health"],
+    [sample(btnNavyAdd, "+ Add"), "Bloods, medicines and appointments", "Keep your test results, medicines and appointments in one place.", "My Health"],
   ]],
   ["Your Companion", [
     [sample(btnP(true), "My Companion Feedback"), "My Companion Feedback", "Your Companion's view of a section, or of everything on Home.", "Home and each section"],
@@ -74,7 +77,7 @@ export var GUIDE = [
   ]],
   ["Home", [
     [<span aria-hidden="true" style={{ fontSize: 11 }}>{MOOD_EMOJIS.join(" ")}</span>, "Mood", "How you feel today, one tap.", "Home"],
-    [sample(btnMuted, "+ Add Journal Entry"), "Journal", "A note for the day; your Companion can read it.", "Home"],
+    [sample(btnNavyAdd, "+ Add Journal Entry"), "Journal", "A note for the day; your Companion can read it.", "Home"],
     [<span aria-hidden="true" style={{ fontSize: 10, color: "#334155" }}>Planned 1,963 · Actual 1,240</span>, "Today table (Planned vs Actual)", "Your day's calories: what you planned and what you've logged.", "Home"],
   ]],
   ["Account & plans", [

@@ -132,7 +132,10 @@ test("X3 + X4: editing — the amber box at the very top, then Logging for, Log:
   const s = await cancel.evaluate((e) => { const c = getComputedStyle(e), b = e.getBoundingClientRect(), f = e.parentElement.getBoundingClientRect(); return { bg: c.backgroundColor, bd: c.borderTopColor, fs: c.fontSize, pad: c.paddingTop + " " + c.paddingLeft, h: b.height, w: b.width, fw: f.width }; });
   const c = await card.evaluate((e) => { const x = getComputedStyle(e); return { fs: x.fontSize, pad: x.paddingTop + " " + x.paddingLeft, h: e.getBoundingClientRect().height }; });
   expect([s.bg, s.bd]).toEqual([Z6.cancel.bg, Z6.cancel.border]);   // Z6: the cancel grey
-  expect([s.fs, s.pad]).toEqual([c.fs, c.pad]);
+  // Z9.4-3 (JC approved 29 Dec): the card's Progress/Log are 19 px (3 px top/bottom); Cancel Edit is not part of that change
+  // and keeps its 4 px — so the font size and side padding match the card's Log, the top/bottom padding stays 4 px.
+  expect([s.fs, s.pad.split(" ")[1]]).toEqual([c.fs, c.pad.split(" ")[1]]);
+  expect(s.pad.split(" ")[0]).toBe("4px");
   expect(Math.abs(s.h - c.h)).toBeLessThanOrEqual(2);
   expect(s.w).toBeLessThan(s.fw * 0.8);
   await page.getByTestId("log-editing").scrollIntoViewIfNeeded();

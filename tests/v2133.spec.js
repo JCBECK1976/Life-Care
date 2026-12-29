@@ -7,7 +7,9 @@ test.beforeEach(async ({ page }) => { await withBodyPhotos(page); });   // v2.37
 // family; an open panel's button stays filled. Checked at 360px: no button text is cut off.
 // Z6 (Architect 25 Dec 22:30): the three view blues (Open / Progress / Log) and the open state = the darkest grey (close)
 const BLUE = Z6.open.text, VIOLET = Z6.progress.text, GREEN = Z6.log.text, NAVY = Z6.close.bg;
-async function shape(loc) { return loc.evaluate((b) => { const s = getComputedStyle(b); return [s.borderTopWidth, s.borderTopStyle, s.borderTopLeftRadius, s.paddingTop, s.paddingLeft, s.fontWeight, s.fontSize].join(" "); }); }
+// Z9.4-3 (JC approved 29 Dec): the exercise row's Progress/Log have 3 px vertical padding (19 px tall) so the card keeps its
+// height; for those the v2.156.5 value (4 px) is used, so the shape compares the rest (same border, radius, side padding, weight, size).
+async function shape(loc) { return loc.evaluate((b) => { const s = getComputedStyle(b); return [s.borderTopWidth, s.borderTopStyle, s.borderTopLeftRadius, b.closest("[data-ex-btns]") ? "4px" : s.paddingTop, s.paddingLeft, s.fontWeight, s.fontSize].join(" "); }); }
 async function notTruncated(loc) { expect(await loc.evaluate((b) => b.scrollWidth <= b.clientWidth + 1)).toBe(true); }
 
 test("shared outlined buttons: same shape, own colours, filled when open, not truncated at 360px", async ({ page }) => {
@@ -28,7 +30,9 @@ test("shared outlined buttons: same shape, own colours, filled when open, not tr
   // My Eating: 📷 Snap (= Open) + Open + 👁 Progress
   await tab(page, "My Eating");
   // v2.50.0: the rows' Snap / Open buttons moved into the picker's action bar
-  await check(page.getByRole("button", { name: /^(?!Close ).+ full breakdown$/ }).first(), VIOLET);   // v2.54.0: My Eating's Progress is "Full Breakdown"
+  // Z9.4-2 (JC 29 Dec 06:46): Full Breakdown now has the "Re-rate all lists" look (was the violet Progress look, v2.54.0)
+  const fbLook = (l) => l.evaluate((e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.color, c.borderTopColor].join("|"); });
+  expect(await fbLook(page.getByRole("button", { name: /^(?!Close ).+ full breakdown$/ }).first())).toBe(await fbLook(page.getByRole("button", { name: "🔄 Re-rate all lists" })));
   await page.getByRole("button", { name: /^(?!Close ).+ full breakdown$/ }).first().click();
   await expect(page.getByRole("button", { name: /^Close .+ full breakdown$/ }).first()).toHaveCSS("background-color", NAVY);
   // My Body: card 👁 Progress, Measurements 👁 Progress + 📋 Log, 📷 Snap

@@ -44,6 +44,10 @@ import { layer } from "../constants/layers.js";   // Z9: the shared container la
 // Moved verbatim from Dashboard in App.jsx. It receives the Dashboard values it uses
 // (state, setters, handlers) as one `ctx` prop; state management is unchanged.
 var _exLogOwnsPanel = null;   // Z9.2-2b: the exercise whose progress panel was opened by its row Log button (Cancel closes both)
+/* Z9.4-3 (JC approved 29 Dec): the exercise row's Progress and Log buttons are the same width (the wider one) with an 8 px gap;
+   their vertical padding is 3 px (19 px tall) so the column — and the card — stays exactly the same height. */
+const EX_BTNS_CSS = "[data-ex-btns] > button { padding-top: 3px !important; padding-bottom: 3px !important; justify-content: center; }";
+
 export default function ExerciseSection({ ctx }) {
   const {
     accent, accentBorder, accentLight, accentMid, activeTab, addExConfirm, addExLoading, addExOpen,
@@ -326,7 +330,7 @@ export default function ExerciseSection({ ctx }) {
                             var _pl = PAST_PILLS[_sp];
                             return (<div style={{ marginTop: 3 }}><span data-testid="ex-status" data-pill={_sp} style={{ fontSize: 9, fontWeight: 600, color: _pl.color, background: _pl.bg, padding: "2px 7px", borderRadius: 20, whiteSpace: "nowrap", border: "1px solid " + _pl.border }}>{_pl.label}</span></div>); })()}
                         </div>
-                        <div style={{display:"flex",flexDirection:"column",gap:4,flexShrink:0,alignItems:"flex-end"}}>
+                        <div data-ex-btns="" style={{display:"flex",flexDirection:"column",gap:8,flexShrink:0,alignItems:"stretch"}}><style>{EX_BTNS_CSS}</style>
                         <Button variant={(selectedEx&&selectedEx.day===day&&selectedEx.idx===i) ? "close" : "progress"} onClick={function(){if(selectedEx&&selectedEx.day===day&&selectedEx.idx===i){setSelectedEx(null);setLogEx(null);}else{setSelectedEx({day:day,idx:i});setLogEx(null);}}} aria-label={(selectedEx&&selectedEx.day===day&&selectedEx.idx===i?"Close ":"")+(ex.name||"exercise")+" progress"} aria-expanded={!!(selectedEx&&selectedEx.day===day&&selectedEx.idx===i)} style={selectedEx&&selectedEx.day===day&&selectedEx.idx===i?btnFilledOn:btnProgress}>{selectedEx&&selectedEx.day===day&&selectedEx.idx===i?"✕ Progress":"👁 Progress"}</Button>
                         {!ex.stopped && !wkPast && !wkFuture && !(ex.planOutWk != null && Number(ex.planOutWk) === currentWeek) && <Button variant="log" onClick={function(){_exLogOwnsPanel = (selectedEx&&selectedEx.day===day&&selectedEx.idx===i) ? null : day + "|" + i; setSelectedEx({day:day,idx:i});openLogForm(day,i);}} style={btnLog}>📋 Log</Button>}
                         {!ex.stopped && wkFuture && (function() { var ps = planState(p, viewWk, day, ex.name); return ps.removed   /* v2.134.0 (L3) */
