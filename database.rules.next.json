@@ -3,15 +3,20 @@
     ".read": false,
     ".write": false,
     "data": {
-      ".read": "auth != null && auth.uid === '3iEIfsbZlaUMwUiGY6Lro4jAQef1'",
-      ".write": "auth != null && auth.uid === '3iEIfsbZlaUMwUiGY6Lro4jAQef1'"
+      ".read": "auth != null && root.child('platform').child('protected').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('platform').child('protected').child(auth.uid).val() === true"
     },
     "data_build": {
-      ".read": "auth != null && auth.uid === '3iEIfsbZlaUMwUiGY6Lro4jAQef1'",
-      ".write": "auth != null && auth.uid === '3iEIfsbZlaUMwUiGY6Lro4jAQef1'"
+      ".read": "auth != null && root.child('platform').child('protected').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('platform').child('protected').child(auth.uid).val() === true"
     },
     "platform": {
       "admins": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid"
+        }
+      },
+      "protected": {
         "$uid": {
           ".read": "auth != null && auth.uid === $uid"
         }

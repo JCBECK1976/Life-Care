@@ -1,4 +1,5 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
+import Button from "../components/Button.jsx";
 import MyComments from "../components/MyComments.jsx";
 import FeedbackCard from "../components/FeedbackCard.jsx";
 import { withMyComment, keepMyComment } from "../lib/myComments.js";
@@ -23,6 +24,7 @@ import { tiersOn, usePlan } from "../lib/myPlan.js";
 import TrainingStyleCard from "../components/TrainingStyleCard.jsx";
 import HomeSnap from "../components/HomeSnap.jsx";
 import { StepsDay } from "../components/StepsLine.jsx";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // Moved verbatim from Dashboard in App.jsx. It receives the Dashboard values it uses
 // (state, setters, handlers) as one `ctx` prop; state management is unchanged.
@@ -45,6 +47,7 @@ export default function HomeSection({ ctx }) {
   /* v2.14.2: Body Type Photos — every photo is checked first (a person, one of the requested poses). If any photo is not
      recognised: a message per photo, no analysis, Save disabled (Retake / Cancel only) and NOTHING is saved. */
   var _bt = React.useState(null); var bodyTypeIssues = _bt[0]; var setBodyTypeIssues = _bt[1];
+  var _jn = React.useState(""); var journalNote = _jn[0]; var setJournalNote = _jn[1];   // Z9.3-8: the note under "+ Add Journal Entry"
   var runBodyTypePhotos = async function(files) {
     if (!files || files.length === 0) return;
     setBodyTypeIssues(null); setFormMsg("Generating from photos...");
@@ -93,7 +96,7 @@ export default function HomeSection({ ctx }) {
             var pctColor = pct > 20 ? "#22c55e" : pct > 0 ? "#f59e0b" : "#ef4444";
 
             /* v2.59.0 (brief 26 Nov P4): the Energy box (narrower) + the Snap tile on one row; the Snap panel opens below it */
-            return (<HomeSnap people={homePeople} activeKey={activeTab} addSnapToToday={addSnapToToday} accentBorder={accentBorder} energy={<div data-testid="energy-box" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: "9px 16px", flex: 1, minWidth: 0 }}>
+            return (<HomeSnap people={homePeople} activeKey={activeTab} addSnapToToday={addSnapToToday} accentBorder={accentBorder} energy={<div data-testid="energy-box" data-layer="L3" style={layer("L3", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: "9px 16px", flex: 1, minWidth: 0, boxShadow: "0 1px 2px rgba(15,23,42,.12), 0 2px 6px rgba(15,23,42,.10)" })}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 5 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
                   <span style={{ fontSize: 13 }}>⚡</span>
@@ -112,13 +115,13 @@ export default function HomeSection({ ctx }) {
               </div>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                 <div style={{ fontSize: 9, color: "#475569" }}>{statusEmoji}{statusLabel}</div>
-                  <button onClick={checkCompanionEnergy} disabled={energyLoading} style={{ background: "none", border: "none", fontSize: 9, color: "#1d4ed8", cursor: energyLoading ? "not-allowed" : "pointer", padding: "2px 6px" }}>↻ Refresh</button>
+                  <Button variant="keep" keep="link" onClick={checkCompanionEnergy} disabled={energyLoading} style={{ background: "none", border: "none", fontSize: 9, color: "var(--lc-link, #1d4ed8)", cursor: energyLoading ? "not-allowed" : "pointer", padding: "2px 6px" }}>↻ Refresh</Button>
               </div>
             </div>} />);
           })()}
 
           {/* Profile */}
-          {(() => { const prof = p.profile || {}; const hasBaseline = p.body && p.body.weight && p.body.weight.length > 0; var welcomeMsgs = ["Ready to make today count?", "Let's keep the momentum going!", "Small steps, big results — let's go!", "Your future self will thank you for today.", "Consistency beats perfection — you've got this!", "Every healthy choice adds up. What's first today?", "Welcome back — let's pick up where you left off!", "Progress isn't always visible, but it's always happening.", "You're building something great here — one day at a time.", "Let's check in and keep things moving forward."]; var welcomeIdx = Math.floor((new Date().getHours() * 60 + new Date().getMinutes()) / 144) % welcomeMsgs.length; var firstName = (prof.name || "").split(" ")[0]; var greetHour = new Date().getHours(); var greetWord = greetHour < 12 ? "Good morning" : greetHour < 17 ? "Good afternoon" : "Good evening"; return (<div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", marginTop: 14, marginBottom: 14, overflow: "hidden" }}>
+          {(() => { const prof = p.profile || {}; const hasBaseline = p.body && p.body.weight && p.body.weight.length > 0; var welcomeMsgs = ["Ready to make today count?", "Let's keep the momentum going!", "Small steps, big results — let's go!", "Your future self will thank you for today.", "Consistency beats perfection — you've got this!", "Every healthy choice adds up. What's first today?", "Welcome back — let's pick up where you left off!", "Progress isn't always visible, but it's always happening.", "You're building something great here — one day at a time.", "Let's check in and keep things moving forward."]; var welcomeIdx = Math.floor((new Date().getHours() * 60 + new Date().getMinutes()) / 144) % welcomeMsgs.length; var firstName = (prof.name || "").split(" ")[0]; var greetHour = new Date().getHours(); var greetWord = greetHour < 12 ? "Good morning" : greetHour < 17 ? "Good afternoon" : "Good evening"; return (<div data-layer="L1" style={layer("L1", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", marginTop: 14, marginBottom: 14, overflow: "hidden", boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>
             <div style={{ padding: "18px 16px", borderBottom: showOnboarding ? "1px solid #e2e8f0" : "none" }}>
               <div role="heading" aria-level={2} style={{ fontSize: 20, fontWeight: 800, color: "#0f172a", letterSpacing: "-0.01em" }}>{firstName ? greetWord + ", " + firstName : "New User"}</div>
               {!showOnboarding && <div style={{ fontSize: 13, color: accent, marginTop: 6, lineHeight: 1.4, fontStyle: "italic" }}>{welcomeMsgs[welcomeIdx]}</div>}
@@ -142,12 +145,16 @@ export default function HomeSection({ ctx }) {
               ];
 
               /* field renderer: [key, label, type, placeholder, ...selectOptions] */
+              /* Z9.2-10 (JC 28 Dec): My Profile follows the "My training style" card — each entry tab is an L3 white card with
+                 heading, help text and divider lines, and white fields straight in the card (no grey Form box) */
+              var PF_FIELD = { marginTop: 8, paddingTop: 8, borderTop: "1px solid #e2e8f0" };
+              var PF_CARD = layer("L3", { borderRadius: 12, border: "1px solid #e2e8f0", padding: 12 });
               var rf = function(fields) {
                 return fields.map(function(f) {
                   var key = f[0], label = f[1], type = f[2] || "text", ph = f[3] || "";
                   if (type === "select") {
                     var opts = f.slice(4);
-                    return (<div key={key} style={{ marginTop: 6 }}>
+                    return (<div key={key} style={PF_FIELD}>
                       <label htmlFor={"pf-ob-" + key} style={labelStyle}>{label}</label>
                       <select id={"pf-ob-" + key} value={ob[key] || ""} onChange={function(e) { setOB(key, e.target.value); }} style={{ ...inputStyle, appearance: "auto" }}>
                         <option value="">Select...</option>
@@ -156,19 +163,19 @@ export default function HomeSection({ ctx }) {
                     </div>);
                   }
                   if (type === "ta") {
-                    return (<div key={key} style={{ marginTop: 6 }}>
+                    return (<div key={key} style={PF_FIELD}>
                       <label htmlFor={"pf-ob-" + key} style={labelStyle}>{label}</label>
                       <textarea id={"pf-ob-" + key} value={ob[key] || ""} onChange={function(e) { setOB(key, e.target.value); }} style={{ ...inputStyle, minHeight: 40, resize: "vertical" }} placeholder={ph} />
                     </div>);
                   }
                   if (type === "date") {
-                    return (<div key={key} style={{ marginTop: 6 }}>
+                    return (<div key={key} style={PF_FIELD}>
                       <label htmlFor={"pf-ob-" + key} style={labelStyle}>{label}</label>
                       <input id={"pf-ob-" + key} type="date" value={ob[key] || ""} onChange={function(e) { setOB(key, e.target.value); }} style={inputStyle} />
                       {key === "dob" && ob.dob && calcAge(ob.dob) !== null && <div style={{ fontSize: 10, color: "#475569", marginTop: 2 }}>Age: {calcAge(ob.dob)}</div>}
                     </div>);
                   }
-                  return (<div key={key} style={{ marginTop: 6 }}>
+                  return (<div key={key} style={PF_FIELD}>
                     <label htmlFor={"pf-ob-" + key} style={labelStyle}>{label}</label>
                     <input id={"pf-ob-" + key} value={ob[key] || ""} onChange={function(e) { setOB(key, e.target.value); }} style={inputStyle} placeholder={ph} />
                   </div>);
@@ -190,19 +197,19 @@ export default function HomeSection({ ctx }) {
 
               return (<div style={{ marginTop: 0, padding: "0 14px 14px" }}>
                 {/* Grey sub-container for My Profile content */}
-                <div style={{ background: accentLight, borderRadius: 8, padding: 12, border: "1px solid " + accentBorder }}>
+                <div data-layer="L2" style={layer("L2", { background: accentLight, borderRadius: 8, padding: 12, border: "1px solid " + accentBorder })}>
                 {/* Tab bar — double row grey pills */}
                 <div style={{ marginBottom: 10 }}>
                   <div style={{ display: "flex", gap: 0, background: accentMid, borderRadius: 8, padding: 2, marginBottom: 2 }}>
                     {SETUP_TABS.slice(0, 4).map(function(tab) {
                       var active = setupTab === tab.id;
-                      return (<button key={tab.id} onClick={function() { setSetupTab(tab.id); }} style={{ flex: 1, padding: "6px 0", border: "none", borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", background: active ? "#fff" : "transparent", color: active ? "#0f172a" : "rgba(255,255,255,0.9)" }}>{tab.l}</button>);
+                      return (<Button variant="keep" keep="tabs" key={tab.id} onClick={function() { setSetupTab(tab.id); }} style={{ flex: 1, padding: "6px 0", border: "none", borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", background: active ? "#fff" : "transparent", color: active ? "#0f172a" : "rgba(255,255,255,0.9)" }}>{tab.l}</Button>);
                     })}
                   </div>
                   <div style={{ display: "flex", gap: 0, background: accentMid, borderRadius: 8, padding: 2 }}>
                     {SETUP_TABS.slice(4).map(function(tab) {
                       var active = setupTab === tab.id;
-                      return (<button key={tab.id} onClick={function() { setSetupTab(tab.id); }} style={{ flex: 1, padding: "6px 0", border: "none", borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", background: active ? "#fff" : "transparent", color: active ? "#0f172a" : "rgba(255,255,255,0.9)" }}>{tab.l}</button>);
+                      return (<Button variant="keep" keep="tabs" key={tab.id} onClick={function() { setSetupTab(tab.id); }} style={{ flex: 1, padding: "6px 0", border: "none", borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", background: active ? "#fff" : "transparent", color: active ? "#0f172a" : "rgba(255,255,255,0.9)" }}>{tab.l}</Button>);
                     })}
                   </div>
                 </div>
@@ -212,19 +219,19 @@ export default function HomeSection({ ctx }) {
                   <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>My Profile</div>
                   <div style={{ fontSize: 10, color: "#475569", marginBottom: 10 }}>Auto-generated from your setup information. Complete the other tabs then generate your profile below.</div>
                   {/* v2.18.0: the person's goal */}
-                  <div data-testid="my-goal" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 11, color: "#0f172a", padding: 10, marginBottom: 8, background: "#eff6ff", borderRadius: 8, border: "1px solid #bfdbfe" }}>
+                  <div data-testid="my-goal" data-layer="info" style={layer("info", { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 11, color: "#0f172a", padding: 10, marginBottom: 8, background: "var(--lc-note-bg, #c9d6f8)", borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)" })}>
                     <span style={{ flex: 1 }}><b>My goal:</b> {goalDef(p.goal && p.goal.id) ? (function() { var _t = dayTable(p, isoDay(new Date()), null); return _t.ready ? aimText(_t.aim) : goalDef(p.goal.id).label; })() : "not set yet"}</span>
-                    <button type="button" onClick={openGoalSetup} style={{ padding: "4px 10px", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer", border: "1px solid #1d4ed8", background: "#fff", color: "#1d4ed8" }}>Change my goal</button>
+                    <Button variant="edit" type="button" onClick={openGoalSetup} style={{ padding: "4px 10px", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer", border: "1px solid #1d4ed8", background: "#fff", color: "var(--lc-link, #1d4ed8)" }}>Change my goal</Button>
                   </div>
-                  {(function() { var _r = recommendedTarget(p); if (!_r) return null; var _g = p.goal || {}; return (<div data-testid="my-target" style={{ fontSize: 11, color: "#0f172a", padding: 10, marginBottom: 8, background: "#f8fafc", borderRadius: 8, border: "1px solid #e2e8f0" }}>
+                  {(function() { var _r = recommendedTarget(p); if (!_r) return null; var _g = p.goal || {}; return (<div data-testid="my-target" data-layer="L3" style={layer("L3", { fontSize: 11, color: "#0f172a", padding: 10, marginBottom: 8, background: "#f8fafc", borderRadius: 8, border: "1px solid #e2e8f0" })}>
                     <div>Your Companion recommends: <b>{_r.kg} kg</b> (range {_r.minKg}–{_r.maxKg} kg){_r.estimate ? " — estimate" : ""}</div>
                     <div style={{ color: "#475569", marginTop: 2 }}>{_r.why}</div>
-                    {isOwnTarget(_g, _r) && <div data-testid="my-target-own" style={{ marginTop: 4, padding: 6, borderRadius: 6, background: "#fef3c7", color: "#92400e" }}>Your target: {_g.targetKg} kg. This isn't your Companion's recommendation based on your profile.</div>}
+                    {isOwnTarget(_g, _r) && <div data-testid="my-target-own" data-layer="info" style={layer("info", { marginTop: 4, padding: 6, borderRadius: 6, background: "var(--lc-note-bg, #c9d6f8)", color: "#92400e" })}>Your target: {_g.targetKg} kg. This isn't your Companion's recommendation based on your profile.</div>}
                   </div>); })()}
 
                   <TrainingStyleCard data={data} activeTab={activeTab} saveData={saveData} />   {/* v2.46.0 (brief 24 Nov P1): its own section after the goal */}
                   {/* Read-only profile summary; v2.147.0 (Y5): 14 px below it, as above the other "My comments" boxes */}
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, fontSize: 11, color: "#475569", padding: 10, background: accentVariant(accent, 88), borderRadius: 8, border: "1px solid " + accentBorder, marginBottom: 14 }}>
+                  <div data-layer="info" style={layer("info", { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, fontSize: 11, color: "#475569", padding: 10, background: accentVariant(accent, 88), borderRadius: 8, border: "1px solid " + accentBorder, marginBottom: 14 })}>
                     <div>Name: <strong>{prof.name || ob.name || "—"}</strong></div>
                     <div>Age: <strong>{personAge || "—"}</strong></div>
                     <div>Sex: <strong>{prof.sex || ob.sex || "—"}</strong></div>
@@ -237,9 +244,9 @@ export default function HomeSection({ ctx }) {
                   </div>
 
                   {/* My Companion Recommendations button */}
-                  <FeedbackCard id="plan">   {/* v2.153.0 (Z2, JC 23 Dec): My Profile's comments + Recommendations in the shared card */}
+                  <FeedbackCard id="plan" flat>   {/* v2.153.0 (Z2, JC 23 Dec): My Profile's comments + Recommendations in the shared card */}
                   <MyComments id="plan" />
-                  <button onClick={async function() {
+                  <Button variant="ai" onClick={async function() {
                     setGenPlanLoading(true); setFormMsg("Generating recommendations...");
                     try {
                       var obd = p.onboarding || onboardInputs;
@@ -270,10 +277,10 @@ export default function HomeSection({ ctx }) {
                       }
                     } catch(e) { setFormMsg(window.isEnergyEmpty(e) ? window.energyEmptyMsg : "✗ Could not generate — check API key in Admin"); setTimeout(function() { setFormMsg(""); }, 4000); }
                     setGenPlanLoading(false);
-                  }} disabled={genPlanLoading} style={{ width: "100%", marginTop: 12, padding: 10, color: "#fff", border: "none", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: genPlanLoading ? "not-allowed" : "pointer", background: genPlanLoading ? "#94a3b8" : GRAD_PRIMARY }}>{genPlanLoading ? <span>Generating, please wait <LoadingDots /></span> : "My Companion Recommendations"}</button>
+                  }} disabled={genPlanLoading} style={{ width: "100%", marginTop: 12, padding: 10, color: "#fff", border: "none", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: genPlanLoading ? "not-allowed" : "pointer", background: genPlanLoading ? "#94a3b8" : GRAD_PRIMARY }}>{genPlanLoading ? <span>Generating, please wait <LoadingDots /></span> : "My Companion Recommendations"}</Button>
 
                   {/* Assessment toggle */}
-                  {(assessment || p.profileAssessment) && <button onClick={function(){ setAssessmentExpanded(!assessmentExpanded); }} style={{ width: "100%", padding: 6, background: "none", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 11, color: "#475569", cursor: "pointer", marginTop: 8, marginBottom: 6 }}>{assessmentExpanded ? "▲ Hide Recommendations" : "▼ Show Recommendations"}</button>}
+                  {(assessment || p.profileAssessment) && <Button variant="outline" onClick={function(){ setAssessmentExpanded(!assessmentExpanded); }} style={{ width: "100%", padding: 6, background: "none", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 11, color: "#475569", cursor: "pointer", marginTop: 8, marginBottom: 6 }}>{assessmentExpanded ? "▲ Hide Recommendations" : "▼ Show Recommendations"}</Button>}
                   {assessmentExpanded && (assessment || p.profileAssessment) && (() => { var a = assessment || p.profileAssessment; return (<div style={{ marginTop: 4, background: "linear-gradient(135deg, #1e1b4b 0%, #4c1d95 100%)", borderRadius: 12, padding: 14, color: "#fff" }}>
                     <div style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", opacity: 0.7, marginBottom: 8 }}>My Companion Recommendations</div>
                     {a.assessment && <div style={{ fontSize: 12, lineHeight: 1.6, marginBottom: 10 }}>{a.assessment}</div>}
@@ -294,26 +301,26 @@ export default function HomeSection({ ctx }) {
                     <div style={{ fontSize: 10, color: "#475569", marginBottom: 10 }}>Personalised daily targets and body composition goals based on your profile, health data, and lifestyle.</div>
 
                     {/* Daily Nutrition Targets */}
-                    <div style={{ background: "#f0fdf4", borderRadius: 10, padding: 12, border: "1px solid #bae6fd", marginBottom: 10 }}>
+                    <div data-testid="daily-nutrition" data-layer="info" style={layer("info", { borderRadius: 10, padding: 12, border: "1px solid var(--lc-banner-border, #bfdbfe)", marginBottom: 10 })}>   {/* Z9-18: Help Me colour, not mint */}
                       <div style={{ fontSize: 12, fontWeight: 700, color: "#0c4a6e", marginBottom: 8 }}>Daily Nutrition</div>
                       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, fontSize: 11 }}>
-                        <div style={{ background: "#fff", borderRadius: 6, padding: 8, textAlign: "center" }}>
+                        <div data-layer="L3" style={layer("L3", { background: "#fff", borderRadius: 6, padding: 8, textAlign: "center" })}>
                           <div style={{ color: "#475569", fontSize: 9 }}>Calories</div>
                           <div data-testid="target-calories" style={{ fontWeight: 700, color: "#0c4a6e" }}>{(function() { var _t = dayTable(p, isoDay(new Date()), null); return _t.ready ? _t.goal.actual + " kcal (goal)" : "Set up your goal"; })()}</div>
                         </div>
-                        <div style={{ background: "#fff", borderRadius: 6, padding: 8, textAlign: "center" }}>
+                        <div data-layer="L3" style={layer("L3", { background: "#fff", borderRadius: 6, padding: 8, textAlign: "center" })}>
                           <div style={{ color: "#475569", fontSize: 9 }}>Protein</div>
                           <div style={{ fontWeight: 700, color: "#0c4a6e" }}>{(p.targets && p.targets.protein) || (generatedTargets && generatedTargets.protein) || (p.generatedTargets && p.generatedTargets.protein) || "—"}</div>
                         </div>
-                        <div style={{ background: "#fff", borderRadius: 6, padding: 8, textAlign: "center" }}>
+                        <div data-layer="L3" style={layer("L3", { background: "#fff", borderRadius: 6, padding: 8, textAlign: "center" })}>
                           <div style={{ color: "#475569", fontSize: 9 }}>Sat Fat</div>
                           <div style={{ fontWeight: 700, color: "#0c4a6e" }}>{(p.targets && p.targets.satFat) || (generatedTargets && generatedTargets.satFat) || (p.generatedTargets && p.generatedTargets.satFat) || "—"}</div>
                         </div>
-                        <div style={{ background: "#fff", borderRadius: 6, padding: 8, textAlign: "center" }}>
+                        <div data-layer="L3" style={layer("L3", { background: "#fff", borderRadius: 6, padding: 8, textAlign: "center" })}>
                           <div style={{ color: "#475569", fontSize: 9 }}>Added Sugar</div>
                           <div style={{ fontWeight: 700, color: "#0c4a6e" }}>{(p.targets && p.targets.sugar) || (generatedTargets && generatedTargets.sugar) || (p.generatedTargets && p.generatedTargets.sugar) || "—"}</div>
                         </div>
-                        <div style={{ background: "#fff", borderRadius: 6, padding: 8, textAlign: "center", gridColumn: "1 / -1" }}>
+                        <div data-layer="L3" style={layer("L3", { background: "#fff", borderRadius: 6, padding: 8, textAlign: "center", gridColumn: "1 / -1" })}>
                           <div style={{ color: "#475569", fontSize: 9 }}>Fibre</div>
                           <div style={{ fontWeight: 700, color: "#0c4a6e" }}>{(p.targets && p.targets.fibre) || (generatedTargets && generatedTargets.fibre) || (p.generatedTargets && p.generatedTargets.fibre) || "—"}</div>
                         </div>
@@ -321,24 +328,24 @@ export default function HomeSection({ ctx }) {
                     </div>
 
                     {/* Body Composition Targets */}
-                    <div style={{ background: "#eff6ff", borderRadius: 10, padding: 12, border: "1px solid #bfdbfe", marginBottom: 10 }}>
-                      <div style={{ fontSize: 12, fontWeight: 700, color: "#1e40af", marginBottom: 8 }}>Body Composition</div>
+                    <div data-layer="info" style={layer("info", { background: "var(--lc-note-bg, #c9d6f8)", borderRadius: 10, padding: 12, border: "1px solid var(--lc-banner-border, #bfdbfe)", marginBottom: 10 })}>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-banner-text, #1e40af)", marginBottom: 8 }}>Body Composition</div>
                       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, fontSize: 11 }}>
-                        <div style={{ background: "#fff", borderRadius: 6, padding: 8, textAlign: "center" }}>
+                        <div data-layer="L3" style={layer("L3", { background: "#fff", borderRadius: 6, padding: 8, textAlign: "center" })}>
                           <div style={{ color: "#475569", fontSize: 9 }}>Target Weight</div>
-                          <div style={{ fontWeight: 700, color: "#1e40af" }}>{(p.targets && p.targets.targetWeight) || (generatedTargets && generatedTargets.targetWeight) || (p.generatedTargets && p.generatedTargets.targetWeight) || (p.profile && p.profile.idealWeight) || "—"}</div>
+                          <div style={{ fontWeight: 700, color: "var(--lc-banner-text, #1e40af)" }}>{(p.targets && p.targets.targetWeight) || (generatedTargets && generatedTargets.targetWeight) || (p.generatedTargets && p.generatedTargets.targetWeight) || (p.profile && p.profile.idealWeight) || "—"}</div>
                         </div>
-                        <div style={{ background: "#fff", borderRadius: 6, padding: 8, textAlign: "center" }}>
+                        <div data-layer="L3" style={layer("L3", { background: "#fff", borderRadius: 6, padding: 8, textAlign: "center" })}>
                           <div style={{ color: "#475569", fontSize: 9 }}>Body Fat</div>
-                          <div style={{ fontWeight: 700, color: "#1e40af" }}>{(p.targets && p.targets.targetBodyFat) || (generatedTargets && generatedTargets.targetBodyFat) || (p.generatedTargets && p.generatedTargets.targetBodyFat) || "—"}</div>
+                          <div style={{ fontWeight: 700, color: "var(--lc-banner-text, #1e40af)" }}>{(p.targets && p.targets.targetBodyFat) || (generatedTargets && generatedTargets.targetBodyFat) || (p.generatedTargets && p.generatedTargets.targetBodyFat) || "—"}</div>
                         </div>
-                        <div style={{ background: "#fff", borderRadius: 6, padding: 8, textAlign: "center" }}>
+                        <div data-layer="L3" style={layer("L3", { background: "#fff", borderRadius: 6, padding: 8, textAlign: "center" })}>
                           <div style={{ color: "#475569", fontSize: 9 }}>Waist</div>
-                          <div style={{ fontWeight: 700, color: "#1e40af" }}>{(p.targets && p.targets.targetWaist) || (generatedTargets && generatedTargets.targetWaist) || (p.generatedTargets && p.generatedTargets.targetWaist) || "—"}</div>
+                          <div style={{ fontWeight: 700, color: "var(--lc-banner-text, #1e40af)" }}>{(p.targets && p.targets.targetWaist) || (generatedTargets && generatedTargets.targetWaist) || (p.generatedTargets && p.generatedTargets.targetWaist) || "—"}</div>
                         </div>
-                        <div style={{ background: "#fff", borderRadius: 6, padding: 8, textAlign: "center" }}>
+                        <div data-layer="L3" style={layer("L3", { background: "#fff", borderRadius: 6, padding: 8, textAlign: "center" })}>
                           <div style={{ color: "#475569", fontSize: 9 }}>Visceral Fat</div>
-                          <div style={{ fontWeight: 700, color: "#1e40af" }}>{(p.targets && p.targets.visceralFat) || (generatedTargets && generatedTargets.visceralFat) || (p.generatedTargets && p.generatedTargets.visceralFat) || "—"}</div>
+                          <div style={{ fontWeight: 700, color: "var(--lc-banner-text, #1e40af)" }}>{(p.targets && p.targets.visceralFat) || (generatedTargets && generatedTargets.visceralFat) || (p.generatedTargets && p.generatedTargets.visceralFat) || "—"}</div>
                         </div>
                       </div>
                     </div>
@@ -346,7 +353,7 @@ export default function HomeSection({ ctx }) {
                 </div>)}
 
                 {/* ═══ MY DETAILS ═══ */}
-                {setupTab === "details" && (<div>
+                {setupTab === "details" && (<div data-testid="pf-card-details" data-layer="L3" style={PF_CARD}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>My Details</div>
                   <div style={{ fontSize: 10, color: "#475569", marginBottom: 10 }}>Your basic personal information.</div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
@@ -355,30 +362,30 @@ export default function HomeSection({ ctx }) {
                   {rf([["sex", "Sex", "select", "", "Male", "Female"], ["height", "Height (e.g. 5ft 11)"]])}
 
                   {/* Body Type Photo Upload */}
-                  <div style={{ marginTop: 12, padding: 12, background: "#eff6ff", borderRadius: 8, border: "1px solid #bfdbfe" }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: "#1e3a5f", marginBottom: 6 }}>📸 Body Type Photos</div>
+                  <div data-layer="info" style={layer("info", { marginTop: 12, padding: 12, background: "var(--lc-note-bg, #c9d6f8)", borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)" })}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 6 }}>📸 Body Type Photos</div>
                     <div style={{ fontSize: 10, color: "#475569", lineHeight: 1.5, marginBottom: 8 }}>Upload photos for your Companion's body type analysis. Best results from:<br/>• Front relaxed (full body, arms at sides)<br/>• Bicep flex (single arm, side on)<br/>• Side profile (relaxed)<br/>• Back relaxed or flexed<br/>• Legs: quad flex and calf raise</div>
-                    <label style={{ display: "block", padding: 10, background: "#fff", border: "2px dashed #93c5fd", borderRadius: 8, textAlign: "center", cursor: "pointer", fontSize: 11, color: "#1e3a5f" }}>
+                    <label style={{ display: "block", padding: 10, background: "#fff", border: "2px dashed var(--lc-open-border, #93c5fd)", borderRadius: 8, textAlign: "center", cursor: "pointer", fontSize: 11, color: "var(--lc-heading, #1e3a5f)" }}>
                       📷 Upload Body Type Photos
                       <input id="bodytype-photos" type="file" data-share="bodytype" accept="image/*" multiple onChange={function(e) { var picked = Array.prototype.slice.call(e.target.files || []); e.target.value = ""; runBodyTypePhotos(picked); }} style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0,0,0,0)", border: 0 }} />
                     </label>
                     <PrivacyNote />
-                    {bodyTypeIssues && (<div data-testid="bodytype-issues" style={{ marginTop: 8, padding: 8, borderRadius: 8, background: "#fffbeb", border: "1px solid #fde68a" }}>
+                    {bodyTypeIssues && (<div data-testid="bodytype-issues" data-layer="info" style={layer("info", { marginTop: 8, padding: 8, borderRadius: 8, background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)" })}>
                       {bodyTypeIssues.map(function(x) { return <div key={x.photo} role="alert" data-testid="bodytype-issue" style={{ fontSize: 11, fontWeight: 600, color: "#92400e", marginBottom: 4 }}>Photo {x.photo}: {x.msg}</div>; })}
                       <div style={{ fontSize: 10, color: "#475569", marginBottom: 6 }}>No analysis was done and nothing was saved.</div>
                       <div style={{ display: "flex", gap: 6 }}>
-                        <button disabled style={{ flex: 1, padding: 8, background: GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 600, opacity: 0.45, cursor: "not-allowed" }}>Save</button>
-                        <button onClick={function() { var el = document.getElementById("bodytype-photos"); if (el) el.click(); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Retake</button>
-                        <button onClick={function() { setBodyTypeIssues(null); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Cancel</button>
+                        <Button variant="primary" disabled style={{ flex: 1, padding: 8, background: GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 600, opacity: 0.45, cursor: "not-allowed" }}>Save</Button>
+                        <Button variant="secondary" onClick={function() { var el = document.getElementById("bodytype-photos"); if (el) el.click(); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Retake</Button>
+                        <Button variant="cancel" onClick={function() { setBodyTypeIssues(null); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Cancel</Button>
                       </div>
                     </div>)}
                   </div>
 
                   {/* My Companion Body Type Check */}
-                  <div style={{ marginTop: 10, padding: 12, background: "#eff6ff", borderRadius: 8, border: "1px solid #bfdbfe" }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: "#1e3a5f", marginBottom: 6 }}>🔍 My Companion Body Type Check</div>
+                  <div data-layer="info" style={layer("info", { marginTop: 10, padding: 12, background: "var(--lc-note-bg, #c9d6f8)", borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)" })}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 6 }}>🔍 My Companion Body Type Check</div>
                     <div style={{ fontSize: 10, color: "#475569", lineHeight: 1.5, marginBottom: 8 }}>Uses your answers, photos, and body comp data to determine body type, fibre dominance, ideal weight, and personalised assessment.</div>
-                    <button onClick={async function() {
+                    <Button variant="ai" onClick={async function() {
                       setGenPlanLoading(true); setFormMsg("Analysing body type...");
                       try {
                         var obd = p.onboarding || onboardInputs;
@@ -407,12 +414,12 @@ export default function HomeSection({ ctx }) {
                         }
                       } catch(e) { setFormMsg(window.isEnergyEmpty(e) ? window.energyEmptyMsg : "\u2717 Could not generate \u2014 check API key in Admin"); setTimeout(function() { setFormMsg(""); }, 4000); }
                       setGenPlanLoading(false);
-                    }} disabled={genPlanLoading} style={{ width: "100%", padding: 10, color: "#fff", border: "none", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: genPlanLoading ? "not-allowed" : "pointer", background: genPlanLoading ? "#94a3b8" : GRAD_PRIMARY }}>{genPlanLoading ? <span>Analysing, please wait <LoadingDots /></span> : "\ud83d\udd0d My Companion Body Type Check"}</button>
+                    }} disabled={genPlanLoading} style={{ width: "100%", padding: 10, color: "#fff", border: "none", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: genPlanLoading ? "not-allowed" : "pointer", background: genPlanLoading ? "#94a3b8" : GRAD_PRIMARY }}>{genPlanLoading ? <span>Analysing, please wait <LoadingDots /></span> : "\ud83d\udd0d My Companion Body Type Check"}</Button>
                   </div>
 
                   {/* Baseline Body Comp Upload */}
                   {(() => { var hasBaseline = p.body && p.body.weight && p.body.weight.length > 0; return (
-                    <div style={{ marginTop: 10, padding: 10, background: hasBaseline ? "#f1f5f9" : "#fef3c7", borderRadius: 8, border: "1px solid " + (hasBaseline ? "#e2e8f0" : "#fcd34d"), opacity: hasBaseline ? 0.6 : 1 }}>
+                    <div style={{ marginTop: 10, padding: 10, background: hasBaseline ? "#f1f5f9" : "var(--lc-note-bg, #c9d6f8)", borderRadius: 8, border: "1px solid " + (hasBaseline ? "#e2e8f0" : "var(--lc-banner-border, #bfdbfe)"), opacity: 1 /* Z9.2: was 0.6 when recorded — the grey text failed contrast (axe, first reached by the fixed profile-tab states) */ }}>
                       <div style={{ fontSize: 11, fontWeight: 600, color: hasBaseline ? "#475569" : "#92400e" }}>{hasBaseline ? "✓ Baseline body composition recorded" : "📊 Upload baseline body composition from your scales app (weight, body fat %, muscle mass etc)"}</div>
                     </div>
                   ); })()}
@@ -425,7 +432,7 @@ export default function HomeSection({ ctx }) {
                 </div>)}
 
                 {/* ═══ MY FAMILY ═══ */}
-                {setupTab === "family" && (<div>
+                {setupTab === "family" && (<div data-testid="pf-card-family" data-layer="L3" style={PF_CARD}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>My Family</div>
                   <div style={{ fontSize: 10, color: "#475569", marginBottom: 10 }}>Who you live with and relevant family health history.</div>
                   {rf([
@@ -435,7 +442,7 @@ export default function HomeSection({ ctx }) {
                 </div>)}
 
                 {/* ═══ MY PERSONALITY ═══ */}
-                {setupTab === "personality" && (<div>
+                {setupTab === "personality" && (<div data-testid="pf-card-personality" data-layer="L3" style={PF_CARD}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>My Personality</div>
                   <div style={{ fontSize: 10, color: "#475569", marginBottom: 10 }}>Understanding your personality helps tailor motivation strategies and habit formation approaches.</div>
                   {rf([
@@ -447,7 +454,7 @@ export default function HomeSection({ ctx }) {
                 </div>)}
 
                 {/* ═══ MY LIFESTYLE ═══ */}
-                {setupTab === "lifestyle" && (<div>
+                {setupTab === "lifestyle" && (<div data-testid="pf-card-lifestyle" data-layer="L3" style={PF_CARD}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>My Lifestyle</div>
                   <div style={{ fontSize: 10, color: "#475569", marginBottom: 10 }}>Your daily routines, work pattern, and current activity level.</div>
                   {rf([
@@ -465,7 +472,7 @@ export default function HomeSection({ ctx }) {
 
 
                 {/* ═══ MY EATING & DRINKING ═══ */}
-                {setupTab === "eating" && (<div>
+                {setupTab === "eating" && (<div data-testid="pf-card-eating" data-layer="L3" style={PF_CARD}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>My Eating & Drinking</div>
                   <div style={{ fontSize: 10, color: "#475569", marginBottom: 10 }}>Your current eating habits and relationship with food help us build a sustainable plan.</div>
                   {rf([
@@ -482,7 +489,7 @@ export default function HomeSection({ ctx }) {
                 </div>)}
 
                 {/* ═══ MY WELLBEING ═══ */}
-                {setupTab === "wellbeing" && (<div>
+                {setupTab === "wellbeing" && (<div data-testid="pf-card-wellbeing" data-layer="L3" style={PF_CARD}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>My Wellbeing</div>
                   <div style={{ fontSize: 10, color: "#475569", marginBottom: 10 }}>Sleep, mental health and neurodiversity inform how we approach habit formation and support.</div>
                   <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 4, marginTop: 8 }}>Sleep</div>
@@ -505,7 +512,7 @@ export default function HomeSection({ ctx }) {
                 </div>)}
 
                 {/* ═══ MY HEALTH ═══ */}
-                {setupTab === "health" && (<div>
+                {setupTab === "health" && (<div data-testid="pf-card-health" data-layer="L3" style={PF_CARD}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>My Health</div>
                   <div style={{ fontSize: 10, color: "#475569", marginBottom: 10 }}>Medical history and current health status. This helps your Companion understand your starting point.</div>
                   {rf([
@@ -521,11 +528,11 @@ export default function HomeSection({ ctx }) {
                 </div>)}
 
                 {/* Save Setup button - below form */}
-                <button onClick={async function() { var nd = JSON.parse(JSON.stringify(data)); nd[activeTab].onboarding = onboardInputs; if (!nd[activeTab].profile) nd[activeTab].profile = {}; var ob = onboardInputs; if (ob.name) nd[activeTab].profile.name = ob.name; if (ob.dob) { nd[activeTab].profile.dob = ob.dob; nd[activeTab].profile.age = calcAge(ob.dob); } if (ob.sex) nd[activeTab].profile.sex = ob.sex; if (ob.height) nd[activeTab].profile.height = ob.height; if (ob.conditions) { nd[activeTab].healthProfile = ob.conditions; } if (ob.painAreas) { nd[activeTab].healthNotes = ob.painAreas; } if (ob.medications) { if (!Array.isArray(nd[activeTab].meds)) nd[activeTab].meds = []; var newMeds = ob.medications.split(",").map(function(m){return m.trim();}).filter(function(m){return m && !nd[activeTab].meds.some(function(em){return (em.name||em).toLowerCase() === m.toLowerCase();});}); newMeds.forEach(function(m){ nd[activeTab].meds.push({name:m,dose:"",freq:"",time:"",notes:"",started:new Date().toISOString().slice(0,10),active:true}); }); } if (ob.bloods) { var bl = nd[activeTab].bloods || []; bl.push({date:new Date().toISOString().slice(0,10),notes:ob.bloods,source:"setup"}); nd[activeTab].bloods = bl; } await saveData(nd); setSetupDirty(false); setFormMsg("✓ Setup saved"); setTimeout(function() { setFormMsg(""); }, 3000); }} disabled={!setupDirty} style={{ width: "100%", marginTop: 12, marginBottom: 10, padding: 10, color: setupDirty ? "#fff" : "#475569", border: setupDirty ? "none" : "1px solid #e2e8f0", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: setupDirty ? "pointer" : "default", background: setupDirty ? GRAD_PRIMARY : "#f1f5f9" }}>{setupDirty ? "Save Setup" : "✓ Saved"}</button>
+                <Button variant="primary" onClick={async function() { var nd = JSON.parse(JSON.stringify(data)); nd[activeTab].onboarding = onboardInputs; if (!nd[activeTab].profile) nd[activeTab].profile = {}; var ob = onboardInputs; if (ob.name) nd[activeTab].profile.name = ob.name; if (ob.dob) { nd[activeTab].profile.dob = ob.dob; nd[activeTab].profile.age = calcAge(ob.dob); } if (ob.sex) nd[activeTab].profile.sex = ob.sex; if (ob.height) nd[activeTab].profile.height = ob.height; if (ob.conditions) { nd[activeTab].healthProfile = ob.conditions; } if (ob.painAreas) { nd[activeTab].healthNotes = ob.painAreas; } if (ob.medications) { if (!Array.isArray(nd[activeTab].meds)) nd[activeTab].meds = []; var newMeds = ob.medications.split(",").map(function(m){return m.trim();}).filter(function(m){return m && !nd[activeTab].meds.some(function(em){return (em.name||em).toLowerCase() === m.toLowerCase();});}); newMeds.forEach(function(m){ nd[activeTab].meds.push({name:m,dose:"",freq:"",time:"",notes:"",started:new Date().toISOString().slice(0,10),active:true}); }); } if (ob.bloods) { var bl = nd[activeTab].bloods || []; bl.push({date:new Date().toISOString().slice(0,10),notes:ob.bloods,source:"setup"}); nd[activeTab].bloods = bl; } await saveData(nd); setSetupDirty(false); setFormMsg("✓ Setup saved"); setTimeout(function() { setFormMsg(""); }, 3000); }} disabled={!setupDirty} style={{ width: "100%", marginTop: 12, marginBottom: 10, padding: 10, color: setupDirty ? "#fff" : "#475569", border: setupDirty ? "none" : "1px solid #e2e8f0", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: setupDirty ? "pointer" : "default", background: setupDirty ? GRAD_PRIMARY : "#f1f5f9" }}>{setupDirty ? "Save Setup" : "✓ Saved"}</Button>
 
                 {/* Privacy notice */}
-                <div style={{ padding: 10, background: "linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%)", borderRadius: 8, border: "1px solid #bfdbfe", marginBottom: 10, fontSize: 10, color: "#475569", lineHeight: 1.6 }}>
-                  <div style={{ fontWeight: 700, fontSize: 11, color: "#1e40af", marginBottom: 4 }}>🔒 Your information is private</div>
+                <div data-testid="privacy-box" data-layer="info" style={layer("info", { padding: 10, borderRadius: 8, border: "1px solid var(--lc-banner-border, #bfdbfe)", marginBottom: 10, fontSize: 10, color: "#475569", lineHeight: 1.6 })}>   {/* Z9-18 */}
+                  <div style={{ fontWeight: 700, fontSize: 11, color: "var(--lc-banner-text, #1e40af)", marginBottom: 4 }}>🔒 Your information is private</div>
                   Your data is used solely by your Lifecare Companion™ to tailor recommendations, feedback and support to work best with you and achieve the best possible outcome. No information is shared with third parties. Anything your Companion prepares is processed without linking it to any identifiable individual. You choose what information to share — more detail helps your Lifecare Companion™ provide better, more personalised guidance, but every field is optional.
                 </div>
                 </div>{/* end grey sub-container */}
@@ -538,16 +545,16 @@ export default function HomeSection({ ctx }) {
                 {[["name","Name"],["age","Age"],["sex","Sex"],["height","Height"],["bodyType","Body Type"],["fibreType","Fibre Type"],["idealWeight","Ideal Weight"]].map(function(pair) { return (<div key={pair[0]}><label htmlFor={"pf-new-" + pair[0]} style={labelStyle}>{pair[1]}</label><input id={"pf-new-" + pair[0]} value={profileInputs[pair[0]] || ""} onChange={function(e) { setProfileInputs(function(q) { var n = Object.assign({}, q); n[pair[0]] = e.target.value; return n; }); }} style={inputStyle} /></div>); })}
               </div>
               <div style={{ marginTop: 8 }}><label htmlFor="pf-new-notes" style={labelStyle}>My Notes</label><textarea id="pf-new-notes" value={profileInputs.notes || ""} onChange={function(e) { setProfileInputs(function(q) { return Object.assign({}, q, { notes: e.target.value }); }); }} style={{ ...inputStyle, minHeight: 50, resize: "vertical" }} /></div>
-              <button onClick={async function() { var nd = JSON.parse(JSON.stringify(data)); nd[activeTab].profile = profileInputs; await saveData(nd); setShowProfile(false); setFormMsg("✓ Profile updated"); setTimeout(function() { setFormMsg(""); }, 3000); }} style={{ ...btnP(), marginTop: 8 }}>Save Profile</button>
+              <Button variant="primary" onClick={async function() { var nd = JSON.parse(JSON.stringify(data)); nd[activeTab].profile = profileInputs; await saveData(nd); setShowProfile(false); setFormMsg("✓ Profile updated"); setTimeout(function() { setFormMsg(""); }, 3000); }} style={{ ...btnP(), marginTop: 8 }}>Save Profile</Button>
             </div>)}
 
             <div style={{ textAlign: "center", padding: showOnboarding ? "8px 14px 10px" : "0 14px 10px", borderTop: showOnboarding ? "1px solid #e2e8f0" : "none" }}>
-              <button onClick={() => { if (!showOnboarding) { var ob2 = p.onboarding || {}; setOnboardInputs(Object.assign({ conditions: "", medications: "", neurodiversity: "", bloods: "", goals: "", activity: "", equipment: "", dietary: "", allergies: "", livingSituation: "", familyHistory: "", personalityType: "", motivationStyle: "", whatDerails: "", accountabilityPref: "", occupation: "", workPattern: "", workHours: "", commute: "", sleepHours: "", sleepQuality: "", sleepIssues: "", screensBed: "", caffeineCutoff: "", cookingConfidence: "", eatingOutFreq: "", whoCooks: "", mealRegularity: "", emotionalEating: "", waterIntake: "", caffeineDaily: "", alcoholFrequency: "", stressLevel: "", mainStressors: "", copingStrategies: "", mentalHealth: "", currentSupport: "", injuries: "", painAreas: "", weightHighest: "", weightLowest: "", previousDiets: "" }, ob2, { name: ob2.name || prof.name || "", dob: ob2.dob || prof.dob || "", sex: ob2.sex || prof.sex || "", height: ob2.height || prof.height || "" })); setSetupTab("profile"); } setShowOnboarding(!showOnboarding); }} style={{ background: "none", border: "none", fontSize: 11, color: "#475569", cursor: "pointer", padding: "4px 12px" }}>{showOnboarding ? "▲ Hide Profile" : "▼ My Profile"}</button>
+              <Button variant="keep" keep="link" onClick={() => { if (!showOnboarding) { var ob2 = p.onboarding || {}; setOnboardInputs(Object.assign({ conditions: "", medications: "", neurodiversity: "", bloods: "", goals: "", activity: "", equipment: "", dietary: "", allergies: "", livingSituation: "", familyHistory: "", personalityType: "", motivationStyle: "", whatDerails: "", accountabilityPref: "", occupation: "", workPattern: "", workHours: "", commute: "", sleepHours: "", sleepQuality: "", sleepIssues: "", screensBed: "", caffeineCutoff: "", cookingConfidence: "", eatingOutFreq: "", whoCooks: "", mealRegularity: "", emotionalEating: "", waterIntake: "", caffeineDaily: "", alcoholFrequency: "", stressLevel: "", mainStressors: "", copingStrategies: "", mentalHealth: "", currentSupport: "", injuries: "", painAreas: "", weightHighest: "", weightLowest: "", previousDiets: "" }, ob2, { name: ob2.name || prof.name || "", dob: ob2.dob || prof.dob || "", sex: ob2.sex || prof.sex || "", height: ob2.height || prof.height || "" })); setSetupTab("profile"); } setShowOnboarding(!showOnboarding); }} style={{ background: "none", border: "none", fontSize: 11, color: "var(--lc-link, #1d4ed8)", cursor: "pointer", padding: "4px 12px" }}>{showOnboarding ? "▲ Hide Profile" : "▼ My Profile"}</Button>
             </div>
           </div>); })()}
 
           {/* ── MY MOOD ── */}
-          <div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: "10px 16px", marginBottom: 14 }}>
+          <div data-layer="L1" style={layer("L1", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: "10px 16px", marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <div role="heading" aria-level={3} style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>My Mood</div>
               {userMood !== null && <div style={{ fontSize: 10, color: MOOD_TEXT[userMood], fontWeight: 600 }}>{MOOD_LABELS[userMood]}</div>}
@@ -556,7 +563,7 @@ export default function HomeSection({ ctx }) {
               {MOOD_EMOJIS.map(function(emoji, idx) {
                 var currentMood = dailyMood ? dailyMood.mood : null;
                 var isSelected = currentMood === idx;
-                return (<button key={idx} onClick={async function() {
+                return (<Button variant="select" on={isSelected} key={idx} onClick={async function() {
                   var todayStr = new Date().toISOString().split("T")[0];
                   var newMood = currentMood === idx ? null : idx;
                   var newDailyMood = newMood !== null ? { date: todayStr, mood: newMood } : null;
@@ -564,7 +571,7 @@ export default function HomeSection({ ctx }) {
                   setUserMood(newMood);
                   await sSet("daily_mood_" + activeTab, JSON.stringify(newDailyMood));
                   await sSet("user_mood_" + activeTab, JSON.stringify(newMood));
-                }} title={MOOD_LABELS[idx]} aria-label={"Mood: " + MOOD_LABELS[idx]} aria-pressed={isSelected} style={{ flex: 1, padding: "6px 0", border: isSelected ? "2px solid " + MOOD_COLORS[idx] : "1px solid " + accentBorder, borderRadius: 8, background: isSelected ? MOOD_COLORS[idx] + "18" : accentLight, fontSize: 16, cursor: "pointer", transition: "all 0.2s ease", transform: isSelected ? "scale(1.08)" : "scale(1)", filter: (currentMood !== null && !isSelected) ? "grayscale(0.5) opacity(0.5)" : "none" }}>{emoji}</button>);
+                }} title={MOOD_LABELS[idx]} aria-label={"Mood: " + MOOD_LABELS[idx]} aria-pressed={isSelected} style={{ flex: 1, padding: "6px 0", border: isSelected ? "2px solid " + MOOD_COLORS[idx] : "1px solid " + accentBorder, borderRadius: 8, background: isSelected ? MOOD_COLORS[idx] + "18" : accentLight, fontSize: 16, cursor: "pointer", transition: "all 0.2s ease", transform: isSelected ? "scale(1.08)" : "scale(1)", filter: (currentMood !== null && !isSelected) ? "grayscale(0.5) opacity(0.5)" : "none" }}>{emoji}</Button>);
               })}
             </div>
           </div>
@@ -627,7 +634,7 @@ export default function HomeSection({ ctx }) {
                     </div>);
                   })}
                   </div>
-                  <button onClick={function() { setSection("meals"); setEatDay(todayFull); }} style={{ ...btnMT, width: "100%", justifyContent: "center", marginTop: 6, gap: 4, fontSize: 11, background: accentVariant(accent, 85) }}><span style={{ fontSize: 11 }}>🍽️</span> Open</button>
+                  <Button variant="open" onClick={function() { setSection("meals"); setEatDay(todayFull); }} style={{ ...btnMT, width: "100%", justifyContent: "center", marginTop: 6, gap: 4, fontSize: 11, background: accentVariant(accent, 85) }}><span style={{ fontSize: 11 }}>🍽️</span> Open</Button>
                 </div>
               </div>);
             };
@@ -646,23 +653,23 @@ export default function HomeSection({ ctx }) {
                   })}
                   {todayExercises.length > 5 && <div style={{ fontSize: 10, color: "#475569", padding: "2px 0" }}>+{todayExercises.length - 5} more</div>}
                   </div>
-                  <button onClick={function() { setSection("weights"); setExerciseDay(todayFull); }} style={{ ...btnMT, width: "100%", justifyContent: "center", marginTop: 6, gap: 4, fontSize: 11, background: accentVariant(accent, 85) }}><span style={{ fontSize: 11 }}>🏋️</span> Open</button>
+                  <Button variant="open" onClick={function() { setSection("weights"); setExerciseDay(todayFull); }} style={{ ...btnMT, width: "100%", justifyContent: "center", marginTop: 6, gap: 4, fontSize: 11, background: accentVariant(accent, 85) }}><span style={{ fontSize: 11 }}>🏋️</span> Open</Button>
                 </div>
               </div>);
             };
 
-            return (<div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", marginBottom: 14, overflow: "hidden" }}>
-              <button onClick={function() { setShowMyDay(!showMyDay); }} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 16px", background: "none", border: "none", cursor: "pointer" }}>
+            return (<div data-layer="L1" style={layer("L1", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", marginBottom: 14, overflow: "hidden", boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>
+              <Button variant="keep" keep="accordion" onClick={function() { setShowMyDay(!showMyDay); }} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 16px", background: "none", border: "none", cursor: "pointer" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <span role="heading" aria-level={3} style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>My Day</span>
                   <span style={{ fontSize: 11, color: "#475569" }}>{todayLabel}</span>
                 </div>
                 <span style={{ fontSize: 11, color: "#475569" }}>{showMyDay ? "▲" : "▼"}</span>
-              </button>
+              </Button>
               {showMyDay && (<div style={{ padding: "0 12px 12px" }}>
                 <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
-                  <div style={{ flex: 1, background: accentLight, borderRadius: 8, border: "1px solid #cbd5e1", display: "flex", flexDirection: "column", overflow: "hidden" }}>{renderEating()}</div>
-                  <div style={{ flex: 1, background: accentLight, borderRadius: 8, border: "1px solid #cbd5e1", display: "flex", flexDirection: "column", overflow: "hidden" }}>{renderExercises()}</div>
+                  <div data-layer="L2" style={layer("L2", { flex: 1, background: accentLight, borderRadius: 8, border: "1px solid #cbd5e1", display: "flex", flexDirection: "column", overflow: "hidden" })}>{renderEating()}</div>
+                  <div data-layer="L2" style={layer("L2", { flex: 1, background: accentLight, borderRadius: 8, border: "1px solid #cbd5e1", display: "flex", flexDirection: "column", overflow: "hidden" })}>{renderExercises()}</div>
                 </div>
               </div>)}
             </div>);
@@ -672,18 +679,22 @@ export default function HomeSection({ ctx }) {
           <TodayCard data={data} who={activeTab} saveData={saveData} onSetup={openGoalSetup} />
 
           {/* ── MY JOURNAL ── */}
-          <div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", marginBottom: 14, overflow: "hidden" }}>
+          <div data-layer="L1" style={layer("L1", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", marginBottom: 14, overflow: "hidden", boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>
             <div style={{ padding: "10px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                 <span role="heading" aria-level={3} style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>My Journal</span>
                 <span style={{ fontSize: 10, color: "#475569" }}>{(() => { var todayEntries = journalEntries.filter(function(e) { return e.date === new Date().toISOString().split("T")[0]; }); return todayEntries.length > 0 ? todayEntries.length + " today" : ""; })()}</span>
               </div>
             </div>
-            <div style={{ margin: "0 12px 12px", background: accentLight, borderRadius: 8, border: "1px solid " + accentBorder, padding: 12 }}>
+            <div data-layer="L2" style={layer("L2", { margin: "0 12px 12px", background: accentLight, borderRadius: 8, border: "1px solid " + accentBorder, padding: 12 })}>
               <div style={{ fontSize: 11, fontWeight: 700, color: "#475569", marginBottom: 6 }}>Journal Entry</div>
-              <textarea value={journalText} onChange={function(e) { setJournalText(e.target.value); }} placeholder="How are you feeling? What's on your mind today..." style={{ width: "100%", minHeight: 60, padding: "10px 12px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 12, lineHeight: 1.5, color: "#334155", resize: "vertical", fontFamily: "inherit", boxSizing: "border-box", background: "#fff" }} />
-              <button onClick={async function() {
-                if (!journalText.trim()) return;
+              <textarea id="journal-text" aria-label="Journal entry" value={journalText} onChange={function(e) { setJournalText(e.target.value); if (journalNote && journalNote.indexOf("✓") !== 0) setJournalNote(""); }} placeholder="How are you feeling? What's on your mind today..." style={{ width: "100%", minHeight: 60, padding: "10px 12px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 12, lineHeight: 1.5, color: "#334155", resize: "vertical", fontFamily: "inherit", boxSizing: "border-box", background: "#fff", overflowY: journalText ? "auto" : "hidden" }} />
+              {/* Z9.3-8 (JC 28 Dec 21:58): "Add doesn't work". Cause: the entry WAS saved, but Recent Entries stayed collapsed, so
+                  nothing changed on screen, and the "✓ added" note shows at the top of the page, out of sight; with no text the
+                  button was half-faded and did nothing. Now: always the solid navy Add (as "+ Add Exercise"); empty → a hint and
+                  the field is focused; saved → Recent Entries opens with the new entry first and a note under the button. */}
+              <Button variant="add" data-testid="journal-add" onClick={async function() {
+                if (!journalText.trim()) { setJournalNote("Type your entry above first"); var _ta = document.getElementById("journal-text"); if (_ta) _ta.focus(); return; }
                 var todayStr = new Date().toISOString().split("T")[0];
                 var newEntry = { id: Date.now().toString(), date: todayStr, text: journalText.trim(), mood: dailyMood ? dailyMood.mood : null, ts: new Date().toISOString() };
                 var updated = [newEntry].concat(journalEntries);
@@ -691,33 +702,35 @@ export default function HomeSection({ ctx }) {
                 setJournalText("");
                 await sSet("journal_" + activeTab, JSON.stringify(updated));
                 /* Mood face persists — NOT consumed on journal add. Resets only on new day or user tap. */
-                setFormMsg("✓ Journal entry added");
-                setTimeout(function() { setFormMsg(""); }, 3000);
-              }} disabled={!journalText.trim()} style={{ ...btnAdd, width: "100%", justifyContent: "center", marginTop: 8, padding: "6px 8px", cursor: journalText.trim() ? "pointer" : "not-allowed", opacity: journalText.trim() ? 1 : 0.5 }}>+ Add Journal Entry</button>
+                setShowRecentJournal(true);
+                setJournalNote("✓ Journal entry added");
+                setTimeout(function() { setJournalNote(""); }, 3000);
+              }} style={{ ...btnAdd, width: "100%", justifyContent: "center", marginTop: 8, padding: "6px 0" }}>+ Add Journal Entry</Button>
+              {journalNote && <div role="status" aria-live="polite" data-testid="journal-note" style={{ fontSize: 11, fontWeight: 600, color: journalNote.indexOf("✓") === 0 ? "#166534" : "#334155", marginTop: 6 }}>{journalNote}</div>}
 
             {/* Recent entries (last 4) */}
             {journalEntries.length > 0 && (<div style={{ borderTop: "1px solid #e2e8f0", marginTop: 10 }}>
-              <button onClick={function() { setShowRecentJournal(!showRecentJournal); }} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0", background: "none", border: "none", cursor: "pointer" }}>
+              <Button variant="keep" keep="accordion" onClick={function() { setShowRecentJournal(!showRecentJournal); }} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0", background: "none", border: "none", cursor: "pointer" }}>
                 <span style={{ fontSize: 11, fontWeight: 600, color: "#475569" }}>Recent Entries</span>
                 <span style={{ fontSize: 10, color: "#475569" }}>{showRecentJournal ? "▲" : "▼"}</span>
-              </button>
+              </Button>
               {showRecentJournal && (<div>
                 {journalEntries.slice(0, 4).map(function(entry) {
                   var entryDate = new Date(entry.ts || entry.date);
                   var dateLabel = entryDate.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
                   var timeLabel = entry.ts ? new Date(entry.ts).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
-                  return (<div key={entry.id} style={{ padding: "8px 10px", marginBottom: 6, background: "#f1f5f9", borderRadius: 8, border: "1px solid #e2e8f0" }}>
+                  return (<div key={entry.id} data-layer="L3" style={layer("L3", { padding: "8px 10px", marginBottom: 6, background: "#f1f5f9", borderRadius: 8, border: "1px solid #e2e8f0" })}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                         {entry.mood !== null && entry.mood !== undefined && <span style={{ fontSize: 13 }}>{MOOD_EMOJIS[entry.mood]}</span>}
                         <span style={{ fontSize: 10, color: "#475569", fontWeight: 600 }}>{dateLabel}{timeLabel ? " · " + timeLabel : ""}</span>
                       </div>
-                      <button onClick={async function() {
+                      <Button variant="danger-soft" onClick={async function() {
                         if (!window.confirm("Delete this journal entry? This can't be undone.")) return;
                         var updated = journalEntries.filter(function(e) { return e.id !== entry.id; });
                         setJournalEntries(updated);
                         await sSet("journal_" + activeTab, JSON.stringify(updated));
-                      }} style={btnDelete} title="Delete entry">🗑 Del</button>
+                      }} style={btnDelete} title="Delete entry">🗑 Del</Button>
                     </div>
                     <div style={{ fontSize: 12, lineHeight: 1.5, color: "#334155", whiteSpace: "pre-wrap" }}>{entry.text}</div>
                   </div>);
@@ -727,16 +740,16 @@ export default function HomeSection({ ctx }) {
 
             {/* Full history */}
             {journalEntries.length > 4 && (<div style={{ borderTop: "1px solid #e2e8f0" }}>
-              <button onClick={function() { setShowFullJournal(!showFullJournal); }} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0", background: "none", border: "none", cursor: "pointer" }}>
+              <Button variant="keep" keep="accordion" onClick={function() { setShowFullJournal(!showFullJournal); }} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0", background: "none", border: "none", cursor: "pointer" }}>
                 <span style={{ fontSize: 11, fontWeight: 600, color: "#475569" }}>Full History ({journalEntries.length} entries)</span>
                 <span style={{ fontSize: 10, color: "#475569" }}>{showFullJournal ? "▲" : "▼"}</span>
-              </button>
+              </Button>
               {showFullJournal && (<div style={{ maxHeight: 400, overflowY: "auto" }}>
                 {journalEntries.slice(4).map(function(entry) {
                   var entryDate = new Date(entry.ts || entry.date);
                   var dateLabel = entryDate.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
                   var timeLabel = entry.ts ? new Date(entry.ts).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
-                  return (<div key={entry.id} style={{ padding: "8px 10px", marginBottom: 6, background: "#f1f5f9", borderRadius: 8, border: "1px solid #e2e8f0" }}>
+                  return (<div key={entry.id} data-layer="L3" style={layer("L3", { padding: "8px 10px", marginBottom: 6, background: "#f1f5f9", borderRadius: 8, border: "1px solid #e2e8f0" })}>
                     <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
                       {entry.mood !== null && entry.mood !== undefined && <span style={{ fontSize: 13 }}>{MOOD_EMOJIS[entry.mood]}</span>}
                       <span style={{ fontSize: 10, color: "#475569", fontWeight: 600 }}>{dateLabel}{timeLabel ? " · " + timeLabel : ""}</span>
@@ -749,31 +762,31 @@ export default function HomeSection({ ctx }) {
             </div>
           </div>
 
-          <FeedbackCard id="home">   {/* v2.153.0 (Z2): shared card, feedback + history inside the grey box */}
+          <FeedbackCard id="home" section="L1">   {/* v2.153.0 (Z2): shared card, feedback + history inside the grey box */}
           <MyComments id="home" />
-          <button onClick={generateFeedback} disabled={feedbackLoading} style={{ width: "100%", padding: 12, color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: feedbackLoading ? "not-allowed" : "pointer", opacity: feedbackLoading ? 0.7 : 1, background: feedbackLoading ? "#94a3b8" : GRAD_PRIMARY, marginBottom: 14 }}>{feedbackLoading ? <span>Generating, please wait <LoadingDots /></span> : "My Companion Feedback"}</button>
-          <button onClick={function(){setHomeFbExpanded(!homeFbExpanded);}} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:11,color:"#475569",cursor:"pointer",marginTop:4}}>{homeFbExpanded ? "▲ Hide Feedback" : "▼ Show Feedback"}</button>
-          {homeFbExpanded && feedbackResults[activeTab] && (() => { const fb = feedbackResults[activeTab]; return (<div data-fb-new="home" style={{ marginBottom: 14 }}><div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", overflow: "hidden" }}>
+          <Button variant="ai" onClick={generateFeedback} disabled={feedbackLoading} style={{ width: "100%", padding: 12, color: "#fff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: feedbackLoading ? "not-allowed" : "pointer", opacity: feedbackLoading ? 0.7 : 1, background: feedbackLoading ? "#94a3b8" : GRAD_PRIMARY, marginBottom: 14 }}>{feedbackLoading ? <span>Generating, please wait <LoadingDots /></span> : "My Companion Feedback"}</Button>
+          <Button variant="link" onClick={function(){setHomeFbExpanded(!homeFbExpanded);}} style={{width:"100%",padding:6,background:"none",border:"1px solid #e2e8f0",borderRadius:6,fontSize:11,color:"#475569",cursor:"pointer",marginTop:4}}>{homeFbExpanded ? "▲ Hide Feedback" : "▼ Show Feedback"}</Button>
+          {homeFbExpanded && feedbackResults[activeTab] && (() => { const fb = feedbackResults[activeTab]; return (<div data-fb-new="home" style={{ marginBottom: 14 }}><div data-layer="L1" style={layer("L1", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", overflow: "hidden", boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>
             {fb._when && <div style={{ padding: "6px 14px", background: "#f8fafc", fontSize: 10, color: "#475569", borderBottom: "1px solid #e2e8f0" }}>Generated {fb._when} for {isJC ? "JC" : "Becks"}</div>}
-            <div style={{ padding: "8px 14px", borderBottom: "1px solid #e2e8f0" }}><div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ fontSize: 14 }}>☕</span><span style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f" }}>Companion Check-in</span></div></div>
+            <div style={{ padding: "8px 14px", borderBottom: "1px solid #e2e8f0" }}><div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ fontSize: 14 }}>☕</span><span style={{ fontSize: 11, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)" }}>Companion Check-in</span></div></div>
             {fb.chat ? (<div style={{ padding: "14px 16px" }}>{fb.chat.split("\n\n").map(function(para, pi) { return <p key={pi} style={{ fontSize: 12, lineHeight: 1.6, color: "#334155", margin: pi === 0 ? 0 : "10px 0 0 0" }}>{para}</p>; })}</div>) : (<div>
             <div style={{ padding: "12px 14px", background: "#e0f2fe", borderBottom: "1px solid #bae6fd" }}><div style={{ fontSize: 12, fontWeight: 700, color: "#0c4a6e" }}>What's going well</div>{fb.good?.map((g, i) => <div key={i} style={{ fontSize: 12, color: "#0c4a6e", marginTop: 4 }}>✓ {g}</div>)}</div>
-            <div style={{ padding: "12px 14px", background: "#fef3c7", borderBottom: "1px solid #fcd34d" }}><div style={{ fontSize: 12, fontWeight: 700, color: "#92400e" }}>Opportunities</div>{fb.opportunities?.map((o, i) => <div key={i} style={{ fontSize: 12, color: "#92400e", marginTop: 4 }}>→ {o}</div>)}</div>
-            <div style={{ padding: "12px 14px", background: "#dbeafe" }}><div style={{ fontSize: 12, fontWeight: 700, color: "#1e40af" }}>Focus next 2 weeks</div>{(Array.isArray(fb.focus) ? fb.focus : [fb.focus]).map((f, i) => <div key={i} style={{ fontSize: 12, color: "#1e40af", marginTop: 4 }}>★ {f}</div>)}</div>
+            <div data-layer="info" style={layer("info", { padding: "12px 14px", background: "var(--lc-note-bg, #c9d6f8)", borderBottom: "1px solid var(--lc-banner-border, #bfdbfe)" })}><div style={{ fontSize: 12, fontWeight: 700, color: "#92400e" }}>Opportunities</div>{fb.opportunities?.map((o, i) => <div key={i} style={{ fontSize: 12, color: "#92400e", marginTop: 4 }}>→ {o}</div>)}</div>
+            <div style={{ padding: "12px 14px", background: "#dbeafe" }}><div style={{ fontSize: 12, fontWeight: 700, color: "var(--lc-banner-text, #1e40af)" }}>Focus next 2 weeks</div>{(Array.isArray(fb.focus) ? fb.focus : [fb.focus]).map((f, i) => <div key={i} style={{ fontSize: 12, color: "var(--lc-banner-text, #1e40af)", marginTop: 4 }}>★ {f}</div>)}</div>
             </div>)}
           </div>
           {renderThread(fb, "home", activeTab, updateHomeFb, activeTab)}
           </div>); })()}
           {feedbackHistory[activeTab] && feedbackHistory[activeTab].length > 0 && (<div style={{ marginBottom: 14, marginTop: 10, textAlign: "center" }}>
-            <button onClick={() => setShowFbHistory(!showFbHistory)} style={{ fontSize: 11, color: "#475569", background: accentBtnLight, border: "1px solid " + accentBtnBorder, borderRadius: 6, padding: "6px 12px", cursor: "pointer", marginBottom: 8 }}>{showFbHistory ? "Hide" : "Show"} Feedback History ({feedbackHistory[activeTab].length})</button>
+            <Button variant="link" onClick={() => setShowFbHistory(!showFbHistory)} style={{ fontSize: 11, color: "#475569", background: accentBtnLight, border: "1px solid " + accentBtnBorder, borderRadius: 6, padding: "6px 12px", cursor: "pointer", marginBottom: 8 }}>{showFbHistory ? "▾ Hide" : "▸ Show"} Feedback History ({feedbackHistory[activeTab].length})</Button>
             {showFbHistory && feedbackHistory[activeTab].map((hb, hi) => (
-              <div key={hi} style={{ background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", marginBottom: 8, overflow: "hidden", opacity: 0.8 }}>
+              <div key={hi} data-layer="L3" style={layer("L3", { background: "#fff", borderRadius: 10, border: "1px solid #e2e8f0", marginBottom: 8, overflow: "hidden", boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>
                 <div style={{ padding: "6px 12px", background: "#f8fafc", fontSize: 10, color: "#475569", borderBottom: "1px solid #e2e8f0" }}>Generated {hb._when}</div>
                 <div style={{ padding: "8px 12px", fontSize: 11 }}>
                   {hb.chat ? (<div style={{ color: "#334155", lineHeight: 1.5 }}>{hb.chat.split("\n\n").map(function(para, pi) { return <p key={pi} style={{ margin: pi === 0 ? 0 : "6px 0 0 0" }}>{para}</p>; })}</div>) : (<div>
                   <div style={{ color: "#0c4a6e", marginBottom: 4 }}>{(hb.good || []).map((g, gi) => <span key={gi}>✓ {g} </span>)}</div>
                   <div style={{ color: "#92400e", marginBottom: 4 }}>{(hb.opportunities || []).map((o, oi) => <span key={oi}>→ {o} </span>)}</div>
-                  <div style={{ color: "#1e40af" }}>★ {Array.isArray(hb.focus) ? hb.focus.join("; ") : hb.focus}</div>
+                  <div style={{ color: "var(--lc-banner-text, #1e40af)" }}>★ {Array.isArray(hb.focus) ? hb.focus.join("; ") : hb.focus}</div>
                   </div>)}
                 </div>
                 {hb._thread && hb._thread.length > 0 && <div style={{ padding: "6px 12px", background: "#f8fafc", borderTop: "1px solid #e2e8f0" }}>{latestFirst(hb._thread).map(function(m, mi) { return <div key={mi} style={{ fontSize: 11, color: m.role === "user" ? "#1e3a5f" : "#475569", marginBottom: 2 }}><span style={{ fontWeight: 600 }}>{m.role === "user" ? "You" : "Your Companion"}:</span> {m.text} {m.when ? <span style={{ fontSize: 9, color: "#475569" }}>· {m.when}</span> : null}</div>; })}</div>}

@@ -7,6 +7,7 @@ import { openApp, tab } from "./helpers.js";
 // v2.153.0 (Z2): the comments boxes now sit inside the shared feedback card (first item in its grey box) on Home and on
 // My Profile (JC 23 Dec), so the gap measured is the one above each card. (Superseded: the gap above the comments box itself.)
 const cardGapAbove = (page, id) => page.locator("[data-fb-card=" + id + "]").evaluate((el) => {
+  if (/^fb-section-/.test(el.parentElement.getAttribute("data-testid") || "")) el = el.parentElement;   // Z9.2-4: its white section, when it has one
   return Math.round(el.getBoundingClientRect().top - el.previousElementSibling.getBoundingClientRect().bottom);
 });
 

@@ -18,10 +18,9 @@ test("deploy workflow: manual only, waits for JC's approval (production environm
   const cfg = JSON.parse(fs.readFileSync("firebase.deploy.json", "utf8"));
   expect(cfg.database.rules).toBe("database.rules.json");
   expect(cfg.functions[0]).toMatchObject({ source: "functions", runtime: "nodejs22" });
-  // the next rules keep the shared data locked to the joint account
-  const next = fs.readFileSync("database.rules.next.json", "utf8");
-  const live = /auth\.uid === '([^']+)'/.exec(fs.readFileSync("database.rules.json", "utf8"))[1];
-  expect(next).toContain("'" + live + "'");
+  // the next rules keep the shared data locked to the joint account — since P1b by the protected flag, the same in both
+  const live = JSON.parse(fs.readFileSync("database.rules.json", "utf8")).rules, next = JSON.parse(fs.readFileSync("database.rules.next.json", "utf8")).rules;
+  for (const k of ["data", "data_build"]) { expect(next[k]).toEqual(live[k]); expect(live[k][".read"]).toContain("root.child('platform').child('protected').child(auth.uid).val() === true"); }
 });
 
 test("functions: the deployable set (no Stripe: it needs secrets and is off), App Check option wired, schedules present", () => {

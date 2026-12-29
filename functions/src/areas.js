@@ -52,7 +52,7 @@ var OWN = [
   [/^(comment|session)[_:]/, "exercise"], [/^session_feedback_all$/, "exercise"],
   [/^(meas_comment)[_:]/, "body"], [/^(meas_feedback|body_feedback)$/, "body"],
   [/^(health_fb|rag_health_hash)[_:]/, "health"], [/^health_feedback$/, "health"],
-  [/^(qa_history|help_history|feedback_results|feedback_history|eat_feedback)$/, "companion"],
+  [/^(qa_history|help_history|feedback_results|feedback_history|eat_feedback|eat_feedback_history)$/, "companion"],   // Z6 A7: eat_feedback_history
   [/^(user_colour|generated_targets|consent)[_:]/, "settings"],
   [/^(symptoms|hrt|gp_summary)[_:]/, "health"],
 ];

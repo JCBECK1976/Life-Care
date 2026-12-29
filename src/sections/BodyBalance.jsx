@@ -1,10 +1,12 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
+import Button from "../components/Button.jsx";
 import { readImageForAI } from "../lib/image.js";
 import React from "react";
 import PrivacyNote from "../components/PrivacyNote.jsx";
 import { handleApiError } from "../lib/api.js";
 import { looseJson, photoIssues } from "../lib/bodyPhotoCheck.js";
 import { REGIONS, buildPrompt, latestStructured, makeRecord, measurementTrends, nextDue, parseAnalysis } from "../lib/bodyBalance.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // v2.12.0 F2 Body balance check (My Body). Opt-in per person. Photos are analysed and discarded: they live only in
 // this function's memory for the one AI request. Only the structured result is saved (see src/lib/bodyBalance.js).
@@ -50,24 +52,24 @@ export default function BodyBalance(props) {
 
   var acceptFlag = function(i) { return save(function(pp) { var r = pp.progressPhotos[pp.progressPhotos.length - 1]; r.flags[i].accepted = true; }); };
   var regionLabel = function(k) { var r = REGIONS.find(function(x) { return x.k === k; }); return r ? r.l : k; };
-  var card = { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14 };
+  var card = layer("L1", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" });
 
-  return (<div data-testid="body-balance" style={card}>
+  return (<div data-testid="body-balance" data-layer="L1" style={card}>
     <div style={{ fontSize: 13, fontWeight: 800, color: "#0f172a", marginBottom: 4 }}>📸 Body balance check</div>
     <div style={{ fontSize: 10, color: "#475569", lineHeight: 1.5, marginBottom: 8 }}>Front, side and back photos, about every 4 weeks. The Companion scores the same checklist each time and compares it with your last check and your tape measurements. <b>Photos are analysed and never stored</b> — only the scores and notes are kept. Suggestions only: nothing in your plan changes unless you choose.</div>
-    {!optIn ? (<button onClick={function() { setOptIn(true); }} style={{ width: "100%", padding: 10, background: GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Turn on body balance checks for {name}</button>) : (<div>
+    {!optIn ? (<Button variant="primary" onClick={function() { setOptIn(true); }} style={{ width: "100%", padding: 10, background: GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>Turn on body balance checks for {name}</Button>) : (<div>
       <div data-testid="bb-status" style={{ fontSize: 11, color: "#0f172a", marginBottom: 8 }}>{last ? "Last check " + last.date + " (" + last.pose.replace(/\+/g, ", ") + ")" + (due ? " · next suggested " + due.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "") : "No progress photos yet. Take front, side and back photos (same light, same distance, relaxed) to start."}</div>
-      <label style={{ display: "block", padding: 10, background: "#f8fafc", border: "2px dashed #93c5fd", borderRadius: 8, textAlign: "center", cursor: busy ? "wait" : "pointer", fontSize: 12, fontWeight: 600, color: "#1e3a5f" }}>
+      <label style={{ display: "block", padding: 10, background: "#f8fafc", border: "2px dashed var(--lc-open-border, #93c5fd)", borderRadius: 8, textAlign: "center", cursor: busy ? "wait" : "pointer", fontSize: 12, fontWeight: 600, color: "var(--lc-heading, #1e3a5f)" }}>
         {busy ? "⏳ Checking…" : "📸 Choose photos (front, side, back)"}
         <input id="bb-photos" type="file" data-share="progress" accept="image/*" multiple disabled={busy} onChange={function(e) { run(e.target.files); e.target.value = ""; }} style={{ display: "none" }} />
       </label>
-      {issues && (<div data-testid="bb-issues" style={{ marginTop: 8, padding: 8, borderRadius: 8, background: "#fffbeb", border: "1px solid #fde68a" }}>
+      {issues && (<div data-testid="bb-issues" data-layer="info" style={layer("info", { marginTop: 8, padding: 8, borderRadius: 8, background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)" })}>
         {issues.map(function(x) { return <div key={x.photo} role="alert" data-testid="bb-issue" style={{ fontSize: 11, fontWeight: 600, color: "#92400e", marginBottom: 4 }}>Photo {x.photo}: {x.msg}</div>; })}
         <div style={{ fontSize: 10, color: "#475569", marginBottom: 6 }}>No scores were worked out and nothing was saved.</div>
         <div style={{ display: "flex", gap: 6 }}>
-          <button disabled style={{ flex: 1, padding: 8, background: GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 600, opacity: 0.45, cursor: "not-allowed" }}>Save</button>
-          <button onClick={function() { var el = document.getElementById("bb-photos"); if (el) el.click(); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Retake</button>
-          <button onClick={function() { setIssues(null); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Cancel</button>
+          <Button variant="primary" disabled style={{ flex: 1, padding: 8, background: GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 600, opacity: 0.45, cursor: "not-allowed" }}>Save</Button>
+          <Button variant="secondary" onClick={function() { var el = document.getElementById("bb-photos"); if (el) el.click(); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Retake</Button>
+          <Button variant="cancel" onClick={function() { setIssues(null); }} style={{ flex: 1, padding: 8, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Cancel</Button>
         </div>
       </div>)}
       {msg && <div data-testid="bb-msg" role="status" style={{ fontSize: 11, fontWeight: 600, marginTop: 6, color: msg.charAt(0) === "✓" ? "#166534" : msg.charAt(0) === "⏳" ? "#0c4a6e" : "#991b1b" }}>{msg}</div>}
@@ -81,14 +83,14 @@ export default function BodyBalance(props) {
           </tr>); })}
         </tbody></table>
         {last.summary && <div style={{ fontSize: 11, color: "#334155", marginTop: 8 }}>{last.summary}</div>}
-        {(last.flags || []).map(function(f, i) { return (<div key={i} data-testid="bb-flag" style={{ marginTop: 8, padding: 8, borderRadius: 8, background: "#fffbeb", border: "1px solid #fde68a", fontSize: 11 }}>
+        {(last.flags || []).map(function(f, i) { return (<div key={i} data-testid="bb-flag" data-layer="info" style={layer("info", { marginTop: 8, padding: 8, borderRadius: 8, background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)", fontSize: 11 })}>
           <div style={{ fontWeight: 700, color: "#92400e" }}>{regionLabel(f.region)}: {f.issue}</div>
           <div style={{ color: "#334155", margin: "2px 0 6px" }}>Suggestion: {f.suggestion}</div>
-          {f.accepted ? <div style={{ fontWeight: 700, color: "#166534" }}>✓ Accepted — your companion will keep this in mind</div> : <button onClick={function() { acceptFlag(i); }} style={{ padding: "6px 12px", background: "#fff", border: "1px solid #d97706", color: "#92400e", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>Accept suggestion</button>}
+          {f.accepted ? <div style={{ fontWeight: 700, color: "#166534" }}>✓ Accepted — your companion will keep this in mind</div> : <Button variant="primary" onClick={function() { acceptFlag(i); }} style={{ padding: "6px 12px", background: "#fff", border: "1px solid #d97706", color: "#92400e", borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>Accept suggestion</Button>}
         </div>); })}
       </div>)}
       <PrivacyNote />
-      <button onClick={function() { setOptIn(false); }} style={{ marginTop: 10, background: "none", border: "none", color: "#475569", fontSize: 10, cursor: "pointer", textDecoration: "underline" }}>Turn off body balance checks</button>
+      <Button variant="keep" keep="link" onClick={function() { setOptIn(false); }} style={{ marginTop: 10, background: "none", border: "none", color: "#475569", fontSize: 10, cursor: "pointer", textDecoration: "underline" }}>Turn off body balance checks</Button>
     </div>)}
   </div>);
 }

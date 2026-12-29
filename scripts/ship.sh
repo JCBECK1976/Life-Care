@@ -3,7 +3,8 @@
 #   scripts/ship.sh "<commit message>" [branch]        (branch defaults to build; main and beta are refused)
 # 1) runs lint, the full Playwright suite and the functions tests;
 # 2) if ANY of them fails (non-zero exit), it stops: nothing is staged, committed or pushed, and it exits non-zero;
-# 3) only when everything is green: git add -A, commit, push (with retries).
+# 3) only when everything is green: git add -A, commit, push HEAD to refs/heads/<branch> (with retries), then verify the
+#    remote SHA equals the gated commit (v2.155.2).
 # LC_CHECKS replaces the checks (used by tests/commit-gate.spec.js to prove the gate); LC_SHIP_DRY=1 stops before pushing.
 # Night 3 (Architect 20 Dec): before the checks it makes sure the local Firebase emulator is up (starting it if not), and while
 # they run it watches it: if it dies mid-run the gate stops at once with a clear RED instead of hundreds of failed tests.
@@ -68,5 +69,14 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>${LC_TRAILER:+
 $LC_TRAILER}
 MSG
 [ "${LC_SHIP_DRY:-}" = "1" ] && { echo "dry run: committed $(git rev-parse --short HEAD), not pushed"; exit 0; }
-for i in 1 2 3 4; do git push -q -u origin "$branch" && { echo "pushed $(git rev-parse --short HEAD) to $branch"; exit 0; }; sleep $((i * 2)); done
-echo "push failed after 4 tries" >&2; exit 1
+# v2.155.2 (Architect 26 Dec 11:30): push the gated commit itself (HEAD), never a local branch that happens to share the
+# target's name — from a detached HEAD or a worktree on another branch, `git push origin <branch>` pushed nothing (or a stale
+# commit) and still said "pushed". Then read the remote back and fail loudly unless it is exactly this commit.
+head="$(git rev-parse HEAD)"; pushed=0
+for i in 1 2 3 4; do git push -q origin "HEAD:refs/heads/$branch" && { pushed=1; break; }; sleep $((i * 2)); done
+[ "$pushed" = 1 ] || { echo "RED: push failed after 4 tries — committed $(git rev-parse --short HEAD) locally, NOT on origin/$branch." >&2; exit 1; }
+remote="$(git ls-remote origin "refs/heads/$branch" | cut -f1)"
+if [ "$remote" != "$head" ]; then
+  echo "RED: origin/$branch is ${remote:-missing}, not the gated commit $head — the push did not land. Nothing is recorded as shipped." >&2; exit 1
+fi
+echo "pushed $(git rev-parse --short HEAD) to $branch (origin/$branch verified = $head)"

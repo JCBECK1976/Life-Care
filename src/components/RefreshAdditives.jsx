@@ -1,4 +1,5 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
+import Button from "./Button.jsx";
 import React from "react";
 import { handleApiError } from "../lib/api.js";
 import { searchOffRaw } from "../lib/off.js";
@@ -69,7 +70,7 @@ export default function RefreshAdditives(props) {
   };
   var tick = function(i) { setRows(rows.map(function(r, j) { return j === i ? Object.assign({}, r, { p: Object.assign({}, r.p, { tick: !r.p.tick }) }) : r; })); };
   return (<div data-testid="refresh-additives-box" style={{ marginTop: 6 }}>
-    {st !== "review" && <button type="button" data-testid="refresh-additives" disabled={st === "busy"} onClick={start} style={small}>{st === "busy" ? CHECKING : "🧪 Refresh additives"}</button>}
+    {st !== "review" && <Button variant="recheck" type="button" data-testid="refresh-additives" disabled={st === "busy"} onClick={start} style={small}>{st === "busy" ? CHECKING : "🧪 Refresh additives"}</Button>}
     {msg && <div role="status" data-testid="refresh-additives-msg" style={{ fontSize: 11, color: "#334155", marginTop: 6 }}>{msg}</div>}
     {st === "review" && (<div data-testid="refresh-additives-review" style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: 8, marginTop: 6 }}>
       <div data-testid="refresh-additives-explain" style={{ fontSize: 11, color: "#334155", marginBottom: 6 }}>For each item whose additives aren't known yet: home-made and whole foods get <b>–</b>; packaged products get their E-numbers (from Open Food Facts when it matches, otherwise your Companion's estimate). Untick anything you don't want. Ratings don't change.</div>
@@ -79,8 +80,8 @@ export default function RefreshAdditives(props) {
       </label>); })}
       {(function() { var n = rows.filter(function(r) { return r.p.kind === "none"; }).length; return n ? <div data-testid="refresh-unknown" style={{ fontSize: 11, color: "#92400e", padding: "6px 0 0", borderTop: "1px solid #f1f5f9" }}>{n} unknown — kept as ?</div> : null; })()}
       <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
-        <button type="button" data-testid="refresh-additives-save" onClick={save} style={primary}>Save ticked</button>
-        <button type="button" onClick={function() { setRows([]); setSt("idle"); }} style={Object.assign({}, btn, { flex: 1, width: "auto" })}>Cancel</button>
+        <Button variant="primary" type="button" data-testid="refresh-additives-save" onClick={save} style={primary}>Save ticked</Button>
+        <Button variant="cancel" type="button" onClick={function() { setRows([]); setSt("idle"); }} style={Object.assign({}, btn, { flex: 1, width: "auto" })}>Cancel</Button>
       </div>
     </div>)}
   </div>);

@@ -181,7 +181,7 @@ test("layout at 360 px: the three tabs on one line, equal width; meal ingredient
   expect(boxes.every((b) => b.sw <= b.cw + 1)).toBe(true);                                               // labels not cut off
   await expect(tabs.first()).toHaveCSS("color", "rgb(255, 255, 255)");                                    // selected: white on deep blue
   await expect(tabs.nth(1)).toHaveCSS("background-color", "rgb(255, 255, 255)");                          // others: white with a blue border
-  await expect(tabs.nth(1)).toHaveCSS("border-top-color", "rgb(37, 99, 235)");
+  await expect(tabs.nth(1)).toHaveCSS("border-top-color", "rgb(29, 78, 216)");   // Z6 Q4: the theme accent (Classic #1d4ed8)
   await ul.getByLabel("Search your lists, common foods and UK products").fill("fusilli");
   await expect(ul.getByTestId("generic-option").first()).toBeVisible();
   fs.mkdirSync(SHOTS, { recursive: true });
@@ -192,6 +192,9 @@ test("layout at 360 px: the three tabs on one line, equal width; meal ingredient
   await mb.getByLabel("Meal name").fill("Cheesy pasta");
   const rows = mb.getByTestId("meal-comp");
   await expect(rows).toHaveCount(2);
+  // Z9.3-2: Build a meal is now ONE column, so the Available items results above the rows close after a tap and the rows
+  // move up; wait until the layout has stopped moving before measuring (positions read in one step).
+  await expect.poll(async () => { const a = await rows.last().evaluate((e) => e.getBoundingClientRect().top); await page.waitForTimeout(150); const b = await rows.last().evaluate((e) => e.getBoundingClientRect().top); return Math.abs(a - b); }).toBeLessThan(0.5);
   for (let i = 0; i < 2; i++) {
     const r = rows.nth(i);
     const name = await r.getByTestId("meal-comp-name").boundingBox(), amt = await r.getByLabel(/^(Amount|Quantity) of/).boundingBox();

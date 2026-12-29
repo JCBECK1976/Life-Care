@@ -14,6 +14,7 @@ async function open(page) {
   await page.waitForTimeout(1500);
 }
 const snap = async (page, name, fullPage = true, mask = []) => {
+  await page.locator('[data-testid="section-loading"]').waitFor({ state: "detached", timeout: 15000 });   // lazy re-test: wait for the section itself, not a timer
   await page.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0)); // e.g. the header logo after a reload
   // loaded isn't enough: wait until every image is decoded and two frames have been painted
   await page.evaluate(async () => {

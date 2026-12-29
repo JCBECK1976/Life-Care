@@ -1,5 +1,6 @@
 import { personalLimits } from "../lib/goals.js";   // v2.89.0 (H1)
 import React from "react";
+import Button from "./Button.jsx";
 import PersonTabs from "./PersonTabs.jsx";
 import { bodyPhotosOn } from "../lib/platform.js";
 import { planAllows } from "../lib/myPlan.js";
@@ -87,7 +88,7 @@ export default function SharePicker(props) {
       {!files ? (<div data-testid="wit-pick">
         <div style={{ fontSize: 11, color: "#475569", marginBottom: 12 }}>Take a photo, or choose one from your photos. It's only looked at, never stored.</div>
         <div style={{ display: "flex", gap: 6, marginBottom: 8 }}><PhotoPick testPrefix="wit" onFile={function(f) { setPicking(false); setFiles([f]); }} /></div>
-        <button type="button" data-testid="wit-cancel" onClick={function() { setPicking(false); setFiles(null); }} style={{ width: "100%", minHeight: 40, padding: 10, background: "#fff", border: "1px solid #2563eb", borderRadius: 8, fontSize: 13, fontWeight: 700, color: "#1e3a8a", cursor: "pointer", marginTop: 4 }}>✕ Close</button>
+        <Button variant="close" type="button" data-testid="wit-cancel" onClick={function() { setPicking(false); setFiles(null); }} style={{ width: "100%", minHeight: 40, padding: 10, background: "#fff", border: "1px solid var(--lc-open-text, #2563eb)", borderRadius: 8, fontSize: 13, fontWeight: 700, color: "var(--lc-banner-text2, #1e3a8a)", cursor: "pointer", marginTop: 4 }}>✕ Close</Button>
       </div>) : (<>
       <div style={{ fontSize: 11, color: "#475569", marginBottom: 12 }}>{source !== "share" ? (dest ? "Your photo — it's only looked at, never stored." : "Your photo — choose what it is. It's only looked at, never stored.") : (files.length === 1 ? "1 image" : files.length + " images") + " shared with Lifecare Companion. It stays on this phone until you choose."}</div>
       {props.people && props.people.length > 1 && (<div style={{ marginBottom: 10 }}>
@@ -99,7 +100,7 @@ export default function SharePicker(props) {
             onSelect={function(k) { setWho(k); }} />
         </div>
       </div>)}
-      {!dest && planAllows("snap") && (!eatOpen ? <button data-testid="share-eat" onClick={function() { setEatOpen(true); }} style={btn}>🍴 Add to today's eating<div style={{ fontSize: 10, fontWeight: 400, color: "#475569" }}>a new row today, checked by your Companion</div></button>
+      {!dest && planAllows("snap") && (!eatOpen ? <Button variant="select" on={false} data-testid="share-eat" onClick={function() { setEatOpen(true); }} style={btn}>🍴 Add to today's eating<div style={{ fontSize: 10, fontWeight: 400, color: "#475569" }}>a new row today, checked by your Companion</div></Button>
         : <SnapEatForm file={files[0]} who={who} cat={eatCat} setCat={setEatCat} limits={personalLimits(props.data && props.data[who])} addSnapToToday={props.addSnapToToday}
             onCancel={function() { setEatOpen(false); setFiles(null); tidyUrl(); }}
             onDone={async function(done) { if (source === "share") await clearShared(); setEatOpen(false); setFiles(null); tidyUrl(); if (props.goEat) props.goEat(done.who, done.slot, done.id); }} />)}
@@ -114,12 +115,12 @@ export default function SharePicker(props) {
         if (o.inBox && formOpen === o.k && o.k === "health") return <HealthForm key={o.k} file={files[0]} who={who} ai={planAllows("snap")} startKind={dest.indexOf("health:") === 0 ? dest.slice(7) : undefined} data={props.data} saveData={props.saveData} customBloodTests={props.customBloodTests} onCancel={close}
           onDone={async function(t, tab) { await done(t); goWho(); if (props.goHealth) props.goHealth(tab); }} />;   // v2.78.0 (E3)
         if (o.inBox && formOpen === o.k) return <FoodCheckForm key={o.k} file={files[0]} who={who} person={props.data && props.data[who]} addToList={props.addToList} addToShopping={props.addToShopping} onCancel={close} onDone={done} />;
-        return <button key={o.k} data-testid={"wit-opt-" + o.k} onClick={function() { if (o.inBox) setFormOpen(o.k); else choose(o.k); }} style={btn}>{o.label}<div style={{ fontSize: 10, fontWeight: 400, color: "#475569" }}>{o.hint}</div></button>; })}
+        return <Button variant="select" on={false} key={o.k} data-testid={"wit-opt-" + o.k} onClick={function() { if (o.inBox) setFormOpen(o.k); else choose(o.k); }} style={btn}>{o.label}<div style={{ fontSize: 10, fontWeight: 400, color: "#475569" }}>{o.hint}</div></Button>; })}
       {msg && <div role="alert" style={{ fontSize: 11, color: "#991b1b", fontWeight: 600, margin: "4px 0 8px" }}>{msg}</div>}
-      {source !== "share" ? <button type="button" data-testid="wit-cancel" onClick={function() { setEatOpen(false); setFiles(null); setDest(""); }} style={{ width: "100%", minHeight: 40, padding: 10, background: "#fff", border: "1px solid #2563eb", borderRadius: 8, fontSize: 13, fontWeight: 700, color: "#1e3a8a", cursor: "pointer", marginTop: 4 }}>✕ Close</button> :
+      {source !== "share" ? <Button variant="close" type="button" data-testid="wit-cancel" onClick={function() { setEatOpen(false); setFiles(null); setDest(""); }} style={{ width: "100%", minHeight: 40, padding: 10, background: "#fff", border: "1px solid var(--lc-open-text, #2563eb)", borderRadius: 8, fontSize: 13, fontWeight: 700, color: "var(--lc-banner-text2, #1e3a8a)", cursor: "pointer", marginTop: 4 }}>✕ Close</Button> :
       <div style={{ display: "flex", gap: 6, marginTop: 4 }}>
-        <button onClick={function() { setFiles(null); tidyUrl(); }} style={{ flex: 1, padding: 10, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 8, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Later (keep it)</button>
-        <button onClick={async function() { await clearShared(); setFiles(null); tidyUrl(); }} style={{ flex: 1, padding: 10, background: "#fff", border: "1px solid #fecaca", borderRadius: 8, fontSize: 12, fontWeight: 600, color: "#b91c1c", cursor: "pointer" }}>Discard</button>
+        <Button variant="cancel" onClick={function() { setFiles(null); tidyUrl(); }} style={{ flex: 1, padding: 10, background: "#f1f5f9", border: "1px solid #e2e8f0", borderRadius: 8, fontSize: 12, fontWeight: 600, color: "#475569", cursor: "pointer" }}>Later (keep it)</Button>
+        <Button variant="cancel" onClick={async function() { await clearShared(); setFiles(null); tidyUrl(); }} style={{ flex: 1, padding: 10, background: "#fff", border: "1px solid #fecaca", borderRadius: 8, fontSize: 12, fontWeight: 600, color: "#b91c1c", cursor: "pointer" }}>Discard</Button>
       </div>}
       </>)}
     </div>

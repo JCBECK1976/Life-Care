@@ -5,7 +5,7 @@
 import firebase, { auth } from "./firebase.js";
 import { buildFlag, APP_ID, bodyPhotosOn } from "./platform.js";
 import { LEGAL_VERSION, LEGAL_LABEL, choiceOff } from "./consent.js";
-import { isProtectedAccount } from "./accountGuard.js";
+import { isConsentExempt } from "./accountGuard.js";
 import { CONSENT_NEEDS } from "../constants/tiers.js";
 
 export var TERMS_VERSION = LEGAL_VERSION, PRIVACY_VERSION = LEGAL_VERSION;
@@ -42,7 +42,7 @@ var path = function(uid) { return "apps/" + APP_ID + "/users/" + uid + "/consent
 export async function loadAccountConsent() {
   var u = auth.currentUser;
   active = false; current = null;
-  if (!onboardingOn() || !u || await isProtectedAccount(u.uid)) return { applies: false, consent: null };
+  if (!onboardingOn() || !u || await isConsentExempt(u.uid)) return { applies: false, consent: null };
   active = true;
   try { current = (await firebase.database().ref(path(u.uid)).once("value")).val(); } catch (e) { current = null; }
   return { applies: true, consent: current };

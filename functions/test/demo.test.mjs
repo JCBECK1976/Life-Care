@@ -10,13 +10,13 @@ const app = admin.initializeApp({ projectId: "life-care-app-64d04", databaseURL:
 const db = app.database();
 const A = "lifecare", NOW = Date.UTC(2026, 10, 18);
 // a stand-in for Firebase Auth
-const users = { "joint@example.com": "3iEIfsbZlaUMwUiGY6Lro4jAQef1", "admin2@example.com": "uid-admin2", "real@example.com": "uid-real", "fam@example.com": "uid-fam" };
+const users = { "joint@example.com": "uid-joint", "admin2@example.com": "uid-admin2", "real@example.com": "uid-real", "fam@example.com": "uid-fam" };
 const auth = {
   getUserByEmail: async (e) => { if (!users[e]) throw new Error("auth/user-not-found"); return { uid: users[e], email: e }; },
   createUser: async ({ email }) => { users[email] = "uid-new-" + Object.keys(users).length; return { uid: users[email], email }; },
 };
 before(async () => {
-  await db.ref().set({ platform: { admins: { "uid-admin": true, "uid-admin2": true } }, apps: { [A]: {
+  await db.ref().set({ platform: { admins: { "uid-admin": true, "uid-admin2": true }, protected: { "uid-joint": true } }, apps: { [A]: {
     users: { "uid-real": { profile: { name: "Real Person" }, data: { body: { "dashboard:data": "{}" } } } },
     memberOf: { "uid-fam": "h1" } } } });
 });

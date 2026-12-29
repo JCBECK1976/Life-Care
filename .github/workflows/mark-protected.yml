@@ -1,0 +1,44 @@
+# P1b (Architect 24 Dec 21:30): mark the household account as protected (platform/protected/<uid> = true) from the
+# existing admin entry, so the database rules, the app and the server need no account ID anywhere in the repo.
+#  - MANUAL ONLY: JC starts it (Actions → "Mark protected (household account)" → Run workflow, branch main).
+#  - Runs only on main and waits for JC's approval (the `production` environment).
+#  - ONE-OFF BOOTSTRAP (Architect 25 Dec 12:45): it refuses unless there is exactly 1 admin entry and no protected entry
+#    yet, so another admin (e.g. a business account) can never get household-data access by a re-run.
+#  - Dry run is the default: it only READS and prints "admins: 1, protected: 0, would mark: 1" (or the refusal, counts only).
+#  - The real run marks that one account platform/protected/<uid> = true, reads it back and prints "admins: 1, marked: 1".
+#    It never removes or changes anything else, and never prints an account ID.
+#  - ORDER: run this (real) BEFORE deploying the P1b database rules; otherwise the rules would lock the household out.
+#  - Key: FIREBASE_DEPLOY_SERVICE_ACCOUNT (production environment), written to a temp file and removed.
+#  - Undo: Firebase console → Realtime Database → platform → protected → delete the entry (only after the old rules are back).
+name: Mark protected (household account)
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (read only, change nothing)"
+        type: boolean
+        default: true
+permissions: { contents: read }
+concurrency: { group: mark-protected, cancel-in-progress: false }
+jobs:
+  protect:
+    name: Mark protected (${{ inputs.dry_run && 'DRY RUN' || 'REAL' }})
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-latest
+    env:
+      SA: ${{ secrets.FIREBASE_DEPLOY_SERVICE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --prefix functions --omit=dev --no-audit --no-fund
+      - name: Check the key is set
+        run: '[ -n "$SA" ] || { echo "::error::FIREBASE_DEPLOY_SERVICE_ACCOUNT is not set"; exit 1; }'
+      - name: ${{ inputs.dry_run && 'Count admin and protected entries' || 'Mark the admin accounts protected and read back' }}
+        run: |
+          umask 077; printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"; export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          node scripts/mark-protected.mjs ${{ inputs.dry_run && '--dry-run' || '' }}
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"

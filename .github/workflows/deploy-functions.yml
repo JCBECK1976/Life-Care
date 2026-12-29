@@ -1,4 +1,6 @@
 # v2.26.0: Deploy the server functions and/or the database rules — MANUAL ONLY, and only after JC approves.
+#  - P1b lockout guard: any target with rules first checks platform/protected has a true entry (counts only), and stops if
+#    not, so deploying before "Mark protected (household account)" can't lock the household out.
 #  - Never runs on a push. Start it from Actions → "Deploy functions + rules" → Run workflow (branch main).
 #  - The `production` environment must require JC as a reviewer (GO_LIVE_CHECKLIST C): GitHub then waits for his approval.
 #  - Dry run is the default: it validates everything and changes nothing. Untick it only for the real deploy.
@@ -64,6 +66,11 @@ jobs:
             echo "APPLE_IAP_ISSUER_ID=${{ vars.APPLE_IAP_ISSUER_ID || '' }}"
           } > functions/.env.life-care-app-64d04
           cat functions/.env.life-care-app-64d04
+      - name: Lockout guard (database rules need a protected account first)
+        if: inputs.target != 'functions'
+        run: |
+          umask 077; printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"; export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          node scripts/rules-preflight.mjs
       - name: Deploy
         run: |
           umask 077; printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"; export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"

@@ -1,14 +1,16 @@
 import React from "react";
+import Button from "./Button.jsx";
 import { buildFlag } from "../lib/platform.js";
 import { nativeSource, deviceSettings, SOURCES } from "../lib/steps.js";
 import { isoDay } from "../lib/calories.js";
 import { stepsDay, stepsSetUp, stepsText, stepsWeek } from "../lib/stepsView.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // v2.60.0 (Architect, 26 Nov "Show steps in the day"): steps on My Exercise (each day + the week) and Home → My Day.
 // Read-only (what the steps sync already stored). Shown with the steps feature (useSteps: on /build/; off on beta/prod).
 export function stepsShown() { return buildFlag("useSteps"); }
 var DAY3 = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-var link = { background: "none", border: "none", padding: "0 0 0 6px", color: "#1d4ed8", fontSize: 11, fontWeight: 700, cursor: "pointer", textDecoration: "underline", minHeight: 24 };
+var link = { background: "none", border: "none", padding: "0 0 0 6px", color: "var(--lc-link, #1d4ed8)", fontSize: 11, fontWeight: 700, cursor: "pointer", textDecoration: "underline", minHeight: 24 };
 
 /** Settings → the steps card (where steps are connected). */
 export function openStepsSettings() {
@@ -22,7 +24,7 @@ export function openStepsSettings() {
 export var CONNECTIONS_PLACE = "Settings → 🔗 Connections";
 export var CONNECT_ON_PHONE = "Connect in the Lifecare phone app (Android)";
 export function ConnectHint(props) {
-  if (nativeSource() !== "none") return <button type="button" data-testid={props.testid} onClick={openStepsSettings} style={props.style || link}>{CONNECTIONS_PLACE}</button>;
+  if (nativeSource() !== "none") return <Button variant="keep" keep="link" type="button" data-testid={props.testid} onClick={openStepsSettings} style={props.style || link}>{CONNECTIONS_PLACE}</Button>;
   return <span data-testid={props.testid} style={{ padding: "0 0 0 6px", fontSize: 11, color: "#475569" }}>{CONNECT_ON_PHONE}</span>;
 }
 
@@ -43,7 +45,7 @@ export function StepsWeek(props) {
   if (!stepsShown()) return null;
   var w = stepsWeek(props.p, props.now), setUp = stepsSetUp(props.p);
   var k = function(x) { return x >= 10000 ? (x / 1000).toFixed(1).replace(/\.0$/, "") + "k" : Math.round(x).toLocaleString("en-GB"); };
-  return (<div data-testid="steps-week" style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, padding: "8px 10px", marginBottom: 10 }}>
+  return (<div data-testid="steps-week" data-layer="L3" style={layer("L3", { background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, padding: "8px 10px", marginBottom: 10, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>
     <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: 6, marginBottom: 6 }}>
       <b style={{ fontSize: 12, color: "#0f172a" }}><span aria-hidden="true">👣 </span>Steps this week</b>
       {w.count > 0 ? <span data-testid="steps-week-total" style={{ fontSize: 11, color: "#334155" }}>{w.total.toLocaleString("en-GB")} total · {w.avg.toLocaleString("en-GB")} a day on average</span>

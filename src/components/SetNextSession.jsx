@@ -3,6 +3,7 @@ import { latestEntry, measureOf, getExerciseType, getExerciseTypeConfig, resolve
 import { nextTarget, prefillFrom, userTargetPending } from "../lib/nextTarget.js";
 import { setAdvice, styleForEx } from "../lib/trainingStyle.js";
 import { suggestBoxes } from "../lib/fbTarget.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // v2.43.0 (night batch P5e): "Set my next session" under each recommendation in the session feedback, above its note box.
 // Two boxes for the exercise's measures + Set. On Set: instant rules-based advice (a jump outside 2.5–10%, reps outside the
@@ -82,8 +83,8 @@ export default function SetNextSession(props) {
   }
 
   return (
-    <div data-testid="set-next" style={{ marginTop: 6, padding: 8, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8 }}>
-      <div style={{ fontSize: 11, fontWeight: 700, color: "#1e3a5f", marginBottom: 4 }}>Set my next session</div>
+    <div data-testid="set-next" data-layer="form" style={layer("form", { marginTop: 6, padding: 8, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8 })}>
+      <div style={{ fontSize: 11, fontWeight: 700, color: "var(--lc-heading, #1e3a5f)", marginBottom: 4 }}>Set my next session</div>
       <div style={{ display: "flex", gap: 6, alignItems: "flex-end" }}>
         {boxes.map(function(b) { var id = "set-next-" + b.key + "-" + props.idx + "-" + day; return (
           <div key={b.key} style={{ flex: 1, minWidth: 0 }}>
@@ -92,7 +93,7 @@ export default function SetNextSession(props) {
           </div>); })}
       </div>
       {/* v2.130.0 (K6, Architect 13 Dec 22:00): "Use alternative" removed — the alternative stays as text above; the boxes are what Accept saves */}
-      {advice && <div data-testid="set-next-advice" role="status" style={{ marginTop: 6, padding: 8, background: "#fff7ed", border: "1px solid #fdba74", borderRadius: 8, fontSize: 11, color: "#7c2d12" }}>
+      {advice && <div data-testid="set-next-advice" role="status" data-layer="info" style={layer("info", { marginTop: 6, padding: 8, background: "var(--lc-note-bg, #c9d6f8)", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 8, fontSize: 11, color: "#7c2d12" })}>
         {advice.map(function(a, k) { return <div key={k} style={{ marginBottom: k < advice.length - 1 ? 4 : 0 }}>{a}</div>; })}
       </div>}
     </div>

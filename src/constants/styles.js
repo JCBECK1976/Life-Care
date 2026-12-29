@@ -28,8 +28,8 @@ export const btnOpen = outline(OPEN.text, OPEN.border, OPEN.bg);          // blu
 export const btnSnap = btnOpen;                                              // 📷 Snap = exactly the Open style
 export const btnProgress = outline(PROGRESS.text, PROGRESS.border, PROGRESS.bg);      // violet
 export const btnLog = outline(LOG.text, LOG.border, LOG.bg);           // green
-export const btnFilledOn = Object.assign({}, btnOpen, { background: "#1e3a5f", border: "1px solid #1e3a5f", color: "#fff" });   // open state ("✕ Progress")
-export const btnPortion = { padding: "4px 10px", background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 6, fontSize: 10, color: "#1d4ed8", cursor: "pointer", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 3 };
+export const btnFilledOn = Object.assign({}, btnOpen, { background: "#1e3a5f", border: "1px solid var(--lc-outline, #1e3a5f)", color: "#fff" });   // open state ("✕ Progress")
+export const btnPortion = { padding: "4px 10px", background: "var(--lc-banner-bg, #eff6ff)", border: "1px solid var(--lc-banner-border, #bfdbfe)", borderRadius: 6, fontSize: 10, color: "var(--lc-link, #1d4ed8)", cursor: "pointer", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 3 };
 
 export const btnStop = { padding: "4px 10px", background: "#fee2e2", border: "1px solid #fca5a5", borderRadius: 6, fontSize: 10, color: "#b91c1c", cursor: "pointer", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 3 };
 
@@ -43,6 +43,8 @@ export const btnMuted = { padding: "4px 8px", background: "#f1f5f9", border: "1p
 export const btnAdd = Object.assign({}, btnMuted, { background: "var(--lc-add-bg, #bfdbfe)", border: "1px solid var(--lc-add-border, #60a5fa)", color: "var(--lc-add-text, #1e3a5f)" });
 
 // Close/Clear
+// Z9-22 (JC 27 Dec 20:42): every icon-only close ✕ / × is one size; its colours (#1e293b) come from the close variant.
+export const btnCloseX = { width: 24, height: 24, margin: "-3px 0", padding: 0, borderRadius: 6, fontSize: 14, fontWeight: 600, lineHeight: 1, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, boxSizing: "border-box" };
 export const btnClose = { padding: "4px 10px", background: GRAD_PRIMARY, color: "#fff", border: "none", borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 3 };
 
 export const btnClear = { padding: "4px 10px", background: "#dc2626", color: "#fff", border: "none", borderRadius: 6, fontSize: 10, fontWeight: 600, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 3 };
