@@ -7423,3 +7423,19 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
   3. #92 is opened as one PR with the full build history, not a Z9-only PR. Z9 depends on Z6/v2.156.0, so it can't be separated cleanly.
 - **Resume point:** branch `z9` = origin/build = `407e46e` (v2.156.6, baselines locked). PR #92 build → beta open. Next step: the Architect reviews and merges #92. Then JC tests /beta/ (close the tab and reopen it, footer v2.156.6). After that, the P1b rollout (Mark protected, then Deploy functions + rules) and a beta → main release PR, each with JC's approval.
 
+
+
+### (Architect) 29 Dec 2026 18:40 — PR #92 merged to beta (v2.156.6)
+- Line-by-line review of #92 done.
+  - Sign-in, plan and share screens: visual only (shared Button, theme variables). Button passes every handler and prop through.
+  - P1b backend is unchanged since the reviewed cd90bfd. The only backend change since then is areas.js (eat_feedback_history goes to the "companion" area, which is harmless).
+  - The 2 CodeQL alerts are in test-only code. Coder to fix them in the next build.
+- JC said "merge" at 18:29. Squash-merged as 01c118e. The smoke test confirms beta v2.156.6, with prod at v2.154.7 and build at v2.156.6.
+- CORRECTION to the Architect's earlier note to JC: the Mark protected workflow runs only on main (production environment), so it can't run after the beta merge. P1b order:
+  1. JC tests beta.
+  2. Beta goes to main (JC's OK).
+  3. Mark protected: dry run, then real.
+  4. Deploy functions and rules.
+  Each step needs JC's approval.
+- Until Mark protected has run, the beta app may treat the household account as not consent-exempt (for example, it may show privacy choices). The database rules are unchanged, so data access is unaffected.
+- JC to check on beta: the sign-in screen buttons ("Look around first", "Continue with Apple" and "Sign out" are now solid blue).
