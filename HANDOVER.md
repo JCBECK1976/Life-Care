@@ -7439,3 +7439,14 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
   Each step needs JC's approval.
 - Until Mark protected has run, the beta app may treat the household account as not consent-exempt (for example, it may show privacy choices). The database rules are unchanged, so data access is unaffected.
 - JC to check on beta: the sign-in screen buttons ("Look around first", "Continue with Apple" and "Sign out" are now solid blue).
+
+
+### (Architect) 30 Dec 2026 21:10 — JC: "Push lifecare companion to prod"
+- JC gave the release go at 21:06 for beta v2.156.6 → main (prod).
+- The Architect's token can't open PRs or start workflows (403). The Coder opens the beta → main PR and starts a fresh backup.
+- The last backup succeeded on 30 Dec at 09:17 UTC.
+- Main is 78 commits ahead of beta (HANDOVER and docs). If the PR conflicts, the Coder merges main into beta first, as in 40900fe, then the Architect checks and merges.
+- After the merge:
+  - the smoke test must show prod v2.156.6;
+  - the Play internal upload is the manual "Android → Play internal testing" workflow (JC);
+  - then the P1b steps, Mark protected (dry run, then real) followed by Deploy functions + rules, each with JC's approval.
