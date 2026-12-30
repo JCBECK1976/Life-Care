@@ -7504,3 +7504,15 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - Deploy functions + rules dry run #4 (functions+rules) FAILED: the Cloud Functions API isn't enabled on life-care-app-64d04 (permission denied enabling cloudfunctions.googleapis.com). So the server functions have never been deployed, and the app still calls the AI directly. Turning the functions on for the first time is the G5 go-live item and needs its own plan (API enable by an owner, Blaze, Secret Manager, App Check). It is NOT part of tonight.
 - The Architect reviewed the rules change in prod (4d2b9a4 → main): database.rules.json only swaps the hard-coded account check on data/ and data_build/ for the platform/protected flag, and adds read-own-entry on platform/protected. It is self-contained and doesn't depend on the functions. The lockout guard runs first.
 - Decision: deploy target = rules, dry run then real, each approved by JC. Then the rules-drift check must report a match.
+
+
+### (Architect) 30 Dec 2026 23:35 — P1b rules LIVE; release complete
+- Rules dry run #5 and real run #6 (target rules), both approved by JC. Preflight: 1 protected entry. Result: "rules for database life-care-app-64d04-default-rtdb released successfully". Tests: 60/60 passed.
+- The live database rules now hold no account ID. Household data needs the platform/protected flag.
+- The next daily rules-drift check should report a match.
+- Still open:
+  - the Play internal upload (JC, "Android → Play internal testing");
+  - the Coder fixes the 2 CodeQL test-only alerts;
+  - promo part 2, waiting for JC's throwaway PROMO_ANTHROPIC_KEY and a food photo;
+  - G5, switching the server functions on for the first time (Cloud Functions API not enabled; needs its own plan);
+  - SEC-REPO: the old account ID is still in the public repo's git history.
