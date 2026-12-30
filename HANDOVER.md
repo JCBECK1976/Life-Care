@@ -7463,3 +7463,14 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - **High-risk areas touched:** none by this step. P1b code reaches prod with the merge, but its rules are not deployed.
 - **Resume point:** PR #93 open (beta `01c118e` → main). Next step: the Architect merges #93, the smoke test must show prod v2.156.6, and JC closes and reopens the app and checks the footer. Then JC runs the Play internal upload. Then Mark protected (dry, then real) and Deploy functions + rules, each with JC's approval. Coder follow-up on build: fix the 2 CodeQL test alerts.
 
+
+
+### (Architect) 30 Dec 2026 21:30 — PR #93 merged: PROD = v2.156.6
+- The Architect checked #93: head 01c118e (= beta), 180 files +3533/−1428, identical to the reviewed #92. Backup run 52840298404 succeeded first.
+- Squash-merged as 55c30d1. The smoke test (21:24 UTC) shows prod, beta and build all at v2.156.6.
+- Next, all JC-run steps:
+  1. "Android → Play internal testing" on main.
+  2. "Mark protected (household account)": dry run, then real.
+  3. "Deploy functions + rules".
+- Until step 2's real run, the app may treat the household account as not consent-exempt. The rules are unchanged, so data access is unaffected.
+- The Coder's next items: fix the 2 CodeQL test-only alerts on build, then the promo recordings (brief v2).
