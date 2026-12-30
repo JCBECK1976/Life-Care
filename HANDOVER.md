@@ -7474,3 +7474,26 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
   3. "Deploy functions + rules".
 - Until step 2's real run, the app may treat the household account as not consent-exempt. The rules are unchanged, so data access is unaffected.
 - The Coder's next items: fix the 2 CodeQL test-only alerts on build, then the promo recordings (brief v2).
+
+### (Coder) 30 Dec 2026 — Promo recordings v2: non-AI part done
+- **Done:** the (A) highlights tour and clips 1, 5, 6, 9 and 10.
+  - Recorded from v2.156.6 on the local emulator with the synthetic two-person household, renamed Alex and Sam. App code unchanged; no live Firebase.
+  - MP4: H.264, veryfast, 30 fps, 1080×1920. Plus 2 stills per clip, a README and the recording spec.
+  - All saved in the **private vault** at `promo/lifecare/2026-12/` (vault commit 64ea32c). Nothing went into this repo.
+  - Every clip's frames checked: no health details, diagnoses or employer.
+- **AI cost: $0.** No AI call was made during any recording.
+- **High-risk areas touched:** none. No app source, rules, functions, sign-in, payments or data access changed.
+- **Decisions**
+  - Capture uses Chromium's screencast at device pixels. Playwright's recordVideo can't give a sharp 1080×1920.
+  - My Health resets to General on every tab tap, and General's example text names conditions. So the tour and clip 10 tap My Health, then Vitals, and cut the 0.3 s between the taps; the README records the cut.
+  - Rejected: showing General in the tour, because of that example text.
+  - Removed from the demo data: all health details, the fixture's canned Companion text and its stale meal defaults.
+  - Done before the CodeQL fix, because the promo brief came in afterwards.
+- **Open**
+  - **AI clips 2, 3, 4, 7, 8, 11a and 11b are blocked.** They need a Claude API key; it can't be saved as a network secret for Anthropic's host. JC adds it as an environment variable in the Life-Care cloud environment settings, then starts a new session. No replies were faked.
+  - Clip 4 needs a CC0 food photo; clip 2 a synthetic scale image.
+  - Re-take the tour once a key exists. Home's Energy bar shows "Connection error" without one.
+  - The 2 CodeQL test-only alerts on build are still to fix.
+- **Resume point:**
+  - Branch build at 407e46e; nothing in progress. The rig is in the session scratchpad and its spec copy is in the vault under `spec/`.
+  - Next: fix the 2 CodeQL test alerts via ship.sh; then the AI clips once the key exists.
