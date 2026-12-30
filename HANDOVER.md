@@ -28,7 +28,7 @@ The version table (changelog) is in **[docs/CHANGELOG.md](docs/CHANGELOG.md)** (
 ### Live Product
 - **URL**: https://jcbeck1976.github.io/Life-Care
 - **Repo**: https://github.com/JCBECK1976/Life-Care
-- **Version**: **v2.154.7 in prod** (PR #88, main `5520ff6`, 26 Dec; Play versionCode 1023); beta = **v2.154.7**; build = **v2.156.6** (`407e46e`, Z9 → Z9.4 + final baseline lock; JC build OK 29 Dec; release PR #92 build → beta open, awaiting the Architect; smoke run 52560217736: prod/beta v2.154.7, build v2.156.6).
+- **Version**: **v2.154.7 in prod** (PR #88, main `5520ff6`, 26 Dec; Play versionCode 1023); beta = **v2.154.7**; build = **v2.156.6** (`407e46e`, Z9 → Z9.4 + final baseline lock; JC build OK 29 Dec; PR #92 merged to beta as 01c118e; release PR #93 beta → main open, awaiting the Architect; prod v2.154.7, beta/build v2.156.6).
 - **Status**: In daily use by JC and Beck for tracking exercise, nutrition, body composition, and health
 - **Build**: Vite, from component files in `src/` (since v2.0.0). No in-browser Babel; loads in ~1–2s instead of ~70s.
 
@@ -7450,3 +7450,16 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
   - the smoke test must show prod v2.156.6;
   - the Play internal upload is the manual "Android → Play internal testing" workflow (JC);
   - then the P1b steps, Mark protected (dry run, then real) followed by Deploy functions + rules, each with JC's approval.
+
+### (Coder) 30 Dec 2026 — Release PR #93 (beta → main, v2.156.6) + backup
+- **Backup:** "Backup data (encrypted, to the vault)" run **52840298404** (21:08 UTC) succeeded. Snapshot taken (153 keys), and the encrypted 2026-12-30 backup was pushed to the vault. Nothing printed or committed.
+- **PR #93** "Release to production: v2.156.6 (Z9 series + P1b code)", beta `01c118e` → main, opened and **not merged**.
+  - No conflicts (local dry run clean; GitHub mergeable: true), so main did not need merging into beta.
+  - The diff is the same as #92 (180 files, +3533/−1428).
+  - Main's 79 extra commits are docs only. The 5 non-doc files where beta differs from the build tip are already identical on main.
+  - The description states: same app content as #92 (Architect line-by-line review, 29 Dec); NO rules or functions deploy with this merge; P1b order Mark protected (dry run, then real) → Deploy functions + rules, each with JC's approval; backup run 52840298404.
+- **Checks on #93:** Personal-data gate ✓, CodeQL analyze (actions, JS/TS) ✓, scan ✓, request-deploy ✓; deploy/build skipped (PR). The **CodeQL results check fails** on the same 2 test-only alerts as #92 (`tests/z6-pages.spec.js:23`, `functions/test/rules-p1b.test.mjs:12`), so the state is "unstable". The Architect already noted these on #92 for the Coder to fix in the next build.
+- **Not started:** the Play upload (JC runs it), Mark protected, and Deploy functions + rules.
+- **High-risk areas touched:** none by this step. P1b code reaches prod with the merge, but its rules are not deployed.
+- **Resume point:** PR #93 open (beta `01c118e` → main). Next step: the Architect merges #93, the smoke test must show prod v2.156.6, and JC closes and reopens the app and checks the footer. Then JC runs the Play internal upload. Then Mark protected (dry, then real) and Deploy functions + rules, each with JC's approval. Coder follow-up on build: fix the 2 CodeQL test alerts.
+
