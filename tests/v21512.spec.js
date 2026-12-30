@@ -16,7 +16,7 @@ test("manual Add Exercise: the starting weight/reps fill the first Log and show 
   await page.getByText("Reps", { exact: true }).locator("xpath=following::input[1]").fill("10");
   await page.getByRole("button", { name: "Add Exercise", exact: true }).click();
   await expect(page.getByText("Dumbbell Bench Press", { exact: true }).first()).toBeVisible();
-  await page.getByRole("button", { name: /Log Dumbbell Bench Press/ }).first().click();
+  await page.getByTestId("ex-row").filter({ hasText: "Dumbbell Bench Press" }).getByRole("button", { name: "📋 Log", exact: true }).first().click();   // Z9.2-2b: the row Log button
   await expect(page.getByTestId("log-set-line")).toContainText("Set for this session: 12kg × 10");
   await expect(page.getByPlaceholder("Weight", { exact: true }).first()).toHaveValue("12");
   await expect(page.getByPlaceholder("Reps", { exact: true }).first()).toHaveValue("10");

@@ -17,7 +17,7 @@ const req = { feature: "aiHelp", request: { max_tokens: 100, system: "You are th
 const ALL = { accepted: true, adult: true, termsVersion: "t", privacyVersion: "t", ai: true, photos: true, health: true, bodyBalance: true };
 before(async () => {
   const users = {}; for (const u of ["u1", "u2", "u3", "fo", "fm1", "fm2", "fm3", "fm4", "dg"]) users[u] = { consent: ALL };   // v2.24.0: these test users said yes to everything
-  await db.ref().set({ platform: { admins: { "uid-admin": true } }, apps: { [A]: { users } } });
+  await db.ref().set({ platform: { admins: { "uid-admin": true }, protected: { "uid-joint": true } }, apps: { [A]: { users } } });
 });
 
 test("ledger: credit and debit move the balance; a credit with the same key counts once", async () => {
@@ -36,7 +36,7 @@ test("deleteAccount (v2.21.1): refuses a platform admin and the rules-locked UID
   const deleteUser = async (uid) => { deleted.push(uid); };
   await db.ref(`apps/${A}/entitlements/uid-admin`).set({ tier: "gold" });
   await assert.rejects(core.deleteAccount({ uid: "uid-admin", data: {} }, { db, deleteUser }), { code: "permission-denied", message: "This account can't be deleted here: contact the developer." });
-  await assert.rejects(core.deleteAccount({ uid: "3iEIfsbZlaUMwUiGY6Lro4jAQef1", data: {} }, { db, deleteUser }), { code: "permission-denied" });
+  await assert.rejects(core.deleteAccount({ uid: "uid-joint", data: {} }, { db, deleteUser }), { code: "permission-denied" });
   await assert.rejects(core.deleteAccount({ uid: null, data: {} }, { db, deleteUser }), { code: "unauthenticated" });
   assert.deepEqual(deleted, []);                                                                  // nothing deleted
   assert.deepEqual((await db.ref(`apps/${A}/entitlements/uid-admin`).once("value")).val(), { tier: "gold" });
@@ -208,7 +208,7 @@ test("consent (v2.24.0): each opt-in switches its features off on the server; te
   await db.ref(`apps/${A}/users/cs/consent`).set({ ...ALL, bodyBalance: false });
   await call("snap");
   await assert.rejects(call("bodyBalance"), { message: "This is off in your privacy choices (bodyBalance)." });
-  assert.equal(await core.consentMissing(db, A, "3iEIfsbZlaUMwUiGY6Lro4jAQef1", "aiFeedback"), null);   // the joint account: exempt
+  assert.equal(await core.consentMissing(db, A, "uid-joint", "aiFeedback"), null);   // the joint account: exempt
 });
 
 test("pilot test users (v2.25.0): admin invites by email with a plan (default Gold); only that email can accept, once; it lands as an admin grant", async () => {
@@ -355,4 +355,19 @@ test("signOutEverywhere (v2.33.0): needs a sign-in; revokes the person's sign-in
   assert.equal((await db.ref(`apps/${A}/users/u3/profile/signedOutAt`).once("value")).val(), 1795000000000);
   assert.ok((await db.ref(`apps/${A}/users/u3/consent/accepted`).once("value")).val());              // nothing else touched
   assert.equal((await db.ref(`apps/${A}/audit/1795000000000_u3`).once("value")).val().action, "sign-out-everywhere");
+});
+
+// P1b (Architect 24 Dec 21:30): protection is a data flag, read at run time, failing closed.
+test("P1b: deleteAccount refuses an account with platform/protected = true; a flag that isn't exactly true protects nobody; a failed read refuses", async () => {
+  const deleted = []; const deleteUser = async (uid) => { deleted.push(uid); };
+  await db.ref("platform/protected/uid-p1b").set(true);
+  await assert.rejects(core.deleteAccount({ uid: "uid-p1b", data: {} }, { db, deleteUser }), { code: "permission-denied" });
+  assert.equal(await core.isProtected(db, "uid-p1b"), true);
+  await db.ref("platform/protected/uid-p1b").set("true");                                       // a string is not the flag
+  assert.equal(await core.isProtected(db, "uid-p1b"), false);
+  assert.equal(await core.isProtected(db, ""), false);
+  const broken = { ref: () => ({ once: async () => { throw new Error("read failed"); } }) };   // fail closed: the call throws, nothing deleted
+  await assert.rejects(core.deleteAccount({ uid: "uid-x", data: {} }, { db: broken, deleteUser }));
+  assert.deepEqual(deleted, []);
+  await db.ref("platform/protected/uid-p1b").remove();
 });

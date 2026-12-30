@@ -27,7 +27,8 @@ test("Log form order; last week's Companion feedback is yellow, hidden every tim
   await seed(page, [PRESS()]);
   await openLog(page);
   const fb = page.getByTestId("log-fb");
-  await expect(fb).toHaveCSS("background-color", "rgb(254, 243, 199)");
+  // Z6 review 13/B3: the My Profile info style, not amber
+  expect(await fb.evaluate((e) => { const p = document.createElement("div"); p.style.background = "var(--lc-note-bg, #c9d6f8)";   /* UI_CHANGES_v2 #9 (Z8): the Help Me with What to Eat colour */  document.body.appendChild(p); const ok = getComputedStyle(e).backgroundColor === getComputedStyle(p).backgroundColor; p.remove(); return ok; })).toBe(true);
   await expect(fb).not.toHaveAttribute("open", "");
   await expect(fb.locator("summary")).toContainText("Show");
   await fb.locator("summary").click();
@@ -85,6 +86,6 @@ test("history → Open: 'Your Companion said' is yellow", async ({ page }) => {
   await seed(page, [PRESS()]);
   await page.getByRole("button", { name: PROGRESS }).first().click();
   await page.getByRole("button", { name: "Open week " + (CW - 1) }).click();
-  await expect(page.getByTestId("entry-companion")).toHaveCSS("background-color", "rgb(254, 243, 199)");
+  await expect(page.getByTestId("entry-companion")).toHaveCSS("background-color", "rgb(201, 214, 248)");   // UI_CHANGES_v2 #9 (Z8): the Help Me with What to Eat colour, no yellow
   await expect(page.getByTestId("entry-companion")).toContainText("Your Companion said (week " + (CW - 1) + ")");
 });

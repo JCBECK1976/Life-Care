@@ -1,6 +1,8 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
+import Button from "./Button.jsx";
 import React from "react";
 import { scrollOnMount } from "../lib/scrollIntoView.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // v2.8.0 "Open" pattern (F1 + F5): one form shell for every saved thing a user opens — a Progress week, a food list
 // item, a meal selection. It always opens read-only; Edit makes it editable (Save / Cancel); the one destructive action
@@ -18,7 +20,7 @@ var styles = {
 
 export default function OpenForm(props) {
   var editing = !!props.editing;
-  return (<div ref={scrollOnMount} data-testid={props.testid || "open-form"} role="group" aria-label={props.title} style={{ background: "#fff", border: "1px solid #cbd5e1", borderRadius: 10, padding: 12, margin: "6px 0 10px", boxShadow: "0 2px 8px rgba(15,23,42,0.06)" }}>
+  return (<div ref={scrollOnMount} data-testid={props.testid || "open-form"} role="group" aria-label={props.title} data-layer={editing ? "form" : "L3"} style={layer(editing ? "form" : "L3", { border: "1px solid #cbd5e1", borderRadius: 10, padding: 12, margin: "6px 0 10px" })}   /* Z9-15: editing = Form (grey), viewing = L3 white */>
     <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 8 }}>
       <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a", flex: 1, minWidth: 0 }}>{props.title}</div>
       <span data-testid="open-form-mode" style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase", color: editing ? "#1d4ed8" : "#475569", background: editing ? "#dbeafe" : "#f1f5f9", borderRadius: 4, padding: "2px 6px" }}>{editing ? "Editing" : "Viewing"}</span>
@@ -27,12 +29,12 @@ export default function OpenForm(props) {
     {props.children}
     {props.message && <div data-testid="open-form-msg" role="status" style={{ marginTop: 8, padding: 8, borderRadius: 6, fontSize: 11, fontWeight: 600, background: props.message.charAt(0) === "✓" ? "#dcfce7" : props.message.charAt(0) === "⏳" ? "#e0f2fe" : "#fee2e2", color: props.message.charAt(0) === "✓" ? "#166534" : props.message.charAt(0) === "⏳" ? "#0c4a6e" : "#991b1b" }}>{props.message}</div>}
     {!props.hideActions && <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
-      {!editing && props.onEdit && <button onClick={props.onEdit} style={styles.primary}>Edit</button>}
-      {!editing && props.onDanger && <button data-kind={props.dangerKind === "remove" ? "remove" : "delete"} onClick={props.onDanger} style={props.dangerKind === "remove" ? styles.remove : styles.delete}>{props.dangerLabel || (props.dangerKind === "remove" ? "Remove" : "Delete")}</button>}
-      {!editing && <button onClick={props.onClose} style={styles.grey}>Close</button>}
-      {editing && <button onClick={props.onSave} disabled={props.busy} style={Object.assign({}, styles.primary, { opacity: props.busy ? 0.6 : 1 })}>{props.busy ? "Saving…" : (props.saveLabel || "Save")}</button>}
-      {editing && props.onDanger && props.dangerWhileEditing && <button data-kind={props.dangerKind === "remove" ? "remove" : "delete"} onClick={props.onDanger} disabled={props.busy} style={props.dangerKind === "remove" ? styles.remove : styles.delete}>{props.dangerLabel || (props.dangerKind === "remove" ? "Remove" : "Delete")}</button>}   {/* v2.57.0: the picker's inline edit */}
-      {editing && <button onClick={props.onCancelEdit} disabled={props.busy} style={styles.grey}>Cancel</button>}
+      {!editing && props.onEdit && <Button variant="edit" onClick={props.onEdit} style={styles.primary}>Edit</Button>}
+      {!editing && props.onDanger && <Button variant={props.dangerKind === "remove" ? "danger-soft" : "danger"} data-kind={props.dangerKind === "remove" ? "remove" : "delete"} onClick={props.onDanger} style={props.dangerKind === "remove" ? styles.remove : styles.delete}>{props.dangerLabel || (props.dangerKind === "remove" ? "Remove" : "Delete")}</Button>}
+      {!editing && <Button variant="close" onClick={props.onClose} style={styles.grey}>Close</Button>}
+      {editing && <Button variant="primary" onClick={props.onSave} disabled={props.busy} style={Object.assign({}, styles.primary, { opacity: props.busy ? 0.6 : 1 })}>{props.busy ? "Saving…" : (props.saveLabel || "Save")}</Button>}
+      {editing && props.onDanger && props.dangerWhileEditing && <Button variant={props.dangerKind === "remove" ? "danger-soft" : "danger"} data-kind={props.dangerKind === "remove" ? "remove" : "delete"} onClick={props.onDanger} disabled={props.busy} style={props.dangerKind === "remove" ? styles.remove : styles.delete}>{props.dangerLabel || (props.dangerKind === "remove" ? "Remove" : "Delete")}</Button>}   {/* v2.57.0: the picker's inline edit */}
+      {editing && <Button variant="cancel" onClick={props.onCancelEdit} disabled={props.busy} style={styles.grey}>Cancel</Button>}
     </div>}
   </div>);
 }

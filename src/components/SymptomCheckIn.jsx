@@ -1,9 +1,11 @@
 import { GRAD_PRIMARY } from "../constants/tokens.js";
+import Button from "./Button.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { SYMPTOMS, SCALE, ymd, addDays, niceDate, upsertCheckIn, trendStats, trendText } from "../lib/pilot.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // v2.30.0 (Part 5a, flag usePilotFeatures): the daily symptom check-in (0–3 + notes) and its trends. All plans; no AI.
-var card = { background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", padding: 12 };
+var card = { background: "#fff", borderRadius: "0 0 10px 10px", border: "1px solid #e2e8f0", borderTop: "none", padding: 12, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" };
 var btnMain = { width: "100%", padding: 12, minHeight: 48, marginTop: 10, borderRadius: 8, border: "none", background: GRAD_PRIMARY, color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" };
 var COLORS = ["#e2e8f0", "#fde68a", "#fb923c", "#dc2626"];
 
@@ -40,30 +42,32 @@ export default function SymptomCheckIn({ p, data, activeTab, saveData, setFormMs
   var maxT = Math.max(6, Math.max.apply(null, st.totals.map(function(t) { return t.t; }).concat([0])));
   var bw = 300 / days.length;
 
-  return (<div style={card} data-testid="symptoms">
+  return (<div data-layer="L1" style={layer("L1", card)} data-testid="symptoms">
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
       <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>Daily check-in</div>
-      <label style={{ fontSize: 12, color: "#475569", display: "flex", alignItems: "center", gap: 6 }}>Day
-        <input type="date" data-testid="sym-date" value={d} max={today} onChange={function(e) { if (e.target.value) setD(e.target.value); }} style={{ padding: "6px 8px", minHeight: 44, border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13 }} /></label>
     </div>
+    <div data-testid="symptoms-box" data-layer="L2" style={layer("L2", { marginTop: 10, padding: 12, borderRadius: 8, border: "1px solid" })}>   {/* Z9-17: inside a theme container, like the other Health tabs */}
+    {/* Z9.3-6 (JC 28 Dec 21:58): Journal format — the Day field sits in the theme box with the others */}
+      <label style={{ fontSize: 12, color: "#475569", display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>Day
+        <input type="date" data-testid="sym-date" value={d} max={today} onChange={function(e) { if (e.target.value) setD(e.target.value); }} style={{ padding: "6px 8px", minHeight: 44, border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13 }} /></label>
     <div style={{ fontSize: 12, color: "#475569", margin: "4px 0 8px" }}>How much has each one bothered you today? {existing ? "You can change today's answers." : ""}</div>
     {SYMPTOMS.map(function(sym) { var v = s[sym.k]; return (<div key={sym.k} style={{ padding: "6px 0", borderTop: "1px solid #f1f5f9" }}>
       <div id={"sym-l-" + sym.k} style={{ fontSize: 13, fontWeight: 600, color: "#0f172a", marginBottom: 4 }}>{sym.l}</div>
       <div role="radiogroup" aria-labelledby={"sym-l-" + sym.k} style={{ display: "flex", gap: 6 }}>
-        {SCALE.map(function(lab, val) { var on = v === val; return (<button key={val} type="button" role="radio" aria-checked={on} data-testid={"sym-" + sym.k + "-" + val}
+        {SCALE.map(function(lab, val) { var on = v === val; return (<Button variant="keep" keep="rating-scale" key={val} type="button" role="radio" aria-checked={on} data-testid={"sym-" + sym.k + "-" + val}
           onClick={function() { var ns = Object.assign({}, s); if (on) delete ns[sym.k]; else ns[sym.k] = val; setS(ns); }}
-          style={{ flex: 1, minHeight: 44, padding: "4px 2px", borderRadius: 8, fontSize: 12, fontWeight: on ? 700 : 500, cursor: "pointer", border: on ? "2px solid #1e3a5f" : "1px solid #cbd5e1", background: on ? COLORS[val] : "#fff", color: "#0f172a" }}>{lab}</button>); })}
+          style={{ flex: 1, minHeight: 44, padding: "4px 2px", borderRadius: 8, fontSize: 12, fontWeight: on ? 700 : 500, cursor: "pointer", border: on ? "2px solid #1e3a5f" : "1px solid #cbd5e1", background: on ? COLORS[val] : "#fff", color: "#0f172a" }}>{lab}</Button>); })}
       </div></div>); })}
     <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginTop: 10 }}>Notes (optional)
       <textarea data-testid="sym-notes" value={n} onChange={function(e) { setN(e.target.value); }} rows={2} maxLength={1000} placeholder="Anything else about today" style={{ display: "block", width: "100%", boxSizing: "border-box", marginTop: 4, padding: 8, border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 13, fontFamily: "inherit" }} /></label>
-    <button type="button" data-testid="sym-save" disabled={busy} aria-busy={busy} onClick={save} style={Object.assign({}, btnMain, { opacity: busy ? 0.6 : 1 })}>{busy ? "Saving…" : existing ? "Update check-in" : "Save check-in"}</button>
+    <Button variant="primary" type="button" data-testid="sym-save" disabled={busy} aria-busy={busy} onClick={save} style={Object.assign({}, btnMain, { opacity: busy ? 0.6 : 1 })}>{busy ? "Saving…" : existing ? "Update check-in" : "Save check-in"}</Button>
     {msg && <div role="status" aria-live="polite" data-testid="sym-msg" style={{ fontSize: 12, marginTop: 6, color: "#0f172a" }}>{msg}</div>}
 
     <div style={{ marginTop: 16, paddingTop: 10, borderTop: "1px solid #e2e8f0" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         <div style={{ fontSize: 14, fontWeight: 700, color: "#0f172a" }}>Trends</div>
         <div role="group" aria-label="Period" style={{ display: "flex", gap: 6 }}>
-          {[14, 30, 90].map(function(r) { return (<button key={r} type="button" aria-pressed={range === r} data-testid={"sym-range-" + r} onClick={function() { setRange(r); }} style={{ minHeight: 44, minWidth: 48, padding: "4px 10px", borderRadius: 8, fontSize: 12, cursor: "pointer", border: "1px solid #94a3b8", background: range === r ? "#1e3a5f" : "#fff", color: range === r ? "#fff" : "#0f172a", fontWeight: 600 }}>{r} days</button>); })}
+          {[14, 30, 90].map(function(r) { return (<Button variant="select" on={range === r} key={r} type="button" aria-pressed={range === r} data-testid={"sym-range-" + r} onClick={function() { setRange(r); }} style={{ minHeight: 44, minWidth: 48, padding: "4px 10px", borderRadius: 8, fontSize: 12, cursor: "pointer", border: "1px solid #94a3b8", background: range === r ? "#1e3a5f" : "#fff", color: range === r ? "#fff" : "#0f172a", fontWeight: 600 }}>{r} days</Button>); })}
         </div>
       </div>
       <p data-testid="sym-trend-text" style={{ fontSize: 12, color: "#334155", margin: "6px 0" }}>{text}</p>
@@ -79,6 +83,7 @@ export default function SymptomCheckIn({ p, data, activeTab, saveData, setFormMs
         <thead><tr style={{ color: "#475569", textAlign: "left" }}><th scope="col" style={{ padding: 4 }}>Symptom</th><th scope="col" style={{ padding: 4 }}>Average</th><th scope="col" style={{ padding: 4 }}>Highest</th><th scope="col" style={{ padding: 4 }}>Moderate+ days</th></tr></thead>
         <tbody>{st.per.filter(function(x) { return x.n; }).map(function(x) { return (<tr key={x.k} style={{ borderTop: "1px solid #f1f5f9" }}><th scope="row" style={{ padding: 4, textAlign: "left", fontWeight: 500 }}>{x.l}</th><td style={{ padding: 4 }}>{x.avg}</td><td style={{ padding: 4 }}>{SCALE[x.max]}</td><td style={{ padding: 4 }}>{x.modPlus} of {x.n}</td></tr>); })}</tbody>
       </table>}
+    </div>
     </div>
   </div>);
 }

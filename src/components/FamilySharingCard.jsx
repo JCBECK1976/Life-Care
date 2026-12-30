@@ -3,6 +3,7 @@ import firebase, { auth } from "../lib/firebase.js";
 import { APP_ID } from "../lib/platform.js";
 import { accountsOn } from "../lib/accounts.js";
 import { SHARING_GROUPS } from "../lib/areas.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // v2.28.1 (ADR 0018): Settings → Privacy & your data → "What my family can see". For an individual account in a family.
 // Hidden / Visible first; when Visible, one switch per area (and "can log for me" per area). Defaults as today: every
@@ -38,7 +39,7 @@ export default function FamilySharingCard() {
     var l = Object.assign({}, logAreas); g.areas.forEach(function(x) { l[x] = on; });
     save(Object.assign({}, pv, { logAreas: l }), on ? "✓ Your family can add " + g.label.split(" (")[0].toLowerCase() + " entries for you." : "✓ Only you can add " + g.label.split(" (")[0].toLowerCase() + " entries.");
   };
-  return (<div data-testid="family-sharing" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginBottom: 14 }}>
+  return (<div data-testid="family-sharing" data-layer="L1" style={layer("L1", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>
     <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>👪 What my family can see</div>
     <div style={{ fontSize: 12, color: "#475569", margin: "4px 0 8px" }}>The family's food lists, defaults and shopping list are always shared. Your own records are shared only as you choose here. Your Companion chats are never shown to anyone else.</div>
     <div role="radiogroup" aria-label="Who can see my data" style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>

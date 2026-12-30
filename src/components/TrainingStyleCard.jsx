@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import Button from "./Button.jsx";
 import { FOCUS, PACE, CARDIO_FOCUS, CARDIO_PACE, styleFor, styleLabel, cardioStyleFor } from "../lib/trainingStyle.js";
 import { planAllows, gateText } from "../lib/myPlan.js";
 
@@ -9,6 +10,7 @@ import { planAllows, gateText } from "../lib/myPlan.js";
 var sel = { width: "100%", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8, fontSize: 12, background: "#fff", color: "#0f172a", boxSizing: "border-box" };
 var lab = { display: "block", fontSize: 11, fontWeight: 600, color: "#334155", margin: "8px 0 4px" };
 import { isCardioEx as isCardioType } from "../lib/cardio.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 function Strength(props) {
   var data = props.data, who = props.activeTab, person = (data && data[who]) || {};
@@ -46,7 +48,7 @@ function Strength(props) {
       {PACE.map(function(o) { return <option key={o[0]} value={o[0]}>{o[1]}</option>; })}
     </select>
     <div data-testid="training-style-now" style={{ fontSize: 10, color: "#475569", marginTop: 8 }}>{exName ? (own ? exName + ": its own style — " : exName + ": uses your general style — ") : "Now: "}{styleLabel(cur)}</div>
-    {own && <button type="button" onClick={clearOwn} style={{ marginTop: 6, padding: "4px 10px", fontSize: 11, border: "1px solid #cbd5e1", borderRadius: 6, background: "#fff", color: "#334155", cursor: "pointer", minHeight: 24 }}>Use my general style for {exName}</button>}
+    {own && <Button variant="primary" type="button" onClick={clearOwn} style={{ marginTop: 6, padding: "4px 10px", fontSize: 11, border: "1px solid #cbd5e1", borderRadius: 6, background: "#fff", color: "#334155", cursor: "pointer", minHeight: 24 }}>Use my general style for {exName}</Button>}
   </section>);
 }
 
@@ -77,10 +79,10 @@ function Cardio(props) {
 export default function TrainingStyleCard(props) {
   var allowed = planAllows("aiFeedback");
   return (
-    <div data-testid="training-style" style={Object.assign({ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 12, marginTop: 8, marginBottom: 8 }, props.style || {})}>
+    <div data-testid="training-style" data-layer="L3" style={layer("L3", Object.assign({ borderRadius: 12, border: "1px solid #e2e8f0", padding: 12, marginTop: 8, marginBottom: 8 }, props.style || {}))}>
       <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>🏋️ My training style</div>
       <div style={{ fontSize: 10, color: "#475569", marginBottom: 4, lineHeight: 1.4 }}>How your Companion suggests your next step. It only ever suggests ranges (e.g. 2.5–5% more), never an exact weight.</div>
-      {!allowed ? <div data-testid="training-style-gate" style={{ fontSize: 11, color: "#475569", background: "#f8fafc", borderRadius: 8, padding: 8 }}>{gateText("aiFeedback")}</div>
+      {!allowed ? <div data-testid="training-style-gate" data-layer="info" style={layer("info", { fontSize: 11, color: "#475569", background: "#f8fafc", borderRadius: 8, padding: 8 })}>{gateText("aiFeedback")}</div>
         : <><Strength data={props.data} activeTab={props.activeTab} saveData={props.saveData} /><Cardio data={props.data} activeTab={props.activeTab} saveData={props.saveData} /></>}
     </div>
   );

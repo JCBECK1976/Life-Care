@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { optins, TERMS_VERSION, accountConsent, consentApplies, saveAccountConsent } from "../lib/accountConsent.js";
 import { usePlan } from "../lib/myPlan.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // v2.24.0: Settings → Privacy & your data → My privacy choices (individual accounts). Each opt-in can be withdrawn
 // (or given) at any time; withdrawing switches its features off straight away, in the app and on the server.
@@ -25,7 +26,7 @@ export default function AccountConsentCard() {
     await saveAccountConsent(n);
     setMsg(v ? "✓ Turned on." : "Turned off. The features that need it are off now; nothing you've recorded is deleted.");
   };
-  return (<div ref={ref} data-testid="account-consent" data-ai-ok="" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginBottom: 14 }}>
+  return (<div ref={ref} data-testid="account-consent" data-ai-ok="" data-layer="L1" style={layer("L1", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>
     <div style={{ fontSize: 13, fontWeight: 700, color: "#0f172a" }}>🔐 My privacy choices</div>
     <div style={{ fontSize: 12, color: "#475569", marginBottom: 6 }}>Terms and Privacy accepted ({TERMS_VERSION}). Change any choice at any time.</div>
     {optins().map(function(o) { var dis = (o.k === "photos" && !c.ai) || (o.k === "bodyBalance" && (!c.ai || !c.photos)); return (<label key={o.k} style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "8px 0", borderTop: "1px solid #f1f5f9", fontSize: 13, minHeight: 44, opacity: dis ? 0.55 : 1 }}>

@@ -15,8 +15,8 @@ test("Z1: session comments + feedback sit in their own card below the session ca
   await expect(card.getByTestId("my-comments-session")).toBeVisible();
   await expect(card.getByRole("button", { name: /My Companion Session Feedback/ })).toBeVisible();
   await expect(card.getByRole("button", { name: /Show Feedback|Hide Feedback/ })).toBeVisible();
-  await expect(card).toHaveCSS("background-color", "rgb(255, 255, 255)");
-  await expect(card).toHaveCSS("border-radius", "12px");
+  await expect(card, "Z9.2-4: the card is the L2 theme box").toHaveAttribute("data-layer", "L2");
+  await expect(card).toHaveCSS("border-radius", "8px");   // Z9.2-4: the L2 theme box radius (inside the L1 section)
   // the session card keeps the generator and the warm-up button, and the feedback card is not inside it
   const warm = page.getByRole("button", { name: /Warm-Up & Cool-Down/ });
   await expect(warm).toBeVisible();

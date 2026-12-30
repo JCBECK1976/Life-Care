@@ -1,8 +1,10 @@
 import { deviceLine } from "../lib/feedbackInfo.js";
+import Button from "./Button.jsx";
 import React from "react";
 import OpenForm, { Field, inputStyle } from "./OpenForm.jsx";
 import { btnOpen } from "../constants/styles.js";
 import { CATEGORIES, CLOSED, PRIORITIES, STATUSES, adminEntry, currentEmail, isOutstanding, loadEntries, phaseTotals, removeEntry, saveEntry, syncPlan } from "../lib/tracker.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // v2.14.0 item 10 (admin only): 📝 Tracker — feedback from "Send Feedback" plus defects and features the admin adds.
 // The standard Open form: read-only → Edit (category, status, priority, admin note, link/ref) → Save, or Remove.
@@ -86,12 +88,12 @@ export default function Tracker(props) {
   var th = { textAlign: "left", fontSize: 9, color: "#475569", fontWeight: 700, padding: "3px 4px", borderBottom: "1px solid #e2e8f0" };
   var td = { fontSize: 10, color: "#0f172a", padding: "4px", borderBottom: "1px solid #f1f5f9", verticalAlign: "top" };
   var setF = function(k) { return function(v) { var n = Object.assign({}, filt); n[k] = v; setFilt(n); }; };
-  return (<div data-testid="tracker" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14 }}>
-    <button onClick={expand} style={{ background: "none", border: "none", padding: 0, fontSize: 12, fontWeight: 700, color: "#0f172a", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>{expanded ? "▲" : "▼"} 📝 Tracker {newCount > 0 && <span data-testid="tracker-new-badge" style={{ background: "#dc2626", color: "#fff", borderRadius: 10, padding: "1px 7px", fontSize: 10, fontWeight: 700 }}>{newCount} new</span>}</button>
+  return (<div data-testid="tracker" data-layer="L1" style={layer("L1", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>
+    <Button variant="keep" keep="accordion" onClick={expand} style={{ background: "none", border: "none", padding: 0, fontSize: 12, fontWeight: 700, color: "#0f172a", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>{expanded ? "▲" : "▼"} 📝 Tracker {newCount > 0 && <span data-testid="tracker-new-badge" style={{ background: "#dc2626", color: "#fff", borderRadius: 10, padding: "1px 7px", fontSize: 10, fontWeight: 700 }}>{newCount} new</span>}</Button>
     <div style={{ fontSize: 10, color: "#475569", lineHeight: 1.5, margin: "4px 0 6px" }}>Send Feedback entries land here as Feedback / New: re-categorise, set status, priority, a note and a ref. The plan (docs/plan.json) is loaded each time you open this: its items are "managed by plan" and only their admin note can be edited here. Token % = estimated share of a weekly allowance. Text only, no images.</div>
     {expanded && (<div>
       <div data-testid="tracker-plan-status" style={{ fontSize: 10, color: planInfo === "none" ? "#991b1b" : "#475569", marginBottom: 6 }}>{planInfo === "busy" ? "⏳ Loading the plan…" : planInfo === "none" ? "⚠️ Couldn't read the plan (plan.json): showing what's saved." : planInfo ? "Plan: " + planInfo.total + " items" + (planInfo.updated ? " (updated " + planInfo.updated + ")" : "") + (planInfo.written ? ", " + planInfo.written + " changed" : ", no changes") : ""}</div>
-      {totals.length > 0 && (<div data-testid="tracker-phase-totals" style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: "6px 8px", marginBottom: 8 }}>
+      {totals.length > 0 && (<div data-testid="tracker-phase-totals" data-layer="L3" style={layer("L3", { background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: "6px 8px", marginBottom: 8 })}>
         <div style={{ fontSize: 10, fontWeight: 700, color: "#0f172a", marginBottom: 2 }}>Open work by phase (Token %)</div>
         {totals.map(function(t) { return <div key={t.phase} data-testid="tracker-phase-total" style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: "#334155" }}><span>{t.phase}</span><strong>{t.pct}%</strong></div>; })}
       </div>)}
@@ -100,7 +102,7 @@ export default function Tracker(props) {
         {select("Filter phase", filt.phase, ["All"].concat(phases), setF("phase"))}
         {select("Filter status", filt.status, STATUS_FILTERS, setF("status"))}
         {select("Filter priority", filt.prio, ["All"].concat(PRIORITIES), setF("prio"))}
-        <button onClick={function() { setOpen({ add: true, draft: { category: "Defect", status: "New", priority: "", note: "", ref: "", text: "" }, msg: "" }); }} style={btnOpen}>+ Add</button>
+        <Button variant="add" onClick={function() { setOpen({ add: true, draft: { category: "Defect", status: "New", priority: "", note: "", ref: "", text: "" }, msg: "" }); }} style={btnOpen}>+ Add</Button>
       </div>
       {open && open.add && renderAdd()}
       {items === null ? <div style={{ fontSize: 10, color: "#475569" }}>Loading…</div> : list.length === 0 ? <div style={{ fontSize: 10, color: "#475569" }}>Nothing here.</div> : (
@@ -113,7 +115,7 @@ export default function Tracker(props) {
                 <div style={{ fontSize: 9, color: "#475569", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><span style={{ color: CAT_COLOUR[e.category], fontWeight: 700 }}>{e.category}</span>{" · " + (plan ? (e.phase || "—") + (e.version ? " · " + e.version : "") + " · plan" : day(e.created))}</div>
               </td>
               <td style={td}>{e.status}</td><td style={td}>{e.priority ? e.priority.charAt(0) === "M" ? "Med" : e.priority : "—"}</td><td style={td}>{plan ? pct(e.tokenPct) : "—"}</td>
-              <td style={td}><button aria-label={"Open " + (plan ? e.planId : e.category + " " + e.id)} onClick={function() { setOpen(open && open.id === e.id ? null : { id: e.id, editing: false, draft: draftOf(e), msg: "" }); }} style={btnOpen}>Open</button></td></tr>
+              <td style={td}><Button variant="open" aria-label={"Open " + (plan ? e.planId : e.category + " " + e.id)} onClick={function() { setOpen(open && open.id === e.id ? null : { id: e.id, editing: false, draft: draftOf(e), msg: "" }); }} style={btnOpen}>Open</Button></td></tr>
             {open && open.id === e.id && <tr><td colSpan={5} style={{ padding: 0 }}>{renderOpen(e)}</td></tr>}
           </React.Fragment>); })}</tbody>
         </table>)}

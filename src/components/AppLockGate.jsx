@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import Button from "./Button.jsx";
 import { applyRecentsPreview, appLockOn, deviceUnlock, lockSettings, shouldLock, watchSignOutEverywhere } from "../lib/appLock.js";
 import { signOut } from "./AuthGate.jsx";
 
@@ -40,9 +41,9 @@ export default function AppLockGate({ user, children }) {
       <img src={import.meta.env.BASE_URL + "brand/app-logo-640.webp"} alt="" width="160" height="160" />
       <h1 id="lock-title" style={{ fontSize: 20, margin: "12px 0 4px" }}>Lifecare Companion is locked</h1>
       <p style={{ margin: 0, color: "#334155", maxWidth: 320, textAlign: "center" }}>Use your fingerprint, face or phone PIN to open it.</p>
-      <button type="button" style={btn} data-testid="app-unlock" onClick={unlock}>🔓 Unlock</button>
+      <Button variant="primary" type="button" style={btn} data-testid="app-unlock" onClick={unlock}>🔓 Unlock</Button>
       {msg && <p role="alert" style={{ color: "#b91c1c" }}>{msg}</p>}
-      <button type="button" style={{ ...btn, background: "#fff", color: "#1e3a5f", border: "1px solid #1e3a5f" }} onClick={signOut}>Sign out</button>
+      <Button variant="primary" type="button" style={{ ...btn, background: "#fff", color: "var(--lc-heading, #1e3a5f)", border: "1px solid var(--lc-outline, #1e3a5f)" }} onClick={signOut}>Sign out</Button>
     </div>}
   </>);
 }

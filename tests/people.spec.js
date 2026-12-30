@@ -122,7 +122,12 @@ test("switching person (top tab or exercise log) changes the colour theme", asyn
   await page.getByRole("button", { name: "My Exercise", exact: true }).first().click();
   await page.getByRole("button", { name: "Sun", exact: true }).click();
   await page.getByRole("button", { name: "📋 Log", exact: true }).first().click();
-  await page.getByTestId("log-person-tabs").getByRole("button", { name: label(names[4]), exact: true }).click();
-  await expect(title(page)).toHaveText(names[4]);
-  await expect.poll(colour).not.toBe(c3);
+  // v2.156.0 (Z4): anyone without a picked colour gets Slate, so two unpicked people share a theme. Switch from the
+  // log to the first person (who has a picked colour in the test data) to prove the log's switch applies the theme.
+  await page.getByTestId("log-person-tabs").getByRole("button", { name: label(names[0]), exact: true }).click();
+  await expect(title(page)).toHaveText(names[0]);
+  // Measure the ACTIVE tab (My Exercise): inactive tabs are always grey #475569, which is also Slate's accent.
+  const ex = () => page.getByRole("button", { name: "My Exercise", exact: true }).first().evaluate((b) => getComputedStyle(b).color);
+  await expect.poll(ex).toBe(c1);
+  expect(c1).not.toBe(c3);
 });

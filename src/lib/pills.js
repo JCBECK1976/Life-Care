@@ -9,7 +9,7 @@ import { repRange, usesRepRange } from "./exerciseWhy.js";
 import { isCardioEx } from "./cardio.js";
 
 export var PILLS = {
-  "move up": { label: "Ready to Progress", color: "#1d4ed8", bg: "#dbeafe" },
+  "move up": { label: "Ready to Progress", color: "var(--lc-link, #1d4ed8)", bg: "#dbeafe" },
   "consolidate": { label: "Consolidate", color: "#6d28d9", bg: "#ede9fe" },
   "reduce": { label: "Reduce", color: "#b91c1c", bg: "#fee2e2" },
 };
@@ -72,9 +72,9 @@ export function setsOf(entry) { var s = entrySets(entry); return s.length ? s : 
 // logged. Past weeks: that week vs the week before. Future weeks: none. The forward pills above (PILLS) are no longer shown on
 // cards; the Progression choice still sets ex.status for the Companion.
 export var PAST_PILLS = {
-  up: { label: "Moved up", color: "#1d4ed8", bg: "#dbeafe" },
-  same: { label: "Consolidated", color: "#6d28d9", bg: "#ede9fe" },
-  down: { label: "Eased back", color: "#b91c1c", bg: "#fee2e2" },
+  up: { label: "Moved up", color: "var(--lc-link, #1d4ed8)", bg: "#dbeafe", border: "color-mix(in srgb, var(--lc-link, #1d4ed8) 25%, transparent)" },   // Z9-20: its own colour, the same pill outline as the others
+  same: { label: "Consolidated", color: "#6d28d9", bg: "#ede9fe", border: "#6d28d940" },
+  down: { label: "Eased back", color: "#b91c1c", bg: "#fee2e2", border: "#b91c1c40" },
 };
 var wkOf = function(e) { return parseInt(e && e.wk, 10); };
 var sign = function(a, b) { return a > b ? 1 : a < b ? -1 : 0; };

@@ -1,40 +1,4 @@
 {
-  "note": "SEC-REPO P2: known hits still to fix. They do not block CI; pii-scan --strict (the P4 snapshot) fails on them. Never add a new item without the Architect.",
-  "items": [
-    {
-      "file": "database.rules.json",
-      "id": "household-id",
-      "why": "The live rules are locked to the household UID. Rules cannot read secrets: needs the Architect/JC decision on a deploy-time placeholder (SEC-REPO P1b: design note in the private vault). The P4 snapshot refuses to run while this list is not empty."
-    },
-    {
-      "file": "database.rules.next.json",
-      "id": "household-id",
-      "why": "The live rules are locked to the household UID. Rules cannot read secrets: needs the Architect/JC decision on a deploy-time placeholder (SEC-REPO P1b: design note in the private vault). The P4 snapshot refuses to run while this list is not empty."
-    },
-    {
-      "file": "functions/src/config.js",
-      "id": "household-id",
-      "why": "SEC-REPO P1: the UID moves to the build/Functions environment (held on wip/sec-repo-p1p2 until LC_LOCKED_UIDS is set)"
-    },
-    {
-      "file": "functions/test/core.test.mjs",
-      "id": "household-id",
-      "why": "SEC-REPO P1: the UID moves to the build/Functions environment (held on wip/sec-repo-p1p2 until LC_LOCKED_UIDS is set)"
-    },
-    {
-      "file": "functions/test/demo.test.mjs",
-      "id": "household-id",
-      "why": "SEC-REPO P1: the UID moves to the build/Functions environment (held on wip/sec-repo-p1p2 until LC_LOCKED_UIDS is set)"
-    },
-    {
-      "file": "src/lib/accountGuard.js",
-      "id": "household-id",
-      "why": "SEC-REPO P1: the UID moves to the build/Functions environment (held on wip/sec-repo-p1p2 until LC_LOCKED_UIDS is set)"
-    },
-    {
-      "file": "tests/v2210.spec.js",
-      "id": "household-id",
-      "why": "SEC-REPO P1: the UID moves to the build/Functions environment (held on wip/sec-repo-p1p2 until LC_LOCKED_UIDS is set)"
-    }
-  ]
+  "note": "SEC-REPO P2: known hits still to fix. They do not block CI; pii-scan --strict (the P4 snapshot) fails on them. Never add a new item without the Architect. P1b (Architect 24 Dec 21:30): every household-id item is fixed (no account ID in rules, app, server or tests); the list is empty and the strict scan is clean.",
+  "items": []
 }

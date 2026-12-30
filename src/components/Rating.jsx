@@ -1,4 +1,5 @@
 import React from "react";
+import Button from "./Button.jsx";
 import { ratingsShown, ratingColor } from "../lib/rating.js";
 import { openPlans, usePlan } from "../lib/myPlan.js";
 
@@ -13,5 +14,5 @@ export default function Rating(props) {
 export function RatingsHint() {
   usePlan();
   if (ratingsShown()) return null;
-  return <button type="button" data-testid="ratings-hint" onClick={openPlans} style={{ marginLeft: 8, padding: "2px 8px", minHeight: 24, fontSize: 11, color: "#475569", background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: 999, cursor: "pointer" }}>🔒 Ratings: Silver</button>;
+  return <Button variant="primary" type="button" data-testid="ratings-hint" onClick={openPlans} style={{ marginLeft: 8, padding: "2px 8px", minHeight: 24, fontSize: 11, color: "#475569", background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: 999, cursor: "pointer" }}>🔒 Ratings: Silver</Button>;
 }

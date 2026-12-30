@@ -80,7 +80,7 @@ test("bottom-sheet pickers: the exercise type (Add Exercise) and the person list
   expect(errors).toEqual([]);
 });
 
-test("charts have text alternatives: a spoken summary and the numbers 'As text'", async ({ page }) => {
+test("charts have text alternatives: a spoken summary and the numbers in a visually hidden list (Z6 C: no visible 'As text')", async ({ page }) => {
   await openApp(page);
   const r = await page.evaluate(async () => (await import("/Life-Care/src/components/charts.jsx")).seriesText("Weight", [{ wk: 1, v: 72 }, { wk: 2, v: 71.4 }, { wk: 3, v: 70.25 }]));
   expect(r).toBe("Weight: from week 1 72 to week 3 70.3 (lowest 70.3, highest 72, 3 entries)");
@@ -89,8 +89,14 @@ test("charts have text alternatives: a spoken summary and the numbers 'As text'"
   const svg = page.locator('svg[role="img"]').first();
   await expect(svg).toHaveAttribute("aria-label", /chart\. .*(from week|no data yet|week)/i);
   const t = page.getByTestId("chart-as-text").first();
-  await t.locator("summary").click();
-  await expect(t.locator("li").first()).toBeVisible();
+  expect(await t.locator("li").count()).toBeGreaterThan(0);
+  expect((await t.boundingBox()).width).toBeLessThanOrEqual(1);   // hidden visually, still read out
+  await expect(page.getByText("As text", { exact: true })).toHaveCount(0);
+  // Z6 C: vertical axis labels; granularity weeks → months → quarters → years when the labels stop fitting
+  const ax = await page.evaluate(async () => { const c = await import("/Life-Care/src/components/charts.jsx"); const w = (n) => Array.from({ length: n }, (_, i) => i + 1);
+    return [c.axisLabels(w(10), "2027-01-04", 25).length, c.axisLabels(w(60), "2027-01-04", 25)[0].label, c.axisLabels(w(150), "2027-01-04", 25)[0].label, c.axisLabels(w(400), "2027-01-04", 25).map((a) => a.label).slice(0, 2), c.axisLabels(w(60), null, 25).length]; });
+  expect(ax).toEqual([10, "Jan 27", "Q1 2027", ["2027", "2028"], 20]);
+  await expect(svg.locator("text[data-axis-label]").first()).toHaveAttribute("transform", /rotate\(-90\)/);
 });
 
 test("skeletons: the GP summary shows a skeleton while it's prepared; the app skeleton is labelled for screen readers", async ({ page }) => {

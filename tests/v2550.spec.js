@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { Z6 } from "./z6-tokens.js";
 import { openApp, tab } from "./helpers.js";
 
 // v2.55.0 (Architect night batch 25 Nov, PART 4): a matched exercise is the main action ("Running · Cardio", one label),
@@ -13,7 +14,7 @@ async function search(page, q) {
   await page.getByPlaceholder("Search exercises or type new name...").fill(q);
 }
 
-test("search 'Running': the match is a full-width main button 'Running · Cardio' (one label); 'Add custom' is outlined below", async ({ page }) => {
+test("search 'Running': the match is a full-width main button 'Running · Cardio' (one label); 'Add custom' is below it, navy like every Add (UI_CHANGES_v2 #6)", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   const { errors } = await openApp(page);
   await search(page, "Running");
@@ -24,7 +25,7 @@ test("search 'Running': the match is a full-width main button 'Running · Cardio
   const [mb, cb] = [await m.boundingBox(), await c.boundingBox()];
   expect(mb.height).toBeGreaterThanOrEqual(44); expect(mb.y).toBeLessThan(cb.y);
   expect(await m.evaluate((e) => getComputedStyle(e).backgroundImage)).toContain("gradient");             // main button style
-  expect(await c.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgb(255, 255, 255)");         // outlined secondary
+  expect(await c.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgb(30, 58, 95)");       // UI_CHANGES_v2 #6 (Architect 27 Dec 18:05): navy, like every Add
   await page.screenshot({ path: "test-results/v2550-shots/exercise-search-360.png" });
   expect(errors).toEqual([]);
 });

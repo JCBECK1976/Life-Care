@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import Button from "./Button.jsx";
 import { auth } from "../lib/firebase.js";
 import { signInMethod } from "../lib/accounts.js";
 import { signOut } from "./AuthGate.jsx";
 import { appLockOn, deviceUnlock, LOCK_AFTER, lockAvailable, lockSettings, saveLockSettings, signOutEverywhere } from "../lib/appLock.js";
+import { layer } from "../constants/layers.js";   // Z9: the shared container layers
 
 // Settings: who is signed in (email masked) and Sign out (v2.6.0).
 // v2.33.0 (flag useAppLock): Lock the app (fingerprint / face / phone PIN) and Sign out everywhere.
@@ -53,7 +55,7 @@ function SignOutEverywhere() {
     try { await signOutEverywhere(); } catch (e) { setBusy(false); setMsg("✗ Couldn't sign out everywhere: " + String((e && e.message) || e).slice(0, 100)); }
   };
   return (<div style={{ marginTop: 8 }}>
-    <button type="button" data-testid="sign-out-everywhere" disabled={busy} onClick={go} style={plain}>{busy ? "Signing out…" : "Sign out everywhere"}</button>
+    <Button variant="danger-soft" type="button" data-testid="sign-out-everywhere" disabled={busy} onClick={go} style={plain}>{busy ? "Signing out…" : "Sign out everywhere"}</Button>
     <div style={{ ...note, fontSize: 11, marginTop: 4 }}>Use this if a phone is lost or you signed in on someone else's computer.</div>
     {msg && <div role="alert" style={{ ...note, color: "#b91c1c" }}>{msg}</div>}
   </div>);
@@ -74,10 +76,10 @@ export default function AccountCard() {
   const [provider, setProvider] = useState("");
   useEffect(() => { if (user && user.getIdTokenResult) user.getIdTokenResult().then((t) => setProvider(t.signInProvider || "")).catch(() => {}); }, [user]);
   return (
-    <div data-testid="account-card" style={{ background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14 }}>
+    <div data-testid="account-card" data-layer="L1" style={layer("L1", { background: "#fff", borderRadius: 12, border: "1px solid #e2e8f0", padding: 14, marginTop: 14, marginBottom: 14, boxShadow: "0 1px 2px rgba(15,23,42,.06), 0 2px 8px rgba(15,23,42,.06)" })}>
       <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>🔐 Account</div>
       <div data-testid="account-method" style={{ fontSize: 11, color: "#475569", marginBottom: 8 }}>{methodWords(provider, signInMethod())} <strong>{maskEmail(user && user.email)}</strong></div>
-      <button onClick={signOut} style={{ width: "100%", padding: "8px 10px", border: "1px solid #e2e8f0", borderRadius: 8, background: "#f1f5f9", color: "#475569", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>Sign out</button>
+      <Button variant="secondary" onClick={signOut} style={{ width: "100%", padding: "8px 10px", border: "1px solid #e2e8f0", borderRadius: 8, background: "#f1f5f9", color: "#475569", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>Sign out</Button>
       {lock && <SignOutEverywhere />}
       {lock && <LockSettings />}
     </div>

@@ -17,8 +17,8 @@ async function snapInPicker(page) {
   await expect(box.getByTestId("snap-pre")).toBeVisible();                                            // still in the picker
   const hint = box.getByTestId("snap-pre-hint"), take = box.getByTestId("snap-take");
   await expect(hint).toContainText(ADD);                                                              // v2.56.2: the tip on the first step
-  await expect(hint).toHaveCSS("border-top-color", "rgb(245, 158, 11)");
-  await expect(hint.getByRole("textbox", { name: "Photo description" })).toHaveCSS("border-top-color", "rgb(245, 158, 11)");   // the details box, yellow
+  await expect(hint).toHaveCSS("border-top-color", "rgb(191, 219, 254)");   // UI_CHANGES_v2 #9 (Z8): no yellow
+  await expect(hint.getByRole("textbox", { name: "Photo description" })).toHaveCSS("border-top-color", "rgb(203, 213, 225)");   // the details box: a normal field border (Z8, no yellow)
   const [hb, tb] = [await hint.boundingBox(), await take.boundingBox()]; expect(hb.y + hb.height).toBeLessThanOrEqual(tb.y + 1);   // above Take photo
   await box.getByTestId("snap-pre").screenshot({ path: "test-results/v2562-shots/snap-first-step-360.png" });
   await box.getByTestId("snap-take").locator("input[type=file]").setInputFiles({ name: "p.png", mimeType: "image/png", buffer: PNG });
