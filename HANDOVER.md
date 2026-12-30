@@ -7497,3 +7497,10 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - **Resume point:**
   - Branch build at 407e46e; nothing in progress. The rig is in the session scratchpad and its spec copy is in the vault under `spec/`.
   - Next: fix the 2 CodeQL test alerts via ship.sh; then the AI clips once the key exists.
+
+
+### (Architect) 30 Dec 2026 23:30 — P1b: Mark protected done; deploy RULES only
+- Mark protected: the dry run (#1) gave admins 1, protected 0, would mark 1. The real run (#2) gave admins 1, marked 1. JC ran and approved both.
+- Deploy functions + rules dry run #4 (functions+rules) FAILED: the Cloud Functions API isn't enabled on life-care-app-64d04 (permission denied enabling cloudfunctions.googleapis.com). So the server functions have never been deployed, and the app still calls the AI directly. Turning the functions on for the first time is the G5 go-live item and needs its own plan (API enable by an owner, Blaze, Secret Manager, App Check). It is NOT part of tonight.
+- The Architect reviewed the rules change in prod (4d2b9a4 → main): database.rules.json only swaps the hard-coded account check on data/ and data_build/ for the platform/protected flag, and adds read-own-entry on platform/protected. It is self-contained and doesn't depend on the functions. The lockout guard runs first.
+- Decision: deploy target = rules, dry run then real, each approved by JC. Then the rules-drift check must report a match.
