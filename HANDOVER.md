@@ -7516,3 +7516,31 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
   - promo part 2, waiting for JC's throwaway PROMO_ANTHROPIC_KEY and a food photo;
   - G5, switching the server functions on for the first time (Cloud Functions API not enabled; needs its own plan);
   - SEC-REPO: the old account ID is still in the public repo's git history.
+
+
+### (Coder) 31 Dec 2026 — Promo part 2: AI recording job ready in the private vault (not run)
+- **What:** a manual-start GitHub Actions job in the private vault repo, "Promo recording (Lifecare AI clips)" (`.github/workflows/promo-record.yml`). The recording rig is in `promo/lifecare/2026-12/rig/`. Vault commit c60f842. No app source changed. Nothing in this repo changed apart from this entry.
+- **What it records:** AI clips 2, 3, 4, 7, 8, 11a and 11b, plus re-takes of the tour and clip 10. The app is v2.156.6 (prod commit 55c30d1) on the local emulator with the synthetic Alex/Sam household. The real Companion answers (`claude-sonnet-4-6`, the app's own prompts).
+- **Limits:**
+  - workflow_dispatch only;
+  - sparse checkout of `promo/lifecare/2026-12/` only, so no other vault file is fetched;
+  - the only secret is PROMO_ANTHROPIC_KEY, in the recording step alone, never printed; the key is added in Node, so the browser never holds it;
+  - no Firebase credentials and no live Firebase;
+  - while recording, the browser may reach only localhost and api.anthropic.com, and refused hosts are logged;
+  - $5 spending cap;
+  - the commit step refuses files outside that folder.
+- **Checks:** every take is checked: on-screen text sampled every 200 ms, every Companion reply, every AI call's status. The check looks for health terms, medication, diagnosis, HRT, GP or doctor, errors, "Synthetic" and the version. A take that fails is re-taken up to 3 times; a clip that never passes isn't published. Contact sheets are made for a human check. The README gets the AI cost per clip.
+- **Assets:** clip 4 uses JC's cropped `food-salad-bowl.jpg` with its metadata removed. Clip 2 uses `scale-readout.png`, made by the Coder: plain, no branding.
+- **Dry run:** all 9 clips were rehearsed locally with the repo's own test mock (selectors only; nothing from it published). 8 passed. Clip 2 failed the check as designed, because the mock can't read an image.
+- **Found:** the published first-set tour and clip 10 show the health tab names "Medications / Bloods / Symptoms / HRT / GP prep" (labels only, no content). The README now says not to use those two files. The job re-takes both with those tabs hidden by recording-only CSS.
+- **JC to do:**
+  1. In the vault: Settings → Secrets and variables → Actions → New repository secret `PROMO_ANTHROPIC_KEY`.
+  2. Actions → "Promo recording (Lifecare AI clips)" → Run workflow (clips empty = all). Expected cost about $1–3.
+- **High-risk areas touched:** none in the app. New: a secret-using workflow in the private vault, limited as above.
+
+#### Decisions
+- **The job runs in the vault's GitHub Actions, not in a cloud session.** JC's choice: the key stays an Actions secret, and the Coder never sees it.
+- **The tour and clip 10 are re-taken with the other health tab names hidden by test-only CSS.** Rejected: switching off the pilot flag, because that would change which features show.
+- **Open Food Facts is refused while recording.** JC's rule is "no network except the Claude API", so the snap check relies on the Companion alone.
+
+**Resume point:** branch n/a (the vault is on main at c60f842; this repo's docs are on main). Done: job, rig, assets, README, dry run. Next: once JC's run finishes, review the vault README results and the contact sheets, then tell the Architect the vault path. After that, the CodeQL test-only fixes on build via ship.sh.
