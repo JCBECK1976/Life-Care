@@ -7544,3 +7544,21 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - **Open Food Facts is refused while recording.** JC's rule is "no network except the Claude API", so the snap check relies on the Companion alone.
 
 **Resume point:** branch n/a (the vault is on main at c60f842; this repo's docs are on main). Done: job, rig, assets, README, dry run. Next: once JC's run finishes, review the vault README results and the contact sheets, then tell the Architect the vault path. After that, the CodeQL test-only fixes on build via ship.sh.
+
+
+### (Architect) 1 Jan 2027 18:45 — PILOT IN 1 WEEK (JC); Apple soon after
+- The reveal is posted on Facebook and people are already interested. JC's target is pilot-ready by 8 Jan 2027: Android app through Play internal testing, iPhone through the web app. The iOS app follows, via TestFlight.
+- Blockers before the FIRST tester invite (pilot principle: the finished app, proven end to end):
+  - G5 server AI: the Cloud Functions API isn't enabled yet, and the app still calls the AI from the browser with the key. Testers must not get a build that holds the key.
+  - G2 privacy wording.
+  - Tester journey proven on prod: a new non-household Google account installs, signs in, gives consent, gets its own empty data and CANNOT see household data. Android (Play internal) and iPhone Safari (web, add to home screen).
+  - App Check on.
+  - A pilot plan/tier with an Energy allowance and a spend cap, and an Anthropic budget alert.
+  - The chat markdown fix (raw ** shows in replies).
+  - JC admin: the ICO fee, and the Play internal testing tester list.
+- Not blocking the pilot:
+  - G3 DMCC (pilot is free, no payments);
+  - trade mark search;
+  - SEC-REPO cutover (week 2);
+  - the closed-track 14-day rule (only needed for production access).
+- Apple: JC enrols in the Apple Developer Program now. An organisation account needs a D-U-N-S number and can take weeks; an individual account is faster. The iOS build runs on a GitHub macOS runner, then TestFlight (external beta review).
