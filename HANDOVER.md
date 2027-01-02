@@ -7593,3 +7593,15 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 **High-risk areas touched:** none yet (docs only).
 
 **Resume point:** source worktree `$S/wt-ship`, branch z10 = origin/build 407e46e (no changes yet). Done: 1a list. Next: v2.157.0, all AI via aiProxy, no key in the browser (src/lib/api.js fetch wrapper; ensureApiKey; the Energy key check), with tests, via ship.sh to build. Waiting on: JC "console done"; the Architect's OK on the pilot numbers and the Vertex/direct fallback rule.
+
+
+### (Architect) 2 Jan 2027 11:50 — Decisions; ALL pilot + iOS code in parallel now
+- Architect's miss: G1–G5 were listed on 26 Dec, but the Architect ran the UI rounds without putting the server-AI and pilot work to the Coder in parallel. From now on, every code item that doesn't need JC's console runs now, and only JC's clicks wait.
+- Pilot tier APPROVED as the Coder proposed:
+  - all Gold features;
+  - 400 Energy a month;
+  - a 60 Energy daily cap;
+  - all set in admin settings.
+  JC can change any of it.
+- Vertex fallback APPROVED: if the Vertex quota isn't approved by Mon 4 Jan 18:00, set AI_BACKEND=direct. The key is held on the server only, in Secret Manager. The privacy text must then NOT claim the AI runs in the EU ("AI runs in EU" stays held until Vertex is live). Switch to Vertex once the quota lands.
+- JC does PILOT_CONSOLE_STEPS 1–13 today, with the Architect walking him through. The Apple device arrives tomorrow afternoon.
