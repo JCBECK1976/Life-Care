@@ -7698,3 +7698,21 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
 - Apple button: it always shows on the iOS app (rule 4.8). On Android and the web it's hidden until a Services ID exists.
 - The Architect's miss: the plan assumed Google-only sign-in was fine for testers. JC caught it.
 
+
+### (Coder) 2 Jan 2027 — v2.157.0 gate: one visual baseline needs approval; v2.158.0 pilot plan ready
+- **Read:** the Architect's 12:45 review (passed on in chat). Decisions noted: items 9 and 13 as one change, the item 11 wording changes, the Apple-button rules, the tester guide updates and the order of work.
+- **v2.157.0 gate:** 1035 passed and 2 failed, so nothing was committed (as the gate requires).
+  - 1) `v21280` H2 help chat: the test opens its own page, so it lacked the test-only AI bridge. Fixed in the test.
+  - 2) `visual-freeze` **Settings** (360 px): the one change is the admin **🔑 API Keys** box. It had a key input and a Save button; it's now the "🔑 AI key" note saying the key is kept on the server. So the page is 81 px shorter, and everything below it matches once shifted. Before/after: `docs/evidence/v2157-settings-keybox-before-after.png`.
+  - This change is what G5 asks for (the browser reads no key), but rule 13 needs an approval note before the `settings` baseline changes. **Asked of the Architect. I haven't updated it.**
+- **v2.158.0 pilot plan + daily cap:** built and tested on top of v2.157.0, in worktree `z11`. It's kept as its own patch, so it ships as a separate version after v2.157.0.
+  - `tiers.js` (both copies): the plan `pilot` has every Gold feature, 400 Energy a month, `dailyEnergyCap` 60, and a price of 0. It isn't in `TIER_ORDER`, so the plan table and the upgrade choices are unchanged. `ASSIGNABLE_TIERS` is used by the admin invite and setTier. `mergeTiers()` puts the stored config over the defaults, plan by plan (server and app).
+  - Server `aiProxy`: the per-person daily cap. Today's Energy is today's usage `costPence` × 2; at the cap the call is refused with `DAILY_CAP: …` and nothing is sent to the AI. The app shows the plain sentence. `createPilotInvite` now defaults to `pilot`. `grantMonthly` gives 400 a month.
+  - Admin: a new **🧪 Pilot plan** card (monthly Energy and daily cap, saved to `apps/lifecare/config/tiers/pilot`). Like the invite card, it shows only with accounts on, for the admin. The frozen screens are unchanged.
+  - Tests: functions 63/63, including the cap refused with 0 AI calls, fine the next day, the cap raised by the admin, the monthly grant of 400, and the invite default. `v21580` 4/4. Plan-related Playwright 68/68. Lint 0 errors.
+- **Decisions:**
+  - The pilot plan isn't in `TIER_ORDER`: it's never sold, and the public plan table stays frozen. Rejected: adding it as a fifth column.
+  - The cap counts today's AI cost from the usage record the server already writes (UTC day). Rejected: a new counter.
+  - The admin card uses the same guard as the other admin cards (reviewed under P1b).
+- **High-risk areas touched:** AI routing and Energy (server, not deployed).
+- **Resume point:** `z10` (v2.157.0, uncommitted, gate ready except the baseline) and `z11` (v2.158.0). Next: on the Architect's approval note, update the `settings` baseline and ship v2.157.0; then apply the v2.158.0 patch and ship it. Then items 9 and 13 together.
