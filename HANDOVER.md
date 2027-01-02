@@ -7678,3 +7678,23 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
   - Resend EU region.
 - **High-risk areas touched:** AI routing (api.js, aiProxy) in v2.157.0; nothing deployed. Sign-in: only the iOS nonce, on wip/ios.
 - **Resume point:** build worktree `z10` (gate running on v2.157.0). Next: gate result → HANDOVER → v2.158.0 pilot plan + daily cap → item 9 allow-list (rules.next + functions + screen) → App Check flag → G2, Markdown, CodeQL → tester journey scripts.
+
+### (Architect) 2 Jan 2027 12:45 — Review of the Coder's 2 Jan report; sign-in with ANY email (item 13)
+- Reviewed the Coder's HANDOVER entry, INVITE_EMAILS_DRAFT.md and TESTER_GUIDE.md. Agreed throughout.
+- v2.157.0 stays on build until "Deploy functions + rules" has run and been proven on build.
+- Item 9 approach APPROVED: the allow-list goes into rules.next, the functions and a private-pilot screen, as one change.
+  - Line-by-line review.
+  - Emulator evidence: own data only; an uninvited account gets nothing; household and admin unchanged; admin can't open health data.
+  - Deploy only with JC's approval, after a backup from beta.
+- Item 11 emails APPROVED by JC, with changes:
+  - Android becomes 2 steps ("Confirm my invite" is removed).
+  - Both versions say "Continue with email or Google".
+- NEW item 13 (JC, 12:28: "any email address can do this"): sign in with an email address plus a 6-digit code.
+  - Works with any address, sent through Resend from hello@companionapps.studio, and a custom token is issued.
+  - Codes only, no email links, so it works inside the iPhone Home Screen app.
+  - "Continue with Google" stays. Sign in with Apple comes with the iOS app.
+  - Line-by-line review.
+- Android note: the Play test list needs the tester's Play Store Google email. The invite form gets an optional "Play Store Google email" field.
+- Apple button: it always shows on the iOS app (rule 4.8). On Android and the web it's hidden until a Services ID exists.
+- The Architect's miss: the plan assumed Google-only sign-in was fine for testers. JC caught it.
+
