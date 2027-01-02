@@ -1,71 +1,97 @@
-# v2.29.0: build, sign and upload the iPhone app to TestFlight — MANUAL ONLY, after J15 (Apple Developer account).
-# Release → the real data ("data"), with the same guard as Android. Signing is automatic, using an App Store Connect API
-# key; nothing secret is in the repo. Secrets (repository → Settings → Secrets → Actions), set in J15:
-#   APPLE_TEAM_ID            the 10-character Team ID
-#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_PRIVATE_KEY   the App Store Connect API key (role: App Manager)
-#   GOOGLE_SERVICE_INFO_PLIST                   Firebase → the iOS app → GoogleService-Info.plist (whole file)
-# Variables: GOOGLE_WEB_CLIENT_ID (already set for Android), GOOGLE_IOS_CLIENT_ID, GOOGLE_IOS_REVERSED_CLIENT_ID.
+# Build, sign and upload the iPhone app to TestFlight. MANUAL ONLY. (v2.29.0; pilot item 7 added the secret names
+# below, the IPA export and the altool upload, the version from src/constants/version.js and the build number = run number.)
+# Release build → the real data ("data"), with the same guard as Android. Signing is automatic with an App Store Connect
+# API key: Xcode creates and renews the certificate and the provisioning profile itself. No certificate or secret is in
+# the repo. JC sets these secrets (docs/APPLE_STEPS.md), under repository → Settings → Secrets and variables → Actions:
+#   APPLE_TEAM_ID              the 10-character Team ID
+#   APPSTORE_API_KEY_ID        the App Store Connect API key's Key ID
+#   APPSTORE_API_ISSUER_ID     the Issuer ID shown above the key list
+#   APPSTORE_API_PRIVATE_KEY   the whole .p8 file, pasted as text
+#   GOOGLE_SERVICE_INFO_PLIST  Firebase → the iOS app → GoogleService-Info.plist (the whole file)
+# Variables (not secret): GOOGLE_WEB_CLIENT_ID (already set for Android), GOOGLE_IOS_CLIENT_ID, GOOGLE_IOS_REVERSED_CLIENT_ID.
 name: iOS → TestFlight (manual)
 on:
   workflow_dispatch:
     inputs:
       ref: { description: "Branch or tag to build (normally main)", required: true, default: "main" }
 permissions: { contents: read }
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
 jobs:
   testflight:
     runs-on: macos-26
     timeout-minutes: 90
     env:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-      ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+      APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+      APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+      APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
       GOOGLE_SERVICE_INFO_PLIST: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
+      BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v7
         with: { ref: "${{ inputs.ref }}" }
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
-      - name: Check the secrets are set (J15)
+      - name: Check the secrets are set (names only, never values)
         run: |
-          for n in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_PRIVATE_KEY GOOGLE_SERVICE_INFO_PLIST; do [ -n "${!n}" ] || missing="$missing $n"; done
-          [ -z "$missing" ] || { echo "::error::Missing secrets:$missing (GO_LIVE_CHECKLIST, J15)"; exit 1; }
+          for n in APPLE_TEAM_ID APPSTORE_API_KEY_ID APPSTORE_API_ISSUER_ID APPSTORE_API_PRIVATE_KEY GOOGLE_SERVICE_INFO_PLIST; do [ -n "${!n}" ] || missing="$missing $n"; done
+          [ -z "$missing" ] || { echo "::error::Missing secrets:$missing (docs/APPLE_STEPS.md)"; exit 1; }
+      - name: Version from src/constants/version.js
+        run: |
+          V=$(grep -o 'APP_VERSION_BASE = "v[0-9.]*"' src/constants/version.js | grep -o '[0-9][0-9.]*')
+          [ -n "$V" ] || { echo "::error::No APP_VERSION_BASE in src/constants/version.js"; exit 1; }
+          echo "MARKETING_VERSION=$V" >> "$GITHUB_ENV"
+          echo "version $V, build $BUILD_NUMBER"
       - run: npm ci --no-audit --no-fund --loglevel=error
-      - name: Web build for the release (prod, data) + guard
+      - name: Web build for the release (prod, data) + guard + cap sync ios
         env:
           VITE_GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
           VITE_GOOGLE_IOS_CLIENT_ID: ${{ vars.GOOGLE_IOS_CLIENT_ID }}
         run: bash scripts/build-native.sh release ios
-      - name: Firebase config + the API key (temporary files)
+      - name: Firebase config + the API key (temporary files, owner-only)
         run: |
           umask 077
           printf '%s' "$GOOGLE_SERVICE_INFO_PLIST" > ios/App/App/GoogleService-Info.plist
-          printf '%s' "$ASC_PRIVATE_KEY" > "$RUNNER_TEMP/asc.p8"
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          printf '%s' "$APPSTORE_API_PRIVATE_KEY" > "$HOME/.appstoreconnect/private_keys/AuthKey_${APPSTORE_API_KEY_ID}.p8"
       - name: Archive (signed automatically with the API key)
         run: |
           set -o pipefail
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/App.xcarchive" -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/asc.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CURRENT_PROJECT_VERSION=$((1000 + ${{ github.run_number }})) \
-            GOOGLE_IOS_REVERSED_CLIENT_ID="${{ vars.GOOGLE_IOS_REVERSED_CLIENT_ID }}" archive | tail -40
-      - name: Upload to TestFlight
+            -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${APPSTORE_API_KEY_ID}.p8" \
+            -authenticationKeyID "$APPSTORE_API_KEY_ID" -authenticationKeyIssuerID "$APPSTORE_API_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            MARKETING_VERSION="$MARKETING_VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            GOOGLE_IOS_REVERSED_CLIENT_ID="${{ vars.GOOGLE_IOS_REVERSED_CLIENT_ID }}" archive > "$RUNNER_TEMP/archive.log" 2>&1 \
+            || { grep -nE "error:|Failed|could not" "$RUNNER_TEMP/archive.log" | head -80; tail -30 "$RUNNER_TEMP/archive.log"; exit 1; }
+          tail -15 "$RUNNER_TEMP/archive.log"
+      - name: Export the IPA (App Store Connect)
         run: |
           cat > "$RUNNER_TEMP/export.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
             <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
+            <key>destination</key><string>export</string>
             <key>teamID</key><string>$APPLE_TEAM_ID</string>
             <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
           </dict></plist>
           PLIST
           set -o pipefail
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
             -exportPath "$RUNNER_TEMP/export" -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/asc.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -20
-          echo "✓ uploaded — it appears in App Store Connect → TestFlight after Apple's processing (5–30 minutes)"
+            -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${APPSTORE_API_KEY_ID}.p8" \
+            -authenticationKeyID "$APPSTORE_API_KEY_ID" -authenticationKeyIssuerID "$APPSTORE_API_ISSUER_ID" | tail -20
+          ls -la "$RUNNER_TEMP/export"/*.ipa
+      - name: Upload to TestFlight (altool with the API key)
+        run: |
+          IPA=$(ls "$RUNNER_TEMP/export"/*.ipa | head -1)
+          xcrun altool --upload-app --type ios --file "$IPA" --apiKey "$APPSTORE_API_KEY_ID" --apiIssuer "$APPSTORE_API_ISSUER_ID"
+          echo "✓ uploaded version $MARKETING_VERSION build $BUILD_NUMBER. It shows in App Store Connect → TestFlight after Apple's processing (5 to 30 minutes)."
       - name: Remove the key and the config
         if: always()
-        run: rm -f "$RUNNER_TEMP/asc.p8" ios/App/App/GoogleService-Info.plist
+        run: rm -rf "$HOME/.appstoreconnect/private_keys" ios/App/App/GoogleService-Info.plist

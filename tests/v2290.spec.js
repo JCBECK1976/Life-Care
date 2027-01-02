@@ -50,8 +50,10 @@ test("workflows: the unsigned compile on a macOS runner checks the Apple root pi
   expect(b).toContain('security find-certificate -c "Apple Root CA - G3"');
   const t = read(".github/workflows/ios-testflight.yml");
   expect(t).toMatch(/^on:\n  workflow_dispatch:/m); expect(t).not.toMatch(/^\s+push:/m);
-  for (const s of ["APPLE_TEAM_ID", "ASC_KEY_ID", "ASC_ISSUER_ID", "ASC_PRIVATE_KEY", "GOOGLE_SERVICE_INFO_PLIST"]) expect(t).toContain("secrets." + s);
+  for (const s of ["APPLE_TEAM_ID", "APPSTORE_API_KEY_ID", "APPSTORE_API_ISSUER_ID", "APPSTORE_API_PRIVATE_KEY", "GOOGLE_SERVICE_INFO_PLIST"]) expect(t).toContain("secrets." + s);   // pilot item 7: the brief's names
   expect(t).toContain("build-native.sh release ios");
+  expect(t).toContain("xcrun altool --upload-app"); expect(t).toContain("src/constants/version.js"); expect(t).toContain("CURRENT_PROJECT_VERSION=\"$BUILD_NUMBER\"");
+  expect(read("ios/App/App.xcodeproj/project.pbxproj")).toContain("GoogleService-Info.plist, if present");   // bundled when the workflow writes it
   expect(t).not.toMatch(/BEGIN PRIVATE KEY|-----/);
 });
 

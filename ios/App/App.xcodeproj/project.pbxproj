@@ -93,6 +93,7 @@
 				504EC3011FED79650016851F /* Frameworks */,
 				43F74943570393ED66F13E79 /* Guard: release → data, debug → data_build */,
 				504EC3021FED79650016851F /* Resources */,
+				7C1A5E0F2B3D4A6E9F0C1D2E /* Firebase config (GoogleService-Info.plist, if present) */,
 			);
 			buildRules = (
 			);
@@ -174,6 +175,21 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "if command -v node >/dev/null 2>&1; then NODE=node; elif [ -x /opt/homebrew/bin/node ]; then NODE=/opt/homebrew/bin/node; elif [ -x /usr/local/bin/node ]; then NODE=/usr/local/bin/node; else echo \"error: Node.js is needed for the release/debug data guard\"; exit 1; fi\nif [ \"$CONFIGURATION\" = \"Release\" ]; then V=release; else V=debug; fi\n\"$NODE\" \"$SRCROOT/../../scripts/check-native.mjs\" \"$V\" \"$SRCROOT/App/public\"\n";
+			alwaysOutOfDate = 1;
+		};
+		7C1A5E0F2B3D4A6E9F0C1D2E /* Firebase config (GoogleService-Info.plist, if present) */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Firebase config (GoogleService-Info.plist, if present)";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Pilot item 7: the TestFlight workflow writes GoogleService-Info.plist from a secret, and it is never committed.\n# Copied here, not listed as a resource, so builds without it (the unsigned compile check) still work; App Check then stays off.\nF=\"$SRCROOT/App/GoogleService-Info.plist\"\nif [ -f \"$F\" ]; then cp \"$F\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/\"; echo \"GoogleService-Info.plist bundled\"; else echo \"note: no GoogleService-Info.plist, App Check stays off\"; fi\n";
 			alwaysOutOfDate = 1;
 		};
 /* End PBXShellScriptBuildPhase section */
