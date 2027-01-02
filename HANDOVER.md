@@ -7562,3 +7562,34 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
   - SEC-REPO cutover (week 2);
   - the closed-track 14-day rule (only needed for production access).
 - Apple: JC enrols in the Apple Developer Program now. An organisation account needs a D-U-N-S number and can take weeks; an individual account is faster. The iOS build runs on a GitHub macOS runner, then TestFlight (external beta review).
+
+
+### (Coder) 2 Jan 2027 — Pilot week: JC console list sent (1a); findings and plan for items 1–7
+- **1a sent:** `docs/PILOT_CONSOLE_STEPS.md` on main (91b0aec), 13 steps with direct links: Blaze check, budgets (Google £20, Anthropic $50), one-click API enable, Vertex Model Garden + quota, IAM roles, secrets, production variables, App Check keys. Based on the firebase-tools source (which APIs and IAM it checks) and the 30 Dec dry-run log. Cloud Build and Artifact Registry are already on; Cloud Functions is off; no production variables set.
+- **New vs the old GO_LIVE_CHECKLIST §C:**
+  - `functions-deployer` also needs Cloud Run Admin, Secret Manager Admin (binding secrets needs setIamPolicy), Artifact Registry Administrator, Pub/Sub Editor, and Project IAM Admin for the FIRST deploy only (the CLI grants Google service agents roles; remove it afterwards).
+  - Secret `APPLE_IAP_PRIVATE_KEY` must exist (a placeholder): appleVerify declares it, and the deploy fails without it.
+- **Findings (code at build 407e46e):**
+  - aiProxy already exists. It checks plan, consent and Energy, sets the model (`MODEL`) and caps max_tokens at 4000.
+  - Per-person (tester) accounts ALREADY always go through aiProxy, with no key on the device.
+  - Only the joint household account still calls Claude directly with the key stored in its data (`anthropic_api_key`), until `useAiProxy` is switched on.
+  - Not there yet: a daily cap per user, a pilot plan, Markdown in chat replies.
+- **Plan (each a version on build; the Architect verifies /build/; nothing to beta without JC's OK):**
+  1. **v2.157.0 G5:** every AI call goes through aiProxy (the direct route and the key read are removed; the Energy bar's key check replaced). The household account is handled on the server under P1b. Then deploy via "Deploy functions + rules", dry run then real, JC approves, and prove it on /build/. Afterwards JC deletes the stored key from the data (irreversible: I'll ask first).
+  2. **v2.158.0 pilot plan:** a `pilot` plan set in admin settings (`apps/lifecare/config/tiers.pilot`), plus a per-user daily cap (`dailyEnergyCap`) enforced in aiProxy.
+  3. **v2.159.0 App Check:** turned on after the console keys exist, `ENFORCE_APP_CHECK=true`, proven with normal use.
+  4. **v2.157.x fixes:** G2 privacy wording; chat Markdown (and every other AI text); the 2 CodeQL test-only alerts.
+  5. **Tester journey proof on prod after the release**, with a fresh non-household Google account: Android internal-testing install, iPhone Safari.
+- **Proposal for the Architect (pilot plan numbers):**
+  - **Features:** the pilot plan gets Gold's features, so testers see the whole finished app.
+  - **Monthly allowance:** 400 Energy a month, which is £2.00 of AI cost, or about 100–150 typical actions.
+  - **Daily cap:** 60 Energy per user per day (about 20–30 actions).
+  - **Cost:** at 20 testers the worst case is about £40 a month, inside the $50 Anthropic limit in step 1.
+  - **Admin settings:** all four values change in admin settings with no code change.
+
+#### Decisions (for the Architect)
+- **Backend for the pilot:** Vertex EU (the existing SAD decision), with direct as a one-variable fallback (`AI_BACKEND=direct`) **only if** the Vertex quota isn't approved by Mon 4 Jan. The Architect decides that switch; the Coder doesn't.
+
+**High-risk areas touched:** none yet (docs only).
+
+**Resume point:** source worktree `$S/wt-ship`, branch z10 = origin/build 407e46e (no changes yet). Done: 1a list. Next: v2.157.0, all AI via aiProxy, no key in the browser (src/lib/api.js fetch wrapper; ensureApiKey; the Energy key check), with tests, via ship.sh to build. Waiting on: JC "console done"; the Architect's OK on the pilot numbers and the Vertex/direct fallback rule.
