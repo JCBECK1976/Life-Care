@@ -9,7 +9,7 @@
 import firebase, { auth, setDataRoot } from "./firebase.js";
 import { buildFlag, APP_ID } from "./platform.js";
 import { isProtectedForDeletion } from "./accountGuard.js";
-import { isNative, nativeSignIn } from "./native.js";
+import { isNative, nativeSignIn, platform } from "./native.js";
 import { findSignInLink } from "./signInLink.js";
 
 export function accountsOn() { return buildFlag("useAccounts"); }
@@ -177,7 +177,11 @@ export async function appleSignIn() {
     var SL = (await import("@capgo/capacitor-social-login")).SocialLogin;
     try { await SL.initialize({ apple: {} }); } catch (e) { /* already set up */ }
     var raw = Math.random().toString(36).slice(2) + Date.now().toString(36);
-    var r = await SL.login({ provider: "apple", options: { scopes: ["email", "name"], nonce: raw } });
+    /* v2.157.x (iOS only, item 7): Firebase checks that Apple's token carries SHA-256(raw nonce) in hex; the plugin hands
+       the nonce to Apple unchanged, so iOS sends the hash to Apple and the raw nonce to Firebase. Android: unchanged. */
+    var sent = raw;
+    if (platform() === "ios") { var h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw)); sent = Array.from(new Uint8Array(h)).map(function(b) { return b.toString(16).padStart(2, "0"); }).join(""); }
+    var r = await SL.login({ provider: "apple", options: { scopes: ["email", "name"], nonce: sent } });
     var tok = r && r.result && (r.result.idToken || (r.result.accessToken && r.result.accessToken.token));
     var cred = new firebase.auth.OAuthProvider("apple.com").credential({ idToken: tok, rawNonce: raw });
     return auth.signInWithCredential(cred);

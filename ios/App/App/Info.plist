@@ -67,8 +67,6 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<!-- v2.29.0 -->
-	<key>CFBundleDisplayName</key>
-	<string>Lifecare Companion</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>If you turn on Lock the app, Lifecare Companion asks for Face ID to open, and to confirm it's you before deleting your account or downloading your data. Your face data stays on your iPhone.</string>
 	<key>NSHealthShareUsageDescription</key>
