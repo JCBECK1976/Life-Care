@@ -7622,3 +7622,59 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
   - There is no Claude connector for Spaceship. We won't use the unofficial third-party MCP, because the domain key stays behind the approval workflow.
 - JC's laptop work later: create the Spaceship API key (domains read, DNS read/write only), sign up for Resend, set up Spaceship email forwarding of hello@ to JC's inbox, and the console steps. The Architect walks him through.
 
+
+### (Coder) 2 Jan 2027 — Pilot batch, part 1: v2.157.0 G5 in the gate; iOS on wip/ios; DNS workflow; findings for items 9–10
+- **Read:** HANDOVER at 2551305 (Architect 11:50 and 12:05). No conflict with the work below.
+- **v2.157.0 (G5), every AI call through aiProxy; the browser holds no key:**
+  - Built on the branch `z10` from build 407e46e, and now in `scripts/ship.sh`. The commit and resume point follow in the next entry.
+  - `api.js`: every Messages call goes to aiProxy, the household account included. `ensureApiKey()` returns "". The direct route is gone.
+  - `App.jsx`: no key is read at start-up, and the Energy check makes no test AI call.
+  - Settings: the key box is replaced by a note that the key lives in Secret Manager.
+  - Server `aiProxy`: the protected household account gets every feature with no plan or Energy limit, as on the direct route. Its use is still logged. `temperature` (0–1) is passed on.
+  - Tests:
+    - `tests/fixtures.js` is a TEST-ONLY bridge: an aiProxy call in the page becomes the same request to the mocked Messages endpoint. It lets 59 existing prompt-shape tests keep checking the same things. Tests that mock aiProxy themselves turn it off.
+    - 4 tests that asserted the direct route now assert the proxy: the household goes through the server with no key sent, and the Energy check makes no AI call.
+    - 1 new functions test (household via proxy). AI-related subset 439/439 after the fixes; functions 61/61.
+  - **Order matters:** the household would have NO AI if v2.157.0 reached beta or prod before the functions are deployed and proven. On /build/ the Companion shows "unavailable" until then. So v2.157.0 goes no further than build until "Deploy functions + rules" has run and been proven on build.
+- **Item 9 finding (answer: yes, it's needed):**
+  - Today any Google account can sign in: Firebase Auth has no allow-list.
+  - BUT the live rules (`database.rules.json`) have no `apps/` section. So a non-household account that signs in on prod can store and read nothing, because every path is denied.
+  - The per-person rules are only in `database.rules.next.json`, which is NOT deployed.
+  - So the tester journey (item 5 of the 1 Jan brief) needs `rules.next` deployed. That's a large rules change: it needs its own line-by-line review and a deploy approved by JC.
+  - I'll build the allow-list into `rules.next`, the functions and a "private pilot" screen. Household and admin accounts are unaffected.
+- **Item 10 (for JC):**
+  - To check the account type: Play Console → ⚙ **Settings** → **Developer account** → **Account details**. It shows "Account type: Personal" or "Organisation".
+  - The rule: *personal* accounts created after 13 Nov 2023 need a closed test with at least 12 testers, opted in for 14 days in a row, before they can *apply for production*. Organisation accounts are exempt, according to several guides; the Google page doesn't say so explicitly.
+  - It doesn't block **internal testing** (up to 100 testers, available at once), which is what the pilot uses. Internal testers don't count towards the 12.
+  - So if JC's account is personal, start a **closed** test with 12+ testers at least 14 days before the production launch.
+- **Item 7 (iOS), on `wip/ios` @ 7b73c03, not on build yet; nothing compiled:**
+  - The iOS project already existed from v2.29.0. It was audited and fixed.
+  - Two pilot-breaking bugs fixed:
+    - Sign in with Apple nonce: iOS now sends Apple the SHA-256 of the nonce. This is the only JS change (accounts.js, iOS only).
+    - GoogleService-Info.plist was never copied into the app, so App Check would have stayed off on iPhone.
+  - Also done:
+    - the SEC-LOCK2 recents blur (Swift);
+    - real icon and launch screen;
+    - privacy manifest C617.1;
+    - the TestFlight workflow, with the brief's secret names;
+    - `docs/APPLE_STEPS.md`, copied to main.
+  - Open:
+    - the Apple button only shows with `useAccounts` on, and rule 4.8 needs it on for iOS;
+    - Android also shows an Apple button with no Services ID, untouched;
+    - the first compile check is "iOS → unsigned build" on wip/ios.
+- **Item 11:** draft wording for JC in `docs/INVITE_EMAILS_DRAFT.md` (Android and iPhone versions). The template isn't built until JC approves it.
+- **Item 12:** vault 89adbde, workflow "DNS setup (manual, needs JC's approval)".
+  - `dns/dns_apply.py` is stdlib only. It lists records, then prints SAME, ADD or CONFLICT for each.
+  - The real run adds only (`PUT`, force=false) and never calls DELETE. It runs in the `dns` environment, where JC is the reviewer.
+  - `dns/companionapps.studio.json` holds the Resend records: MX and SPF on `send.`, DKIM from a workflow input, DMARC `p=none`.
+  - Tested against a fake API (SAME, ADD and CONFLICT; no DELETE).
+  - `PILOT_CONSOLE_STEPS` steps 15–20: Resend sign-up and key, Spaceship key, vault secrets and environment, run it, optional email forwarding.
+- **Tester guide (H7):** draft at `docs/TESTER_GUIDE.md`, with Android, iPhone web, Energy and feedback sections.
+- **Decisions:**
+  - Test bridge in tests only, not in the app. Rejected: rewriting 59 tests, or a dev-only path in the app.
+  - The household keeps unlimited AI on the server, as today. Rejected: putting it on a plan now.
+  - The DNS tool reports CONFLICT instead of changing a record, because a change on Spaceship means a delete first, and the brief says never delete. Rejected: `force=true`.
+  - DMARC starts at `p=none`; tighten after two clean weeks.
+  - Resend EU region.
+- **High-risk areas touched:** AI routing (api.js, aiProxy) in v2.157.0; nothing deployed. Sign-in: only the iOS nonce, on wip/ios.
+- **Resume point:** build worktree `z10` (gate running on v2.157.0). Next: gate result → HANDOVER → v2.158.0 pilot plan + daily cap → item 9 allow-list (rules.next + functions + screen) → App Check flag → G2, Markdown, CodeQL → tester journey scripts.

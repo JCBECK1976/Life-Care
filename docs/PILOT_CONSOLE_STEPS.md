@@ -48,8 +48,29 @@ Already done (from the 30 Dec dry run): Cloud Build and Artifact Registry are on
 12. https://github.com/JCBECK1976/Life-Care/settings/variables/actions → **New repository variable** `APPCHECK_SITE_KEY` → paste the site key.
 13. **Android app** (`com.companionappsstudio.lifecare`) → **Play Integrity** → Register. If Play Console asks, link the Firebase project under Test and release → App integrity. Don't press **Enforce** on anything yet.
 
+## 8. Invite emails: Resend and DNS (about 15 min; added 2 Jan for items 11–12)
+15. **Resend sign-up:** https://resend.com/signup. Sign up with the studio address.
+    - Then go to **Domains** → **Add domain** → `companionapps.studio` → region **EU (Ireland)**.
+    - Keep that page open. It lists the records to add. Copy the long **DKIM** value: the TXT record named `resend._domainkey`, starting `p=`. It's public, not a secret.
+    - Check the MX record's host is `feedback-smtp.eu-west-1.amazonses.com`. If it's different, tell me before step 19.
+    - In the domain's settings, turn **Open tracking** and **Click tracking** OFF.
+16. **Resend key:** **API Keys** → **Create API key** → name `lifecare-invites` → permission **Sending access** → domain `companionapps.studio` → Create.
+    - It's shown once. Put it straight into Secret Manager (as in step 8), as a new secret named `RESEND_API_KEY`.
+    - Don't paste it anywhere else.
+17. **Spaceship key:** in Spaceship, open the account menu → **API Manager** (https://www.spaceship.com/application/api-manager/) → **New API key** → name `dns-setup`.
+    - Tick ONLY: **Domains: read**, **DNS records: read** and **DNS records: write**. Create.
+    - Copy the key and the secret.
+18. **Vault settings:**
+    - a) https://github.com/JCBECK1976/vault/settings/secrets/actions → **New repository secret**: `SPACESHIP_API_KEY` (the key), then `SPACESHIP_API_SECRET` (the secret).
+    - b) https://github.com/JCBECK1976/vault/settings/environments → **New environment** `dns` → tick **Required reviewers** → add yourself → **Save protection rules**. The real DNS run then waits for your approval.
+19. **Add the email records:** vault → **Actions** → **DNS setup (manual, needs JC's approval)** → **Run workflow**. Set `records` to `companionapps.studio.json`, `dkim_value` to the value from step 15, and leave **Dry run** ticked.
+    - The run lists each record as **ADD**, **SAME** or **CONFLICT**. Send the list to the Architect.
+    - Then run it again with **Dry run** unticked, and approve it. It only adds records; it never deletes one.
+    - Back in Resend, tap **Verify**. It can take up to an hour.
+20. **(Optional) Replies to hello@:** in Spaceship → `companionapps.studio` → **Email forwarding**, forward `hello@` to your own inbox. Testers' replies and DMARC reports then reach you.
+
 ## Only if the Architect says so (instead of step 5–6)
 14. Set `AI_BACKEND` = `direct` in step 10. The server then calls Claude with the key from step 8. The browser still never holds a key.
 
 ## When you've done 1–13
-Tell me "console done". I then run a dry run of "Deploy functions + rules" for you to approve, and after that the real one, each with your approval. Nothing is deployed until you approve it.
+Tell me "console done". (Steps 15–20 are separate: tell me "email done" when Resend shows Verified.) I then run a dry run of "Deploy functions + rules" for you to approve, and after that the real one, each with your approval. Nothing is deployed until you approve it.
