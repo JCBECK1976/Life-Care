@@ -7605,3 +7605,20 @@ After fixing: re-shoot only the changed states plus a full Slate pass, run the s
   JC can change any of it.
 - Vertex fallback APPROVED: if the Vertex quota isn't approved by Mon 4 Jan 18:00, set AI_BACKEND=direct. The key is held on the server only, in Secret Manager. The privacy text must then NOT claim the AI runs in the EU ("AI runs in EU" stays held until Vertex is live). Switch to Vertex once the quota lands.
 - JC does PILOT_CONSOLE_STEPS 1–13 today, with the Architect walking him through. The Apple device arrives tomorrow afternoon.
+
+### (Architect) 2 Jan 2027 12:05 — Pilot invites: allow-list, branded emails, DNS workflow
+- Testers: Play internal testing (Android, up to 100, no minimum). iPhone testers use the web app (Google sign-in) now and join TestFlight later. Aim for at least 12–15 Android testers, in case the Play 12-for-14-days rule applies; the Coder confirms JC's Play account type (item 10).
+- Item 9 queued: an invite allow-list, so only approved emails can create an account. Item 9 touches sign-in, so it gets the Architect's line-by-line review.
+- Item 11 queued: branded invite emails, sent from "Lifecare Companion · Companion Apps Studio" <hello@companionapps.studio>.
+  - JC chose the studio domain, because there will be more apps.
+  - Sent through Resend on a sending subdomain, from Cloud Functions only. The Resend key is in Secret Manager.
+  - Reusable for each app.
+  - The link is personal, tied to the invited email, and expires after 14 days.
+  - JC approves the wording before the template is built.
+  - Item 11 touches sign-in, so it gets the Architect's line-by-line review.
+- Item 12 queued: a one-click "DNS setup" workflow in the vault, using the Spaceship API (JC's domains are at Spaceship).
+  - Secrets SPACESHIP_API_KEY and SPACESHIP_API_SECRET.
+  - A dry run comes first, then the real run with JC's approval. It never deletes records.
+  - There is no Claude connector for Spaceship. We won't use the unofficial third-party MCP, because the domain key stays behind the approval workflow.
+- JC's laptop work later: create the Spaceship API key (domains read, DNS read/write only), sign up for Resend, set up Spaceship email forwarding of hello@ to JC's inbox, and the console steps. The Architect walks him through.
+
